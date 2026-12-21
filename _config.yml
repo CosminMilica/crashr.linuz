@@ -319,3 +319,18 @@ sec_levels:
     chapter: 17
     title: Biometrics
     intro: Signatures, faces, fingerprints, irises and voices. How well they identify people, how they get fooled, and what goes wrong in practice.
+  - id: tamper-resistance
+    number: 18
+    chapter: 18
+    title: Tamper resistance
+    intro: HSMs, smartcards, secure elements and enclaves. How chips keep secrets, how attackers dig them out, and what is worth protecting.
+  - id: side-channels
+    number: 19
+    chapter: 19
+    title: Side channels
+    intro: Emissions, timing, power, faults, Rowhammer, Spectre, sound and light. How secrets leak through the physics of computing.
+  - id: crypto-engineering
+    number: 20
+    chapter: 20
+    title: Crypto engineering
+    intro: Disk encryption, Signal, Tor, HSM APIs, enclaves and blockchains. What it takes to ship cryptography that survives real attackers.
