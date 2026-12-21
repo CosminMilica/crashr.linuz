@@ -26,6 +26,15 @@ courses:
     author: Brendan Gregg
     publisher: Addison-Wesley
     summary: Finding out why a system is slow. Methods, metrics and tools for CPU, memory, disks and the network.
+  - id: security-engineering
+    title: Security Engineering
+    url: /security-engineering/
+    collection: sec
+    levels: sec_levels
+    book: "Security Engineering: A Guide to Building Dependable Distributed Systems, 3rd edition"
+    author: Ross Anderson
+    publisher: Wiley
+    summary: How systems get attacked and how to build them so they hold up. Opponents, people, protocols, crypto and access control.
 
 collections:
   modules:
@@ -34,6 +43,9 @@ collections:
   perf:
     output: true
     permalink: /systems-performance/:name/
+  sec:
+    output: true
+    permalink: /security-engineering/:name/
 
 defaults:
   - scope:
@@ -44,6 +56,11 @@ defaults:
   - scope:
       path: ""
       type: perf
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: sec
     values:
       layout: module
 
@@ -215,3 +232,50 @@ perf_levels:
     chapter: 16
     title: Case study
     intro: One real performance mystery, solved step by step with the methods and tools of this course.
+
+sec_levels:
+  - id: introduction
+    number: 1
+    chapter: 1
+    title: Introduction
+    intro: What security engineering is, the framework the course uses, and the words it needs.
+  - id: opponents
+    number: 2
+    chapter: 2
+    title: Opponents
+    intro: Who attacks systems and why. Spies, crooks, geeks and the rest of the swamp.
+  - id: psychology
+    number: 3
+    chapter: 3
+    title: People
+    intro: How people get deceived, why usable security is hard, and the long story of passwords.
+  - id: protocols
+    number: 4
+    chapter: 4
+    title: Protocols
+    intro: How two parties prove who they are and agree on keys, and the many ways protocols break.
+  - id: cryptography
+    number: 5
+    chapter: 5
+    title: Cryptography
+    intro: Ciphers, hashes, modes and public-key primitives. What each one promises, and how they are misused.
+  - id: access-control
+    number: 6
+    chapter: 6
+    title: Access control
+    intro: Who may do what. ACLs, capabilities, operating system and hardware protection, and how it all goes wrong.
+  - id: distributed-systems
+    number: 7
+    chapter: 7
+    title: Distributed systems
+    intro: Concurrency, failure and naming. Why security gets harder once many machines must agree.
+  - id: economics
+    number: 8
+    chapter: 8
+    title: Economics
+    intro: Incentives, markets and games. Why systems are insecure even when everyone knows how to fix them.
+  - id: multilevel-security
+    number: 9
+    chapter: 9
+    title: Multilevel security
+    intro: Policy models from the military world, Bell-LaPadula and Biba, and what they teach about mandatory access control.

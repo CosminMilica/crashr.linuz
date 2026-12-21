@@ -4,17 +4,19 @@ Linux, learned by breaking it. Hands-on courses on how Linux systems work, publi
 
 ```
 crashr.linuz/
-├── _config.yml          # site settings, courses and their sections (levels, perf_levels)
-├── _includes/course-dashboard.html # a course's dashboard, shared by both courses
+├── _config.yml          # site settings, courses and their sections (levels, perf_levels, sec_levels)
+├── _includes/course-dashboard.html # a course's dashboard, shared by all courses
 ├── _layouts/
 │   ├── default.html     # header, footer
 │   └── module.html      # module page with previous / next, works for any course
 ├── _modules/            # Linux Tutorial: one Markdown file per module, served at /linux/<file>/
 ├── _perf/               # Systems Performance: served at /systems-performance/<file>/
+├── _sec/                # Security Engineering: served at /security-engineering/<file>/
 ├── assets/css/site.css  # crashr design tokens
 ├── assets/js/progress.js # visitor progress in localStorage
 ├── index.html           # course catalog
 ├── linux/index.html     # Linux Tutorial dashboard
+├── security-engineering/index.html # Security Engineering dashboard
 └── systems-performance/index.html # Systems Performance dashboard
 ```
 
