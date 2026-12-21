@@ -1,24 +1,27 @@
 ---
 layout: default
 ---
+{% assign course = site.courses | where: "collection", page.collection | first %}
+{% assign course_levels = site[course.levels] %}
+{% assign course_modules = site[page.collection] %}
 {% assign modules = "" | split: "" %}
-{% for lvl in site.levels %}
-  {% assign lvl_modules = site.modules | where: "level", lvl.id | sort: "order" %}
+{% for lvl in course_levels %}
+  {% assign lvl_modules = course_modules | where: "level", lvl.id | sort: "order" %}
   {% assign modules = modules | concat: lvl_modules %}
 {% endfor %}
 {% for m in modules %}{% if m.url == page.url %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
 {% assign prev_i = i | minus: 1 %}
 {% assign next_i = i | plus: 1 %}
-{% assign level = site.levels | where: "id", page.level | first %}
+{% assign level = course_levels | where: "id", page.level | first %}
 
 <div class="page">
-  <a class="back" href="{{ '/linux/' | relative_url }}">← Linux Tutorial</a>
+  <a class="back" href="{{ course.url | relative_url }}">← {{ course.title | escape }}</a>
 
   <div class="intro">
     <span class="eyebrow">Module {{ level.number }}.{{ page.order }} · {{ level.title | escape }}</span>
     <h1>{{ page.title | escape }}</h1>
     <p>{{ page.summary | escape }}</p>
-    <div class="progress-control" data-module="{{ page.slug }}" role="group" aria-label="Your progress" hidden>
+    <div class="progress-control" data-module="{{ page.collection }}/{{ page.level }}/{{ page.slug }}" role="group" aria-label="Your progress" hidden>
       <button type="button" data-state="todo">Not started</button>
       <button type="button" data-state="doing">In progress</button>
       <button type="button" data-state="done">Done</button>
@@ -28,7 +31,7 @@ layout: default
   <article class="card prose">
     {{ content }}
     {% if level.chapter %}
-    <p class="source">Based on chapter {{ level.chapter }} of <cite>How Linux Works</cite> by Brian Ward (No Starch Press).</p>
+    <p class="source">Based on chapter {{ level.chapter }} of <cite>{{ course.book | escape }}</cite> by {{ course.author | escape }} ({{ course.publisher | escape }}).</p>
     {% endif %}
   </article>
 

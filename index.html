@@ -20,15 +20,15 @@ layout: default
         <p>{{ course.summary | escape }}</p>
       </div>
       {% else %}
-      {% assign modules = site.modules %}
-      <a class="card module course module--todo" href="{{ course.url | relative_url }}" data-course="{% for m in modules %}{{ m.slug }} {% endfor %}">
+      {% assign modules = site[course.collection] %}{% assign course_levels = site[course.levels] %}
+      <a class="card module course module--todo" href="{{ course.url | relative_url }}" data-course="{% for m in modules %}{{ m.collection }}/{{ m.level }}/{{ m.slug }} {% endfor %}">
         <div class="module-top">
           <span class="num">Course {{ forloop.index }}</span>
           <span class="chip chip--todo">Not started</span>
         </div>
         <h2>{{ course.title | escape }}</h2>
         <p>{{ course.summary | escape }}</p>
-        <span class="course-meta">{{ site.levels.size }} sections · {{ modules.size }} modules</span>
+        <span class="course-meta">{{ course_levels.size }} sections · {{ modules.size }} modules</span>
         <div class="bar" role="img" aria-label="0 of {{ modules.size }} modules done">
           <span class="seg seg--done" data-seg="done" style="flex: 0 1 0"></span>
           <span class="seg seg--doing" data-seg="doing" style="flex: 0 1 0"></span>

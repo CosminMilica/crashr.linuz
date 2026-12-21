@@ -1,0 +1,56 @@
+{% assign course = site.courses | where: "id", include.course | first %}
+{% assign course_levels = site[course.levels] %}
+{% assign modules = site[course.collection] | sort: "order" %}
+
+<div class="page">
+  <a class="back" href="{{ '/' | relative_url }}">← All courses</a>
+  <div class="intro">
+    <h1>{{ course.title | escape }}</h1>
+    <p>{{ course_levels.size }} sections and {{ modules.size }} modules. {{ include.intro }}</p>
+  </div>
+
+  <section class="card summary" data-summary>
+    <div class="summary-head">
+      <span class="summary-count" data-count>0 / {{ modules.size }}</span>
+      <span class="summary-text">modules done</span>
+    </div>
+    <div class="bar" role="img" aria-label="0 done, 0 in progress, {{ modules.size }} not started">
+      <span class="seg seg--done" data-seg="done" style="flex: 0 1 0"></span>
+      <span class="seg seg--doing" data-seg="doing" style="flex: 0 1 0"></span>
+      <span class="seg seg--todo" data-seg="todo" style="flex: 1 1 0"></span>
+    </div>
+    <ul class="legend">
+      <li><span class="dot seg--done"></span><span><span data-legend="done">0</span> · Done</span></li>
+      <li><span class="dot seg--doing"></span><span><span data-legend="doing">0</span> · In progress</span></li>
+      <li><span class="dot seg--todo"></span><span><span data-legend="todo">{{ modules.size }}</span> · Not started</span></li>
+    </ul>
+    <p class="summary-note">Your progress is saved in this browser only.</p>
+  </section>
+
+  {% for level in course_levels %}
+  {% assign items = modules | where: "level", level.id %}
+  <section class="level">
+    <div class="level-head">
+      <h2>{{ level.number }}. {{ level.title | escape }}</h2>
+      <p>{{ level.intro | escape }}</p>
+    </div>
+    <ul class="grid">
+      {% for m in items %}
+      <li>
+        <a class="card module module--todo" href="{{ m.url | relative_url }}" data-module="{{ m.collection }}/{{ m.level }}/{{ m.slug }}">
+          <div class="module-top">
+            <span class="num">{{ level.number }}.{{ m.order }}</span>
+            <span class="chip chip--todo">Not started</span>
+          </div>
+          <h3>{{ m.title | escape }}</h3>
+          <p>{{ m.summary | escape }}</p>
+          <ul class="tags">
+            {% for t in m.topics %}<li>{{ t | escape }}</li>{% endfor %}
+          </ul>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>

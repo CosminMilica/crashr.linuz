@@ -4,20 +4,23 @@ Linux, learned by breaking it. Hands-on courses on how Linux systems work, publi
 
 ```
 crashr.linuz/
-├── _config.yml          # site settings, courses, Linux sections (levels)
+├── _config.yml          # site settings, courses and their sections (levels, perf_levels)
+├── _includes/course-dashboard.html # a course's dashboard, shared by both courses
 ├── _layouts/
 │   ├── default.html     # header, footer
-│   └── module.html      # module page with previous / next
+│   └── module.html      # module page with previous / next, works for any course
 ├── _modules/            # Linux Tutorial: one Markdown file per module, served at /linux/<file>/
+├── _perf/               # Systems Performance: served at /systems-performance/<file>/
 ├── assets/css/site.css  # crashr design tokens
 ├── assets/js/progress.js # visitor progress in localStorage
 ├── index.html           # course catalog
-└── linux/index.html     # Linux Tutorial dashboard
+├── linux/index.html     # Linux Tutorial dashboard
+└── systems-performance/index.html # Systems Performance dashboard
 ```
 
 ## Courses
 
-The catalog lists `courses` from `_config.yml`. A course with `soon: true` shows as "Coming soon" without a link; give it a `url` and drop `soon` once it has content.
+The catalog lists `courses` from `_config.yml`. Each course names its Jekyll `collection`, the config key of its section list (`levels`), and the book its credit line cites. A course with `soon: true` shows as "Coming soon" without a link; drop `soon` once it has content.
 
 ## Add or update a module
 
@@ -26,15 +29,15 @@ Each section is a chapter of the book and each module a subchapter. Files are na
 | Field | Values |
 |---|---|
 | `order` | position inside its section: module `2.3` has `level: shell-basics`, `order: 3` |
-| `level` | the section id from `levels` in `_config.yml`, e.g. `shell-basics`, `boot` |
+| `level` | the section id from the course's section list in `_config.yml`, e.g. `shell-basics`, `methods` |
 | `summary` | one line shown on the card |
 | `topics` | short tags shown on the card |
 
-The "Based on chapter N of How Linux Works" line is added by the module layout from the section's `chapter` in `_config.yml`.
+The "Based on chapter N of …" line is added by the module layout from the section's `chapter` and the course's book in `_config.yml`.
 
 ## Visitor progress
 
-Each visitor marks a module as Not started, In progress or Done on its page. It is stored in their browser's `localStorage` under `crashr.linuz.progress`, keyed by the file name without its numbers, so renumbering a module keeps it but renaming it resets it.
+Each visitor marks a module as Not started, In progress or Done on its page. It is stored in their browser's `localStorage` under `crashr.linuz.progress`, keyed by `collection/section/name` with the file's numbers removed, so renumbering a module keeps it but renaming it or moving it to another section resets it.
 
 ## Run locally
 

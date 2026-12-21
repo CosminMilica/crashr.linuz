@@ -15,8 +15,9 @@ function save(progress) {
   } catch {}
 }
 
-// Keyed without the file's number prefixes, so renumbering modules keeps a visitor's progress.
-const idOf = el => el.dataset.module.replace(/^(\d+-)+/, '')
+// Keyed by course/section/name without the file's number prefixes, so renumbering keeps a visitor's progress.
+const keyOf = id => id.replace(/[^/]*$/, name => name.replace(/^(\d+-)+/, ''))
+const idOf = el => keyOf(el.dataset.module)
 const stateOf = (progress, el) => progress[idOf(el)] || 'todo'
 
 function paintDashboard() {
@@ -47,7 +48,7 @@ function paintCourses() {
   const progress = load()
 
   document.querySelectorAll('.course[data-course]').forEach(card => {
-    const ids = card.dataset.course.split(' ').filter(Boolean).map(id => id.replace(/^(\d+-)+/, ''))
+    const ids = card.dataset.course.split(' ').filter(Boolean).map(keyOf)
     const counts = { todo: 0, doing: 0, done: 0 }
     ids.forEach(id => counts[progress[id] || 'todo']++)
 

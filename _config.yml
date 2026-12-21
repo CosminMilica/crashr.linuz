@@ -11,21 +11,39 @@ courses:
   - id: linux
     title: Linux Tutorial
     url: /linux/
+    collection: modules
+    levels: levels
+    book: How Linux Works
+    author: Brian Ward
+    publisher: No Starch Press
     summary: How a Linux system works, from the kernel and boot to networking, shell scripts and containers.
   - id: systems-performance
     title: Systems Performance
+    url: /systems-performance/
+    collection: perf
+    levels: perf_levels
+    book: "Systems Performance: Enterprise and the Cloud, 2nd edition"
+    author: Brendan Gregg
+    publisher: Addison-Wesley
     summary: Finding out why a system is slow. Methods, metrics and tools for CPU, memory, disks and the network.
-    soon: true
 
 collections:
   modules:
     output: true
     permalink: /linux/:name/
+  perf:
+    output: true
+    permalink: /systems-performance/:name/
 
 defaults:
   - scope:
       path: ""
       type: modules
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: perf
     values:
       layout: module
 
@@ -115,3 +133,85 @@ levels:
     chapter: 17
     title: Virtualization
     intro: Virtual machines, containers and language runtimes. Three different meanings of "virtual".
+
+perf_levels:
+  - id: introduction
+    number: 1
+    chapter: 1
+    title: Introduction
+    intro: What performance work is, who does it, and why it is hard. Latency, observability and experiments.
+  - id: methods
+    number: 2
+    chapter: 2
+    title: Methods
+    intro: The terms, models and methods for finding out why a system is slow, from the USE method to statistics.
+  - id: os-internals
+    number: 3
+    chapter: 3
+    title: OS internals
+    intro: The kernel concepts every performance question comes back to. Processes, scheduling, memory, I/O and Linux specifics.
+  - id: observability
+    number: 4
+    chapter: 4
+    title: Observability
+    intro: Where performance data comes from. /proc, /sys, tracepoints, probes, hardware counters and sar.
+  - id: applications
+    number: 5
+    chapter: 5
+    title: Applications
+    intro: Making software itself faster. Techniques, languages, profiling on and off CPU, and the tools for it.
+  - id: cpus
+    number: 6
+    chapter: 6
+    title: CPUs
+    intro: How processors and the scheduler work, and how to find out where CPU time goes.
+  - id: memory
+    number: 7
+    chapter: 7
+    title: Memory
+    intro: Virtual memory, paging, the page cache and allocators, and how to tell when memory is the problem.
+  - id: file-systems
+    number: 8
+    chapter: 8
+    title: File systems
+    intro: The layer applications actually wait on. Caches, write-back, sync writes and file system latency.
+  - id: disks
+    number: 9
+    chapter: 9
+    title: Disks
+    intro: From HDDs to NVMe. Disk latency, utilization, the block I/O stack and the tools to trace it.
+  - id: network
+    number: 10
+    chapter: 10
+    title: Network
+    intro: Latency, buffers, TCP and the kernel network stack, and the tools that show where packets wait.
+  - id: cloud
+    number: 11
+    chapter: 11
+    title: Cloud
+    intro: Performance on shared hardware. Instance types, VMs, containers and what each lets you observe.
+  - id: benchmarking
+    number: 12
+    chapter: 12
+    title: Benchmarking
+    intro: Measuring performance on purpose, and the many ways a benchmark can lie.
+  - id: perf
+    number: 13
+    chapter: 13
+    title: perf
+    intro: The Linux profiler. Counters, sampling, tracing and probes, all from one command.
+  - id: ftrace
+    number: 14
+    chapter: 14
+    title: Ftrace
+    intro: The tracer built into the kernel. Function tracing, probes, histograms and the tools on top.
+  - id: bpf
+    number: 15
+    chapter: 15
+    title: BPF
+    intro: Programmable tracing with BCC tools and bpftrace one-liners and scripts.
+  - id: case-study
+    number: 16
+    chapter: 16
+    title: Case study
+    intro: One real performance mystery, solved step by step with the methods and tools of this course.
