@@ -279,3 +279,13 @@ sec_levels:
     chapter: 9
     title: Multilevel security
     intro: Policy models from the military world, Bell-LaPadula and Biba, and what they teach about mandatory access control.
+  - id: boundaries
+    number: 10
+    chapter: 10
+    title: Boundaries
+    intro: Keeping information inside its compartment. Lattices, medical records, social care and the Chinese Wall.
+  - id: inference-control
+    number: 11
+    chapter: 11
+    title: Inference control
+    intro: Why anonymised data rarely stays anonymous, and what differential privacy can and cannot promise.
