@@ -309,3 +309,13 @@ sec_levels:
     chapter: 15
     title: Nuclear command
     intro: Authorisation, shared control, PALs and treaty verification. Where much of security engineering was first worked out.
+  - id: printing-and-seals
+    number: 16
+    chapter: 16
+    title: Printing & seals
+    intro: Banknotes, holograms, seals and tamper-evident packaging, and why the inspection process fails more often than the technology.
+  - id: biometrics
+    number: 17
+    chapter: 17
+    title: Biometrics
+    intro: Signatures, faces, fingerprints, irises and voices. How well they identify people, how they get fooled, and what goes wrong in practice.
