@@ -289,3 +289,23 @@ sec_levels:
     chapter: 11
     title: Inference control
     intro: Why anonymised data rarely stays anonymous, and what differential privacy can and cannot promise.
+  - id: banking
+    number: 12
+    chapter: 12
+    title: Banking
+    intro: Bookkeeping, internal controls, SWIFT, ATMs, cards, online banking and payments, and how each gets defrauded.
+  - id: locks-and-alarms
+    number: 13
+    chapter: 13
+    title: Locks & alarms
+    intro: Physical security. Threat models, deterrence, barriers, mechanical and electronic locks, and how alarms get defeated.
+  - id: metering
+    number: 14
+    chapter: 14
+    title: Monitoring & metering
+    intro: Prepayment meters, smart meters, tachographs, curfew tags and postage meters. Devices that must work in the hands of people who want to cheat them.
+  - id: nuclear-command
+    number: 15
+    chapter: 15
+    title: Nuclear command
+    intro: Authorisation, shared control, PALs and treaty verification. Where much of security engineering was first worked out.
