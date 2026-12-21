@@ -1,5 +1,5 @@
 title: crashr.linuz
-description: Linux, learned by breaking it. Notes and labs from a Linux course.
+description: Linux, learned by breaking it. Hands-on courses on how Linux systems work and perform.
 url: https://cosminmilica.github.io
 baseurl: /crashr.linuz
 repository: CosminMilica/crashr.linuz
@@ -7,10 +7,20 @@ repository: CosminMilica/crashr.linuz
 markdown: kramdown
 exclude: [README.md]
 
+courses:
+  - id: linux
+    title: Linux Tutorial
+    url: /linux/
+    summary: How a Linux system works, from the kernel and boot to networking, shell scripts and containers.
+  - id: systems-performance
+    title: Systems Performance
+    summary: Finding out why a system is slow. Methods, metrics and tools for CPU, memory, disks and the network.
+    soon: true
+
 collections:
   modules:
     output: true
-    permalink: /modules/:name/
+    permalink: /linux/:name/
 
 defaults:
   - scope:
@@ -19,18 +29,89 @@ defaults:
     values:
       layout: module
 
-statuses:
-  done: Done
-  doing: In progress
-  planned: Planned
-
 levels:
-  - id: fundamentals
-    title: Fundamentals
-    intro: The everyday toolkit. Get comfortable on a shell before anything else.
-  - id: administration
-    title: Administration
-    intro: Run, connect and keep a Linux machine healthy.
-  - id: internals
-    title: Internals
-    intro: What the kernel does under containers, and how to see it.
+  - id: introduction
+    number: 1
+    chapter: 1
+    title: Introduction
+    intro: How a Linux system is put together, from the hardware up to the people who use it.
+  - id: shell-basics
+    number: 2
+    chapter: 2
+    title: Shell basics
+    intro: The everyday toolkit. Commands, files, processes and permissions you will use in every later section.
+  - id: devices
+    number: 3
+    chapter: 3
+    title: Devices
+    intro: How the kernel shows hardware to user space, from device files to sysfs and udev.
+  - id: disks
+    number: 4
+    chapter: 4
+    title: Disks
+    intro: Partitions, filesystems, swap and LVM. From a raw disk to files you can use.
+  - id: boot
+    number: 5
+    chapter: 5
+    title: Boot
+    intro: What happens from power-on until the kernel hands over to user space.
+  - id: startup
+    number: 6
+    chapter: 6
+    title: Startup
+    intro: How user space comes up after the kernel starts init, with systemd at the center.
+  - id: system-config
+    number: 7
+    chapter: 7
+    title: System config
+    intro: Logs, /etc, users, time, scheduled jobs and authentication. The files and services that run a system.
+  - id: monitoring
+    number: 8
+    chapter: 8
+    title: Monitoring
+    intro: Looking closely at processes. Open files, system calls, threads, CPU, memory, I/O and cgroups.
+  - id: networking
+    number: 9
+    chapter: 9
+    title: Networking
+    intro: How packets get from one host to another. Layers, IP, routes, interfaces, DNS, DHCP, NAT and firewalls.
+  - id: network-services
+    number: 10
+    chapter: 10
+    title: Network services
+    intro: The programs that use the network. Servers, SSH, diagnostic tools, security and sockets.
+  - id: shell-scripts
+    number: 11
+    chapter: 11
+    title: Shell scripts
+    intro: Turning commands into programs. Quoting, arguments, conditionals, loops and the tools scripts lean on.
+  - id: file-sharing
+    number: 12
+    chapter: 12
+    title: File sharing
+    intro: Moving and sharing files between machines. scp, rsync, Samba, SSHFS, NFS and cloud storage.
+  - id: user-environment
+    number: 13
+    chapter: 13
+    title: User environment
+    intro: The startup files that shape your shell. Path, prompt, aliases, umask and the order they load in.
+  - id: desktop
+    number: 14
+    chapter: 14
+    title: Desktop & printing
+    intro: What sits between the kernel and your windows. Wayland, X, D-Bus and CUPS.
+  - id: dev-tools
+    number: 15
+    chapter: 15
+    title: Dev tools
+    intro: The compiler, linker, libraries and make. Plus the scripting languages a Linux system runs on.
+  - id: building-software
+    number: 16
+    chapter: 16
+    title: Building software
+    intro: From a source tarball to an installed program. configure, make, patches and fixing failed builds.
+  - id: virtualization
+    number: 17
+    chapter: 17
+    title: Virtualization
+    intro: Virtual machines, containers and language runtimes. Three different meanings of "virtual".

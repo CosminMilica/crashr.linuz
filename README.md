@@ -1,29 +1,40 @@
 # crashr.linuz
 
-Linux, learned by breaking it. A Linux course as notes and labs, published with GitHub Pages.
+Linux, learned by breaking it. Hands-on courses on how Linux systems work, published with GitHub Pages.
 
 ```
 crashr.linuz/
-├── _config.yml          # site settings, levels, status labels
+├── _config.yml          # site settings, courses, Linux sections (levels)
 ├── _layouts/
 │   ├── default.html     # header, footer
 │   └── module.html      # module page with previous / next
-├── _modules/            # one Markdown file per module
+├── _modules/            # Linux Tutorial: one Markdown file per module, served at /linux/<file>/
 ├── assets/css/site.css  # crashr design tokens
-└── index.html           # dashboard
+├── assets/js/progress.js # visitor progress in localStorage
+├── index.html           # course catalog
+└── linux/index.html     # Linux Tutorial dashboard
 ```
+
+## Courses
+
+The catalog lists `courses` from `_config.yml`. A course with `soon: true` shows as "Coming soon" without a link; give it a `url` and drop `soon` once it has content.
 
 ## Add or update a module
 
-Each file in `_modules/` is one module. The dashboard reads its front matter:
+Each section is a chapter of the book and each module a subchapter. Files are named `SS-MM-name.md` (section, module). The dashboard reads the front matter:
 
 | Field | Values |
 |---|---|
-| `order` | position on the dashboard and in previous / next |
-| `level` | `fundamentals`, `administration`, `internals` (defined in `_config.yml`) |
-| `status` | `planned`, `doing`, `done` |
+| `order` | position inside its section: module `2.3` has `level: shell-basics`, `order: 3` |
+| `level` | the section id from `levels` in `_config.yml`, e.g. `shell-basics`, `boot` |
 | `summary` | one line shown on the card |
 | `topics` | short tags shown on the card |
+
+The "Based on chapter N of How Linux Works" line is added by the module layout from the section's `chapter` in `_config.yml`.
+
+## Visitor progress
+
+Each visitor marks a module as Not started, In progress or Done on its page. It is stored in their browser's `localStorage` under `crashr.linuz.progress`, keyed by the file name without its numbers, so renumbering a module keeps it but renaming it resets it.
 
 ## Run locally
 

@@ -1,58 +1,43 @@
 ---
 layout: default
 ---
-{% assign modules = site.modules | sort: "order" %}
-{% assign done = modules | where: "status", "done" %}
-{% assign doing = modules | where: "status", "doing" %}
-{% assign planned = modules.size | minus: done.size | minus: doing.size %}
-
 <div class="page">
   <div class="intro">
-    <h1>Linux course</h1>
-    <p>{{ modules.size }} modules, from the first shell to tracing the kernel. Each one has notes and labs you can run yourself.</p>
+    <h1>Courses</h1>
+    <p>Hands-on courses on how Linux systems work. Pick one and track your progress as you go.</p>
   </div>
 
-  <section class="card summary">
-    <div class="summary-head">
-      <span class="summary-count">{{ done.size }} / {{ modules.size }}</span>
-      <span class="summary-text">modules done</span>
-    </div>
-    <div class="bar" role="img" aria-label="{{ done.size }} done, {{ doing.size }} in progress, {{ planned }} planned">
-      <span class="seg seg--done" style="flex: {{ done.size }} 1 0"></span>
-      <span class="seg seg--doing" style="flex: {{ doing.size }} 1 0"></span>
-      <span class="seg seg--planned" style="flex: {{ planned }} 1 0"></span>
-    </div>
-    <ul class="legend">
-      <li><span class="dot seg--done"></span>{{ done.size }} · {{ site.statuses.done }}</li>
-      <li><span class="dot seg--doing"></span>{{ doing.size }} · {{ site.statuses.doing }}</li>
-      <li><span class="dot seg--planned"></span>{{ planned }} · {{ site.statuses.planned }}</li>
-    </ul>
-  </section>
-
-  {% for level in site.levels %}
-  {% assign items = modules | where: "level", level.id %}
-  <section class="level">
-    <div class="level-head">
-      <h2>{{ level.title }}</h2>
-      <p>{{ level.intro }}</p>
-    </div>
-    <ul class="grid">
-      {% for m in items %}
-      <li>
-        <a class="card module module--{{ m.status }}" href="{{ m.url | relative_url }}">
-          <div class="module-top">
-            <span class="num">{{ m.order | prepend: '0' | slice: -2, 2 }}</span>
-            <span class="chip chip--{{ m.status }}">{{ site.statuses[m.status] }}</span>
-          </div>
-          <h3>{{ m.title }}</h3>
-          <p>{{ m.summary }}</p>
-          <ul class="tags">
-            {% for t in m.topics %}<li>{{ t }}</li>{% endfor %}
-          </ul>
-        </a>
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endfor %}
+  <ul class="grid grid--courses">
+    {% for course in site.courses %}
+    <li>
+      {% if course.soon %}
+      <div class="card module course course--soon">
+        <div class="module-top">
+          <span class="num">Course {{ forloop.index }}</span>
+          <span class="chip chip--soon">Coming soon</span>
+        </div>
+        <h2>{{ course.title | escape }}</h2>
+        <p>{{ course.summary | escape }}</p>
+      </div>
+      {% else %}
+      {% assign modules = site.modules %}
+      <a class="card module course module--todo" href="{{ course.url | relative_url }}" data-course="{% for m in modules %}{{ m.slug }} {% endfor %}">
+        <div class="module-top">
+          <span class="num">Course {{ forloop.index }}</span>
+          <span class="chip chip--todo">Not started</span>
+        </div>
+        <h2>{{ course.title | escape }}</h2>
+        <p>{{ course.summary | escape }}</p>
+        <span class="course-meta">{{ site.levels.size }} sections · {{ modules.size }} modules</span>
+        <div class="bar" role="img" aria-label="0 of {{ modules.size }} modules done">
+          <span class="seg seg--done" data-seg="done" style="flex: 0 1 0"></span>
+          <span class="seg seg--doing" data-seg="doing" style="flex: 0 1 0"></span>
+          <span class="seg seg--todo" data-seg="todo" style="flex: 1 1 0"></span>
+        </div>
+        <span class="course-meta" data-count>0 / {{ modules.size }} done</span>
+      </a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
 </div>

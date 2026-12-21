@@ -1,33 +1,44 @@
 ---
 layout: default
 ---
-{% assign modules = site.modules | sort: "order" %}
+{% assign modules = "" | split: "" %}
+{% for lvl in site.levels %}
+  {% assign lvl_modules = site.modules | where: "level", lvl.id | sort: "order" %}
+  {% assign modules = modules | concat: lvl_modules %}
+{% endfor %}
 {% for m in modules %}{% if m.url == page.url %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
 {% assign prev_i = i | minus: 1 %}
 {% assign next_i = i | plus: 1 %}
 {% assign level = site.levels | where: "id", page.level | first %}
 
-<div class="page page--narrow">
-  <a class="back" href="{{ '/' | relative_url }}">← All modules</a>
+<div class="page">
+  <a class="back" href="{{ '/linux/' | relative_url }}">← Linux Tutorial</a>
 
   <div class="intro">
-    <span class="eyebrow">Module {{ page.order | prepend: '0' | slice: -2, 2 }} · {{ level.title }}</span>
-    <h1>{{ page.title }}</h1>
-    <p>{{ page.summary }}</p>
-    <span class="chip chip--{{ page.status }}">{{ site.statuses[page.status] }}</span>
+    <span class="eyebrow">Module {{ level.number }}.{{ page.order }} · {{ level.title | escape }}</span>
+    <h1>{{ page.title | escape }}</h1>
+    <p>{{ page.summary | escape }}</p>
+    <div class="progress-control" data-module="{{ page.slug }}" role="group" aria-label="Your progress" hidden>
+      <button type="button" data-state="todo">Not started</button>
+      <button type="button" data-state="doing">In progress</button>
+      <button type="button" data-state="done">Done</button>
+    </div>
   </div>
 
   <article class="card prose">
     {{ content }}
+    {% if level.chapter %}
+    <p class="source">Based on chapter {{ level.chapter }} of <cite>How Linux Works</cite> by Brian Ward (No Starch Press).</p>
+    {% endif %}
   </article>
 
   <nav class="pager" aria-label="Modules">
     {% if i > 0 %}{% assign prev = modules[prev_i] %}
-    <a class="card pager-link" href="{{ prev.url | relative_url }}"><span>← Previous</span>{{ prev.title }}</a>
+    <a class="card pager-link" href="{{ prev.url | relative_url }}"><span>← Previous</span>{{ prev.title | escape }}</a>
     {% else %}<span></span>{% endif %}
     {% assign next = modules[next_i] %}
     {% if next %}
-    <a class="card pager-link pager-link--next" href="{{ next.url | relative_url }}"><span>Next →</span>{{ next.title }}</a>
+    <a class="card pager-link pager-link--next" href="{{ next.url | relative_url }}"><span>Next →</span>{{ next.title | escape }}</a>
     {% endif %}
   </nav>
 </div>
