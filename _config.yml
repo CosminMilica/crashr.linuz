@@ -1,0 +1,36 @@
+title: crashr.linuz
+description: Linux, learned by breaking it. Notes and labs from a Linux course.
+url: https://cosminmilica.github.io
+baseurl: /crashr.linuz
+repository: CosminMilica/crashr.linuz
+
+markdown: kramdown
+exclude: [README.md]
+
+collections:
+  modules:
+    output: true
+    permalink: /modules/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: modules
+    values:
+      layout: module
+
+statuses:
+  done: Done
+  doing: In progress
+  planned: Planned
+
+levels:
+  - id: fundamentals
+    title: Fundamentals
+    intro: The everyday toolkit. Get comfortable on a shell before anything else.
+  - id: administration
+    title: Administration
+    intro: Run, connect and keep a Linux machine healthy.
+  - id: internals
+    title: Internals
+    intro: What the kernel does under containers, and how to see it.

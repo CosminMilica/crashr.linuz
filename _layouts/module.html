@@ -1,0 +1,33 @@
+---
+layout: default
+---
+{% assign modules = site.modules | sort: "order" %}
+{% for m in modules %}{% if m.url == page.url %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
+{% assign prev_i = i | minus: 1 %}
+{% assign next_i = i | plus: 1 %}
+{% assign level = site.levels | where: "id", page.level | first %}
+
+<div class="page page--narrow">
+  <a class="back" href="{{ '/' | relative_url }}">← All modules</a>
+
+  <div class="intro">
+    <span class="eyebrow">Module {{ page.order | prepend: '0' | slice: -2, 2 }} · {{ level.title }}</span>
+    <h1>{{ page.title }}</h1>
+    <p>{{ page.summary }}</p>
+    <span class="chip chip--{{ page.status }}">{{ site.statuses[page.status] }}</span>
+  </div>
+
+  <article class="card prose">
+    {{ content }}
+  </article>
+
+  <nav class="pager" aria-label="Modules">
+    {% if i > 0 %}{% assign prev = modules[prev_i] %}
+    <a class="card pager-link" href="{{ prev.url | relative_url }}"><span>← Previous</span>{{ prev.title }}</a>
+    {% else %}<span></span>{% endif %}
+    {% assign next = modules[next_i] %}
+    {% if next %}
+    <a class="card pager-link pager-link--next" href="{{ next.url | relative_url }}"><span>Next →</span>{{ next.title }}</a>
+    {% endif %}
+  </nav>
+</div>
