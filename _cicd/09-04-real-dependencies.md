@@ -98,7 +98,7 @@ When the SUT has too many parts for one machine, build a full copy of the system
   <figcaption>Create on open, update on every push, delete on close</figcaption>
 </figure>
 
-What it gives you: the full topology at high fidelity, no queue for a shared staging, and a URL that a reviewer, a designer or a product owner can click before the code is merged. Some teams use hosted preview features of their front-end platform; for a Kubernetes back end a GitOps controller can create one application per open pull request (Argo CD's ApplicationSet has a pull-request generator for this).
+What it gives you: the full topology at high fidelity, no queue for a shared staging, and a URL that a reviewer, a designer or a product owner can click before the code is merged. Some teams use hosted preview features of their front-end platform; for a Kubernetes back end a GitOps controller can create one application per open pull request (Argo CD's ApplicationSet has a pull-request generator for this; see [PR environments]({{ site.baseurl }}{% link _gitops/08-05-pr-environments.md %})).
 
 A sketch in GitHub Actions. The scripts hold the cluster details; the workflow decides when to create and delete:
 

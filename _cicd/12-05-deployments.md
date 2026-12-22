@@ -142,6 +142,6 @@ $ kubectl rollout history deployment/api   # list revisions
 
 `rollout status` exits non-zero when the deadline passes, which turns the pipeline red. `rollout undo` points the Deployment back at the previous ReplicaSet, which still exists (that is what `revisionHistoryLimit` keeps), so it is fast. It reuses the old image reference, which is another reason to **keep old images in the registry** and deploy by digest.
 
-> **Note:** after `rollout undo`, the YAML in Git still names the bad version, and the next deploy brings it back. In a GitOps flow, roll back by reverting the commit instead. Automatic rollback on a failed rollout is a feature of delivery tools (Argo Rollouts, Flagger, a Helm `--atomic` upgrade) and not of the plain Deployment.
+> **Note:** after `rollout undo`, the YAML in Git still names the bad version, and the next deploy brings it back. In a GitOps flow, roll back by reverting the commit instead ([The GitOps loop]({{ site.baseurl }}{% link _gitops/01-04-the-gitops-loop.md %})). Automatic rollback on a failed rollout is a feature of delivery tools (Argo Rollouts, Flagger, a Helm `--atomic` upgrade) and not of the plain Deployment; see [Progressive delivery]({{ site.baseurl }}{% link _gitops/08-06-progressive-delivery.md %}).
 
 > **Key idea:** declare the wanted state in Git, let the Deployment replace pods in small steps gated by a readiness probe, make the pipeline wait for `rollout status`, and keep the previous ReplicaSet and image so that rollback is one command.

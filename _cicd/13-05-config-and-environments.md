@@ -78,11 +78,11 @@ deploy-config/
       kustomization.yaml
 ```
 
-The overlays (Kustomize) or per-environment values files (Helm) hold only the **differences**. The image reference is the one value the pipeline updates on promotion.
+The overlays (Kustomize, see [Overlays]({{ site.baseurl }}{% link _gitops/04-04-overlays.md %})) or per-environment values files (Helm, see [Charts]({{ site.baseurl }}{% link _gitops/05-01-charts.md %})) hold only the **differences**. The image reference is the one value the pipeline updates on promotion.
 
 ## Where the desired state lives
 
-A step further is **GitOps**: the Git repository holds the desired state of the cluster, and an agent inside it (Argo CD or Flux) pulls and applies it, so a deploy is a commit and a rollback is a revert. It pairs well with everything above; a separate course covers it.
+A step further is **GitOps**: the Git repository holds the desired state of the cluster, and an agent inside it (Argo CD or Flux) pulls and applies it, so a deploy is a commit and a rollback is a revert. It pairs well with everything above. The GitOps course covers it: start with [What it is]({{ site.baseurl }}{% link _gitops/01-01-what-is-gitops.md %}), then [Argo CD]({{ site.baseurl }}{% link _gitops/07-01-first-application.md %}) or [Flux]({{ site.baseurl }}{% link _gitops/09-01-flux-architecture.md %}), and [Flux vs Argo CD]({{ site.baseurl }}{% link _gitops/10-07-flux-vs-argo.md %}) to choose.
 
 > **Note:** Config and code can drift apart. If a service reads a setting that the new code renamed, a code rollback with the new config fails too. Keep each release's config in the same repository, or tagged with the same version, so a rollback restores both.
 

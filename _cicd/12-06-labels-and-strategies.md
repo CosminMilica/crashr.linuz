@@ -65,7 +65,7 @@ $ kubectl patch service api -p '{"spec":{"selector":{"app":"api","version":"v2"}
 | instant cut-over and instant rollback (switch back) | everyone gets the new version at once, so a bug hits 100% of users |
 | no mixed versions serving the same users | the database must work with both versions anyway |
 
-Keep the old version running for a short while after the switch, then delete it. Tools such as Argo Rollouts and Helm-based flows automate this.
+Keep the old version running for a short while after the switch, then delete it. Tools such as Argo Rollouts and Flagger automate this ([Progressive delivery]({{ site.baseurl }}{% link _gitops/08-06-progressive-delivery.md %}), [Flagger]({{ site.baseurl }}{% link _gitops/10-06-flagger.md %})).
 
 ## Strategy 3: canary
 
