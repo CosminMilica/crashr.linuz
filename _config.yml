@@ -42,6 +42,13 @@ courses:
     levels: ctr_levels
     summary: Securing containers from the kernel up, then the Kubernetes clusters that run them. Isolation, images, runtimes, RBAC, pod security and the supply chain.
 
+  - id: ci-cd
+    title: Continuous Integration & Delivery
+    url: /ci-cd/
+    collection: cicd
+    levels: cicd_levels
+    summary: From a commit to production. Version control, builds, tests, static analysis, pipelines, release engineering and keeping the pipeline itself secure.
+
 collections:
   modules:
     output: true
@@ -55,6 +62,9 @@ collections:
   ctr:
     output: true
     permalink: /container-security/:name/
+  cicd:
+    output: true
+    permalink: /ci-cd/:name/
 
 defaults:
   - scope:
@@ -75,6 +85,11 @@ defaults:
   - scope:
       path: ""
       type: ctr
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: cicd
     values:
       layout: module
 
@@ -629,3 +644,89 @@ ctr_levels:
     title: Detection & operations
     intro: "Audit logs, runtime protection in a cluster, static analysis of manifests, resource attacks and crypto mining, and keeping Kubernetes updated."
     sources: "chapter 8 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018)"
+
+cicd_levels:
+  - id: ci-basics
+    number: 1
+    part: "Part I · Code & build"
+    title: What CI is
+    intro: "Integrate small changes often, let a machine check every one of them, and treat a red build as an alert. The ideas the rest of the course builds on."
+    sources: "chapter 23 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020) and <cite>CI/CD with Docker and Kubernetes</cite> (Semaphore, 2nd ed., 2022)"
+  - id: version-control
+    number: 2
+    title: Version control
+    intro: "One source of truth, short-lived branches, trunk-based development and the branching patterns that make CI possible."
+    sources: "chapter 16 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020)"
+  - id: code-review
+    number: 3
+    title: Code review
+    intro: "Why every change gets a second pair of eyes, how to keep reviews small and fast, and how CI checks and code owners act as review gates."
+    sources: "chapter 9 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020)"
+  - id: build-systems
+    number: 4
+    title: Build systems
+    intro: "Artifact-based builds, hermeticity, caching and remote execution: why a build tool beats a pile of scripts."
+    sources: "chapter 18 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020)"
+  - id: dependencies
+    number: 5
+    title: Dependencies
+    intro: "Versions, diamonds, SemVer and its limits, lockfiles and keeping third-party code up to date without breaking the build."
+    sources: "chapter 21 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020)"
+  - id: testing
+    number: 6
+    part: "Part II · Testing"
+    title: Testing basics
+    intro: "Why automated tests matter, test sizes and scopes, the test pyramid and what coverage does and does not tell you."
+    sources: "chapter 11 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020)"
+  - id: unit-tests
+    number: 7
+    title: Unit tests
+    intro: "Tests that stay useful for years: public APIs, state over interactions, clear names and no logic in tests."
+    sources: "chapter 12 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020)"
+  - id: test-doubles
+    number: 8
+    title: Test doubles
+    intro: "Fakes, stubs and mocks, when each one fits, and why the real implementation is often the best choice."
+    sources: "chapter 13 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020)"
+  - id: larger-tests
+    number: 9
+    title: Larger tests
+    intro: "What unit tests miss: integration, end-to-end, performance, probers and chaos tests, and how to run them without slowing everyone down."
+    sources: "chapter 14 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020)"
+  - id: static-analysis
+    number: 10
+    title: Static analysis
+    intro: "Linters, type checkers and analyzers that developers actually trust, shown where code is reviewed."
+    sources: "chapter 20 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020)"
+  - id: ci-at-scale
+    number: 11
+    part: "Part III · Pipelines & delivery"
+    title: CI at scale
+    intro: "Hermetic tests, presubmit optimization, culprit finding, flaky tests and fast pipelines when the codebase and the team grow."
+    sources: "chapter 23 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020) and <cite>CI/CD with Docker and Kubernetes</cite> (Semaphore, 2nd ed., 2022)"
+  - id: containers-in-ci
+    number: 12
+    title: Containers in CI
+    intro: "Docker for development and CI, then deployments, probes and rollbacks on Kubernetes."
+    sources: "<cite>CI/CD with Docker and Kubernetes</cite> (Semaphore, 2nd ed., 2022)"
+  - id: delivery
+    number: 13
+    title: Continuous delivery
+    intro: "Release trains, feature flags, canaries and rollbacks: getting changes to users safely and often."
+    sources: "chapter 24 of <cite>Software Engineering at Google</cite> by Titus Winters, Tom Manshreck and Hyrum Wright (O'Reilly, 2020), chapter 8 of <cite>Site Reliability Engineering</cite> (Google, O'Reilly, 2016) and <cite>CI/CD with Docker and Kubernetes</cite> (Semaphore, 2nd ed., 2022)"
+  - id: pipeline
+    number: 14
+    title: A pipeline end to end
+    intro: "One complete pipeline from commit to canary and release, built step by step in GitHub Actions."
+    sources: "<cite>CI/CD with Docker and Kubernetes</cite> (Semaphore, 2nd ed., 2022)"
+  - id: pipeline-threats
+    number: 15
+    part: "Part IV · Pipeline security"
+    title: Pipeline threats
+    intro: "The pipeline as a target: flow control, identities, dependency abuse and poisoned pipeline execution."
+    sources: "the <cite>OWASP Top 10 CI/CD Security Risks</cite> (2022) and the <cite>OWASP CI/CD Security Cheat Sheet</cite>"
+  - id: securing-pipelines
+    number: 16
+    title: Securing pipelines
+    intro: "Credentials, runners, third-party services, artifact integrity and logging: hardening the pipeline itself."
+    sources: "the <cite>OWASP Top 10 CI/CD Security Risks</cite> (2022) and the <cite>OWASP CI/CD Security Cheat Sheet</cite>"
