@@ -352,3 +352,8 @@ sec_levels:
     chapter: 20
     title: Crypto engineering
     intro: Disk encryption, Signal, Tor, HSM APIs, enclaves and blockchains. What it takes to ship cryptography that survives real attackers.
+  - id: network-attack
+    number: 21
+    chapter: 21
+    title: Network attack
+    intro: BGP, DNS, denial of service, spam, malware, firewalls, intrusion detection, SSH, Wi-Fi, VPNs and PKI. How networks get attacked and defended.
