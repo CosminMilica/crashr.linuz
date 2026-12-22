@@ -4,6 +4,12 @@ order: 6
 level: startup
 summary: "shutdown and its systemctl equivalents, scheduled shutdowns, and the steps init follows to stop safely."
 topics: ["shutdown", "reboot", "poweroff", "/run/nologin"]
+takeaways:
+  - "`shutdown -h now` powers off, `-r` reboots, a time like `+10` or `22:30` schedules it, and `-c` cancels."
+  - "`systemctl poweroff` and `reboot` do the same the systemd way, and never use the power button during shutdown."
+  - "A scheduled shutdown warns users and shortly before the time creates a nologin file, so only root can log in."
+  - "Services stop, stragglers get `TERM` then `KILL`, filesystems unmount, root goes read-only, data syncs, then the kernel stops."
+  - "`reboot -f` skips the orderly steps, and giving `-f` twice on systemd goes down at once and can lose data."
 ---
 
 ## The commands

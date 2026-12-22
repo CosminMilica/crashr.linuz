@@ -4,6 +4,12 @@ order: 5
 level: risk-budgets
 summary: "The error budget is 100% minus the SLO: how to compute it, spend it, and use it to settle the argument between shipping and stability."
 topics: ["error budget", "SLO", "burn", "PromQL"]
+takeaways:
+  - "Error budget = `1 - SLO`; at 99.9% on 20 million requests, 20,000 may fail."
+  - "The budget turns \"ship or stabilise?\" into a number you read off a gauge, and it gives developers and operators one shared goal."
+  - "Measure incidents as a share of the budget, not in minutes: 4,000 bad of 20,000 is 20%."
+  - "Decide in advance what counts: your bugs and chosen dependencies do; load tests and client `4xx` do not."
+  - "If you end every window with most of the budget unused, your target is too tight; spend it."
 ---
 
 ## The idea

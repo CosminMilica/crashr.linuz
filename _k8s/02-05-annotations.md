@@ -4,6 +4,12 @@ order: 5
 level: objects
 summary: "Annotations attach larger, unstructured, non-identifying data to objects: how they differ from labels, their limits, typical uses and the quoting trap."
 topics: ["annotations", "kubectl annotate", "metadata", "last-applied"]
+takeaways:
+  - "Labels identify and group; annotations only carry information, and nothing selects on them."
+  - "Annotation values can be any string (spaces, JSON, URLs), up to 256 KiB for all annotations on one object together."
+  - "Quote values like `\"3\"` and `\"true\"`: keys and values must be strings, or the API server rejects the manifest."
+  - "`kubectl annotate` mirrors `kubectl label`: `--overwrite` replaces, a trailing `-` removes."
+  - "A typo in an annotation key is silently ignored, so prefer a real field when the kind has one."
 ---
 
 ## Notes for tools and people

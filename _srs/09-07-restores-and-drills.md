@@ -4,6 +4,12 @@ order: 7
 level: recovery
 summary: "Backups only matter if you can restore from them: integrity, small restores, deletion rules, and testing the recovery path, including the humans."
 topics: ["backups", "restore tests", "game days", "crypto-shredding"]
+takeaways:
+  - "A backup you have never restored is a hope; keep backups in a separate account with immutable storage."
+  - "A signature on a backup is worthless unless the restore tool checks it and few can sign."
+  - "Split data into checksummed chunks so you can restore and verify just the damaged 0.01%."
+  - "Restores must not resurrect deleted data; crypto-shredding needs a separate key per user or tenant."
+  - "Drill the whole path, restore, cold start, rotation and game day with real humans, because a failed drill is a success."
 ---
 
 ## Nobody wants backups, everybody wants restores

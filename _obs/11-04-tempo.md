@@ -4,6 +4,12 @@ order: 4
 level: lgtm
 summary: "Tempo 3: trace storage on object storage, the new Kafka-based write path, and the metrics-generator behind span metrics and service graphs."
 topics: ["Tempo 3", "architecture", "metrics-generator", "service graph"]
+takeaways:
+  - "Tempo stores traces in object storage and indexes almost nothing: find a trace by ID or search it with TraceQL."
+  - "Tempo 3 writes through a Kafka-compatible queue (RF1) and replaces ingesters with live-store and block-builder."
+  - "Monolithic mode (`-target=all`) suits labs; production microservices mode needs Kafka."
+  - "The optional metrics-generator turns spans into RED metrics and service graph series, remote-written to Prometheus or Mimir."
+  - "Add span-metric dimensions one at a time, and remember metrics generated after sampling undercount traffic."
 ---
 
 **Tempo** stores traces in object storage and indexes almost nothing: you find a trace by ID, or you search with [TraceQL]({{ site.baseurl }}{% link _obs/11-05-traceql.md %}) over columnar blocks. It takes OTLP, Jaeger and Zipkin. The spans come from the instrumentation and Collector pipelines of [section 4]({{ site.baseurl }}{% link _obs/04-02-traces-and-spans.md %}).

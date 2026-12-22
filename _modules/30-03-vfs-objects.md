@@ -4,6 +4,12 @@ order: 3
 level: vfs
 summary: "The four objects behind every open file, super_block, inode, dentry and file, and the function-pointer tables that make them objects in C."
 topics: ["super_block", "inode", "dentry", "struct file", "operations tables"]
+takeaways:
+  - "Four objects: `super_block` is which filesystem, `inode` which file, `dentry` which name, `file` who has it open."
+  - "Many dentries can lead to one inode (hard links), and many `file`s can share one dentry."
+  - "Objects in C are data plus a pointer to a shared table of function pointers, such as `i_op`, `s_op` and `f_op`."
+  - "A `NULL` method means unsupported or use the default."
+  - "Filesystems embed the VFS struct in a bigger one (ext4's `vfs_inode`) and get back with `container_of()`."
 ---
 
 ## Four objects, four roles

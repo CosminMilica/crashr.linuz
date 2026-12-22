@@ -4,6 +4,12 @@ order: 7
 level: crypto-engineering
 summary: "Payment channels and Lightning, custodial exchanges that became unregulated banks, crypto crime and tracing, regulation from the travel rule to MiCA, and permissioned blockchains."
 topics: ["Lightning", "custodial exchanges", "money laundering", "permissioned blockchains"]
+takeaways:
+  - "Payment channels keep transactions off-chain and use hashed time-lock contracts across hops, costing liquidity and online keys."
+  - "Custodial exchanges are banks: you hold a claim on the whole business, and Mt Gox and FTX failed that way."
+  - "Crypto crime is mostly collapsing or hacked platforms, Ponzi schemes and ransomware; North Korea became the biggest thief."
+  - "Mixers taint coins and chain tracing catches people; code that runs itself has not been a full defence for developers."
+  - "Regulation (AML, KYC, travel rule, MiCA) followed; first ask whether a signed log run by a trusted party would do."
 ---
 
 ## Off-chain payments

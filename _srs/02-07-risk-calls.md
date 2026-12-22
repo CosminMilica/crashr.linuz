@@ -4,6 +4,12 @@ order: 7
 level: adversaries
 summary: "Five judgements for assessing adversary risk: you may be a target, sophistication is not success, don't underestimate, attribution is hard and attackers often feel safe."
 topics: ["risk assessment", "attribution", "supply chain", "prioritisation"]
+takeaways:
+  - "You may be a target without knowing it: small firms are used for a signing key, a build pipeline or access to customers."
+  - "Attackers take the cheapest path, not the cleverest, and attribution is often uncertain."
+  - "Do the basics first: phishing-resistant authentication, patching edge systems, restored backups and least privilege."
+  - "Defend against how, not who: TTPs and the kill-chain stage matter more to engineering than the name."
+  - "Treat your supply chain as an adversary's door, and make yourself expensive layer by layer."
 ---
 
 ## Turning adversary knowledge into a decision

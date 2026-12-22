@@ -4,6 +4,12 @@ order: 13
 level: perf
 summary: "Specialist perf subcommands for scheduling, caches, memory, locks and VMs, hardware instruction tracing, and where to read more."
 topics: ["perf c2c", "perf lock", "intel_pt", "man perf"]
+takeaways:
+  - "`perf c2c` finds false sharing and `perf mem` shows where loads were served; both need PEBS, IBS or SPE hardware."
+  - "`perf lock contention -a -b` uses BPF and works on normal kernels."
+  - "`perf diff` compares two profiles and `perf archive` carries symbols to another machine."
+  - "Intel PT (`intel_pt/cyc/u`) records every branch so perf can rebuild each instruction, with extreme detail."
+  - "perf changes each release; check `perf version` and `man perf-NAME` when a guide's option fails."
 ---
 
 ## Specialist tools

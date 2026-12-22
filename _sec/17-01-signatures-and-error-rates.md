@@ -4,6 +4,11 @@ order: 1
 level: biometrics
 summary: "What biometrics are, why handwritten signatures still work despite being easy to forge, and the vocabulary of every biometric: false accepts, false rejects, thresholds and the equal error rate."
 topics: ["false accept rate", "false reject rate", "equal error rate", "signatures"]
+takeaways:
+  - "Signatures work through context (liability, intent, rare disputes); examiners erred on 6.5% of samples, untrained people 38%."
+  - "A threshold turns a score into yes or no; moving it trades false accepts (fraud) against false rejects (insult)."
+  - "The equal error rate is one number for comparing systems, but excluding goats from tests hides who the errors hit."
+  - "A 1% error is fine as a filter for human review and a show-stopper at a shop till; biometrics work best attended."
 ---
 
 ## What a biometric is

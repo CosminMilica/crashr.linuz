@@ -4,6 +4,12 @@ order: 3
 level: eviction
 summary: "How the kubelet watches memory, disk, inodes and PIDs, the eviction signals it computes, the node conditions and taints they produce, and how it avoids flapping."
 topics: ["node-pressure eviction", "eviction signals", "MemoryPressure", "DiskPressure"]
+takeaways:
+  - "Node-pressure eviction is the kubelet protecting its own node, before the kernel OOM killer takes out something random."
+  - "It ignores PodDisruptionBudgets and `terminationGracePeriodSeconds`, unlike API-initiated eviction, which honours both."
+  - "Signals like `memory.available` and `nodefs.available` become `MemoryPressure`, `DiskPressure` or `PIDPressure` conditions."
+  - "The scheduler reads taints, not conditions: pressure becomes a `NoSchedule` taint, and non-BestEffort Pods tolerate memory taints."
+  - "The condition stays for `eviction-pressure-transition-period` (5m) to prevent flapping around a threshold."
 ---
 
 ## A node protecting itself

@@ -4,6 +4,12 @@ order: 2
 level: page-cache
 summary: "The object that owns an inode's cached folios: an XArray indexed by file offset, plus the mappings and methods that go with it."
 topics: ["address_space", "XArray", "filemap_get_folio()"]
+takeaways:
+  - "Each inode owns its own cache, a `struct address_space` reached through `i_mapping`; it is not a process address space."
+  - "`i_pages` is an XArray mapping page offsets to folios, readable under RCU without a lock."
+  - "XArray marks (`PAGECACHE_TAG_DIRTY`, `WRITEBACK`) let the flusher find dirty folios without scanning the file."
+  - "`filemap_get_folio()` only looks and returns an error pointer on a miss; `__filemap_get_folio()` with `FGP_CREAT` allocates."
+  - "A folio can start before the index you asked for, so use `folio_pos()` and `folio_next_index()`."
 ---
 
 ## One cache per file

@@ -4,6 +4,12 @@ order: 6
 level: designing-for-change
 summary: "The long-term change: multi-year work driven by regulation or the ecosystem. Measure it, document it, keep support, and accept a long tail. Examples: HTTPS everywhere and post-quantum crypto."
 topics: ["long-term change", "compliance checks", "HTTPS", "crypto agility"]
+takeaways:
+  - "The risk of a multi-year change is losing momentum, so define \"done\" as a number you can compute and track it automatically."
+  - "Keep the design doc current, one dashboard for engineers and executives, and aim for compliance-check coverage like test coverage."
+  - "HTTPS everywhere: measure first, make certificates free and automated, give a business reason, escalate warnings slowly."
+  - "For post-quantum, inventory public-key use, design for agility, roll out hybrids by group and track the tail."
+  - "Shorter certificate lifetimes make automated renewal a requirement, so practise rotation now."
 ---
 
 ## When the change takes years

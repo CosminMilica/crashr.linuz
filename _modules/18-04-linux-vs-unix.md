@@ -4,6 +4,12 @@ order: 4
 level: meet-the-kernel
 summary: "What Linux shares with classic Unix kernels, where it went its own way, and what it added since 2010."
 topics: ["modules", "preemption", "clone()", "sysfs"]
+takeaways:
+  - "Linux shares the Unix base (one static kernel image and a paged MMU) but no code, so it could redesign the rest."
+  - "Its own paths: loadable modules, SMP from early on, a preemptible kernel, and one device model exported as sysfs."
+  - "A thread is just a task made by `clone()` that shares resources; `pthread_create()` shares them all, `fork()` shares none."
+  - "Preemption is a build choice from none to full to lazy (the default on x86 and arm64) to `PREEMPT_RT`."
+  - "Linux left out STREAMS, pageable kernel memory and a stable internal API (only the system call ABI is stable)."
 ---
 
 ## What every Unix kernel shares

@@ -4,6 +4,12 @@ order: 3
 level: runtimes
 summary: "When a shared kernel is not enough: sensitive and untrusted workloads, containers against VMs, and the spectrum from a plain container to a full VM."
 topics: ["threat model", "shared kernel", "attack surface", "isolation spectrum"]
+takeaways:
+  - "Sandbox sensitive workloads (a neighbour's breakout must not reach them) and untrusted ones (they must not reach neighbours)."
+  - "Seccomp and LSMs filter access to the shared kernel; the kernel code behind the filter stays shared."
+  - "A VM needs a guest kernel bug and a hypervisor bug to escape, so it is a stronger wall, not a perfect one."
+  - "Three routes: filter (hardened container), reimplement the kernel (gVisor), or virtualise (Kata, Firecracker)."
+  - "Ask three questions: sensitive asset, untrusted input, past serious bugs; put the yeses on dedicated nodes after cheap controls."
 ---
 
 ## Two reasons to isolate harder

@@ -4,6 +4,11 @@ order: 5
 level: actions
 summary: "Provider-defined operations that run outside the resource lifecycle: the action block, config, caller, count, for_each and provider."
 topics: ["action", "config", "caller", "day-2"]
+takeaways:
+  - "An action is a one-off provider operation (invoke a function, start a playbook) that is not stored in state."
+  - "Actions need Terraform 1.14 or later and a provider that implements them; OpenTofu 1.12 has no `action` block."
+  - "Declare `action \"TYPE\" \"NAME\"` and put the provider-defined arguments in a nested `config` block."
+  - "`caller` holds the resource that fired the action, so one block can serve many resources."
 ---
 
 ## Operations, not objects

@@ -4,6 +4,12 @@ order: 7
 level: locking
 summary: "One task waits, another announces 'done': struct completion, wait_for_completion() and complete(), and the vfork() wait that uses one."
 topics: ["completion", "wait_for_completion", "complete_all", "vfork"]
+takeaways:
+  - "A completion answers \"has that finished?\": the waiter calls `wait_for_completion()`, the other side calls `complete()`."
+  - "An early `complete()` is remembered, so the order of waiter and signaller does not matter."
+  - "`complete()` wakes one waiter; `complete_all()` wakes everyone, now and later, and needs `reinit_completion()` before reuse."
+  - "Use `wait_for_completion_timeout()` to give up; it returns 0 on timeout."
+  - "`complete()` can run in an interrupt handler, but the waiting side must be able to sleep."
 ---
 
 ## Not a lock, a signal

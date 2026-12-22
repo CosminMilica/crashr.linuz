@@ -4,6 +4,12 @@ order: 6
 level: benchmarking
 summary: "A checklist for someone else's benchmark result: general, CPU and memory, storage, and network questions."
 topics: ["vendor benchmarks", "disclosure", "working set"]
+takeaways:
+  - "With someone else's result, first ask whether it relates to your production workload."
+  - "Ask what the system cost, how long it ran, and the standard deviation and percentiles, not just the peak."
+  - "Ask what the limiting factor was; if nobody knows, nobody analyzed it."
+  - "For CPU and storage, ask about governor, mitigations, working set size and where data was cached."
+  - "In the cloud, ask about instance type, burst credits and provisioned IOPS limits."
 ---
 
 ## Reading someone else's result

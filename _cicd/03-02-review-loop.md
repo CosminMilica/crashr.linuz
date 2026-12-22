@@ -4,6 +4,12 @@ order: 2
 level: code-review
 summary: "From pull request to merge: who does what, how to give and receive comments, and why speed matters more than perfection."
 topics: ["pull request", "LGTM", "review etiquette", "latency"]
+takeaways:
+  - "The loop is self-review, open the PR, CI runs, reviewers comment, you fix and push, then approve and merge."
+  - "Review the whole change in one pass, and label comments as blocking or not, such as `issue (blocking):` or `nitpick:`."
+  - "Treat every comment as a to-do: fix it, or answer why not; never leave one silent."
+  - "If a thread goes back and forth, talk for five minutes and write the outcome in the PR."
+  - "Aim for a first response within about one working day; slow review pushes people toward big batches."
 ---
 
 ## The loop

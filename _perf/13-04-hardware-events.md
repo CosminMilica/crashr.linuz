@@ -4,6 +4,12 @@ order: 4
 level: perf
 summary: "PMC events by name or raw code, event modifiers, and how perf record samples them by frequency or by period."
 topics: ["PMCs", "raw events", "-F", "-c"]
+takeaways:
+  - "Hardware events are PMCs; name them generically (`cycles`), by vendor name, raw code (`r00c4`) or `cpu/event=.../`."
+  - "Modifiers restrict events: `:u` user only, `:k` kernel only, `:pp` less skid."
+  - "Ask for more events than counters and the kernel multiplexes; the percentage at line end shows the counted share."
+  - "`perf record` samples by default at 4000 Hz; `-F 99` sets a rate and `-c N` samples every N events."
+  - "With no PMCs (common in VMs), `perf record` falls back to `cpu-clock`."
 ---
 
 ## Names and raw codes

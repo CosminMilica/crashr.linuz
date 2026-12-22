@@ -4,6 +4,12 @@ order: 5
 level: community
 summary: "From a finished commit to mainline: checks, recipients, git send-email or b4, the v2/v3 review loop, the merge window, and what happens after applied."
 topics: ["git send-email", "b4", "get_maintainer", "merge window"]
+takeaways:
+  - "Before sending, run `checkpatch.pl --strict`, build with `W=1`, boot it, and get recipients from `get_maintainer.pl`."
+  - "Patches must be plain text inline, with no attachments, HTML or re-wrapped lines."
+  - "`git send-email` sends files from `git format-patch`; `b4` tracks versions, the cover letter and collected tags for you."
+  - "Answer every review comment, number resends `[PATCH v2]`, and put the changelog below the `---` line."
+  - "Features must be in linux-next before the merge window opens; only fixes go in from `-rc2` to `-rc7`."
 ---
 
 ## Before you send

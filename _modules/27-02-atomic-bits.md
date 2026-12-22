@@ -4,6 +4,12 @@ order: 2
 level: locking
 summary: "set_bit(), test_and_set_bit() and friends: atomic single-bit operations, their non-atomic twins, and bitmaps."
 topics: ["set_bit()", "test_and_set_bit()", "bitmap", "find_first_bit()"]
+takeaways:
+  - "`set_bit()` and friends flip one bit of a word atomically, so CPUs changing different bits don't overwrite each other."
+  - "`test_and_set_bit()` returns the old value, so exactly one caller wins and sees the bit clear."
+  - "`__set_bit()` is faster but plain; use it only when nobody else can touch the word."
+  - "The word is shared, not the bit: mixing `__set_bit()` and `set_bit()` on one word can still lose a bit."
+  - "`bitmap_*` functions span many words and are not atomic, and `find_*` returns `size`, not `-1`, when nothing is found."
 ---
 
 ## One bit at a time

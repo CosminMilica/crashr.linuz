@@ -4,6 +4,12 @@ order: 5
 level: slos
 summary: "An SLO is a ratio held over a window. Rolling vs calendar windows, and how the target turns into an error budget you can count."
 topics: ["SLO", "window", "rolling", "error budget"]
+takeaways:
+  - "An SLO is `SLI >= target` over a window, and the budget is `1 - target`."
+  - "Over 28 days, 99.9% means about 40 minutes down, or 2,400 bad requests out of 2,400,000."
+  - "A rolling window forgets bad days gradually; a calendar window resets on a fixed date and suits reports and contracts."
+  - "Default to a rolling window of whole weeks (28 days) so every window has the same number of weekends."
+  - "`Occurrences` counts good over all requests; `Timeslices` counts minutes that met a threshold, for probes and low traffic."
 ---
 
 ## The shape of an SLO

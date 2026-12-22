@@ -4,6 +4,12 @@ order: 2
 level: windows
 summary: "Getting Windows Pods onto Windows nodes: spec.os.name, the os and windows-build labels, nodeSelector, taints and tolerations, and a RuntimeClass that bundles them."
 topics: ["spec.os.name", "nodeSelector", "windows-build", "RuntimeClass"]
+takeaways:
+  - "The scheduler cannot see inside an image and ignores `spec.os.name`, so you must steer Windows Pods yourself."
+  - "Set `spec.os.name` on every Pod so the API server rejects fields that cannot work for that OS."
+  - "A `nodeSelector` on `kubernetes.io/os` plus the quoted `node.kubernetes.io/windows-build` label is the recommended way."
+  - "Taint Windows nodes `os=windows:NoSchedule` when you cannot edit Linux workloads; a toleration alone does not attract Pods."
+  - "A RuntimeClass with `scheduling` holds selector and toleration once, with one class per Windows build."
 ---
 
 ## The scheduler does not know your image

@@ -4,6 +4,12 @@ order: 2
 level: pod-lifecycle
 summary: "Pod conditions as checkpoints: PodScheduled to Ready, what each one means, readiness gates, DisruptionTarget and resize conditions."
 topics: ["conditions", "Ready", "readinessGates", "DisruptionTarget"]
+takeaways:
+  - "Conditions in `status.conditions` are checkpoints with `type`, quoted `status` (`\"True\"`, `\"False\"`, `\"Unknown\"`) and `reason`."
+  - "The order is `PodScheduled`, `PodReadyToStartContainers`, `Initialized`, `ContainersReady`, `Ready`; Services trust `Ready`."
+  - "When a Pod is stuck, read the conditions from the top: the first `False` shows which stage failed."
+  - "A readiness gate lets an outside controller hold `Ready` back until its own condition is `True`."
+  - "`DisruptionTarget` says a Pod is about to be deleted; its reason names who: scheduler, taint manager, Eviction API, GC or kubelet."
 ---
 
 ## Why one word is not enough

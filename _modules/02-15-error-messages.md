@@ -4,6 +4,12 @@ order: 15
 level: shell-basics
 summary: "How to read a Unix error, and what the common ones mean."
 topics: ["ENOENT", "Permission denied", "segfault"]
+takeaways:
+  - "Read an error left to right: program, file, then problem."
+  - "Fix the first error first, because later ones are often fallout from it."
+  - "A warning contains the word warning: something is off but the program keeps going."
+  - "`No such file or directory` is the most common error, and `Permission denied` can also mean a missing execute bit."
+  - "`Segmentation fault` means the program touched memory it should not have and the kernel killed it."
 ---
 
 ## Anatomy of an error

@@ -4,6 +4,12 @@ order: 4
 level: trusted-ca
 summary: "Offline roots and online intermediates, spare roots for recovery, linting every certificate, and public logs as a second check."
 topics: ["key hierarchy", "HSM", "linting", "Certificate Transparency"]
+takeaways:
+  - "The worst case is theft or misuse of CA keys, so use HSMs and strict access control."
+  - "Keep the root offline for scripted two-person ceremonies, and sign daily with online intermediates you can revoke."
+  - "A stolen root cannot be replaced after the fact, so place spare roots in the ecosystem years ahead."
+  - "Automate issuance end to end so human judgment cannot introduce mistakes or be socially engineered."
+  - "Check each certificate with linters like `zlint` and with Certificate Transparency logs that outsiders can read."
 ---
 
 ## Protecting the CA key

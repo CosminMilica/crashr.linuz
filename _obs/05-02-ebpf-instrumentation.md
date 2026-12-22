@@ -4,6 +4,12 @@ order: 2
 level: instrumentation
 summary: "OpenTelemetry eBPF Instrumentation watches processes and the network from the kernel: RED metrics and spans for any language, no restart, with clear limits."
 topics: ["OBI", "eBPF", "Beyla", "auto-instrumentation"]
+takeaways:
+  - "OBI is a separate program using eBPF probes: RED metrics and spans for any Linux process, with no code change or restart."
+  - "Run it with the host PID namespace and privileges, select the target with `OTEL_EBPF_OPEN_PORT`, and pin a release tag."
+  - "It sees HTTP, gRPC, Kafka and common databases, even TLS traffic, because it hooks the library before encryption."
+  - "It has no business context, context propagation is off by default, and unmatched URLs like `/orders/8841` can explode cardinality."
+  - "Never run OBI and a language agent on the same service; you get duplicate spans."
 ---
 
 ## Instrumentation from the kernel

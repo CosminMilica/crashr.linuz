@@ -4,6 +4,12 @@ order: 2
 level: providers
 summary: "required_providers: source addresses, local names, the implied hashicorp namespace and in-house providers."
 topics: ["required_providers", "source address", "local name"]
+takeaways:
+  - "`required_providers` maps a module-local name to a global source address and a version range."
+  - "Resource type prefixes find their provider by local name: `random_pet` belongs to `random`, so keep the preferred name."
+  - "Always write `source`; without it Terraform assumes `hashicorp/` plus the local name, which fails for third-party providers."
+  - "When two providers share a type name, use compound local names like `hashicorp-http` and set `provider = ...` on each resource."
+  - "Child modules do not inherit requirements from their parent, so each module lists its own."
 ---
 
 ## Declare what you need

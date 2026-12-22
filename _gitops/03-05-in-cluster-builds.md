@@ -4,6 +4,12 @@ order: 5
 level: containers
 summary: "Build images inside Kubernetes with Shipwright, and what to do now that the original kaniko is archived."
 topics: ["Shipwright", "kaniko", "BuildKit", "BuildRun"]
+takeaways:
+  - "Shipwright makes a build a Kubernetes object: `Build` is the recipe, `BuildRun` starts one execution."
+  - "Switching engine means changing `strategy.name` in the `Build`."
+  - "Create a `BuildRun` with `kubectl create`, not `apply`, because it uses `generateName`."
+  - "kaniko was archived in June 2025; use BuildKit or Buildah for new builds."
+  - "Sync `Build` objects with GitOps, but let CI or a trigger create the one-shot `BuildRun`."
 ---
 
 ## Why build in the cluster

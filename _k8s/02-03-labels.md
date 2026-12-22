@@ -4,6 +4,12 @@ order: 3
 level: objects
 summary: "Labels are key/value tags that group objects: key and value syntax, how to add and change them with kubectl, and the recommended app.kubernetes.io set."
 topics: ["labels", "kubectl label", "app.kubernetes.io", "metadata"]
+takeaways:
+  - "Labels are short key/value tags in `metadata.labels` that let one object sit in many groups at once."
+  - "A key is unique on one object but shared across many; an unprefixed key is yours, and `kubernetes.io/` and `k8s.io/` are reserved."
+  - "Values are short strings (63 characters at most); put URLs or JSON in an annotation, and quote `\"17.2\"` so YAML keeps it a string."
+  - "`kubectl label pod x tier=cache --overwrite` changes a value, and `tier-` removes the key."
+  - "Removing the label a ReplicaSet selects on pulls that pod out of the group and a replacement starts."
 ---
 
 ## Tags for grouping

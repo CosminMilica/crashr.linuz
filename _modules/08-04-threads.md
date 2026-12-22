@@ -4,6 +4,11 @@ order: 4
 level: monitoring
 summary: "Processes split into threads that share memory, and how to see them with ps and top."
 topics: ["threads", "TID", "ps m", "top H"]
+takeaways:
+  - "A thread is a schedulable piece of a process with its own TID; all threads share the process's memory and open files."
+  - "The main thread's TID equals the PID, and most processes have only that one thread."
+  - "Threads let one process use several CPUs at once and share memory without pipes or sockets."
+  - "`ps m`, `ps -eLf` and `top` then `H` show threads, and `ls /proc/PID/task` lists one directory per TID."
 ---
 
 ## What a thread is

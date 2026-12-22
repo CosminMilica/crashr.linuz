@@ -4,6 +4,12 @@ order: 5
 level: recovery
 summary: "How to take access away fast without creating a new outage: cached revocation lists, no fail-open, no hand-edited key files, and a host that refuses to revoke itself."
 topics: ["revocation", "fail open", "SSH certificates", "KRL"]
+takeaways:
+  - "Revoking stolen credentials is the fastest way back to control, but a wrong or hostile revocation can lock everyone out."
+  - "Never fail open: each node keeps the last good revocation list and works with its best knowledge until better data arrives."
+  - "Do not hand-edit `authorized_keys` on servers; keep one source of truth and issue short-lived certificates from a CA."
+  - "A host should refuse a revocation list that revokes itself, so the worst an attacker can do is half the fleet."
+  - "Replace the list atomically, shard the normal list instead of an emergency one, and allow no exempt accounts."
 ---
 
 ## The tool you need in the worst hour

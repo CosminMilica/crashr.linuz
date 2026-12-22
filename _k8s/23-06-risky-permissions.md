@@ -4,6 +4,12 @@ order: 6
 level: access-control
 summary: "Least privilege in practice and the permissions that quietly equal more than they say: reading and listing Secrets, creating workloads, nodes/proxy, escalate, bind, impersonate and more."
 topics: ["least privilege", "escalate", "bind", "nodes/proxy"]
+takeaways:
+  - "`list` on Secrets returns the data, so it is as strong as `get`; `create` on Pods lets you mount any Secret there."
+  - "`get` on `nodes/proxy` reaches the kubelet API, with `exec` in every Pod on the node and no API server audit."
+  - "`escalate`, `bind` and `impersonate` switch off RBAC's guard against granting more than you hold, so treat them as admin."
+  - "Avoid wildcards, never use `system:masters`, and prefer a `RoleBinding` over a `ClusterRoleBinding` when one namespace is enough."
+  - "Anyone who may create Pods in a namespace effectively holds all its service accounts and Secrets."
 ---
 
 ## Small rights, big reach

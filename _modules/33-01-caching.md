@@ -4,6 +4,12 @@ order: 1
 level: page-cache
 summary: "Why Linux keeps file data in RAM, write-back versus write-through, how old pages are chosen for eviction (LRU lists and the multi-gen LRU), and what Cached and Buffers mean."
 topics: ["page cache", "write-back", "LRU", "MGLRU"]
+takeaways:
+  - "Linux caches file data in RAM as folios: a hit is a memory copy, a miss costs one disk I/O plus readahead."
+  - "The cache is write-back: a write only marks the folio dirty, so power loss can lose data that was never `fsync()`ed."
+  - "Clean folios are simply dropped under pressure; dirty ones are written first."
+  - "LRU lists exist per node and memory cgroup; the multi-gen LRU swaps active and inactive for up to four generations."
+  - "`buff/cache` in `free` is `Cached` plus `Buffers`, mostly reclaimable, which is why `available` exceeds `free`."
 ---
 
 ## Why cache files

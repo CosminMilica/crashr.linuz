@@ -4,6 +4,12 @@ order: 10
 level: prometheus
 summary: "Let Prometheus receive OpenTelemetry metrics directly: enable the receiver, map names, promote resource attributes."
 topics: ["OTLP receiver", "translation", "target_info", "delta temporality"]
+takeaways:
+  - "The OTLP receiver is off by default; enable it with `--web.enable-otlp-receiver`, and it has no authentication."
+  - "It takes HTTP protobuf on `/api/v1/otlp/v1/metrics`, not gRPC 4317."
+  - "`promote_resource_attributes` copies chosen attributes onto every series, so promote only the few you filter by."
+  - "`service.name` becomes `job`, `service.instance.id` becomes `instance`, and the rest land on `target_info`."
+  - "Join `target_info` at query time for other attributes; delta points are dropped by default, so send cumulative."
 ---
 
 Prometheus can also be an OpenTelemetry backend. Applications (or a Collector, see [deployment patterns]({{ site.baseurl }}{% link _obs/06-03-deployment-patterns.md %})) **push** OTLP over HTTP to it, and Prometheus turns the data into normal series.

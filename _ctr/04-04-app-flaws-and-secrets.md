@@ -4,6 +4,12 @@ order: 4
 level: running-containers
 summary: "Containers do not fix application bugs: what a compromised app can do, runtime behaviour monitoring, and how a secret reaches a running container (env vars versus files)."
 topics: ["app vulnerabilities", "runtime detection", "secrets", "env vars"]
+takeaways:
+  - "Containers do not fix app bugs; they change what a compromised app gets next, so limit each follow-up step."
+  - "Watch for what is not in the image: a shell in a web server, a new listener, writes outside known paths."
+  - "`-e SECRET=...` shows in `docker inspect` and `/proc/PID/environ`; a read-only file or tmpfs mount is better."
+  - "Plain Compose `secrets:` is just a read-only bind mount; Swarm secrets are encrypted and sent to a tmpfs."
+  - "Give one narrow, short-lived, rotatable credential per service, never log it, and assume a compromise exposes it."
 ---
 
 ## The app is still the weakest part

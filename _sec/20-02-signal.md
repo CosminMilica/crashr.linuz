@@ -4,6 +4,12 @@ order: 2
 level: crypto-engineering
 summary: "How the Signal protocol sets up keys with someone who is offline, heals after a phone is compromised, and tries to hide metadata, and why the hard parts are still identity, endpoints and law."
 topics: ["X3DH", "double ratchet", "sealed sender", "metadata"]
+takeaways:
+  - "Forward secrecy: a key stolen today does not expose past messages; post-compromise security: later messages are safe again."
+  - "X3DH lets Alice start a session with sleeping Bob using his published identity key, signed prekey and one-time prekeys."
+  - "The double ratchet gives a new key per message: the hash chain gives forward secrecy, each new DH exchange heals a compromise."
+  - "The weak spot is whether Alice has Bob's real key: safety numbers, key transparency and registration lock help."
+  - "Metadata leaks through contacts, timing and group lists, and most real failures happen at the ends, not in the protocol."
 ---
 
 ## Why messaging needed new crypto

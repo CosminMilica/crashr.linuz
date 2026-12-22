@@ -4,6 +4,12 @@ order: 2
 level: building-software
 summary: "Check a source archive before extracting it, then find your way around the files inside."
 topics: ["tar tf", "README", "INSTALL", "make clean"]
+takeaways:
+  - "List an archive first (`tar tf`) and check the paths before extracting."
+  - "Loose files with no top directory would spill into your current one, so extract into a fresh directory."
+  - "Absolute paths or `..` in an archive are a red flag; treat it as malicious and delete it."
+  - "Read `README` and `INSTALL`, then spot the build system: `configure`, `CMakeLists.txt` or `meson.build`."
+  - "Object files or binaries in the archive mean you should run `make clean` before building."
 ---
 
 ## Check before you extract

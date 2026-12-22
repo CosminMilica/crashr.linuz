@@ -4,6 +4,12 @@ order: 5
 level: extending
 summary: "The operator pattern: a custom resource plus a controller that carries the know-how of a human operator. What it automates, how it is deployed, how it is used and how to write one."
 topics: ["operator pattern", "custom controller", "reconcile", "RBAC"]
+takeaways:
+  - "An operator is a custom resource plus a controller that encodes how to run one application: install, back up, upgrade, recover."
+  - "It is an ordinary client of the API server, normally a Deployment outside the control plane under a ServiceAccount."
+  - "Give it RBAC for exactly what it creates and keep it narrow; an operator that can delete data is a high-value target."
+  - "Reconcile desired against actual state rather than reacting to events, and keep each step idempotent."
+  - "Set owner references so deletion cleans up, and use a finalizer when deletion needs work first, like a snapshot."
 ---
 
 ## A controller that knows one application

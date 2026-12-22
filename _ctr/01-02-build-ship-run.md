@@ -4,6 +4,12 @@ order: 2
 level: container-basics
 summary: "How an image travels from source code to a running container: build, test, registry, orchestrator, host, and the OCI standards that glue it together."
 topics: ["image", "registry", "orchestrator", "OCI"]
+takeaways:
+  - "The path is build, test, registry, orchestrator, host; every stage is a trust point someone must secure."
+  - "An image is layers, a config and a manifest named by SHA-256 hashes; the kernel is never inside."
+  - "A tag like `1.4` is a movable label; the digest `sha256:...` identifies exactly one image."
+  - "Writes go to a thin writable layer and vanish with the container: rebuild and replace, never patch in place."
+  - "OCI has three specs (image, runtime, distribution), so images and registries work across tools."
 ---
 
 ## The pipeline

@@ -4,6 +4,12 @@ order: 4
 level: opponents
 summary: "Smaller state opponents, the market for mercenary spyware, and how attacks get traced back to who ordered them."
 topics: ["spyware", "dissidents", "North Korea", "attribution"]
+takeaways:
+  - "Smaller states mostly hunt their own critics, often with spyware bought from firms that sell to governments."
+  - "North Korea steals for money, so a crypto firm or bank should put it in the threat model."
+  - "Zero-click exploits need no action from the victim; high-risk people should update fast, reboot often and use Lockdown Mode."
+  - "Attribution is usually possible with enough data: reused infrastructure, code habits and operator mistakes link attacks."
+  - "Attackers plant false flags, and each step from this IP to this state needs more evidence."
 ---
 
 ## The rest of the world

@@ -4,6 +4,12 @@ order: 10
 level: methods
 summary: "Find the resource that runs out first, test fewer configurations, and scale up, out or by shards."
 topics: ["capacity", "resource limits", "autoscaling", "sharding"]
+takeaways:
+  - "Express each request in resource use, extrapolate, and the first resource to hit 100% is your bottleneck."
+  - "Example: 8 CPUs at 50% serving 800 req/s means 0.5% of a CPU per request and a limit near 1,600 req/s."
+  - "Compare the limit with your peak, not your average; 100,000 requests a day is about 1/s only on average."
+  - "Factor analysis: start at maximum, drop one factor at a time, and give up what saves most while meeting the target."
+  - "Scale vertically (bigger), horizontally (more behind a load balancer) or by sharding; one hot shard caps the system."
 ---
 
 ## What capacity planning asks

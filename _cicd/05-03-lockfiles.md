@@ -4,6 +4,12 @@ order: 3
 level: dependencies
 summary: "Manifest ranges versus lockfile pins: what to commit, which strict install command each ecosystem has, and how to test libraries."
 topics: ["lockfile", "reproducible installs", "npm ci", "uv"]
+takeaways:
+  - "The manifest holds what you want (ranges); the lockfile holds what was chosen (exact versions and hashes)."
+  - "Without a lockfile a build can fail overnight because a transitive package published a release."
+  - "In CI install strictly so drift fails: `npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`, `cargo build --locked`."
+  - "Commit the lockfile for applications; for libraries consumers ignore it, so also test the oldest and newest allowed versions."
+  - "Review a lockfile diff by which packages changed, and stop on a new package or an unfamiliar registry URL."
 ---
 
 ## Two files, two jobs

@@ -4,6 +4,11 @@ order: 1
 level: user-environment
 summary: "Startup files set up every shell you open. Keep them few, short and well commented."
 topics: ["startup files", "/etc/skel", "dot files"]
+takeaways:
+  - "Startup files are shell scripts that run every time someone logs in or opens a terminal, setting path, prompt, aliases and umask."
+  - "A bug in a file you share multiplies: for new users it lands in every home directory, and copies carry it to other machines."
+  - "Defaults for new users live in `/etc/skel`, which `useradd -m` copies into each new home."
+  - "Keep them simple (few, short files) and readable (a comment above each part)."
 ---
 
 ## Where the system meets you

@@ -4,6 +4,11 @@ order: 4
 level: risk-budgets
 summary: "How to decide how reliable a service should be: ask what users need, group services into tiers, and respect your dependencies' limits."
 topics: ["risk", "tiers", "dependencies", "targets"]
+takeaways:
+  - "A reliability target is a business decision: ask about user expectations, revenue, contracts, competitors and failure type."
+  - "Hard dependencies multiply: two 99.95% parts give at best 99.90%, so make them soft with a cache or fallback."
+  - "Group services into a few tiers (critical, important, standard, best effort) rather than a unique target for each."
+  - "Infrastructure can offer its own service tiers, such as a strict low-latency queue and a cheaper bulk one."
 ---
 
 ## Start from the user

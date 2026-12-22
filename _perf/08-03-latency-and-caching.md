@@ -4,6 +4,12 @@ order: 3
 level: file-systems
 summary: "File system latency, the page cache, sequential and random access, read-ahead, write-back, synchronous writes and direct I/O."
 topics: ["read-ahead", "write-back", "fsync", "O_DIRECT"]
+takeaways:
+  - "File system latency is the main metric because threads block on it; background flushing and read-ahead block nobody."
+  - "The page cache grows until little memory looks free; that is normal, so read `available` in `free`."
+  - "A buffered `write` only dirties the cache; the flusher writes later, so unsynced data is lost on a crash."
+  - "`fsync` at checkpoints beats `O_SYNC` on every write because many writes share one flush."
+  - "`O_DIRECT` skips the page cache but not the disk's write cache, so add `O_DSYNC` or `fdatasync` when data must survive."
 ---
 
 ## File system latency

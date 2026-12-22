@@ -4,6 +4,11 @@ order: 12
 level: shell-scripts
 summary: "Pull another file's variables and definitions into your script with the dot command, and how that differs from running it."
 topics: [". file", "source", "config"]
+takeaways:
+  - "`. ./config.sh` runs a file in the current shell, so its variables and definitions stay afterwards."
+  - "Running `./file` starts a child shell: its `cd`, variables and `exit` do not affect you."
+  - "`. config.sh` without a slash searches `PATH`; use `. ./config.sh` or `. \"$(dirname \"$0\")/config.sh\"` to be exact."
+  - "`source` is bash's name for `.`; only source files you trust and only trusted users can write."
 ---
 
 ## The dot command

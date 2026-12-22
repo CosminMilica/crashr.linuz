@@ -4,6 +4,12 @@ order: 4
 level: shell-scripts
 summary: "Every command ends with a number: 0 for success, anything else for trouble. Read it with $? and set it with exit."
 topics: ["$?", "exit", "set -e"]
+takeaways:
+  - "Every program ends with an exit code from 0 to 255; `0` is success and nonzero usually means failure."
+  - "`$?` is overwritten by every command, `echo` included, so save it at once with `status=$?`."
+  - "`126` means not executable, `127` command not found, and `128+N` killed by signal N (`130` after `Ctrl-C`)."
+  - "Nonzero is not always an error: `grep` returns `1` for no match and `2` for a real error."
+  - "`exit N` ends a script with code N; `set -eu` at the top stops on the first failure or unset variable."
 ---
 
 ## A number for the parent

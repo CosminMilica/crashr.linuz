@@ -4,6 +4,11 @@ order: 5
 level: system-config
 summary: "The kernel clock, the hardware clock, time zones, and keeping time right with NTP."
 topics: ["timedatectl", "hwclock", "TZ", "NTP"]
+takeaways:
+  - "The kernel keeps the system clock, the battery-powered RTC keeps time when off, and both drift."
+  - "Keep the RTC in UTC; let an NTP daemon correct drift gradually instead of setting time by hand with `date`."
+  - "`timedatectl` shows and sets time zone and NTP; run only one of `systemd-timesyncd`, `chronyd` or `ntpd`."
+  - "The kernel counts seconds since 1 January 1970 UTC; `/etc/localtime` and `TZ` only change how it is displayed."
 ---
 
 ## Two clocks

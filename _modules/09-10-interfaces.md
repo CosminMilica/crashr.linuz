@@ -4,6 +4,11 @@ order: 10
 level: networking
 summary: "Kernel network interfaces link IP settings to hardware: their names, and how to read them in ip address show."
 topics: ["enp3s0", "ip link", "UP", "ethtool"]
+takeaways:
+  - "A network interface joins internet-layer settings (addresses) to a physical device (driver and MAC)."
+  - "Predictable names tell you the hardware: `en...` Ethernet, `wl...` wireless, `eno1` onboard, `enp3s0` PCI location, `lo` loopback."
+  - "In `ip address show`, `UP` means switched on while `LOWER_UP` means the physical link works."
+  - "`ip` shows the software side of an interface, `ethtool` the hardware side such as speed, duplex and link detected."
 ---
 
 ## The link between layers

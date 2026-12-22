@@ -4,6 +4,12 @@ order: 2
 level: boundaries
 summary: "Codewords split secrets into compartments; levels plus codewords form a lattice. Why MAC separates compartments well but shares badly, and how insiders keep getting through."
 topics: ["compartments", "lattice model", "codewords", "insiders"]
+takeaways:
+  - "A label is a level plus a set of codewords; A dominates B if its level is at least B's and it holds all B's codewords."
+  - "Labels form a lattice, and Bell-LaPadula carries over: read only what you dominate, and nothing flows between incomparable labels."
+  - "Insiders like Ames and Mitrokhin show that access accumulates with time unless someone prunes it."
+  - "MAC separates compartments well but cannot help with combining or downgrading data, the analysts' real need."
+  - "Whoever runs the system sees across the walls, as with Snowden and Vault 7, so monitor what administrators read."
 ---
 
 ## Codewords

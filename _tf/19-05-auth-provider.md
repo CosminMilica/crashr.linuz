@@ -4,6 +4,12 @@ order: 5
 level: tg-state-auth
 summary: "Run a script for every unit that prints credentials as JSON: different accounts per directory, per stage or per person, with optional response caching."
 topics: ["--auth-provider-cmd", "envs", "awsRole", "cache"]
+takeaways:
+  - "An auth provider command prints JSON credentials per unit, so one `run --all` can use different accounts per directory."
+  - "Set it with `--auth-provider-cmd` or `TG_AUTH_PROVIDER_CMD`; it can return `awsCredentials`, `awsRole`, `envs` and `cache`."
+  - "Use `envs` for Azure `ARM_*` and GCP tokens; the command runs several times per unit, so keep it fast and side-effect free."
+  - "Never print credentials to stderr or logs from the script."
+  - "A `cache` object with `root`, `globs` and `ttl` lets many units reuse one response; keep `ttl` below the credential lifetime."
 ---
 
 ## A script that answers "who should this unit be?"

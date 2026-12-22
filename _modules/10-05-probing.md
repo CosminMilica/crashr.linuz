@@ -4,6 +4,12 @@ order: 5
 level: network-services
 summary: "Find who listens where with ss and lsof, watch packets with tcpdump, connect with netcat, scan with nmap."
 topics: ["ss", "lsof -i", "tcpdump", "nmap"]
+takeaways:
+  - "`ss -tlnp` lists listening sockets with processes; `0.0.0.0` and `[::]` are reachable from the network, `127.0.0.1` only locally."
+  - "`lsof -n -P -i` shows which process owns each connection, and `lsof -iTCP -sTCP:LISTEN` is a quick server inventory."
+  - "`tcpdump -n -i eth0 port 80` prints packets; `-w file.pcap` saves them for Wireshark, and quote filters with `!` or parentheses."
+  - "`nc -zv host 22` tests a port without sending data, and `nc -l 1234` listens for one connection."
+  - "`nmap host` scans the 1000 most common TCP ports; scan from inside and outside to see what the firewall blocks."
 ---
 
 ## Pick the tool by question

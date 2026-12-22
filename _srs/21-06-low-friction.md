@@ -4,6 +4,12 @@ order: 6
 level: culture
 summary: "Make the secure path the easy one: usability wins, self-service instead of tickets, honest communication, and empathy between security, SRE and developers."
 topics: ["usability", "self-service", "communication", "empathy"]
+takeaways:
+  - "A control easier than what it replaces needs no persuasion: touching a security key beats typing a six-digit code."
+  - "Retire an annoying process at the same moment, such as forced password changes once stolen passwords alone cannot log in."
+  - "Build it in, and make it self-service: auto-approve low risk, ask peers for the rest."
+  - "Overcommunicate: write down why, how success looks and how to roll back, with feedback channels, dashboards and regular updates."
+  - "Build empathy by shadowing, rotating, joint fix-it days and public thank-yous."
 ---
 
 ## Usability is a security feature

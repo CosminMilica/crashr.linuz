@@ -4,6 +4,12 @@ order: 2
 level: recovery-aftermath
 summary: "How to decide what is in scope for a recovery, and the five questions to ask before you act: the attacker's reaction, tainted tooling, variants, reintroduced holes and your real options."
 topics: ["scope", "ejecting the attacker", "variants", "recovery tooling"]
+takeaways:
+  - "Scope spreads through trust: a compromised configuration system puts everything it pushed to in scope."
+  - "Sort findings into short-term mitigations and strategic changes, each with an owner."
+  - "Do not eject the attacker early unless they are already doing harm; know their access fully first."
+  - "If the recovery tooling may be compromised, rebuild it first in a clean place, or build a clean copy such as a new cloud account."
+  - "Restoring known good can restore the hole: update old images, delete tainted snapshots, quarantine backups with attacker tools."
 ---
 
 ## What is in scope?

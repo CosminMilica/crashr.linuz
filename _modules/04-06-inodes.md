@@ -4,6 +4,12 @@ order: 6
 level: disks
 summary: "Inside an ext filesystem: inodes, directory entries, hard links, link counts and the block bitmap."
 topics: ["inode", "ls -i", "stat", "hard links"]
+takeaways:
+  - "An inode holds everything about a file except its name: type, permissions, owner, size, link count and data block locations."
+  - "A directory is a list of name to inode number pairs, and the kernel follows a path one such entry at a time from the root inode."
+  - "A hard link, made with `ln` without `-s`, is a second name for the same inode."
+  - "The link count is how many entries point at an inode, and a file is freed only when it reaches 0."
+  - "`ls -i` shows inode numbers and `stat -c '%i %h %n'` shows inode, link count and name."
 ---
 
 ## Inodes and data blocks

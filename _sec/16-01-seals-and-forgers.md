@@ -4,6 +4,11 @@ order: 1
 level: printing-and-seals
 summary: "Why computer systems still depend on printed documents and seals, the goal of tamper evidence rather than tamper proofing, and five thousand years of seals in one table."
 topics: ["tamper evidence", "trusted distribution", "seals", "history"]
+takeaways:
+  - "Printing and seals guard the edges of digital systems, like delivery and inputs; if the input lies, crypto records it faithfully."
+  - "Aim for tamper evidence, not tamper proofing: a determined attacker gets in, but the reassembled item should fail a close look."
+  - "Copy-stop marks and printer tracking dots show digital tricks entering print security."
+  - "A seal is a system of tag, attachment, applier and checker, and attackers go for the weakest of those."
 ---
 
 ## Why ink still matters

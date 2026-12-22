@@ -4,6 +4,12 @@ order: 5
 level: biometrics
 summary: "Iris codes, the most accurate biometric, and where they are used; voice recognition and why AI cloning has broken it; and the other biometrics, from typing rhythm and writing style to DNA."
 topics: ["iris codes", "voice cloning", "deepfakes", "DNA"]
+takeaways:
+  - "Iris codes have the lowest false accept rate of any biometric, but real deployments see false rejects and failed enrolments."
+  - "Aadhaar checks every iris code against all others so nobody enrols twice; the harm comes around it, in exclusion."
+  - "Voice authentication is effectively broken: clones need seconds of audio, and NIST says voice comparison shall not be used."
+  - "Never let a voice or video face authorize money; call back on a known number and require dual control."
+  - "DNA is forensic, not access control, and genetic data outlives the firm that promised to guard it."
 ---
 
 ## Iris codes

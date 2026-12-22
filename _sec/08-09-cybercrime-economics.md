@@ -4,6 +4,12 @@ order: 9
 level: economics
 summary: "Why people turn to cybercrime, where to intervene, how to measure its cost, and how ransom payments, insurance and sanctions shape the market."
 topics: ["crime economics", "chokepoints", "cyber insurance", "ransomware"]
+takeaways:
+  - "Offenders weigh expected gain against expected cost; online the chance of capture is near zero, so the other levers matter."
+  - "Situational prevention designs systems so abuse is hard and visible, using defaults, friction and logging."
+  - "Go after chokepoints like cashout, bulletproof hosting and scarce malware skills, not replaceable foot soldiers."
+  - "Intervene early: UK search ads warning booter seekers stopped DDoS growth in the UK while it kept growing in the US."
+  - "Insurance conditions, sanctions and payment bans try to put the cost of paying ransoms back on the payer."
 ---
 
 ## Crime as a choice

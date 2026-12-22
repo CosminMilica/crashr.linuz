@@ -4,6 +4,12 @@ order: 4
 level: storage-ops
 summary: "dataSourceRef versus dataSource, how a volume populator fills a new volume from a custom resource, and cross-namespace data sources with ReferenceGrant."
 topics: ["dataSourceRef", "volume populator", "AnyVolumeDataSource", "ReferenceGrant"]
+takeaways:
+  - "With a volume populator, a claim can be filled from any custom resource, such as a bucket import or a golden image."
+  - "`dataSource` takes only a PVC or snapshot and ignores bad values; `dataSourceRef` takes any non-core object and rejects bad ones."
+  - "Write `dataSourceRef` on current clusters; the API server copies it into `dataSource` and you cannot change either later."
+  - "Without the matching populator installed, the claim stays `Pending`."
+  - "Cross-namespace sources are alpha, off by default and need a `ReferenceGrant` from the owner of the source namespace."
 ---
 
 ## Beyond snapshots and clones

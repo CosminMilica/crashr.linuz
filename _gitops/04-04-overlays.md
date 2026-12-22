@@ -4,6 +4,11 @@ order: 4
 level: kustomize
 summary: "One base, one overlay per environment: namespace, name prefix, image, replicas and patches layered on shared manifests."
 topics: ["base", "overlays", "namespace", "environments"]
+takeaways:
+  - "Put what every environment shares in a base; each overlay lists `../../base` as a resource and adds only its differences."
+  - "Overlays set `namespace`, `namePrefix`, `images`, `replicas` and `patches` per environment."
+  - "`labels` with `includeSelectors: true` changes immutable Deployment selectors; keep it `false` after first deploy."
+  - "Base plus one overlay per environment is usually enough, and Argo CD or Flux points at one overlay directory."
 ---
 
 ## Base plus overlays

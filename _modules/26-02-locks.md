@@ -4,6 +4,12 @@ order: 2
 level: concurrency
 summary: "What a lock is, where kernel concurrency comes from (interrupts, softirqs, preemption, sleeping, SMP), and what to ask before you share data."
 topics: ["locks", "interrupt-safe", "SMP-safe", "preempt-safe"]
+takeaways:
+  - "A lock is advisory and protects data, not code: one path that skips it brings the race back, so ask which lock guards each field."
+  - "Concurrency has five sources: interrupts, softirqs and tasklets, kernel preemption, sleeping, and SMP."
+  - "The first four happen on a single CPU, so \"my machine isn't SMP\" is no reason to skip locking."
+  - "Disabling interrupts makes you interrupt-safe but not SMP-safe, so it works on a laptop and breaks on a 64-core server."
+  - "Data on the stack, or in an object you haven't published yet, is private and needs no lock."
 ---
 
 ## What a lock is

@@ -4,6 +4,12 @@ order: 5
 level: providers
 summary: "Several configurations of one provider: alias, the provider argument, and how modules receive providers through providers and configuration_aliases."
 topics: ["alias", "provider =", "providers", "configuration_aliases"]
+takeaways:
+  - "An `alias` adds a named second configuration; the block without one is the default, and `provider = aws.virginia` picks the alias."
+  - "If every block has an alias, a resource with no `provider =` gets an empty default and fails, so keep one default block."
+  - "Child modules inherit only default configurations; aliased ones need a `providers` map on the `module` call."
+  - "A module expecting extras declares `configuration_aliases`; writing `providers` stops inheritance, so list the default too."
+  - "Aliases are fixed names, not a loop; for many regions call a module once per region."
 ---
 
 ## Why a second configuration

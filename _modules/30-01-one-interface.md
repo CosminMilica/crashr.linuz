@@ -4,6 +4,12 @@ order: 1
 level: vfs
 summary: "Why the VFS exists: one read() for ext4, XFS, NFS, procfs and FUSE, and the layers between a system call and the disk."
 topics: ["VFS", "vfs_read()", "file_operations", "everything is a file"]
+takeaways:
+  - "The VFS is generic code that checks a request, then calls the function the filesystem registered for that file."
+  - "Anything that fills in a `file_operations` table can sit behind a descriptor: disk files, NFS, tmpfs, procfs, FUSE, pipes."
+  - "The call goes through `file->f_op`, a table of function pointers; that pointer is the whole trick."
+  - "Generic checks (`FMODE_READ`, `rw_verify_area()`, `fsnotify_access()`) run for every filesystem, so none rewrites them."
+  - "Most filesystems implement `read_iter`, which takes an `iov_iter` describing the buffer."
 ---
 
 ## One call, many filesystems

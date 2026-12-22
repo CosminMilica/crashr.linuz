@@ -4,6 +4,12 @@ order: 1
 level: kernel-source
 summary: "Where the kernel source lives, how releases are cut, and how to fetch it with git, a tarball or a patch."
 topics: ["git clone", "kernel.org", "stable", "patches"]
+takeaways:
+  - "Use mainline to develop or debug, the latest stable tree to run a kernel, and linux-next to see what the next merge window brings."
+  - "A release cycle is a two-week merge window ending at `-rc1`, then weekly `-rc`s until the release, usually after `-rc7` or `-rc8`."
+  - "`git clone --depth 1` gives a few hundred MB, enough to build and boot, but `git log`, `blame` and `bisect` see one commit."
+  - "Stable patches are not cumulative: `patch-7.3.10.xz` applies to 7.3, so from 7.3.9 use `incr/patch-7.3.9-10.xz`."
+  - "Build as a normal user in your home directory; root is only for installing, and `/usr/src` holds packaged headers."
 ---
 
 ## Where the source lives

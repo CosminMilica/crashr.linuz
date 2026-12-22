@@ -4,6 +4,12 @@ order: 3
 level: monitoring
 summary: "Separate what is broken (symptom) from why (cause), and page on the first while dashboards explain the second."
 topics: ["symptoms", "causes", "alerting", "triage"]
+takeaways:
+  - "A symptom is what a user can feel; a cause is the reason inside your system, often several steps down."
+  - "Alert on symptoms and diagnose with causes: symptom alerts have few false positives and catch causes you never listed."
+  - "Cause alerts like \"disk 85% full\" belong on a dashboard or ticket, unless they forecast a future symptom."
+  - "Each team pages on its own symptoms; a neighbour's symptom is your cause, so show it on your dashboard."
+  - "Land the on-call person on a dashboard listing usual causes: releases, dependency errors, saturation, restarts."
 ---
 
 Good monitoring answers two questions in order:

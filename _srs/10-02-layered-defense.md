@@ -4,6 +4,12 @@ order: 2
 level: denial-of-service
 summary: "Put shared defenses at the edge, layer them so each protects the next, and spread attacks over many sites with anycast."
 topics: ["edge filtering", "anycast", "shared infrastructure", "CDN"]
+takeaways:
+  - "Drop attack traffic at the outermost layer that can spot it; inner layers then only need sizing for what gets through."
+  - "Shared defenses such as a CDN or DDoS service spread huge capacity cost over many customers."
+  - "Never put a stateful firewall with connection tracking on inbound traffic; attackers fill its state table."
+  - "Use stateless ACLs for the ports you serve, and keep connection tracking for outbound traffic."
+  - "Anycast and load balancing across sites stop an attack from focusing on one datacenter."
 ---
 
 ## Attacks get more expensive as they go deeper

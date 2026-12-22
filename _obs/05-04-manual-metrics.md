@@ -4,6 +4,12 @@ order: 4
 level: instrumentation
 summary: "Create instruments with the Python SDK, record with low-cardinality attributes, and reshape the output with views: buckets, dropped attributes, dropped metrics."
 topics: ["meter", "instruments", "views", "cardinality"]
+takeaways:
+  - "Create each instrument once, at module level, then record from anywhere."
+  - "Use observable instruments with a callback for values you cannot hook, like queue depth or pool usage."
+  - "Put units in the `unit` field, not the name; Prometheus-style backends add `_seconds` and `_total` for you."
+  - "Attributes should come from a short known list: `payment.method` is fine, `customer.id` never belongs on a metric."
+  - "The default histogram bounds suit milliseconds, so if you record seconds set bounds in a view."
 ---
 
 ## Setup and instruments

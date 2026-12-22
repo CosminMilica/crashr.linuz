@@ -4,6 +4,12 @@ order: 3
 level: lgtm
 summary: "LogQL: stream selectors, line filters, parsers (json, logfmt, pattern), label filters and metric queries over logs."
 topics: ["LogQL", "parsers", "metric queries"]
+takeaways:
+  - "A query starts with a stream selector, the only part that uses the index, so make it specific."
+  - "Put line filters (`|=`, `!=`, `|~`) before any parser so later stages see few lines."
+  - "Parsers (`logfmt`, `json`, `pattern`, `regexp`) create temporary labels; add `| __error__=\"\"` when aggregating."
+  - "Wrap a log query in `rate` or `count_over_time` for a number; `unwrap` makes a label the sample value."
+  - "For SLIs prefer a real counter or histogram and keep LogQL metrics for gaps and rare events."
 ---
 
 LogQL looks like PromQL on purpose. It has two kinds of query: **log queries** return lines, **metric queries** turn lines into numbers.

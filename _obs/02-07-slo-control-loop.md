@@ -4,6 +4,12 @@ order: 7
 level: slos
 summary: "An SLO is a control loop: measure the SLI, compare it with the target, decide whether to act, act, and measure again."
 topics: ["control loop", "error budget", "burn rate", "expectations"]
+takeaways:
+  - "The loop is measure, compare, decide, act, then measure again to see if it worked."
+  - "Budget remaining says how much is left; burn rate says how fast you spend it, and 1 means exactly the whole budget by window end."
+  - "A burn rate of 6 on a 28-day SLO empties the budget in about 4.7 days; the raw SLI would not show that."
+  - "Agree the policy before you need it: plenty left means ship, low means slow down, spent means freeze risky changes."
+  - "Publish the SLO, not the measured number, and keep a tighter internal target."
 ---
 
 ## Four steps, repeated forever

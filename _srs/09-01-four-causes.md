@@ -4,6 +4,12 @@ order: 1
 level: recovery
 summary: "What systems have to recover from: random hardware faults, honest mistakes, software bugs and deliberate attacks, and why you plan for all of them at once."
 topics: ["failure causes", "insiders", "silent corruption", "recovery"]
+takeaways:
+  - "Causes are random, accidental, software or malicious, and in the moment you rarely know which one you face."
+  - "At fleet scale, \"random\" faults like dying disks and flipped bits are daily events, so plan for them as routine."
+  - "An insider and an outsider with stolen credentials look the same, so limit one credential, log changes and add a second check."
+  - "A change pushed to every machine with no check behaves like a hostile actor; software is a delayed accident."
+  - "Do not spend design time classifying causes; build one recovery path that works whatever the cause."
 ---
 
 ## Recovery is a design property

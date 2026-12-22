@@ -4,6 +4,12 @@ order: 6
 level: instrumentation
 summary: "Configure any OpenTelemetry SDK from outside the code: the OTEL_* variables that matter, endpoint rules, sampling, and the YAML declarative configuration file and its status."
 topics: ["OTEL_* variables", "OTLP exporter", "sampler", "declarative config"]
+takeaways:
+  - "Configure from outside with `OTEL_*` variables so the same image runs in every environment."
+  - "Set `OTEL_SERVICE_NAME`, `service.version` and the environment, or you cannot tell a bad release from a bad cluster."
+  - "Over HTTP the SDK appends the `/v1/...` signal path to the base endpoint; over gRPC never add paths."
+  - "Use `parentbased_traceidratio` so a root is kept at the given probability and children follow, keeping traces whole."
+  - "Declarative YAML via `OTEL_CONFIG_FILE` ignores `OTEL_*` variables unless read with `${NAME}`; SDK support is still experimental."
 ---
 
 ## Why configure from outside

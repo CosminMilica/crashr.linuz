@@ -4,6 +4,12 @@ order: 2
 level: resilience
 summary: "Decide in advance what your system gives up first under overload or failure: rank features, make failure cheap, and keep security working."
 topics: ["graceful degradation", "failure cost", "lame duck", "UX"]
+takeaways:
+  - "Choose where the system breaks before overload arrives; otherwise it breaks at its weakest point, and one failure feeds the next."
+  - "Free resources cheapest first: drop extras, swap in cheaper methods (elliptic curves over RSA under CPU load), keep minimal forms."
+  - "Put security in the ranking and decide in a calm moment whether a check may ever be dropped."
+  - "Fail early and cheaply: move authentication, validity and quota checks ahead of costly work, as SYN cookies do."
+  - "A lame-duck server tells callers to send less; the app should keep what the user has and not need a fresh fetch to start."
 ---
 
 ## Choose where it breaks

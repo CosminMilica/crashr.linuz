@@ -4,6 +4,12 @@ order: 9
 level: slos
 summary: "Write the SLO once as a small YAML file in git; let OpenSLO, Sloth, Pyrra or Grafana SLO turn it into recording rules, burn-rate alerts and dashboards."
 topics: ["OpenSLO", "Sloth", "Pyrra", "Grafana SLO"]
+takeaways:
+  - "Hand-writing burn-rate rules means dozens of recording rules and several alerts per SLO; generate them from one short spec."
+  - "Sloth is one binary with no runtime, Pyrra adds a UI and a Kubernetes operator, and OpenSLO is a portable spec, not a generator."
+  - "Sloth and Pyrra both build multi-window burn-rate alerts: fast burn pages, slow burn opens a ticket, and both windows must agree."
+  - "Grafana SLO writes the rules for you and is managed with the `grafana_slo` Terraform resource; billing follows its series."
+  - "Keep the spec in the service repo, generate rules in CI, run `promtool check rules`, and never hand-edit the output."
 ---
 
 ## Why not write the rules by hand

@@ -4,6 +4,12 @@ order: 8
 level: promql
 summary: "Precompute expensive queries with recording rules: group layout, naming as level:metric:operations, and the SLO ratio rules."
 topics: ["recording rules", "naming", "rule groups", "SLO ratios"]
+takeaways:
+  - "A recording rule runs an expensive query once per interval and stores the result as a cheap new series."
+  - "Name rules `level:metric:operations`, like `job:http_requests:rate5m`; colons are reserved for recording rules."
+  - "Aggregate with `without`, not `by`, so extra labels such as `env` flow through."
+  - "For SLO ratios, record 5m numerator and denominator, then divide `sum_over_time` of each over longer windows."
+  - "Rules in a group run in order, but a group slower than its interval skips runs and leaves gaps; test with `promtool test rules`."
 ---
 
 A dashboard that runs `sum by (job) (rate(...[5m]))` over thousands of series every 10 seconds repeats the same work for every viewer. A **recording rule** does the work once per interval and stores the result as a new, cheap series.

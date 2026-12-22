@@ -4,6 +4,12 @@ order: 7
 level: grafana
 summary: "Grafana-managed alert rules, contact points and notification policies, and how they compare with Prometheus rules and Alertmanager."
 topics: ["alert rules", "contact points", "notification policies", "provisioning"]
+takeaways:
+  - "Grafana-managed rules run in the Grafana server and can use any data source; the other kind runs in Prometheus, Mimir or Loki."
+  - "If Grafana is down its rules stop, so keep paging rules where they survive."
+  - "A rule is queries, expressions (reduce, threshold), a condition, an evaluation group, a pending period and labels."
+  - "One rule makes one instance per series, and you must choose what No Data and Error mean for each rule."
+  - "Notification policies route by label like the Alertmanager tree; mute timings handle recurring windows."
 ---
 
 Grafana has its own alerting engine. It follows the same model as Prometheus and Alertmanager, so what you learned in [section 9]({{ site.baseurl }}{% link _obs/09-01-alerting-rules.md %}) carries over.

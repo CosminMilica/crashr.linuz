@@ -4,6 +4,12 @@ order: 3
 level: community
 summary: "How to report a kernel bug so it gets fixed: test the latest mainline, find the right list, what to include, regressions, and security bugs."
 topics: ["reporting-issues", "regressions", "bisect", "security"]
+takeaways:
+  - "Report against mainline: a distribution kernel is patched and old, so report vendor-only bugs to the vendor first."
+  - "Send it to the subsystem list and maintainers found with `scripts/get_maintainer.pl -f FILE`."
+  - "Include the exact kernel version, numbered steps, the full `dmesg` oops as text, the config and the hardware."
+  - "A regression report says which version worked and which broke; a bisect result often turns it into a one-line fix."
+  - "Security bugs go privately to security@kernel.org, never to a public list."
 ---
 
 ## A good report is half the fix

@@ -4,6 +4,12 @@ order: 5
 level: info-warfare
 summary: "IFF as an authentication protocol under radar constraints, why coalitions still shoot their own side, and how the jammer arms race against improvised bombs taught the limits of a purely technical fix."
 topics: ["IFF", "friendly fire", "arms race", "left of boom"]
+takeaways:
+  - "IFF is challenge-response under tiny messages, a hostile channel and silence that proves nothing."
+  - "Mark XII sends a 32-bit challenge and takes a 4-bit reply (a 1-in-16 guess), so it sends a burst of 12 to 20 rounds."
+  - "IFF can only prove friend: no reply means unknown, not enemy, as the 2003 Patriot shooting of a Tornado showed."
+  - "Friendly fire peaks at interfaces between services and allies; the causes were economics, politics and doctrine."
+  - "Jamming cut radio-triggered roadside bombs from about 70% to 10% but not casualties, because the bomb makers dropped radio."
 ---
 
 ## The oldest authentication problem

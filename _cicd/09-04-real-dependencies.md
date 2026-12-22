@@ -4,6 +4,12 @@ order: 4
 level: larger-tests
 summary: "Run the real database and services in tests with Compose and Testcontainers, and give every pull request its own temporary environment."
 topics: ["Testcontainers", "Docker Compose", "preview environments"]
+takeaways:
+  - "Run the real database and broker in containers on the test machine, with Docker Compose or Testcontainers."
+  - "`docker compose up --wait` with health checks replaces `sleep 30`; always wait for readiness, never for time."
+  - "Pin the image, start once per session and reset state between tests."
+  - "A preview environment per pull request gives full fidelity with no queue, and must be deleted on close."
+  - "Backstop previews with a time-to-live, keep fork PRs away from credentials, and point previews at sandboxes, never real providers."
 ---
 
 ## Real services on one machine

@@ -4,6 +4,12 @@ order: 2
 level: grafana
 summary: "Choose the right visualization, then set unit, thresholds and mappings so that the panel reads without a legend hunt."
 topics: ["panels", "thresholds", "units", "heatmap"]
+takeaways:
+  - "Pick the visualization from the question: time series for change, stat for now, table for worst, heatmap for latency mass."
+  - "Use `$__rate_interval` as the `rate()` range and set the unit once on the panel; send seconds and let Grafana scale them."
+  - "Instant queries feed stat, gauge and table; range queries feed graphs."
+  - "Use the same numbers in thresholds as in the alert rule, so the dashboard shows what would page."
+  - "Aggregate in the query (`sum by`, `topk`) rather than render hundreds of series."
 ---
 
 A panel is a query plus a drawing. Pick the drawing from the question, not from what looks nice.

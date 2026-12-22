@@ -4,6 +4,12 @@ order: 5
 level: on-call
 summary: "Today's practice: stop alert fatigue, review every page, hand off cleanly, route by time, and pick on-call tooling by function."
 topics: ["alert fatigue", "handoff", "follow the sun", "tooling"]
+takeaways:
+  - "Ask of every page: must a human act now, does it link a runbook, is it new information, has it led to nothing three times."
+  - "Page once per layer of the stack; keep internal-cause alerts as dashboards and tickets."
+  - "Route by severity: pages to the on-call tool, tickets in work hours, and a page inhibits its own tickets."
+  - "Label each page when closing it, write a handoff note, and hold a weekly review that enforces the budget."
+  - "Silences are loans: give an expiry and a reason, and page yourself end to end once a quarter."
 ---
 
 This module is about the daily habits that keep a pager worth answering. The book's chapter is about the principles; here is how teams do it now.

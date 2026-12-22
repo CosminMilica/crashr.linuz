@@ -4,6 +4,12 @@ order: 4
 level: code-review
 summary: "New code, behaviour changes, bug fixes, reverts and machine-made changes: what a reviewer should look for in each."
 topics: ["greenfield", "bug fix", "revert", "automated changes"]
+takeaways:
+  - "Ask the question that fits the change: new code, behaviour edit, bug fix or machine-made change."
+  - "New code needs the most care: does it need to exist, match the agreed design, and keep a small public API?"
+  - "Optimisations need a measurement, and a bug fix needs a test that fails without the fix."
+  - "To undo a merge use `git revert -m 1` on it; re-merging that branch later skips commits, so revert the revert."
+  - "Never mix a refactor with a logic change, and review generated changes only for whether they fit your files."
 ---
 
 ## One checklist does not fit all

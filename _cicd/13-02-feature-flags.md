@@ -4,6 +4,12 @@ order: 2
 level: delivery
 summary: "Separate deploying code from releasing a feature: flags, flag types, ramping up, kill switches and the debt that old flags leave behind."
 topics: ["feature flags", "dark launch", "kill switch"]
+takeaways:
+  - "Deploy puts code in production; release lets users see it; a flag splits the two."
+  - "Four kinds: release flag, kill switch, experiment flag, permission flag; the type sets its lifetime."
+  - "New flags default to off, roll out gradually and are tested on both paths."
+  - "Give every release flag an owner and an expiry, then delete the flag and the old path."
+  - "Flags are not a security boundary and do not undo data changes; a kill switch beats any rollback."
 ---
 
 ## Deploy is not release

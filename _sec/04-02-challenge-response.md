@@ -4,6 +4,12 @@ order: 2
 level: protocols
 summary: "Nonces, counters and timestamps for freshness, the car immobiliser, how every early key system was broken, and why keyless entry falls to relays."
 topics: ["nonces", "challenge-response", "relay attack", "distance bounding"]
+takeaways:
+  - "A nonce makes each message different so a recorded one can be rejected; key diversification limits a break to one token."
+  - "Freshness comes from random numbers, counters, receiver challenges or timestamps; each has a cost (valet attack, resync, clocks)."
+  - "Rolling codes still fall to jam and replay, and fleet-wide keys give break once, run anywhere attacks."
+  - "Keyless relay works because the crypto is genuine; the false assumption is that a correct answer means the key is nearby."
+  - "Only distance bounding (UWB time of flight) fixes the relay at the protocol level."
 ---
 
 ## Freshness with a nonce

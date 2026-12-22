@@ -4,6 +4,12 @@ order: 5
 level: page-cache
 summary: "How dirty folios reach the disk: per-device flusher work on the writeback workqueue, the dirty ratios and timers, throttling writers, sync and fsync, and what happened to laptop mode."
 topics: ["writeback", "balance_dirty_pages()", "dirty_ratio", "fsync"]
+takeaways:
+  - "A per-device flusher on the `writeback` workqueue writes dirty folios, so a slow USB stick cannot hold up NVMe."
+  - "Writeback starts on a periodic timer, a background threshold, memory shortage, or `sync`."
+  - "`vm.dirty_background_ratio` (10) starts background writeback; `vm.dirty_ratio` (20) is the hard limit where writers wait."
+  - "`balance_dirty_pages()` pauses writers longer near `dirty_ratio`, so they run at about disk speed."
+  - "`fsync()` returns when data is on stable storage and reports an earlier writeback error once per open file."
 ---
 
 ## The deferred half of write-back

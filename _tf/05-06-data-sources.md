@@ -4,6 +4,12 @@ order: 6
 level: values
 summary: "Reading existing objects with data blocks: reference syntax, when the read happens, depends_on, for_each, and postconditions."
 topics: ["data", "read at apply", "postcondition", "for_each"]
+takeaways:
+  - "A `data` block only reads something that already exists, as `data.TYPE.NAME.attribute`; it never creates or deletes."
+  - "With known arguments it is read at plan time and again on every plan, so a latest-image lookup can change things on a re-plan."
+  - "If an argument depends on a resource with pending changes, the read is deferred to apply and its attributes show as unknown."
+  - "Use `depends_on` on a data source only for invisible relations, since it defers the read to apply."
+  - "A `postcondition` with `self` checks what you read and stops the run before bad data reaches resources."
 ---
 
 ## Read, do not manage

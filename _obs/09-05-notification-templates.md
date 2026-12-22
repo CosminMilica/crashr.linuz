@@ -4,6 +4,12 @@ order: 5
 level: alerting
 summary: "Alertmanager templates build the message from the grouped alerts: what the data looks like, how to write a template, and what makes alert text useful."
 topics: ["templates", "receivers", "runbooks", "amtool template"]
+takeaways:
+  - "A notification is built twice: Prometheus fills one alert's annotations, Alertmanager renders one message for the whole group."
+  - "Rule templates see `$labels` and `$value`; notification templates see `.Alerts`, `.GroupLabels` and `.CommonLabels`."
+  - "Use `with` so a missing label prints nothing, and a dash in the template braces trims blank lines in chat."
+  - "Check templates with `amtool check-config` and `amtool template render` before deploying; sample data cannot confirm wording."
+  - "Good text leads with the impact and carries one runbook link; keep secrets out of labels and annotations."
 ---
 
 A notification is built twice. Prometheus fills each alert's **annotations** ([alerting rules]({{ site.baseurl }}{% link _obs/09-01-alerting-rules.md %})). Alertmanager then renders one **message for a whole group** from a template. Both use Go templates, but the data is different.

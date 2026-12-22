@@ -4,6 +4,12 @@ order: 1
 level: processes
 summary: "What a process is to the kernel: a program plus resources, split into threads that the scheduler runs as tasks."
 topics: ["process", "thread", "task", "fork/exec/exit/wait"]
+takeaways:
+  - "The scheduler runs threads: a thread is just a task that shares resources, and a process is a group of tasks sharing them."
+  - "Shared resources live in their own structures (`mm_struct`, `files_struct`, `sighand_struct`) that tasks point to."
+  - "Threads each get their own virtual processor but share one virtual memory, so they can corrupt each other's data."
+  - "A process runs `clone()`, `execve()`, `exit_group()`, then the parent collects it with `wait4()`; in between it is a zombie."
+  - "`/proc/PID` shows it all: `fd/` is the file table, `maps` the address space, `task/` one entry per thread."
 ---
 
 ## Program, process, thread, task

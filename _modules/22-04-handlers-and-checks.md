@@ -4,6 +4,12 @@ order: 4
 level: system-calls
 summary: "SYSCALL_DEFINEn and the wrappers it generates, __user pointers, copying data safely across the boundary, capability checks and extensible structs."
 topics: ["SYSCALL_DEFINEn", "copy_from_user()", "capable()", "copy_struct_from_user()"]
+takeaways:
+  - "`SYSCALL_DEFINEn` generates a register-unpacking entry (`__x64_sys_*`) that casts each argument, then runs your body."
+  - "Never dereference a `__user` pointer: use `copy_from_user()`, `copy_to_user()`, `get_user()` or `put_user()`; error is `-EFAULT`."
+  - "Reject unknown flags with `-EINVAL` and zero any struct you copy out: the call can grow and leaks no stack bytes."
+  - "Check privilege with the specific capability (`capable()`, `ns_capable()`), not root, and avoid `CAP_SYS_ADMIN`."
+  - "`copy_struct_from_user()` lets sized structs grow: old programs get zeroed new fields, newer ones get `-E2BIG` for unknown bytes."
 ---
 
 ## SYSCALL_DEFINEn

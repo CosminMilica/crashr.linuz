@@ -4,6 +4,12 @@ order: 2
 level: testing-code
 summary: "Integration tests swap fakes for real components: what they find that unit tests cannot, and why they must run on seeded data, never a copy of production."
 topics: ["integration tests", "test data", "least privilege", "test environments"]
+takeaways:
+  - "Unit tests with doubles are blind to wrong headers, schema drift, missing timeouts and refused permissions between real parts."
+  - "Never copy production into tests; use synthetic seed data rebuilt on every run, since scrub scripts miss fields."
+  - "Give tests their own low-privilege credentials and QA or sandbox endpoints, and keep test secrets out of the repo."
+  - "Log at each boundary and verify the externally visible result on the other side, not just a `200`."
+  - "Test security rules that span components, such as the gateway rejecting a token or an expired certificate failing closed."
 ---
 
 ## What unit tests cannot see

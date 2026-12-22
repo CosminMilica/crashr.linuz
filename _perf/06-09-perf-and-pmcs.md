@@ -4,6 +4,12 @@ order: 9
 level: cpus
 summary: "Clock rates with turbostat, cycle analysis with PMCs, and perf for profiles, flame graphs, counters and scheduler events."
 topics: ["perf", "turbostat", "PMCs", "IPC"]
+takeaways:
+  - "`turbostat` shows the real clock: `Bzy_MHz` above `TSC_MHz` means turbo; most cloud VMs hide MSRs."
+  - "`perf record -F 99 -a -g` plus a flame graph shows which code uses the CPU."
+  - "`perf stat` gives IPC: 0.86 insn per cycle means many stall cycles, and top-down splits them by cause."
+  - "`perf sched latency` reports run queue delay per task; scheduler events can exceed a million per second, so record briefly."
+  - "In many cloud VMs `perf stat` shows `not supported` for cycles and instructions, because no PMCs are exposed."
 ---
 
 ## Clock rate: turbostat

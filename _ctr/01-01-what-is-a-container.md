@@ -4,6 +4,11 @@ order: 1
 level: container-basics
 summary: "A container is an ordinary Linux process with a restricted view of the system, started from an image, on a kernel it shares with everything else."
 topics: ["namespaces", "cgroups", "shared kernel", "VM vs container"]
+takeaways:
+  - "A container is a normal Linux process with namespaces (view), cgroups (budget), an image (files) and fewer rights."
+  - "`uname -r` inside a container prints the host kernel, because every container shares it."
+  - "VMs isolate with a hypervisor and their own kernel; containers expose the whole syscall interface, so hostile code gets VMs."
+  - "Application containers run one main process and hold little else: no shell, no package manager, no SSH."
 ---
 
 ## A process in a box

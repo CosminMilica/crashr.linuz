@@ -4,6 +4,12 @@ order: 22
 level: networking
 summary: "The IPv4 ranges anyone may use inside their own network, why the internet ignores them, and how to pick one."
 topics: ["RFC 1918", "10.0.0.0/8", "192.168.0.0/16"]
+takeaways:
+  - "Three private ranges are free for any LAN: `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`."
+  - "A `/24` such as `10.23.2.0/24` is plenty unless one network has more than 254 hosts."
+  - "Avoid `192.168.0.0/24` and `192.168.1.0/24` for networks you reach over a VPN, since home routers use them and clash."
+  - "Private packets can leave but replies have nowhere to go, because internet routers carry no routes for private ranges."
+  - "`169.254.0.0/16` is link-local, picked when no DHCP server answers, and `100.64.0.0/10` is for ISP carrier-grade NAT."
 ---
 
 ## Which subnet should a LAN use?

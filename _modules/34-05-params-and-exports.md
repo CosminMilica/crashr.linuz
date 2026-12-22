@@ -4,6 +4,12 @@ order: 5
 level: devices-and-modules
 summary: "Module parameters from insmod, the command line and sysfs, and exported symbols: EXPORT_SYMBOL versus _GPL, symbol namespaces, /proc/kallsyms and Module.symvers."
 topics: ["module_param()", "EXPORT_SYMBOL_GPL", "symbol namespaces", "kallsyms"]
+takeaways:
+  - "`module_param(name, type, perm)` publishes a variable; `perm` 0 means load-time only, `0444` read-only, `0644` writable."
+  - "A writable parameter changes with no lock, so use it for simple flags and read it once per operation."
+  - "You can set a parameter on load, in `/etc/modprobe.d/`, as `module.param=value` on the kernel command line, or through sysfs."
+  - "`EXPORT_SYMBOL_GPL` hides a symbol from non-GPL modules, which then get \"Unknown symbol\"."
+  - "Namespaces need `MODULE_IMPORT_NS(\"NAME\")` with the name as a quoted string, or the load fails with \"does not import it\"."
 ---
 
 ## Parameters

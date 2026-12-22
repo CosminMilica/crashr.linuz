@@ -4,6 +4,12 @@ order: 2
 level: promql
 summary: "Turn ever-growing counters into per-second rates: rate, irate, increase, resets, and how to pick the window."
 topics: ["rate", "increase", "counters", "range window"]
+takeaways:
+  - "`rate()` gives per-second growth, `increase()` the total over the window, `irate()` only the last two samples."
+  - "Never alert on `irate`: a short spike between scrapes can vanish."
+  - "Use a window of at least 4 times the scrape interval, so `[1m]` for a 15s scrape and `[5m]` for the default 1m."
+  - "`rate()` treats any drop as a reset; a restart that climbs past its old value within one scrape gap goes unseen."
+  - "Rate first, then sum: `sum(rate(x[5m]))`, and initialize error counters to 0 so the first failure counts."
 ---
 
 A counter only goes up, so its raw value tells you almost nothing. What you want is how fast it grows. That is the job of `rate()` and its relatives.

@@ -4,6 +4,12 @@ order: 7
 level: expressions
 summary: "Write the type of a variable: primitives, list, set, map, object, tuple, optional attributes with defaults, any, and how Terraform converts or rejects what the caller passes."
 topics: ["type constraint", "object", "optional()", "any"]
+takeaways:
+  - "A `type` turns a wrong input into a clear error up front; spell out element types, since bare `list` means `list(any)`."
+  - "Terraform converts compatible values: numbers to strings, tuples to lists, objects to maps, and extra object keys are dropped."
+  - "`object` requires every attribute; `optional(type, default)` lets callers omit one, and without a default it becomes `null`."
+  - "An attribute with a non-null default is never `null` in the module, so passing `null` keeps the default."
+  - "Use `any` only for data passed through untouched, like into `jsonencode`; if the module reads attributes, write the exact type."
 ---
 
 ## Types you write, not values

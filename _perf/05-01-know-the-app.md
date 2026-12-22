@@ -4,6 +4,12 @@ order: 1
 level: applications
 summary: "What to learn about an application first, how to set a goal, and why the common case and Big O matter."
 topics: ["SLO", "Apdex", "common case", "Big O"]
+takeaways:
+  - "Before measuring, learn what the app does, its operations, SLO, configuration, host and metrics."
+  - "Pick one goal, latency, throughput, utilization or price, and put a number on it."
+  - "Tune the code paths production runs most: on CPU for CPU-bound apps, leading to I/O for I/O-bound ones."
+  - "Prefer software you can observe: you can only remove work you can see."
+  - "Big O warns of scale: for 1,000 items O(n²) is 1,000,000 steps while binary search needs about 10."
 ---
 
 ## Questions to ask first

@@ -4,6 +4,11 @@ order: 9
 level: introduction
 summary: "What the cloud changes: capacity on demand, savings you see at once, noisy neighbors you can't see."
 topics: ["instances", "noisy neighbor", "steal time"]
+takeaways:
+  - "In the cloud a performance win shows on the bill within the hour, so analysis is worth more."
+  - "Capacity planning matters less because you can add instances in minutes."
+  - "Noisy neighbors share your host and you cannot see them."
+  - "Watch `st` (steal time) in `vmstat`, and disk latency that rises while your own I/O stays flat."
 ---
 
 ## Capacity on demand

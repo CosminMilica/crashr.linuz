@@ -4,6 +4,12 @@ order: 5
 level: resources
 summary: "A namespace policy that fills in default requests and limits for containers that set none, and rejects Pods outside a minimum, maximum or burst ratio."
 topics: ["LimitRange", "defaultRequest", "min and max", "maxLimitRequestRatio"]
+takeaways:
+  - "A LimitRange is a namespaced policy for single objects: defaults, min and max per container or Pod, a burst ratio and PVC sizes."
+  - "`defaultRequest` fills a missing request and `default` fills a missing limit; the name is easy to misread."
+  - "The rules run only when objects are created or updated, and a break answers `403 Forbidden`."
+  - "A default limit can end up below a request the user wrote, and then the Pod is rejected."
+  - "Keep one LimitRange per namespace for defaults, since two make the choice non-deterministic."
 ---
 
 ## Why a policy for per-object sizes

@@ -4,6 +4,12 @@ order: 4
 level: networking
 summary: "IPv4 addresses, subnets, masks and CIDR notation, and how to see your own addresses with ip."
 topics: ["IPv4", "subnet mask", "CIDR", "ip address"]
+takeaways:
+  - "An IPv4 address is 32 bits written as four numbers from 0 to 255, such as `192.168.1.10`."
+  - "The mask's 1 bits mark what all addresses in a subnet share; `255.255.255.0` is `/24`."
+  - "In a subnet, host bits all 0 name the subnet and all 1 are the broadcast, so a `/24` has 254 usable hosts."
+  - "A `/n` subnet has 2^(32-n) addresses minus 2, and `/24` is the usual home or office size."
+  - "`ip -br address` lists addresses briefly; `ip` replaces `ifconfig`, `route` and `arp`."
 ---
 
 ## IP addresses

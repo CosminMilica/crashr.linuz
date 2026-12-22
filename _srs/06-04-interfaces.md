@@ -4,6 +4,12 @@ order: 4
 level: understandability
 summary: "Narrow typed APIs, one shared object model and idempotent operations: the interface choices that make a system predictable."
 topics: ["API design", "schemas", "idempotency"]
+takeaways:
+  - "Narrow typed schemas (protobuf/gRPC, OpenAPI, GraphQL) beat free-form JSON because tools can audit them."
+  - "Check compatibility in CI with something like `buf breaking`, so a change that crashes an old client fails in review."
+  - "A schema narrows the shape of data, not its meaning; a `string` field still needs validation."
+  - "One common object model, like Kubernetes kind, metadata, `spec` and `status`, means invariants proven once hold everywhere."
+  - "Idempotent operations can be retried: set the target state, or send a unique request ID stored in the same transaction."
 ---
 
 Components talk through interfaces, so the interface decides how much a reader must guess. Three choices make it easier to predict what will happen.

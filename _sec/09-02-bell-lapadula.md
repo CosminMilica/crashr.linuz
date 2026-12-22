@@ -4,6 +4,12 @@ order: 2
 level: multilevel-security
 summary: "Classifications, clearances and codewords; the Anderson report's reference monitor and TCB; and the Bell-LaPadula rules: no read up, no write down."
 topics: ["classification", "reference monitor", "TCB", "no read up, no write down"]
+takeaways:
+  - "You may read a document only if your clearance is at least its classification, and a compartment also needs every codeword."
+  - "The reference monitor must be always invoked, tamper-proof and small enough to verify; it plus what it relies on is the TCB."
+  - "Bell-LaPadula: no read up (simple security property) and no write down (the star property)."
+  - "No write down stops a Trojan running with a Secret user's rights from leaking data to Low."
+  - "BLP is mandatory access control: policy holds whatever users and their programs want, unlike discretionary Unix permissions."
 ---
 
 ## Levels and clearances

@@ -4,6 +4,12 @@ order: 4
 level: denial-of-service
 summary: "Alert on demand above capacity, not on every spike, and shed load gracefully in a planned order instead of failing all at once."
 topics: ["alerting", "graceful degradation", "load shedding", "QoS"]
+takeaways:
+  - "Put request rate on the dashboard beside CPU; high CPU alone cannot tell a bug from a deploy from a flood."
+  - "Page only when demand exceeds capacity and the automatic defenses have already engaged."
+  - "Decide in advance what you give up first, or the system fails everywhere at once."
+  - "Throttle instead of blocking forever, so you keep visibility and avoid catching real users."
+  - "Shed load fast with `429` or `503` and `Retry-After` rather than letting queues grow until everything times out."
 ---
 
 ## Alert when a human is needed

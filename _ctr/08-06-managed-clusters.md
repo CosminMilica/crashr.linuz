@@ -4,6 +4,12 @@ order: 6
 level: cluster
 summary: "What EKS, GKE and AKS run for you, what stays yours, and the settings (endpoint, nodes, identity, logs) that decide whether a managed cluster is actually safe."
 topics: ["EKS", "GKE", "AKS", "shared responsibility"]
+takeaways:
+  - "The provider runs the control plane, but the cluster is not secure by default; RBAC, Pods, endpoint and nodes are yours."
+  - "Review the same questions per provider: private endpoint, who logs in, Pod cloud access, node patching, audit logs, KMS."
+  - "Choose private only, public with an allowlist, or public to everyone with a written reason; CI runners need a path too."
+  - "Your nodes stay yours: patch them, use a container OS, and verify kubelet settings."
+  - "Put cluster settings in code and review diffs so a console click that reopens the endpoint shows up."
 ---
 
 ## Who runs what

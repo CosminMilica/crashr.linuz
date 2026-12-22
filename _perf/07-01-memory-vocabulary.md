@@ -4,6 +4,12 @@ order: 1
 level: memory
 summary: "The words this section uses: main and virtual memory, resident and anonymous memory, pages, faults, paging and swap."
 topics: ["RSS", "anonymous memory", "page", "swap"]
+takeaways:
+  - "Virtual memory is each process's private address space; only the resident part (RSS) is actually in RAM."
+  - "Anonymous memory (heap, stacks) has no file behind it, so it can leave RAM only to swap."
+  - "File-backed pages that have not changed can simply be dropped and re-read from their file."
+  - "With no free pages the kernel pages, burns CPU hunting, or kills a process, and a kill is an outage."
+  - "Here swapping means paging anonymous pages to swap, and `getconf PAGE_SIZE` shows your page size."
 ---
 
 ## Why memory matters

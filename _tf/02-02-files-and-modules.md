@@ -4,6 +4,12 @@ order: 2
 level: configuration
 summary: "A directory of .tf files is one module and one document. File names do not matter to Terraform, subdirectories are not included, and the directory you run in is the root module."
 topics: ["module", "root module", ".tf", ".tf.json"]
+takeaways:
+  - "Only `.tf` and `.tf.json` files are configuration; the extension is case-sensitive, so `MAIN.TF` is skipped."
+  - "A directory is a module: all its files load as one document, so file names and order are for people only."
+  - "A name must be unique across the module, not per file; a duplicate variable is an error."
+  - "Subdirectories are not scanned; they are separate modules until a `module` block calls them."
+  - "The directory you run in is the root module; `-chdir=DIR` runs Terraform on another one."
 ---
 
 ## What counts as a configuration file

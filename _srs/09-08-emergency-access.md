@@ -4,6 +4,12 @@ order: 8
 level: recovery
 summary: "When normal access is down, responders still need a way in and a way to talk: minimal dependencies, offline credentials, a fallback channel, and regular practice."
 topics: ["emergency access", "break glass", "out-of-band", "on-call"]
+takeaways:
+  - "Emergency access is the last layer, so it must be both reliable and secure, with the fewest dependencies possible."
+  - "Do not derive emergency credentials from systems that may be down, such as the SSO service."
+  - "Issue emergency credentials on demand or keep them sealed offline; short fixed-schedule ones expire mid-outage."
+  - "The fallback can have fewer features but its policy must be as strong as the normal path."
+  - "Responders also need a low-dependency channel, scheduled practice, and paper docs that load without the broken systems."
 ---
 
 ## The last layer

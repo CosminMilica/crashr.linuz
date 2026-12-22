@@ -4,6 +4,12 @@ order: 5
 level: pod-lifecycle
 summary: "How to choose probe endpoints and numbers so probes help instead of hurt: slow starts, cascading restarts, the common mistakes and a decision table."
 topics: ["startupProbe", "liveness pitfalls", "failureThreshold", "health endpoints"]
+takeaways:
+  - "Liveness checks only the process itself, never the database or other services, or one outage restarts every Pod."
+  - "Readiness checks what this Pod needs to serve its own requests, not a chain of remote services."
+  - "Use different endpoints for liveness and readiness, and make liveness more patient with a higher `failureThreshold`."
+  - "For slow starters add a startup probe with a high `failureThreshold` instead of raising liveness `initialDelaySeconds`."
+  - "Without a readiness probe a Deployment gets traffic at process start, and a rolling update can replace every Pod too early."
 ---
 
 ## Probes can make an outage worse

@@ -4,6 +4,12 @@ order: 1
 level: perf
 summary: "What perf is, the kernel subsystem behind it, and the subcommands you will use most."
 topics: ["perf", "perf_events", "subcommands"]
+takeaways:
+  - "`perf` is the front end to the kernel's perf_events: counters, tracepoints and probes go in."
+  - "Then you count events (`stat`), record them (`record`) or watch them live (`top`, `trace`)."
+  - "The classic pair is `perf record -F 99 -a -- sleep 30` then `perf report --stdio`."
+  - "`swapper` with `intel_idle` in a report means the CPUs were idle."
+  - "Run `perf` alone to list your build's subcommands, and `perf help CMD` for details."
 ---
 
 ## One tool, many jobs

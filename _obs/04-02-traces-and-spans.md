@@ -4,6 +4,12 @@ order: 2
 level: otel-concepts
 summary: "A trace is a tree of spans: span context, kinds, attributes, events, links and status, with a real OTLP/JSON span."
 topics: ["traces", "spans", "span kind", "status"]
+takeaways:
+  - "A trace is all spans sharing one `trace_id`, linked by parent pointers into a tree; the span with no parent is the root."
+  - "Keep span names low-cardinality (`GET /checkout`, not `GET /checkout/8431`) and set attributes at creation, for the sampler."
+  - "Span kinds are `SERVER`, `CLIENT`, `PRODUCER`, `CONSUMER` and `INTERNAL`; backends use them to draw service maps."
+  - "Leave successful spans `Unset`; a `SERVER` span is `Error` for 5xx but not 4xx."
+  - "Events mark a moment inside a span, such as an exception; links connect related spans in other traces."
 ---
 
 ## A trace is a tree of spans

@@ -4,6 +4,11 @@ order: 1
 level: case-study
 summary: "A service gets 3 to 4 times faster on a new container platform: the problem statement, first guesses, and a plan to compare both setups side by side."
 topics: ["case study", "problem statement", "side by side"]
+takeaways:
+  - "An unexplained speedup deserves the same analysis as a regression; a win you cannot explain you cannot count on."
+  - "Write your guesses down before measuring (here: isolation and bursting) and treat them as hypotheses."
+  - "Compare the slow and fast systems side by side, with the same traffic and the same command on each."
+  - "You need a shell on the container host; inside the container, stats are host-wide and PMCs and BPF are missing."
 ---
 
 ## The report

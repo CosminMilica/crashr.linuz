@@ -4,6 +4,12 @@ order: 9
 level: collector
 summary: "Watch the Collector itself: internal metrics and logs, the few counters that show trouble, health checks and zpages."
 topics: ["internal telemetry", "health_check", "alerts"]
+takeaways:
+  - "The Collector serves its own metrics on port 8888; scrape it, since a Collector that drops data makes dashboards wrong."
+  - "Page on `otelcol_exporter_enqueue_failed_spans` (queue full, dropped) and `send_failed_spans` (backend refused after retries)."
+  - "`otelcol_receiver_refused_spans` usually means `memory_limiter` said no; scale out or fix a slow exporter."
+  - "A queue over 60-70% full with failing sends points at the backend, and more Collectors only add pressure."
+  - "`health_check` on 13133 serves Kubernetes probes; bind `zpages` to localhost and use a port-forward."
 ---
 
 ## A Collector you cannot see is a risk

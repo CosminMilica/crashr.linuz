@@ -4,6 +4,12 @@ order: 5
 level: tg-scale
 summary: "Log levels, the unit prefix that makes parallel output readable, the four log formats, custom formats, and the flags that quiet Terragrunt down."
 topics: ["--log-level", "--log-format", "--log-custom-format", "--log-disable"]
+takeaways:
+  - "Terragrunt's own messages use `error`, `warn`, `info`, `debug` and `trace`; the tool's output arrives at `stdout` and `stderr`."
+  - "The `[unit]` prefix is what makes interleaved parallel logs readable and greppable."
+  - "`--log-format` picks `pretty`, `bare`, `key-value` or `json`; `--log-custom-format` builds your own from `%` placeholders."
+  - "`--log-disable` is closest to running `tofu` directly, and `output -json` passes through undecorated."
+  - "In CI set `TG_NO_COLOR=true` and `TG_NON_INTERACTIVE=true` once; every flag has a `TG_` twin."
 ---
 
 ## Two kinds of messages

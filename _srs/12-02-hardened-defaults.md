@@ -4,6 +4,12 @@ order: 2
 level: writing-code
 summary: "How a framework can take the common web vulnerability classes out of the developer's hands, risk by risk, and what stays your job."
 topics: ["OWASP", "secure by default", "misconfiguration", "frameworks"]
+takeaways:
+  - "A few vulnerability classes cause most bugs, and a framework can remove part or all of each one."
+  - "Make unsafe things impossible by construction: parameterized queries, schema formats instead of `pickle`, XML entities off."
+  - "Broken access control is hardest to automate; the framework can only ensure a rule was written for every handler."
+  - "Deny by default and refuse to register a handler that has no access rule."
+  - "Use one debug flag and fail the deploy if it is on in production, instead of failing the customer."
 ---
 
 ## A handful of classes, most of the bugs

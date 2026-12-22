@@ -4,6 +4,11 @@ order: 2
 level: methods
 summary: "Two simple pictures of a system: a box under test with noise around it, and a queue in front of a server."
 topics: ["SUT", "perturbations", "queueing"]
+takeaways:
+  - "Model a system as a workload applied to a system under test, then look for perturbations."
+  - "Backups, scheduled jobs, other users and other tenants can all disturb your results."
+  - "Drawing a map of all the components often reveals interference nobody thought about."
+  - "Most resources are a queue in front of a service center, so response time is wait time plus service time."
 ---
 
 ## The system under test

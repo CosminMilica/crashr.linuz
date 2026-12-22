@@ -4,6 +4,12 @@ order: 1
 level: runtimes
 summary: "What actually starts a container: Docker Engine, containerd, CRI-O, runc and crun, shims, the CRI and the OCI specs, and why every layer is root-owned code you must patch."
 topics: ["containerd", "runc", "CRI", "OCI"]
+takeaways:
+  - "A container starts through a chain of root-owned programs: engine, shim, low-level runtime, kernel."
+  - "Engines (Docker Engine, containerd, CRI-O, Podman) manage images; runtimes (runc, crun, `runsc`, Kata) create the process."
+  - "CRI is how the kubelet talks to an engine, OCI is the bundle format; that is why you can swap runc for another runtime."
+  - "Since Kubernetes 1.24 nodes run containerd or CRI-O, not Docker; use `crictl` on a node instead of `docker ps`."
+  - "Keep engine sockets root-only, never mount them, and inventory runtime versions with `kubectl get nodes -o wide`."
 ---
 
 ## Many layers, one process

@@ -4,6 +4,12 @@ order: 2
 level: testing
 summary: "Two independent ways to classify a test: size (what resources it needs) and scope (how much code it checks). Mixing them up is the root of most testing confusion."
 topics: ["test size", "test scope", "hermetic", "flaky tests"]
+takeaways:
+  - "Size is what resources a test needs; scope is how much code it vouches for; they are separate axes."
+  - "Small tests: one process, no network, no sleeping, milliseconds; medium: one machine with localhost; large: several machines."
+  - "The more a test depends on its environment, the more ways it can flake for reasons unrelated to your change."
+  - "Narrow tests point at the bug; only broad tests prove the pieces fit together."
+  - "Mark sizes, for example `pytest -m \"not slow\"`, so the pipeline runs cheap tests first with `needs: small`."
 ---
 
 ## Two questions, two axes

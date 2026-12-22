@@ -4,6 +4,12 @@ order: 2
 level: memory
 summary: "Virtual memory, the two kinds of paging, demand paging and page faults, overcommit, and why Linux never swaps whole processes."
 topics: ["page faults", "demand paging", "overcommit", "swapping"]
+takeaways:
+  - "Memory is mapped on first touch: `malloc()` only reserves addresses, and a page fault maps the real page."
+  - "A minor fault needs no disk I/O; a major fault reads a file or swap and makes the thread wait."
+  - "File paging is normal; anonymous paging (swapping) is the bad kind and a sign that memory is short."
+  - "VSZ counts every allocated page and is often far above RSS, which counts only pages in RAM."
+  - "`vm.overcommit_memory=0` lets you allocate past RAM; if everything is touched, the OOM killer steps in."
 ---
 
 ## Virtual memory

@@ -4,6 +4,12 @@ order: 4
 level: applications
 summary: "Methods for analyzing an application: CPU and off-CPU profiling, syscalls, USE, thread states, locks, static tuning and distributed tracing."
 topics: ["flame graphs", "off-CPU", "thread states", "USE"]
+takeaways:
+  - "A thread is on CPU or off CPU; CPU profiling sees one part and off-CPU analysis sees the rest."
+  - "In a flame graph look for wide plateaus; names like `ext4`, `blk`, `tcp` or `utex` hint at off-CPU problems."
+  - "Off-CPU profiles are mostly idle waits, so filter to request handling or drop long blocks with `offcputime -M`."
+  - "Nine thread states give better starting points than two; Linux shows only `R`, `S` and `D`."
+  - "Distributed tracing finds the slow service; tail-based sampling keeps errors that head-based sampling loses."
 ---
 
 ## The methods, in order

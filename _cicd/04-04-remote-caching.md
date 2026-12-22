@@ -4,6 +4,12 @@ order: 4
 level: build-systems
 summary: "Share build results between laptops and CI with a cache keyed by inputs, then spread the work itself with remote execution; how to wire it into CI safely."
 topics: ["remote cache", "remote execution", "cache key", "CI"]
+takeaways:
+  - "Hash a hermetic action's inputs into a key, store the output, and anyone needing that key downloads it instead of building."
+  - "Three levels: local cache, shared remote cache, and remote execution on a worker pool."
+  - "In CI put settings under a named config such as `build:ci` in `.bazelrc`; a cached test prints `(cached) PASSED`."
+  - "Only trusted branches should write to the cache; pull requests read only, with `--noremote_upload_local_results`."
+  - "A target that always misses has an undeclared input; measure hit rate, and the build must still work with no cache."
 ---
 
 ## Build once, reuse everywhere

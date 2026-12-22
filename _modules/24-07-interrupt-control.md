@@ -4,6 +4,12 @@ order: 7
 level: interrupts
 summary: "Turning interrupts off on this CPU (local_irq_save) or for one line (disable_irq, synchronize_irq), when each is right, and why the global cli() is gone."
 topics: ["local_irq_save()", "disable_irq()", "synchronize_irq()", "irqs_disabled()"]
+takeaways:
+  - "`local_irq_save(flags)` and `local_irq_restore(flags)` stop interrupts on this CPU only and nest, so they are the default choice."
+  - "Use `local_irq_disable()` and `enable()` only if interrupts were on; `enable` turns them on whatever they were."
+  - "The book's global `cli()` is gone: disabling interrupts guards only against this CPU's handler, so other CPUs still need a lock."
+  - "`spin_lock_irqsave()` disables interrupts here, then takes the lock; keep it short, since timers and the tick wait."
+  - "`disable_irq()` masks a line and waits for handlers (process context); `_nosync` doesn't wait; not in that line's own handler."
 ---
 
 ## Why switch them off

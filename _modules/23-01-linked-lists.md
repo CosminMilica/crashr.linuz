@@ -4,6 +4,12 @@ order: 1
 level: data-structures
 summary: "The kernel's intrusive circular list: list_head embedded in your struct, container_of to get back, the add/del/move/splice calls, safe iteration, and hlist for hash buckets."
 topics: ["list_head", "container_of()", "hlist", "list_for_each_entry()"]
+takeaways:
+  - "Your struct holds a `struct list_head` field and the list links those fields in a ring; one struct can sit on several lists."
+  - "`container_of(ptr, type, member)` turns a node back into its owner; the macro's third argument is a field name, not a type."
+  - "`list_add()` inserts after the head (stack order), `list_add_tail()` before it (queue order); all list calls are O(1)."
+  - "Use `list_for_each_entry_safe()` when the loop body removes or frees the current entry."
+  - "Lists have no locking, so add your own lock (or `_rcu` variants); `hlist` has a one-pointer head for big hash tables."
 ---
 
 ## The list lives inside your struct

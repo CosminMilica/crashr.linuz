@@ -4,6 +4,12 @@ order: 6
 level: observability
 summary: "Metrics have stability levels. How a metric goes from alpha to deleted, how long a hidden metric stays available, and how to switch metrics off or cap label values."
 topics: ["metric stability", "show-hidden-metrics-for-version", "disabled-metrics", "cardinality"]
+takeaways:
+  - "Check a metric's stability level first: alpha can vanish any release, beta keeps its labels, stable is not renamed unannounced."
+  - "A deprecated metric says `Deprecated since` in its `# HELP` line, so read that before each upgrade."
+  - "`--show-hidden-metrics-for-version` with the previous minor release brings hidden metrics back as a short bridge."
+  - "A dashboard going blank right after an upgrade usually means a hidden metric."
+  - "Unbounded label values explode series count; `--allow-metric-labels` caps them, and `--disabled-metrics` switches off costly ones."
 ---
 
 ## Metrics change between releases

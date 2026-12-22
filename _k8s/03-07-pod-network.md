@@ -4,6 +4,12 @@ order: 7
 level: architecture
 summary: "The Kubernetes network model: one IP address per Pod, Pods talking without NAT, the three address ranges a cluster needs, IP families and the CNI plugin that makes it real."
 topics: ["Pod IP", "CNI", "network plugin", "dual-stack"]
+takeaways:
+  - "Every Pod gets its own cluster-wide IP, so each Pod has the whole port space to itself."
+  - "Pods reach all other Pods directly, on any node, with no NAT; node agents reach every Pod on their node."
+  - "Pod, Service and node address ranges must not overlap each other or the networks around the cluster, like your VPC."
+  - "A cluster is IPv4-only, IPv6-only or dual-stack, and all components must agree on the primary family."
+  - "A CNI plugin (Calico, Cilium, Flannel, ...) makes the model real, and your choice decides features like NetworkPolicy."
 ---
 
 ## Four problems, one of them here

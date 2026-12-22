@@ -4,6 +4,12 @@ order: 4
 level: network
 summary: "Buffers and bufferbloat, the connection backlog, negotiated speed and duplex, congestion signals, interface utilization, and talking to yourself over loopback or Unix sockets."
 topics: ["bufferbloat", "backlog", "ethtool", "utilization"]
+takeaways:
+  - "Bandwidth times RTT is the data that must be in flight to fill a pipe; smaller buffers cap throughput."
+  - "Oversized network buffers cause bufferbloat: queues stay full and every packet waits; `fq_codel` and BQL fight it."
+  - "Backlog drops and SYN retransmits mean the server is overloaded, not the network; see `ss -lnt`."
+  - "A link that autonegotiated low speed or half duplex is a classic hidden bottleneck; check with `ethtool eth0`."
+  - "Utilization is bytes against negotiated bandwidth, per direction; packet counts say nothing about bytes."
 ---
 
 ## Buffering

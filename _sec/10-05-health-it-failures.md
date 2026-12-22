@@ -4,6 +4,12 @@ order: 5
 level: boundaries
 summary: "From a working pilot to England's NPfIT: roles plus relationships, single records that leak, emergency databases, fragile central systems and the sale of hospital data."
 topics: ["RBAC", "NPfIT", "secondary use", "re-identification"]
+takeaways:
+  - "Roles at hospital scale worked: nurses see their ward, juniors their department, and break-the-glass access is logged and flagged."
+  - "RBAC plus a legitimate relationship fails when one context per patient lets a whole reception wing see everything."
+  - "Centralised health systems fail rarer but bigger, as with WannaCry, Synnovis and Change Healthcare."
+  - "\"Anonymised\" secondary-use data with postcode and birth date is easy to re-identify; care.data was scrapped in 2016."
+  - "Opt-outs, small trusted cores and honest anonymisation matter more than the technology."
 ---
 
 ## What worked: roles at hospital scale

@@ -4,6 +4,12 @@ order: 2
 level: chrome-security
 summary: "Why the security team cannot own all security: make the safe way the easy way, give engineers tools and thanks, and design for the user who is not an expert."
 topics: ["paved road", "fuzzing", "usable security", "incentives"]
+takeaways:
+  - "A security team cannot own security for everyone, so it builds it into the daily routines of the whole product team."
+  - "Make the safe path the easy path with shared libraries and conventions."
+  - "Give everyone a fuzzer, so bugs are reported fast, when they are cheap to fix."
+  - "Reward visible security work, because it is often invisible to users and managers."
+  - "Design for non-experts: update silently, default to safe, and add usable-security people, since experts miss what users find hard."
 ---
 
 ## Security is a team sport

@@ -4,6 +4,12 @@ order: 5
 level: applications
 summary: "perf, profile, offcputime, strace, execsnoop, syscount and bpftrace: which question each answers, with one example each."
 topics: ["perf", "offcputime", "execsnoop", "bpftrace"]
+takeaways:
+  - "`perf` and BCC `profile` sample CPU stacks; `profile` sums them in the kernel, so it costs less."
+  - "`offcputime` adds up blocked time per stack, and a blue flame graph marks it as off-CPU."
+  - "`perf trace -s` and `syscount` summarize syscalls far more cheaply than `strace`."
+  - "`strace` stops the process at every syscall, even filtered ones, and can run it ten times slower."
+  - "`execsnoop` catches short-lived processes that `top` never shows."
 ---
 
 ## Which tool for which question

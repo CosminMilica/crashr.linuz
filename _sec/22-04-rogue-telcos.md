@@ -4,6 +4,12 @@ order: 4
 level: phones
 summary: "When the phone company is the attacker: cramming, slamming, disguised premium rates, wangiri and revenue share fraud, sold location data and breached call records, and the economics that leave telcos without a duty of care."
 topics: ["cramming", "slamming", "revenue share fraud", "confusion pricing"]
+takeaways:
+  - "Operators bill each other on trust: a call record from another carrier is added to your bill and paid."
+  - "Cramming, slamming, consent by tricky call flow and wangiri (one ring, then you call back at premium rates) exploit that trust."
+  - "With high fixed costs and near-zero marginal cost, markets drift to dominant firms and confusion pricing."
+  - "Nobody in the chain is paid to protect the subscriber, so duty of care arrives only when a regulator imposes it."
+  - "IRSF and SMS pumping send traffic to premium numbers; defend with rate limits, destination blocking, or no SMS at all."
 ---
 
 ## Billing that trusts everyone

@@ -4,6 +4,12 @@ order: 5
 level: understandability
 summary: "Name every actor in the system, prove who is calling with credentials you do not hand-roll, and describe access in one declarative policy."
 topics: ["identity", "workload identity", "mTLS", "access policy"]
+takeaways:
+  - "Every active entity gets its own identity: human, machine, workload and customer, kept apart so \"who did this\" stays answerable."
+  - "IP addresses are not identities; they say where traffic came from, not who sent it."
+  - "A good identifier is understandable, hard to spoof and never reused; a reused email hands the old rights to a new hire."
+  - "Make authentication a platform service: run as a meaningful identity, get a protected connection free, one call returns the peer."
+  - "Declarative policy beats `if` statements in handlers: it gives consistency, queryable tooling and no policy means no access."
 ---
 
 You cannot reason about who may do what until every actor has a name you can read, trust and audit. This module is about the architecture of identity; the access-control models themselves are in [Access control]({{ site.baseurl }}{% link _sec/06-01-access-matrix.md %}) and the permission and breakglass design in the Least privilege section.

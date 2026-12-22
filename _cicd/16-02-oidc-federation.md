@@ -4,6 +4,12 @@ order: 2
 level: securing-pipelines
 summary: "Replace stored cloud keys with a signed token per job: how the exchange works, a trust policy that pins repository and branch, and the claims that matter."
 topics: ["OIDC", "id-token", "trust policy", "workload identity"]
+takeaways:
+  - "With OIDC the job gets a signed, short-lived token and the cloud trades it for expiring credentials."
+  - "Give the job `id-token: write`; on GitLab the keyword is `id_tokens` with your chosen audience."
+  - "The security lives in the trust policy: match `sub` with `StringEquals` and a full value, and always pin `aud`."
+  - "Prefer `environment:` over `ref:` in `sub` for production, so reviewers and branch rules apply first."
+  - "Any step in a job with `id-token: write` can mint a token, so keep that job short and free of untrusted code."
 ---
 
 ## No key to steal

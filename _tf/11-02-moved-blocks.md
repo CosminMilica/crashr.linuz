@@ -4,6 +4,12 @@ order: 2
 level: refactoring
 summary: "Rename resources, switch between count and for_each and move code into modules without recreating anything, by recording the old address in a moved block."
 topics: ["moved", "count", "for_each", "modules"]
+takeaways:
+  - "`moved { from = ... to = ... }` renames the state entry before planning, so the object is never touched."
+  - "Environments without the old entry ignore the block, so every copy migrates when it next applies."
+  - "With an instance key on either side the block covers one instance: `count` to `for_each` needs one block per instance."
+  - "A module may only write `moved` blocks about itself and its children; a `count` or `for_each` module needs a key in `to`."
+  - "Keep the blocks as long as someone may have the old address, and chain them if an object moves twice."
 ---
 
 ## Say where the object went

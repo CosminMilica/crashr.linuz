@@ -4,6 +4,12 @@ order: 3
 level: supply-chain
 summary: "The three open projects behind modern signing: Sigstore for keyless signatures and a public log, in-toto for signed steps and attestations, TUF for safe distribution of metadata."
 topics: ["Sigstore", "Fulcio", "Rekor", "in-toto", "TUF"]
+takeaways:
+  - "Sigstore removes long-lived keys: Fulcio issues certificates valid for minutes and Rekor logs every signing in a public log."
+  - "`cosign verify` without identity flags only proves somebody got a certificate, so state the expected subject and issuer."
+  - "Anchor identity regexes (`^https://github.com/acme/app/`), or a lookalike like `acme/app-evil` will match."
+  - "in-toto attestations are signed claims about an artifact; layouts check each step ran by the right party with matching inputs."
+  - "TUF uses an offline root, thresholds and fast-expiring timestamp metadata so replayed old content is rejected."
 ---
 
 ## Why plain GPG signing fell short

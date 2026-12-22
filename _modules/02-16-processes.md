@@ -4,6 +4,12 @@ order: 16
 level: shell-basics
 summary: "List processes with ps, control them with signals, and run jobs in the background."
 topics: ["ps", "kill", "signals", "&"]
+takeaways:
+  - "`ps x` shows your processes, `ps ax` shows all of them, and `ps aux` adds detail."
+  - "`kill pid` sends `TERM`, which asks politely; `kill -KILL` (or `-9`) cannot be ignored, so use it last."
+  - "`kill -STOP` freezes a process and `kill -CONT` resumes it."
+  - "`cmd &` runs in the background, `Ctrl-Z` suspends, `fg` and `bg` resume it, and `jobs` lists them."
+  - "`Ctrl-Z` is not `Ctrl-C`: it leaves a suspended job behind, so check with `jobs`."
 ---
 
 ## Listing processes

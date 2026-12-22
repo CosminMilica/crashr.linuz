@@ -4,6 +4,12 @@ order: 2
 level: cli-workflow
 summary: "How terraform plan works out a change, what the symbols and annotations in its output mean and how to review a plan quickly."
 topics: ["plan", "diff symbols", "forces replacement", "-detailed-exitcode"]
+takeaways:
+  - "Plan refreshes state, compares it with your code, then proposes actions; it changes nothing."
+  - "Symbols: `+` create, `-` destroy, `~` update in place, `-/+` replace, `<=` read."
+  - "A replacement counts twice in the summary: `1 to add, 1 to destroy` is often one replace."
+  - "Search the plan for `forces replacement` and check the destroy count before approving."
+  - "`-detailed-exitcode` returns 2 when changes exist, which makes a simple drift check."
 ---
 
 ## What plan does

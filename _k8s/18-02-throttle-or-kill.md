@@ -4,6 +4,12 @@ order: 2
 level: resources
 summary: "What happens when a container hits its limit: CPU is throttled and the container lives on, memory is a kill, and how to read an OOMKilled container."
 topics: ["CPU throttling", "OOMKilled", "exit code 137", "memory-backed emptyDir"]
+takeaways:
+  - "Over its CPU limit a container is throttled and keeps running, even when the node has idle cores."
+  - "Over its memory limit it is OOM-killed (`OOMKilled`, exit code 137) and restarted if the restart policy allows."
+  - "A container holding more memory than its request is first in line for eviction when the node runs short."
+  - "An `emptyDir` with `medium: Memory` counts as container memory, so give it a `sizeLimit`."
+  - "One container without a limit leaves the whole Pod uncapped for that resource."
 ---
 
 ## Two limits, two failure modes

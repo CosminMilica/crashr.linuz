@@ -4,6 +4,12 @@ order: 3
 level: authn
 summary: "Logging people in through an identity provider: OIDC tokens, the structured authentication configuration, claim mappings with prefixes, webhook token authentication, authenticating proxies and the cloud variants."
 topics: ["OIDC", "structured authentication", "webhook", "SSO"]
+takeaways:
+  - "Connect your existing directory with OIDC instead of a second user store: one place to disable, log and group people."
+  - "The API server checks signature, `iss`, `aud` and `exp`; a token stays valid until expiry, so keep lifetimes at minutes."
+  - "Use the `--authentication-config` file with `audiences`, claim validation rules and an `oidc:` prefix on names and groups."
+  - "`kubectl` gets tokens through an exec credential plugin like `kubelogin`, so the kubeconfig holds no secret."
+  - "Webhook and proxy authenticators are trusted components; bind roles to IdP groups, not people."
 ---
 
 ## Why SSO is the answer for people

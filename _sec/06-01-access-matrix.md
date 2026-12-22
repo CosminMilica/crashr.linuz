@@ -4,6 +4,12 @@ order: 1
 level: access-control
 summary: "Who may do what to which resource: the layers where access control lives, the access matrix, groups and roles, and access control lists."
 topics: ["access matrix", "least privilege", "roles", "ACL"]
+takeaways:
+  - "Access control is a matrix of subjects, objects and rights; least privilege gives each principal only what its task needs."
+  - "Higher layers are weaker: hardware checks are simple, application rules are rich and full of bugs, and the same job is done twice."
+  - "Nobody stores the full matrix: groups and roles shrink the subjects, ACLs store it by column, capabilities by row."
+  - "A group says who you are, a role says what duty you do now; privilege creep means people keep rights from old jobs."
+  - "ACLs easily answer who can use this file but badly answer what can this person touch."
 ---
 
 ## Why access control exists

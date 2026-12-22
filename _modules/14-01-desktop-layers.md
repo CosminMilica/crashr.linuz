@@ -4,6 +4,12 @@ order: 1
 level: desktop
 summary: "What puts windows on your screen: framebuffers, X and Wayland, window managers, toolkits and desktop environments."
 topics: ["framebuffer", "Wayland", "X", "GTK/Qt"]
+takeaways:
+  - "A desktop is a set of layers: the kernel drives screen and input, a window system shares them, and toolkits give programs a look."
+  - "The framebuffer is memory the graphics hardware sends to the screen; the window system decides who may draw where."
+  - "X has a central server that clients draw through; in Wayland each client draws into its own buffer and a compositor merges them."
+  - "In X the window manager is a separate client, in Wayland it is part of the compositor (Mutter in GNOME, KWin in KDE)."
+  - "A desktop environment bundles a toolkit with a panel, settings and design rules; apps hear about events over D-Bus."
 ---
 
 ## The big picture

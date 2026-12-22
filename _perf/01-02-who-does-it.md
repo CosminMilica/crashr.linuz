@@ -4,6 +4,10 @@ order: 2
 level: introduction
 summary: "Performance work is part of many jobs, and the full-time job of performance engineers."
 topics: ["SRE", "performance engineer", "teams"]
+takeaways:
+  - "Admins, developers, network and database people each usually check only the part they own."
+  - "Hard problems span several areas, so the teams have to work together to find the cause."
+  - "Performance engineers look at the whole environment and build analysis tools for everyone."
 ---
 
 ## Part of many jobs

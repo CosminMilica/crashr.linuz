@@ -4,6 +4,12 @@ order: 1
 level: authn
 summary: "How the API server turns a credential into a username and groups: users that Kubernetes does not store, service accounts that it does, the authenticator chain, 401 versus 403 and the anonymous user."
 topics: ["authentication", "users and groups", "service accounts", "anonymous"]
+takeaways:
+  - "The API server asks three questions in order: authentication (401), authorization (403), admission."
+  - "Kubernetes stores no users; it trusts a credential and reads username and groups out of it, so the credential source matters."
+  - "Several authenticators can run and the first to accept wins; each extra one is another way in."
+  - "Unauthenticated requests become `system:anonymous`; check bindings to `system:unauthenticated` and `system:authenticated`."
+  - "`kubectl auth whoami` shows your identity; a static token file never expires and is legacy."
 ---
 
 ## Authentication is the first gate

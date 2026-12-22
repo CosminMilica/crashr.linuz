@@ -4,6 +4,11 @@ order: 5
 level: file-sharing
 summary: "Mount a directory from any machine you can SSH into, as a regular user, with no server setup."
 topics: ["sshfs", "fusermount", "FUSE", "SFTP"]
+takeaways:
+  - "`sshfs user@host:dir ~/remote` mounts anything you can reach by SSH, with no server setup."
+  - "Mount as a regular user so the files carry your ownership, and unmount with `fusermount -u`."
+  - "It is a FUSE filesystem: each file operation becomes an SFTP request, which makes it slower than other options."
+  - "Try it first, and move to NFS or Samba only if it is too slow or many users need the tree."
 ---
 
 ## A filesystem over SSH

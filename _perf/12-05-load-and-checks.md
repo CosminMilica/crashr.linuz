@@ -4,6 +4,12 @@ order: 5
 level: benchmarking
 summary: "Write small load generators, ramp load to find the limit, sanity-check results against hardware limits, and treat results statistically."
 topics: ["ramping load", "sanity check", "hyperfine", "checklist"]
+takeaways:
+  - "Ramp load in small steps and plot throughput and latency; report the top load with acceptable latency."
+  - "Closed-loop tools like `wrk` under-report latency (coordinated omission); use a fixed rate such as `wrk2 -R`."
+  - "Sanity-check results against physical limits, e.g. 1 GbE carries about 118 MB/s of TCP payload."
+  - "Use `hyperfine` for mean and spread; a difference smaller than the spread is not a difference."
+  - "Ask: why not double, did it break limits, did it error, does it reproduce, does it matter, did it happen."
 ---
 
 ## Your own benchmark

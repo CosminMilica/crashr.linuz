@@ -4,6 +4,12 @@ order: 7
 level: argo-cd
 summary: "Control the order of a sync with phases (hooks) and sync waves, and clean up hook Jobs."
 topics: ["hooks", "sync-wave", "PreSync", "PostSync"]
+takeaways:
+  - "A hook is a normal resource, usually a Job, with `argocd.argoproj.io/hook`; `PreSync` suits a migration."
+  - "`hook-delete-policy: BeforeHookCreation` is the default; do not use `ttlSecondsAfterFinished` on a hook Job."
+  - "`sync-wave` is a string integer, default `\"0\"`, lowest first; Argo CD waits for Healthy before the next wave."
+  - "Sync order is phase, then wave, then kind, then name; pruning runs highest wave first."
+  - "A resource with no health check counts as ready at once, and waves only order resources inside one Application."
 ---
 
 Argo CD applies a whole folder at once, in a built-in order: namespaces first, then things like ServiceAccounts, Secrets and ConfigMaps, then Services, workloads, and Ingress last. That is often enough. When it is not (a database before the schema job, a migration before the new Deployment) you add **phases** and **waves**.

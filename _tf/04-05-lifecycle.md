@@ -4,6 +4,12 @@ order: 5
 level: resources
 summary: "The lifecycle block: create_before_destroy, prevent_destroy, ignore_changes and replace_triggered_by, with what each really does and where it bites."
 topics: ["lifecycle", "create_before_destroy", "prevent_destroy", "ignore_changes", "replace_triggered_by"]
+takeaways:
+  - "`create_before_destroy` builds the new object first; the old and new must coexist, and the rule spreads to dependencies."
+  - "`prevent_destroy = true` fails any plan that would destroy the resource, but deleting the block removes the guard."
+  - "`ignore_changes` leaves listed attributes to someone else, such as an autoscaler; comment why, since the config hides the truth."
+  - "`replace_triggered_by` rebuilds a resource when another changes; to trigger from a variable, wrap it in `terraform_data`."
+  - "Lifecycle settings accept literal values only, so `prevent_destroy = var.protect` is an error."
 ---
 
 ## Changing the defaults

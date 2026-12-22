@@ -4,6 +4,12 @@ order: 5
 level: backends
 summary: "The S3 backend in practice: bucket and key layout, native locking with use_lockfile, retiring DynamoDB, IAM permissions, encryption and assuming a role."
 topics: ["s3 backend", "use_lockfile", "workspace_key_prefix", "assume_role"]
+takeaways:
+  - "Set `bucket`, `key`, `region`, `encrypt = true` and `use_lockfile = true`, and enable versioning on the bucket."
+  - "`use_lockfile` locks with a `.tflock` object in S3; `dynamodb_table` is deprecated."
+  - "Retire DynamoDB by setting both locks, running init `-reconfigure`, then removing the table once all runners are updated."
+  - "Runners need `s3:ListBucket` plus get and put on the state key; the lock object also needs `s3:DeleteObject`."
+  - "Use `assume_role` to reach state in another account; the `aws` provider keeps its own separate credentials."
 ---
 
 ## The minimum

@@ -4,6 +4,12 @@ order: 6
 level: desktop
 summary: "How CUPS queues, converts and sends print jobs, why most printers need no driver anymore, and a few other desktop pieces."
 topics: ["CUPS", "IPP", "lpstat", "PipeWire"]
+takeaways:
+  - "A print job flows from the app to a queue, through filters that convert it, and out a backend such as `ipp`, `socket` or `usb`."
+  - "CUPS is the standard print server; its daemon `cupsd` speaks IPP on TCP port 631, and `http://localhost:631/` is its web page."
+  - "`lpstat -p -d` shows printers, `lp -d Office file.pdf` prints, `lpstat -o` lists jobs and `cancel Office-42` removes one."
+  - "IPP Everywhere (AirPrint) printers announce themselves and need no driver; add one by hand with `lpadmin ... -m everywhere`."
+  - "Older printers need Ghostscript plus a driver and a PPD file, now being replaced by Printer Applications."
 ---
 
 ## The path of a print job

@@ -4,6 +4,11 @@ order: 1
 level: psychology
 summary: "Why attackers go after people instead of machines, and why online fakes are so cheap."
 topics: ["deception", "social engineering", "usability"]
+takeaways:
+  - "Deception is now the main way online security is defeated, because defences improve and people are the cheapest hole left."
+  - "Online, place, people, objects and procedure are all pixels, so fakes cost almost nothing to make."
+  - "Good use should be easier than bad use; many systems get this backwards, with safe paths fiddly and unsafe ones a click away."
+  - "This section builds in three lenses: human error, social psychology and behavioural economics."
 ---
 
 ## Attacks aim at people

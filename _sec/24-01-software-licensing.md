@@ -4,6 +4,12 @@ order: 1
 level: copyright-drm
 summary: "How software went from free to paid, the copy-protection tricks of the 1980s (dongles, bad sectors, license servers, fingerprints), why vendors gave up, and how law, online activation and subscriptions replaced them."
 topics: ["copy protection", "dongle", "license server", "SaaS"]
+takeaways:
+  - "If the secret lives on a machine the attacker owns, the attacker wins in the end."
+  - "Time bombs, dongles, bad sectors and fingerprints were all beaten by running the program under a debugger and removing the check."
+  - "Vendors kept something vital out of reach (dongle, licence server, cloud) or fell back on law, convenience and price."
+  - "Patch Tuesday, audits and online activation moved the weight from tricks to law and accounts."
+  - "Subscriptions are the logical end of that road: switching is hard and features vanish when you stop paying."
 ---
 
 ## Why this chapter still matters

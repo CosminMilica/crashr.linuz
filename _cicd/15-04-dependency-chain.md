@@ -4,6 +4,12 @@ order: 4
 level: pipeline-threats
 summary: "SEC-3: dependency confusion, hijacked and typosquatted packages, why install scripts run with your secrets, and a build that fetches only what you meant."
 topics: ["dependency confusion", "lockfiles", "install scripts"]
+takeaways:
+  - "Installs fetch and run code; in CI that job often holds tokens, cloud roles and a deploy key."
+  - "Attacks: dependency confusion, hijacking, typosquatting and brandjacking."
+  - "Confusion comes from two sources with no rule on which owns a name; use one internal proxy and scopes."
+  - "Install only from the lockfile (`npm ci`, `--require-hashes`) and delay new versions a few days."
+  - "Split the pipeline: build with `--ignore-scripts` and no secrets, then a publish job that never installs."
 ---
 
 ## The build downloads code and runs it

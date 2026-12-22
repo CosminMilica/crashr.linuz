@@ -4,6 +4,12 @@ order: 10
 level: memory
 summary: "Kernel tunables such as swappiness and overcommit, huge pages and THP, swapping allocators, NUMA binding, and memory limits with cgroup v2."
 topics: ["sysctl vm.*", "huge pages", "numactl", "memory.max"]
+takeaways:
+  - "The best tuning is keeping applications in RAM: size their own caches and heap to the memory you have."
+  - "Lower `vm.swappiness` (e.g. 10) to keep application memory in RAM; raise `vm.min_free_kbytes` so kswapd starts earlier."
+  - "Explicit huge pages are reserved up front; THP is automatic but can stall on compaction, so databases often want `madvise`."
+  - "`numactl --membind` and `--cpunodebind` keep a new process on one node; it cannot bind a running PID."
+  - "In cgroup v2, `memory.high` slows and reclaims, `memory.max` is the hard limit, and `memory.events` is the first place to look."
 ---
 
 ## The first rule

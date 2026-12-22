@@ -4,6 +4,12 @@ order: 5
 level: static-analysis
 summary: "Security-focused static analysis: pattern rules and taint tracking with Semgrep, deep queries with CodeQL, and scanning files and history for secrets with gitleaks and trufflehog."
 topics: ["SAST", "Semgrep", "CodeQL", "gitleaks"]
+takeaways:
+  - "SAST follows data from a source to a sink; a sanitizer on the path breaks the finding."
+  - "Semgrep is fast with short YAML rules; a plain pattern misses split statements, taint mode catches them."
+  - "CodeQL builds a database first: slower, but deeper cross-file dataflow and native GitHub alerts."
+  - "Scan secrets at three layers: hook, CI and the server with push protection."
+  - "A pushed secret is burned: revoke and rotate first; deleting the commit does not help."
 ---
 
 ## From lint to SAST

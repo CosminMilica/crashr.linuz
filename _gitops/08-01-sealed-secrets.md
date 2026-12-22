@@ -4,6 +4,12 @@ order: 1
 level: argo-advanced
 summary: "Encrypt a Secret so the ciphertext is safe in Git and only the cluster can open it."
 topics: ["Sealed Secrets", "kubeseal", "secrets"]
+takeaways:
+  - "A Secret is only base64, so commit ciphertext or a reference, never the plain file."
+  - "`kubeseal` encrypts with the controller's public certificate; only the controller in that cluster can decrypt."
+  - "Strict scope is the default and ties the sealed file to one name and namespace; widen only when you must."
+  - "Back up the sealing key Secrets, because losing them makes every sealed file unreadable."
+  - "Renewing the key does not re-encrypt files or hide a leak; rotate the real passwords too."
 ---
 
 ## The problem

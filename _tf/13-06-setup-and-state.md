@@ -4,6 +4,12 @@ order: 6
 level: testing
 summary: "Tests that need a prepared world: setup modules, passing outputs between runs, how test states are shared, destroy order, providers and parallel runs."
 topics: ["module block", "run outputs", "state_key", "parallel"]
+takeaways:
+  - "A `module { source = ... }` block in a run swaps the module under test for that run, which is how setup fixtures get built."
+  - "Pass values forward with `run.setup.path`, using an earlier run's output as a later variable."
+  - "Each state key has its own in-memory state, destroyed in reverse order of last use at the end of the file."
+  - "Give two runs the same `state_key` to make them share state."
+  - "Runs go in sequence by default; `parallel = true` needs no shared outputs and different state keys."
 ---
 
 ## When the module needs a world

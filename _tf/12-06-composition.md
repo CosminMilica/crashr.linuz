@@ -4,6 +4,12 @@ order: 6
 level: modules
 summary: "Keep the module tree flat and let the root wire modules together: dependency inversion, optional objects, data-only modules and lightweight abstractions."
 topics: ["composition", "dependency inversion", "data-only module", "precondition"]
+takeaways:
+  - "Flat beats deep: the root calls small modules side by side and passes one's outputs into the next one's inputs."
+  - "A module asks for the thing it needs; the caller decides whether it is created or looked up."
+  - "An `object` input accepts any value with at least those attributes: a resource, a data source or a literal."
+  - "Prefer passing an object over a `create = true/false` switch, which needs counts and conditions everywhere."
+  - "Check promises at the boundary: `validation` for inputs, `precondition` on outputs."
 ---
 
 ## Flat beats deep

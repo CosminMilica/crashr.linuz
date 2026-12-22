@@ -4,6 +4,12 @@ order: 11
 level: disks
 summary: "Line graphs and their blind spots, latency scatter plots, latency and offset heat maps, and utilization heat maps for many disks."
 topics: ["scatter plot", "latency heat map", "offset heat map"]
+takeaways:
+  - "Line graphs show daily patterns but average away modes, outliers and single bad disks, so graph per disk and add a maximum."
+  - "A latency scatter plot (one dot per I/O from `biosnoop`) shows what happened around each outlier."
+  - "Past a few thousand dots, switch to a latency heat map: each horizontal band is a mode, like hits versus misses."
+  - "Offset heat maps show a diagonal line for a sequential scan, a horizontal line for a hot area and pale scatter for random I/O."
+  - "A utilization heat map finds a hot disk: one line stuck at the top while the rest sit low."
 ---
 
 ## Which picture for which question

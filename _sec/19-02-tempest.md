@@ -4,6 +4,12 @@ order: 2
 level: side-channels
 summary: "Passive electromagnetic eavesdropping: leaks through cables and radio, red/black separation, reading screens at a distance, the zone system, Soft Tempest, malware-driven emissions and what goes wrong in practice."
 topics: ["Tempest", "red/black", "zoning", "van Eck"]
+takeaways:
+  - "Hijack is conducted, Tempest radiated, Nonstop induced by a nearby transmitter and Teapot provoked by malware."
+  - "Keep red (plaintext) equipment isolated from black (anything that can send signals out) with filters and shields."
+  - "Every computer is a radio: screens, cables and voting machines have been read from rooms or metres away."
+  - "Zones 0 to 3 measure leak range (about 1, 20, 120 and 1,200 metres), so shield only where an opponent can get close."
+  - "Soft Tempest filters fonts to cut leaks, and malware can make a machine shout, leaking data out of an air gap."
 ---
 
 ## Four code words

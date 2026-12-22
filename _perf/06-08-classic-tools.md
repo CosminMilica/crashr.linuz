@@ -4,6 +4,12 @@ order: 8
 level: cpus
 summary: "uptime, PSI, vmstat, mpstat, sar, ps, top, pidstat and time: what to read in each for CPU work."
 topics: ["mpstat", "PSI", "pidstat", "vmstat"]
+takeaways:
+  - "PSI measures CPU saturation only; load averages mix utilization and saturation, and count `D` state tasks too."
+  - "In `vmstat`, `r` above the CPU count means a queue; high `sy` points to syscalls, interrupts or kernel work."
+  - "In `mpstat -P ALL`, one CPU at 100% `%usr` means a single-threaded limit, and one hot `%soft` CPU means interrupts land there."
+  - "`ps` `%CPU` is a lifetime average, and `pidstat` `%wait` is time a task was runnable but waiting for a CPU."
+  - "`time`: `real` far above `user + sys` means waiting; `(user + sys) / real` is the average CPUs busy."
 ---
 
 ## From the system down to a process

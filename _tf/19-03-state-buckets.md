@@ -4,6 +4,12 @@ order: 3
 level: tg-state-auth
 summary: "What Terragrunt creates for S3, GCS and Azure state storage, which config keys are Terragrunt-only, and how to run against S3-compatible stores."
 topics: ["S3", "GCS", "azurerm", "bootstrap", "use_lockfile"]
+takeaways:
+  - "Bootstrap creates only what is missing, and strips Terragrunt-only keys before the backend file is written."
+  - "On S3 you get a versioned, encrypted, TLS-only bucket with public access blocked; `use_lockfile` needs no DynamoDB table."
+  - "`enable_bucket_root_access` is off by default because state often holds secrets."
+  - "GCS and Azure settings apply only on creation; Azure with `use_azuread_auth` needs Storage Blob Data Contributor."
+  - "For S3-compatible stores set `endpoints`, and use `skip_*` switches only for features the store lacks."
 ---
 
 ## What bootstrap creates

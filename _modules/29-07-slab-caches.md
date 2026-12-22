@@ -4,6 +4,12 @@ order: 7
 level: memory
 summary: "Why the kernel keeps caches of ready-made objects, how SLUB organises them today (per-CPU sheaves, a barn, partial slabs), and the kmem_cache API."
 topics: ["kmem_cache", "SLUB", "kmem_cache_create()", "sheaves"]
+takeaways:
+  - "A slab cache is a pool of ready-made, equal-sized objects of one type, so allocation wastes no page and runs fast."
+  - "Slabs are full, partial or empty; allocation prefers partial ones and asks the page allocator only as a last resort."
+  - "SLUB is the only allocator today: per-CPU sheaves, a per-node barn, then partial slabs."
+  - "`KMEM_CACHE(struct, flags)` is the usual way to create a cache; `kmem_cache_destroy()` needs every object freed first."
+  - "Same-size caches merge, which saves memory; `slab_nomerge` turns it off for hardening."
 ---
 
 ## Why caches of objects

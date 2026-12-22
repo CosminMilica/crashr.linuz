@@ -4,6 +4,12 @@ order: 8
 level: services
 summary: "An alpha feature that lets kube-apiserver replicas report their load to a layer 7 load balancer, so that busy replicas get less traffic: gates, headers and security rules."
 topics: ["RequestCostAggregation", "ORCA", "kube-apiserver", "load balancer"]
+takeaways:
+  - "Replicas of kube-apiserver can be unevenly loaded, so each can report CPU and request rate to a layer 7 load balancer."
+  - "It is alpha in v1.38 and needs both the `RequestCostAggregation` gate and `--enable-endpoint-load-metrics`."
+  - "The report is sent only when the request carries `endpoint-load-metrics-request: TEXT`, which the API server strips when proxying."
+  - "The opt-in header does not authenticate the balancer, so use it only behind trusted ones that strip the response headers."
+  - "This is the API server front door, not ordinary Service traffic."
 ---
 
 ## One busy API server

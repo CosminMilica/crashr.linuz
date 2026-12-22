@@ -4,6 +4,12 @@ order: 1
 level: meet-the-kernel
 summary: "Where Linux's design comes from: the five Unix ideas that still shape the kernel today."
 topics: ["Unix", "fork", "file descriptors", "POSIX"]
+takeaways:
+  - "Unix lasted because it was rewritten in C, so it moved to new machines, and shipped with source, so others could change it."
+  - "Five ideas survived into Linux: few simple syscalls, everything is a file, C, cheap `fork()`, and simple IPC like pipes."
+  - "Linux went further than 'everything is a file': pipes, timers, signals, processes and memory can be file descriptors."
+  - "The kernel provides mechanism and user space sets policy: cgroups are the mechanism, systemd's per-service limits the policy."
+  - "`ls -l /proc/self/fd` and `strace -f` on a pipeline show descriptors and `clone()` at work."
 ---
 
 ## From a lab project to a family

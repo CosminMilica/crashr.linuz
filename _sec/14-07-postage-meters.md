@@ -4,6 +4,12 @@ order: 7
 level: metering
 summary: "From sealed mechanical counters to cryptographic indicia: the real threat was corrupt insiders, MACs beat signatures, and the goal is to stop reuse, not reprinting."
 topics: ["postage meter", "indicia", "MAC", "insider fraud"]
+takeaways:
+  - "The real enemy was bulk mailers bribing postal staff, not forgers, so the control had to work against insiders."
+  - "A digital indicium carries cryptographic proof, produced by a tamper-resistant meter with a key and a value counter."
+  - "Check in bulk offline for patterns of forgery rather than every item in real time, which suits cheap MACs."
+  - "A MAC of only two digits proved enough to catch systematic abuse before it grew."
+  - "Stop people using a stamp twice, not printing it twice: grey-listed until it passes a sorting office."
 ---
 
 ## From stamps to meters

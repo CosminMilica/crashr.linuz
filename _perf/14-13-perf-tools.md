@@ -4,6 +4,12 @@ order: 13
 level: ftrace
 summary: "Brendan Gregg's shell-script tracers built on Ftrace: what each does, which still earn their place on 6.x, and where the Ftrace docs live."
 topics: ["perf-tools", "funccount", "funcgraph", "kprobe"]
+takeaways:
+  - "perf-tools are shell scripts that drive tracefs and summarize in user space, so they run anywhere with a shell and `awk`."
+  - "User-space summarizing is why they cannot keep up at very high event rates, where BPF tools win."
+  - "Most have BPF successors (`execsnoop`, `opensnoop`, `biolatency`), but `funccount` and `funcgraph` remain useful."
+  - "Run `funccount 'vfs_*'` first to learn which functions fire and how often before tracing each call."
+  - "The repo is unchanged since 2020 and hard-codes `/sys/kernel/debug/tracing`, so some tools break on 6.x kernels."
 ---
 
 ## Shell scripts over tracefs

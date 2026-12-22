@@ -4,6 +4,12 @@ order: 2
 level: test-doubles
 summary: "Why the real implementation is the first choice, and the three questions that tell you when it is not."
 topics: ["classical testing", "fidelity", "determinism", "fast tests"]
+takeaways:
+  - "Use the real implementation first: it is the only thing that runs the code you will ship."
+  - "A double copies the dependency's behaviour, so when the real one changes the test stays green while production breaks."
+  - "Value objects such as money, dates and small data classes are always real."
+  - "Double only if the real thing is too slow, non-deterministic or hard to build, and double only the part that causes it."
+  - "Use the real one until it hurts, then swap it; swapping later is easy, finding hidden bugs is not."
 ---
 
 ## Start with the real thing

@@ -4,6 +4,11 @@ order: 9
 level: shell-scripts
 summary: "Here documents: feed a block of text to a command's standard input, with or without variables."
 topics: ["here document", "EOF", "cat"]
+takeaways:
+  - "`cmd <<EOF` feeds the following lines, up to a line holding only `EOF`, to the command's standard input."
+  - "The closing marker must stand alone: no spaces before or after it."
+  - "Variables and `$( )` expand inside; quote the marker as `<<'EOF'` to keep everything literal."
+  - "`<<-EOF` strips leading tabs (not spaces); redirect as usual, e.g. `cat > app.conf <<EOF`."
 ---
 
 ## A block of text as input

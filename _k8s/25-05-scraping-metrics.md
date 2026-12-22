@@ -4,6 +4,12 @@ order: 5
 level: observability
 summary: "Every control plane component serves Prometheus-format metrics on /metrics. Which endpoints exist, how to authorize a scraper, and the separate Metrics API behind kubectl top."
 topics: ["/metrics", "Prometheus format", "Metrics API", "kubectl top"]
+takeaways:
+  - "Components publish Prometheus-format text on `/metrics` and a scraper pulls it; nothing is pushed."
+  - "The kubelet adds `/metrics/cadvisor` for per-container usage, `/metrics/resource` and `/metrics/probes`."
+  - "Reading `/metrics` is an API request, so RBAC needs a `nonResourceURLs` rule with `get` for the scraper."
+  - "Counters only go up, so ask for their rate; gauges go up and down; histograms hold counts per bucket for latencies."
+  - "`kubectl top` reads the Metrics API from Metrics Server, which keeps no history; use Prometheus for history and alerts."
 ---
 
 ## Components publish, scrapers pull

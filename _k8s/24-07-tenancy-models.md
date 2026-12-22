@@ -4,6 +4,12 @@ order: 7
 level: pod-security
 summary: "Choosing between a namespace per tenant, a virtual control plane per tenant and a cluster per tenant, plus the extras a shared cluster needs: API fairness, service tiers and operators."
 topics: ["namespace per tenant", "virtual control plane", "cluster per tenant", "service tiers"]
+takeaways:
+  - "Models run from namespace per tenant, to a virtual control plane per tenant, to a cluster per tenant: more isolation, more cost."
+  - "Namespace per tenant suits teams that trust each other; CRDs, StorageClasses and webhooks are still shared."
+  - "A virtual control plane gives tenants their own API and CRDs, but their pods still share nodes with others."
+  - "Make namespace names unique across the whole fleet so a tenant can move between shared and dedicated clusters later."
+  - "For customers running unreviewed code, use a sandboxed runtime on dedicated nodes at least, or a cluster each for sensitive data."
 ---
 
 ## Three ways to share

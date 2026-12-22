@@ -4,6 +4,12 @@ order: 3
 level: scheduling
 summary: "Scheduler classes in their real order today, how the core walks them to pick a task, and the proportional-share idea behind the fair class."
 topics: ["sched_class", "pick_next_task", "struct rq", "fair share"]
+takeaways:
+  - "Each scheduler class is a table of hooks (`enqueue_task`, `pick_task`, `wakeup_preempt`, ...) that the core asks in a fixed order."
+  - "The order is stop, deadline, rt, fair, ext, idle; a class runs only if every class above has nothing runnable on that CPU."
+  - "`SCHED_NORMAL`, `SCHED_BATCH` and `SCHED_IDLE` all live in the fair class, and `chrt` moves a task to another class."
+  - "Each CPU has its own `struct rq`, and a task sits on exactly one CPU's queue until load balancing moves it."
+  - "The fair class shares CPU by weight, so a task that used little runs quickly, with no interactivity heuristics."
 ---
 
 ## Pluggable algorithms

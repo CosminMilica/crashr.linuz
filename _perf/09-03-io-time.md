@@ -4,6 +4,12 @@ order: 3
 level: disks
 summary: "Wait, service and request time, how slow disk I/O can get, the caches that avoid it, and the patterns that describe a workload: random or sequential, read/write mix, I/O size."
 topics: ["service time", "await", "random I/O", "I/O size"]
+takeaways:
+  - "Request time is wait plus service; ask whether someone means kernel request time (`await`) or device service time."
+  - "Estimated service time is utilization divided by IOPS, but only for a device that serves one I/O at a time, like one HDD."
+  - "A disk returns cache hits and misses, so latency has two peaks and the average that `iostat` prints describes neither."
+  - "Pattern matters a lot on HDDs (seeks), barely for SSD reads, and cannot be seen from offsets on virtual disks."
+  - "Mostly reads call for more cache; mostly writes call for more or faster disks."
 ---
 
 ## Wait, service and request time

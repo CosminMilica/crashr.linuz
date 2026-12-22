@@ -4,6 +4,12 @@ order: 7
 level: monitoring
 summary: "Why you measure latency as a distribution with histograms, how buckets work, and how to get a p99 you can trust."
 topics: ["histograms", "percentiles", "buckets", "native histograms"]
+takeaways:
+  - "Many calls make the tail typical: with 100 calls per page, `1 - 0.99^n` gives about a 63% chance of hitting a slowest-1% call."
+  - "Store durations as histogram buckets: they add across instances and you compute the quantile afterwards."
+  - "Never average percentiles, and a summary's quantile cannot be aggregated across instances."
+  - "Put a bucket boundary at every number you promise (a `0.3` bucket for a 300 ms SLO) and keep `le` in the `sum by`."
+  - "Native histograms need no bucket choice and one series per histogram; a p99 flat at your top bucket means the bucket is too low."
 ---
 
 The mean hides the slowest requests, and those are the ones users remember. Averages and percentiles as statistics are taught in [Averages & percentiles]({{ site.baseurl }}{% link _perf/02-11-averages-and-percentiles.md %}). This module is about collecting them correctly.

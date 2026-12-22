@@ -4,6 +4,12 @@ order: 1
 level: terragrunt
 summary: "What goes wrong when one Terraform root module and one state file grow without limit, and the three gaps in plain Terraform that a wrapper tool fills."
 topics: ["terralith", "blast radius", "state", "DRY"]
+takeaways:
+  - "A terralith is one root and one state for everything, so every change has the whole estate as its blast radius."
+  - "Symptoms: slow plans, walls of unrelated diff, one lock for everyone, and no way to grant narrow access."
+  - "Splitting leaves three gaps: repeated boilerplate, hand-made ordering, and running many directories."
+  - "A Terraform `backend` block takes literals only, so 30 directories mean 30 hand-edited blocks."
+  - "Terragrunt closes the gaps with shared config, `dependency` blocks and `terragrunt run --all`."
 ---
 
 ## One root, one state, one big plan

@@ -4,6 +4,12 @@ order: 6
 level: info-warfare
 summary: "Electromagnetic pulse from bombs and the Sun, high-power microwaves and lasers, why EMP is mostly a threat to rich societies, and how 'information warfare' grew from blinding air defences to a term that covers propaganda."
 topics: ["EMP", "solar storms", "directed energy", "information warfare"]
+takeaways:
+  - "Judge a threat against the technology of the day and re-judge it as the technology changes."
+  - "Nuclear EMP, solar storms, microwave pulses and lasers each have a different reach and hit mainly the most connected societies."
+  - "Directed energy found a real job against cheap drones, where a costly missile is bad economics."
+  - "Claims of exotic weapons need physics and evidence; the Havana syndrome claims did not survive review."
+  - "The Tallinn Manual applies armed-conflict law to cyber: no indiscriminate attacks, protected targets, ruses yes, perfidy no."
 ---
 
 ## Death rays, then and now

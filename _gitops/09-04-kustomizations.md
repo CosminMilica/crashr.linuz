@@ -4,6 +4,12 @@ order: 4
 level: flux-basics
 summary: "The Flux Kustomization applies a path from a source: ordered by dependsOn, health-checked, pruned and drift-corrected."
 topics: ["Kustomization", "dependsOn", "prune", "health checks"]
+takeaways:
+  - "The Flux `Kustomization` applies a `path` from a source; it is not the `kustomization.yaml` in your repo."
+  - "Each run fetches, builds, validates, applies, health-checks and prunes; failures retry after `retryInterval`."
+  - "`prune: true` deletes what left the source, so review `path` changes like deletions."
+  - "`dependsOn` orders Kustomizations, and Ready includes health only with `wait: true` or `healthChecks`."
+  - "Every interval fixes drift; use the `ssa` annotation to loosen it for fields another controller owns."
 ---
 
 ## Two things with the same name

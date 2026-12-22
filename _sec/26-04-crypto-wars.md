@@ -4,6 +4,12 @@ order: 4
 level: surveillance
 summary: "Thirty years of governments trying to control cryptography: the secret history, DES and Crypto AG, Clipper and key escrow, the 1990s export fight, its second round after Snowden, why exceptional access keeps failing, and today's export controls on crypto, spyware and chips."
 topics: ["key escrow", "Clipper", "export control", "exceptional access"]
+takeaways:
+  - "Governments keep trying to control crypto: weak DES keys, export limits, Clipper escrow, then exceptional access."
+  - "Escrow fails for the same reasons: three parties, a central target, scale, jurisdiction and untrustworthy keepers."
+  - "Round one ended with the EU signature directive and US export relaxation in 2000, but weak export crypto lingered for decades."
+  - "After Snowden, end-to-end encryption spread by default and escrow returned as ghost proposals and client-side scanning."
+  - "Controls on crypto, spyware and chips share a flaw: software crosses borders freely, so the rules catch researchers and defenders."
 ---
 
 ## Back story: controlling crypto is old

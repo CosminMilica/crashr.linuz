@@ -4,6 +4,12 @@ order: 5
 level: timers
 summary: "How the kernel keeps wall-clock and monotonic time: ktime_t, the POSIX clocks, the ktime_get family, the vDSO fast path and NTP adjustments."
 topics: ["timekeeping", "ktime_t", "CLOCK_MONOTONIC", "vDSO"]
+takeaways:
+  - "The timekeeping core turns the clocksource count into nanosecond `ktime_t` values, accurate beyond one tick."
+  - "`CLOCK_MONOTONIC` measures intervals; `CLOCK_REALTIME` labels events and can be set back, so never time a duration with it."
+  - "`CLOCK_BOOTTIME` is monotonic time that also counts suspend."
+  - "NTP slews the clock through `adjtimex()` instead of jumping; `CLOCK_MONOTONIC_RAW` is not slewed."
+  - "The vDSO answers `clock_gettime()` in user space with no system call, when the clocksource is readable there."
 ---
 
 ## Counting ticks is not enough

@@ -4,6 +4,12 @@ order: 4
 level: distributed-systems
 summary: "Where to put redundancy (hardware, replicas, backup, fallback), hidden shared dependencies, and denial-of-service attacks from booters to amplification and forced fallback."
 topics: ["backup", "fallback", "common-mode failure", "DDoS"]
+takeaways:
+  - "Match redundancy to the threat: hardware for breakdowns, backup for logical attacks, fallback for outages; backup is not fallback."
+  - "Ransomware hunts backups first, so keep one copy offline or immutable, separate credentials, and test restores."
+  - "Drill failure (Chaos Monkey) and map shared dependencies: DNS, identity, CAs and one agent can fail every replica at once."
+  - "Reflected UDP floods amplify small requests into big replies at a forged victim address; BCP 38 and closed resolvers help."
+  - "A system is as strong as its weakest fallback: attackers force a downgrade by breaking the strong path."
 ---
 
 ## Four levels of redundancy

@@ -4,6 +4,12 @@ order: 3
 level: deferred-work
 summary: "Tasklets on top of two softirqs, their API, the one-CPU rule, and why BH workqueues are replacing them."
 topics: ["tasklet", "BH workqueue", "softirq", "deprecation"]
+takeaways:
+  - "A tasklet is built on `HI_SOFTIRQ` and `TASKLET_SOFTIRQ`: one tasklet never runs on two CPUs at once, different ones can."
+  - "Like softirqs, tasklets can't sleep, and they run on the CPU that called `tasklet_schedule()`."
+  - "Use `tasklet_setup()` and `from_tasklet()` in the callback, and call `tasklet_kill()` before freeing the structure."
+  - "Tasklets are deprecated because they can't sleep, can hog a CPU, and `tasklet_disable()` busy-waits."
+  - "Convert to a workqueue or threaded IRQ if the work can wait, or to a `WQ_BH` queue (`system_bh_wq`) if it must stay in softirq."
 ---
 
 ## A softirq with training wheels

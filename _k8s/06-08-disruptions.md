@@ -4,6 +4,12 @@ order: 8
 level: pod-lifecycle
 summary: "Voluntary and involuntary disruptions, how a PodDisruptionBudget limits drains and evictions, and how to size one without blocking maintenance."
 topics: ["PodDisruptionBudget", "kubectl drain", "eviction", "voluntary disruption"]
+takeaways:
+  - "Involuntary disruptions (hardware, node loss) cannot be prevented; voluntary ones (drain, updates, deletes) can be limited."
+  - "A PodDisruptionBudget sets `minAvailable` or `maxUnavailable` and only blocks voluntary evictions through the Eviction API."
+  - "A PDB does not stop `kubectl delete pod` or Deployment rolling updates; the update strategy limits those."
+  - "`minAvailable` equal to replicas, `maxUnavailable: 0`, or one replica with `minAvailable: 1` blocks every drain forever."
+  - "`unhealthyPodEvictionPolicy: AlwaysAllow` lets a drain evict running but not-ready Pods, so a crash-looping app cannot block it."
 ---
 
 ## Two kinds of interruption

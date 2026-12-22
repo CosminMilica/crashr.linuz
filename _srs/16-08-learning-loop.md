@@ -4,6 +4,12 @@ order: 8
 level: disaster-planning
 summary: "Turn every test and every real incident into fixes: measure, hold a blameless review, give action items owners, and feed the findings back into detection and plans. Plus three worked examples."
 topics: ["postmortem", "action items", "purple team", "lessons"]
+takeaways:
+  - "A drill without follow-up is entertainment; review tests with the same template and tracker as real incidents."
+  - "Time every stage (detect, triage, contain, restore), or you cannot say you got better."
+  - "Reviews are blameless and every action item gets one owner and a date."
+  - "Turn the artefacts of tests into detection rules, and prove each fix with a repeatable check."
+  - "If it all feels large, start with one system: one tabletop, one restore drill, fix what you find, then widen."
 ---
 
 ## An exercise without follow-up is entertainment

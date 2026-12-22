@@ -4,6 +4,12 @@ order: 2
 level: k8s-ops
 summary: "Reading an audit event, and the short list of API activity that deserves an alert: exec, new bindings, privileged pods, secret reads, anonymous access."
 topics: ["audit events", "alerting", "exec", "ClusterRoleBinding"]
+takeaways:
+  - "Alerting on every event is hopeless; pick the few actions that are rare in normal operation and valuable to an attacker."
+  - "Alert on exec, new role bindings, privileged Pods, odd Secret reads, anonymous access, token minting and edits to the guards."
+  - "Match exec on the subresource, not the verb, since WebSocket clients send `get` instead of `create`."
+  - "Allow-list machines and alert on people: a human reading Secrets at 03:00 is the finding."
+  - "Add user, namespace, Pod and source IP to each alert so on-call can triage it in a minute."
 ---
 
 ## Anatomy of an event

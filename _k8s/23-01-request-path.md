@@ -4,6 +4,12 @@ order: 1
 level: access-control
 summary: "Every call to the API server passes TLS, authentication, authorization and admission before it is stored: what each stop asks, how it fails and where the other security layers fit."
 topics: ["API server", "authentication", "authorization", "admission"]
+takeaways:
+  - "Each API request passes TLS, authentication (`401`), authorization (`403`) and admission before it is stored."
+  - "Reads skip admission; it only acts on requests that create, change, delete or proxy an object."
+  - "The API server serves HTTPS on `6443` by default, and clients need the private CA in their kubeconfig to trust it."
+  - "Kubelet port, etcd and static Pod files bypass authorization, admission and audit, so each needs its own protection."
+  - "Kubernetes has no `User` object: a username exists only for the length of a request, taken from the credential."
 ---
 
 ## One door, four checks

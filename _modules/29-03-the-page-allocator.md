@@ -4,6 +4,12 @@ order: 3
 level: memory
 summary: "The buddy allocator that hands out physical pages in power-of-two blocks, the alloc_pages() family, and the per-CPU lists that keep the common case fast."
 topics: ["buddy allocator", "alloc_pages()", "folio_alloc()", "per-CPU page lists"]
+takeaways:
+  - "The page allocator hands out blocks of 2^order pages and keeps one free list per order; `MAX_PAGE_ORDER` is 10."
+  - "Allocation splits a bigger block; free merges a block with its free buddy, found by flipping bit `order`."
+  - "The price of buddies is external fragmentation: free pages exist but no block of the order you need."
+  - "`get_zeroed_page()` is the right call if the page may reach user space; free with a matching order."
+  - "Per-CPU lists serve small requests without the zone lock, and orders above 3 are the first to fail."
 ---
 
 ## Blocks of 2^order pages

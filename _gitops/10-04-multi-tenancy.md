@@ -4,6 +4,12 @@ order: 4
 level: flux-in-practice
 summary: "Share one cluster between teams: lockdown flags, service account impersonation, fleet repositories and remote clusters."
 topics: ["tenants", "RBAC", "fleet repo", "multi-cluster"]
+takeaways:
+  - "Flux controllers run as cluster-admin by default, so several teams need lockdown."
+  - "Flags `--no-cross-namespace-refs`, `--no-remote-bases` and `--default-service-account=default` restrict tenants."
+  - "Give each tenant a namespace, a service account and a RoleBinding, and set `serviceAccountName` on its Kustomization."
+  - "Flux impersonates that account, so a ClusterRole or foreign-namespace object is refused by the API server."
+  - "The fleet repo splits `clusters/`, `policies/` and `tenants/`; tenants depend on policies."
 ---
 
 By default Flux controllers run as cluster-admin, so anyone who can create a `Kustomization` can do anything. That is fine for one trusted team. For several teams you restrict *what Flux does on their behalf*. The Argo CD answer is in [multiple clusters and ApplicationSets]({{ site.baseurl }}{% link _gitops/08-04-multi-cluster.md %}); the general models are in [tenancy models]({{ site.baseurl }}{% link _ctr/14-06-tenancy-models.md %}).

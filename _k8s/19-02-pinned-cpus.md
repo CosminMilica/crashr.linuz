@@ -4,6 +4,12 @@ order: 2
 level: node-resources
 summary: "The CPU Manager's none and static policies: the shared pool, exclusive CPUs for Guaranteed containers with whole-number requests, the reserved CPUs and the policy options."
 topics: ["CPU Manager", "static policy", "cpuset", "full-pcpus-only"]
+takeaways:
+  - "`cpuManagerPolicy: static` gives a container its own CPUs and takes them from the shared pool, so it is never throttled or moved."
+  - "Only `Guaranteed` Pods with a whole-number CPU request qualify: `2` is pinned, `1500m` or request `1` with limit `2` is not."
+  - "The kubelet needs a CPU reservation above zero, set with `reservedSystemCPUs` or `kubeReserved` and `systemReserved`."
+  - "`full-pcpus-only` refuses a Pod that cannot get whole physical cores (`SMTAlignmentError`)."
+  - "Without `strict-cpu-reservation`, Burstable and BestEffort Pods can use the reserved CPUs."
 ---
 
 ## Two policies

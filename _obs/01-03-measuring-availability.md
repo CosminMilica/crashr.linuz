@@ -4,6 +4,11 @@ order: 3
 level: risk-budgets
 summary: "Two ways to count availability, by time or by requests, why the request-based one wins, and the PromQL to compute it."
 topics: ["availability", "request-based", "SLI", "PromQL"]
+takeaways:
+  - "Time-based availability fails on partial outages, ignores traffic volume and needs an arbitrary up/down threshold."
+  - "Request-based availability is `good / valid requests`: decide what is valid and good, and measure at the load balancer."
+  - "Combine regions by adding counts first and then dividing; averaging percentages overweights the quiet region."
+  - "If the service is fully down the ratio is `NaN`, not 0%, so add a black-box probe."
 ---
 
 ## Time-based availability

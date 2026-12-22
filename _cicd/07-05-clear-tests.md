@@ -4,6 +4,12 @@ order: 5
 level: unit-tests
 summary: "Complete and concise tests, no logic in test code, and failure messages that say what was expected and what happened."
 topics: ["clarity", "assertions", "failure messages"]
+takeaways:
+  - "When a test fails you must decide fast whether the code or the test is wrong; clarity makes that cheap."
+  - "A clear test is complete and concise: hide what does not matter, show what does."
+  - "Keep logic out of tests: write the expected value as a literal, or the test repeats the bug of the code."
+  - "Prefer `assert x == y` over `assert check(x)`, so the failure shows both sides."
+  - "Run a test that fails on purpose and read its output as if you had never seen the code."
 ---
 
 ## Why clarity matters

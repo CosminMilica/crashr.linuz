@@ -4,6 +4,12 @@ order: 5
 level: access-control
 summary: "Tokens, security descriptors and deny-first ACLs, domains and Active Directory, and the protections added since Vista: UAC, integrity levels, Credential Guard and more."
 topics: ["access token", "Active Directory", "UAC", "Credential Guard"]
+takeaways:
+  - "A Windows process carries a token (SIDs, privileges, integrity level) checked against each security descriptor; deny first."
+  - "Rights go beyond rwx, so you can delegate tasks like installing printers without full admin power."
+  - "Active Directory is the main prize in most intrusions, since one domain admin controls every machine."
+  - "UAC is not a security boundary: the real boundary is a separate standard-user account."
+  - "Since Vista, Windows moves to least privilege and hardware: integrity levels, AppContainer, TPM, Credential Guard."
 ---
 
 ## From nothing to a lot

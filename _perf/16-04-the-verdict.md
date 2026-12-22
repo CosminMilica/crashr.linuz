@@ -4,6 +4,12 @@ order: 4
 level: case-study
 summary: "Tracing shows VM threads are switched out after microseconds instead of milliseconds; the gap comes from saturation, cache misses and a test host with no neighbours."
 topics: ["cpudist", "pidstat -w", "involuntary switches", "conclusion"]
+takeaways:
+  - "`cpudist` showed VM threads run under 8 µs per slice; on the host, 2 to 4 ms."
+  - "Slices that short cannot warm the caches before another thread evicts them, linking switches to cache misses."
+  - "`pidstat -wt` showed involuntary switches over ten times voluntary ones: threads were preempted, not waiting."
+  - "Without `-t`, `pidstat -w` and `/proc/PID/status` show only the main thread, which is nearly idle for Java."
+  - "The 3 to 4x was no-neighbour bursting, CPU saturation and lower IPC, none of which comes from containers alone."
 ---
 
 ## How long do threads stay on CPU?

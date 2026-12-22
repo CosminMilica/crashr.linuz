@@ -4,6 +4,12 @@ order: 6
 level: expressions
 summary: "Generate repeated nested blocks from a collection with dynamic, the iterator and content, optional blocks with [*], nesting, and why to use them sparingly."
 topics: ["dynamic", "content", "iterator", "nested blocks"]
+takeaways:
+  - "A `for` makes values, not blocks; `dynamic \"name\"` with `for_each` and `content` generates one nested block per element."
+  - "The iterator is named after the block unless you set `iterator`; `.value` is the element and `.key` the map key or list position."
+  - "`for_each = var.license[*]` makes an optional block that appears zero or one times."
+  - "It cannot generate meta-argument blocks like `lifecycle`; give nested levels distinct iterator names."
+  - "Use it only when the block count is a module input; write blocks literally when the count is fixed."
 ---
 
 ## The problem: blocks are not arguments

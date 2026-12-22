@@ -4,6 +4,12 @@ order: 6
 level: jobs
 summary: "A CronJob as a crontab line that creates Jobs: schedule syntax and macros, time zones, concurrencyPolicy, startingDeadlineSeconds, suspend, history limits, missed runs, and why the work must be idempotent."
 topics: ["CronJob", "schedule", "concurrencyPolicy", "startingDeadlineSeconds"]
+takeaways:
+  - "A CronJob only creates a Job at each tick; the Job creates the Pods."
+  - "Set `timeZone` explicitly, or the schedule is read in the local time of `kube-controller-manager`."
+  - "`concurrencyPolicy` is `Allow` (default), `Forbid` (skip the new run) or `Replace`; use `Forbid` for backups."
+  - "If more than 100 ticks are missed, only one Job starts, so set `startingDeadlineSeconds` (not under 10)."
+  - "A tick can be late, skipped or doubled, so the work must be idempotent; test with `kubectl create job --from=cronjob/NAME`."
 ---
 
 ## A Job on a timer

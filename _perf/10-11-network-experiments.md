@@ -4,6 +4,12 @@ order: 11
 level: network
 summary: "Active tests: ping and traceroute for latency and paths, iperf3 and netperf for throughput and round trips, and tc netem to inject delay and loss."
 topics: ["iperf3", "netperf", "tc netem", "mtr"]
+takeaways:
+  - "Compare `ping` min against avg and max: a big gap means queueing, and `mdev` shows jitter."
+  - "Router ICMP replies may be rate-limited; loss counts only if it starts at one hop and continues to the end in `mtr`."
+  - "`iperf3` measures throughput (`-P` for parallel streams, `-R` reverse); one stream often cannot fill a 25 or 100 Gbit/s link."
+  - "`netperf` `TCP_RR` measures request/response round trips, `TCP_CRR` includes connection setup."
+  - "`tc netem` adds delay and loss on purpose, on outgoing packets only; remove it with `tc qdisc del dev eth0 root`."
 ---
 
 ## What each test covers

@@ -4,6 +4,12 @@ order: 6
 level: roles
 summary: "Working with people outside your company who find bugs: vulnerability disclosure policies, bug bounty programs, how to launch one, and the usual problems."
 topics: ["bug bounty", "disclosure policy", "security.txt", "triage"]
+takeaways:
+  - "Researchers will look at your systems anyway, so give them a way to tell you: a disclosure policy is the low-cost minimum."
+  - "Publish `/.well-known/security.txt` with a contact, a policy link and an expiry date."
+  - "Run your own reviews and scans before paying for reports, or you pay outsiders for cheap findings."
+  - "Plan the intake-to-fix path, as well as payments with legal and finance, before launching a bounty."
+  - "Pay the first valid report on duplicates, require proof of impact, and publish a disclosure timeline such as 90 days."
 ---
 
 ## Two programs, one door

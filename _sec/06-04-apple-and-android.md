@@ -4,6 +4,12 @@ order: 4
 level: access-control
 summary: "Unix underneath, app sandboxes and permission prompts on top: how macOS, iOS and Android control access, and where the ecosystem matters more than the mechanism."
 topics: ["app sandbox", "permissions", "code signing", "Secure Enclave"]
+takeaways:
+  - "macOS, iOS and Android start from Unix permissions and add per-app sandboxes, capabilities, mandatory controls and signing."
+  - "Phone permissions are capabilities granted by trust on first use; Android moved from all at install to ask at first use in 6."
+  - "The iOS Secure Enclave mixes a chip-fused key with your passcode, so guesses run on that device with delays set in hardware."
+  - "Android gives each app its own Linux user ID and a self-signed key that proves only that the same developer shipped the update."
+  - "Apple holds hard control over what runs; Android relies on an open ecosystem and user consent."
 ---
 
 ## Three Unix descendants

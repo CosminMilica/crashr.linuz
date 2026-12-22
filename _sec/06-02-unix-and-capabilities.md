@@ -4,6 +4,12 @@ order: 2
 level: access-control
 summary: "What the Unix permission model can and cannot enforce, why setuid root keeps causing holes, and capabilities: the access matrix stored by rows."
 topics: ["root", "setuid", "capabilities", "file descriptors"]
+takeaways:
+  - "Unix decides on the user ID alone, and if the ID is 0 the answer is always yes."
+  - "Unix names users, not programs, so people make programs setuid root; use a dedicated service user (PwnKit was a setuid bug)."
+  - "Capabilities store rights with the subject: fast and easy to delegate, but hard to audit and revoke."
+  - "File descriptors, Kerberos tickets and OAuth tokens are hidden capabilities that keep working after the account changes."
+  - "Linux capabilities split root into about 40 privileges, but CAP_SYS_ADMIN is close to granting root."
 ---
 
 ## The Unix model, from the security side

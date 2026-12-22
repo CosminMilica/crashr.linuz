@@ -4,6 +4,12 @@ order: 6
 level: securing-pipelines
 summary: "Prove what the pipeline produced (build once, attest, verify by digest) and see what happens to it: audit logs, central storage and the few alerts that matter."
 topics: ["attestations", "audit log", "SIEM", "drift"]
+takeaways:
+  - "Integrity means nothing changes unnoticed between developer and production: signed commits, one build, a deployed digest."
+  - "`actions/attest-build-provenance` signs provenance with the job OIDC identity; verify with `gh attestation verify`."
+  - "A signature says who built it, not that it is safe; a signed compromised dependency is still compromised."
+  - "Ship audit logs of Git, CI, runners and cloud to one place with synced clocks, and test the alerts."
+  - "Alert on workflow edits, weakened branch protection, new runners or keys, odd role assumptions, and deploys with no merge."
 ---
 
 ## Integrity: nothing changes between steps

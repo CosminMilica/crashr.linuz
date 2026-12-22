@@ -4,6 +4,12 @@ order: 5
 level: secure-development
 summary: "Microsoft's secure development lifecycle, gated releases such as Patch Tuesday, and how running software as a service changes testing, rollout and technical debt."
 topics: ["SDL", "gated development", "canary release", "technical debt"]
+takeaways:
+  - "The SDL puts a security job in each stage: bug bars, threat model, banned functions and static analysis, fuzzing, incident plan."
+  - "Tests alone miss emergent security flaws, so security products add gates of extra review before release."
+  - "Fix the class of bug, not the instance, and remember that shipped patches are intelligence for attackers."
+  - "SaaS lets you ship small: staging, then a canary at about 1% of traffic, then widen or roll back."
+  - "CrowdStrike 2024 pushed an update to everyone at once, so staged rollout is a safety control for security vendors too."
 ---
 
 ## The secure development lifecycle

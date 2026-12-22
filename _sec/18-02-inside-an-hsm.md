@@ -4,6 +4,12 @@ order: 2
 level: tamper-resistance
 summary: "How hardware security modules evolved through seven rounds of attack and defence, from stolen key PROMs and scraped epoxy to frozen memory and API attacks, and what cloud HSMs change."
 topics: ["HSM", "memory remanence", "cold boot", "API attacks"]
+takeaways:
+  - "Each physical attack produced a defence layer: shared control, potted core, tamper membrane, remanence rotation, shielding."
+  - "The hard opponent is the maintenance engineer: sensors stop strangers, and shared control fails if managers hand over both parts."
+  - "SRAM remembers (about 90% of key bits survived) and cold extends that: freeze, cut power and read, the cold boot attack."
+  - "Logic still breaks HSMs: API attacks use valid commands, like the decimalisation table attack finding a PIN in about 15 queries."
+  - "Cloud HSMs keep the key in certified hardware but you trust the provider's staff, software and your account permissions."
 ---
 
 ## Why banks built boxes

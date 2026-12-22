@@ -4,6 +4,12 @@ order: 7
 level: assurance
 summary: "Why safety and security regulation are merging: random faults versus engineered ones, cars as the test case from crash tests to driver assistance and Dieselgate, and what the EU study recommended and later enacted."
 topics: ["safety vs security", "connected cars", "Dieselgate", "CE mark"]
+takeaways:
+  - "Safety assumes random faults and tests before sale; security adds an opponent who can engineer the one-in-a-million input."
+  - "A product now lives for years, patched and exposed, so safety and security have become entangled."
+  - "Regulators react more strongly to hostile intent, as with the infusion pump hackable over wifi."
+  - "Dieselgate made the vendor itself part of the threat model."
+  - "The CRA, the revised Product Liability Directive and UN R155/R156 add security duties, software liability and update obligations."
 ---
 
 ## Two disciplines, one product

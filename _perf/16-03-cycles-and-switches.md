@@ -4,6 +4,12 @@ order: 3
 level: case-study
 summary: "PMCs show the VM gets 2.6 times less work out of each CPU cycle and misses its last-level cache far more; a software event shows 2 million context switches per second."
 topics: ["pmcarch", "perf stat", "IPC", "context switches"]
+takeaways:
+  - "A busy CPU is not a productive one; IPC from PMCs shows how much work each cycle does."
+  - "IPC was 0.58 on the VM vs 1.52 on the host, with a 30% vs 90% last-level cache hit ratio."
+  - "`perf stat -e cycles,instructions,cache-references,cache-misses` reads the same counters; it prints the miss ratio."
+  - "Software events work on any VM: `perf stat -e cs -p PID -I 1000` showed about 2 million switches a second vs 1 thousand."
+  - "Many cloud VMs expose no PMCs at all, so this comparison needed boxes that allowed it."
 ---
 
 ## Why PMCs next

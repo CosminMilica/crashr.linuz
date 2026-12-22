@@ -4,6 +4,12 @@ order: 4
 level: otel-concepts
 summary: "The OTel log record, the bridge API that wraps your existing logger, trace correlation through trace_id and span_id, and events."
 topics: ["logs", "log record", "bridge", "correlation"]
+takeaways:
+  - "Keep your existing logger: an appender behind the Logs Bridge API turns each line into an OTel log record."
+  - "`SeverityNumber` runs 1 to 24 across languages, so \"at least WARN\" is `>= 13` whatever the logger calls it."
+  - "A log written inside an active span carries its `trace_id` and `span_id`, so you can jump from trace to logs and back."
+  - "Background jobs often need their own root span, or their logs have empty IDs."
+  - "An event is a log record with an `EventName`; use it when you want to count or alert on the occurrence."
 ---
 
 ## Keep your logger

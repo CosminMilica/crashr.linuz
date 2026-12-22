@@ -4,6 +4,12 @@ order: 4
 level: side-channels
 summary: "Hardware faults and leaks triggered from software: Rowhammer and its DRAM descendants, clock and voltage abuse (CLKscrew, Plundervolt), cache attacks, Meltdown, Spectre and the transient-execution attacks found since."
 topics: ["Rowhammer", "Plundervolt", "Spectre", "transient execution"]
+takeaways:
+  - "Rowhammer flips bits in neighbouring DRAM rows by opening one row repeatedly; ECC and TRR did not close it, PRAC counts opens."
+  - "CLKscrew and Plundervolt induce hardware faults from software by abusing frequency and voltage controls, with no lab."
+  - "Processes sharing caches leak through hit versus miss timing: evict and time, prime and probe, flush and reload."
+  - "Meltdown races a read against the permission check; Spectre trains the predictor so the victim speculatively leaks itself."
+  - "Verification checks answers, not timing: assume tenant isolation will leak and keep high-value keys in separate hardware."
 ---
 
 ## Rowhammer

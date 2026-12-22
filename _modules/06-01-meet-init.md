@@ -4,6 +4,12 @@ order: 1
 level: startup
 summary: "What init does as process 1, the order in which user space comes up, and why systemd replaced System V init."
 topics: ["init", "PID 1", "systemd", "System V"]
+takeaways:
+  - "init is process ID 1, the first user process, and everything else in user space descends from it."
+  - "Its job is to start and stop services, from low-level ones like `udevd` up to login prompts and servers."
+  - "systemd is the init on every current major distribution; System V init and Upstart are older."
+  - "System V runs scripts one at a time, while systemd starts independent services in parallel and tracks every process of a service."
+  - "On systemd distributions `/sbin/init` is just a symbolic link to the systemd binary."
 ---
 
 ## Where user space starts

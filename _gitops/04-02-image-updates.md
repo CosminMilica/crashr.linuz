@@ -4,6 +4,11 @@ order: 2
 level: kustomize
 summary: "Change the image name or tag from kustomization.yaml with the images field, by hand or with kustomize edit."
 topics: ["images", "newTag", "kustomize edit"]
+takeaways:
+  - "The `images` list rewrites every matching container, so you retag without editing the Deployment."
+  - "`newTag` changes the tag, `newName` the repository (for a mirror), `digest` pins the content."
+  - "`kustomize edit set image` is the one-liner a CI job commits to bump a version."
+  - "The `name` must match the manifest exactly, host included, or it silently matches nothing."
 ---
 
 ## One field, no file edits

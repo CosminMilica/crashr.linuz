@@ -4,6 +4,12 @@ order: 1
 level: network-services
 summary: "A network service is a server process on a port and a client that talks to it. Try one by hand."
 topics: ["client", "server", "telnet", "port 80"]
+takeaways:
+  - "A server waits on a port and a client opens a connection to it; over TCP both sides get a simple two-way byte stream."
+  - "`telnet example.org 80` or `nc -C example.org 80` makes you the client: type `GET / HTTP/1.1` and a `Host:` line by hand."
+  - "HTTP keeps the connection open for the next request, and servers close idle ones after a few seconds."
+  - "Typing works for HTTP/1.1 and HTTPS (`openssl s_client`), but HTTP/2 is binary and HTTP/3 runs on QUIC over UDP."
+  - "Never run a telnet server: it sends everything, passwords included, in clear text."
 ---
 
 ## A service is a conversation

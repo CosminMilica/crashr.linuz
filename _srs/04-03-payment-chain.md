@@ -4,6 +4,12 @@ order: 3
 level: design-tradeoffs
 summary: "A worked trade-off: taking card payments. Each fix for one risk creates the next one, and security and reliability pull on each other."
 topics: ["trade-offs", "third-party dependency", "tokenization", "PCI DSS"]
+takeaways:
+  - "The best way to protect data is not to hold it, so hand payments to a provider and receive only a result."
+  - "Every mitigation trades one risk for another: a provider adds a dependency, a failover doubles code paths, a queue stores data."
+  - "Provider-hosted fields mean you queue a token and order id, never the card; expire the token and make retries idempotent."
+  - "A vendor script in your page has your origin's full privileges; use a sandboxed iframe, Subresource Integrity and a CSP."
+  - "Trace the whole chain on paper before committing, with people who understand each link."
 ---
 
 ## The setup

@@ -4,6 +4,12 @@ order: 3
 level: observability
 summary: "Getting logs off the node: a node agent on every node, a streaming sidecar, a sidecar with its own agent, or pushing from the app. When to use each."
 topics: ["node agent", "streaming sidecar", "cluster-level logging", "DaemonSet"]
+takeaways:
+  - "Run a node agent as a DaemonSet: one per node, no app changes, and `kubectl logs` keeps working."
+  - "A streaming sidecar tails a log file to its own stdout; use it only for apps that insist on writing files."
+  - "A sidecar stores every line twice on the node, so for one log file point it at `/dev/stdout` instead."
+  - "A full agent per Pod costs CPU and memory each time, and its logs never show in `kubectl logs`."
+  - "Direct push ties every service to one backend and forces the app to buffer or drop lines when it is down."
 ---
 
 ## Why a pipeline

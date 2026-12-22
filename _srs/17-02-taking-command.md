@@ -4,6 +4,11 @@ order: 2
 level: crisis-management
 summary: "Don't panic, declare the incident out loud, name an incident commander and the leads, and know why a security response differs from an outage."
 topics: ["incident commander", "IMAG", "ICS", "roles"]
+takeaways:
+  - "Do not run: take five minutes to write down what you know and what you do not, then plan the next three steps."
+  - "For an outage restore first; for a compromise investigate first, because the attacker may watch and react to your fix."
+  - "Declare the incident aloud in the open channel, name the incident commander, and have them say they accept the role."
+  - "The commander sets strategy and does not investigate; give every task an owner, and only create the roles you need."
 ---
 
 ## Don't run

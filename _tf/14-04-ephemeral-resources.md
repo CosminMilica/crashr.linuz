@@ -4,6 +4,12 @@ order: 4
 level: sensitive-data
 summary: "The ephemeral block: open, renew and close a temporary resource such as a generated key or a secret read from a vault, without storing it."
 topics: ["ephemeral block", "open and close", "secrets store", "deferral"]
+takeaways:
+  - "An `ephemeral` block is opened, renewed and closed within one run, and nothing is written to state or plan."
+  - "It is opened again in apply, so a generated ephemeral value such as a password is new on every run."
+  - "Refer to one as `ephemeral.TYPE.NAME`; it takes `count`, `for_each`, `depends_on` and conditions like other blocks."
+  - "Read a secret with an ephemeral resource and feed it to a provider block, instead of `data`, which stores it in state."
+  - "Use `data` for stored results, `resource` for things Terraform manages, and `ephemeral` for values for this run only."
 ---
 
 ## A resource that lives for one run

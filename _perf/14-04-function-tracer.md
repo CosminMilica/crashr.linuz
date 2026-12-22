@@ -4,6 +4,12 @@ order: 4
 level: ftrace
 summary: "The function tracer: one line per kernel function call with task, CPU and timestamp, read from trace or trace_pipe, with stack traces on demand."
 topics: ["function tracer", "trace", "trace_pipe", "options/"]
+takeaways:
+  - "The function tracer writes one line per call, so measure the rate with the profiler first."
+  - "Under about 1,000 calls a second is fine in production; above that, trace short bursts or profile instead."
+  - "`trace` is a snapshot you can reread; `trace_pipe` is a live stream that consumes what it reads."
+  - "If `entries-written` exceeds `entries-in-buffer`, the buffer wrapped; raise `buffer_size_kb` (per CPU)."
+  - "`options/func_stack_trace` shows why a function ran; set the filter first or the system may become unusable."
 ---
 
 ## Per-call detail

@@ -4,6 +4,12 @@ order: 4
 level: timers
 summary: "What runs on every tick: the tick handler, update_process_times(), the scheduler tick, the timer softirq, and who updates jiffies."
 topics: ["tick_handle_periodic()", "update_process_times()", "tick_nohz_handler()", "TIMER_SOFTIRQ"]
+takeaways:
+  - "On each tick one CPU, `tick_do_timer_cpu`, advances `jiffies_64` and the wall clock."
+  - "Every CPU calls `update_process_times()` to charge CPU time, run the scheduler tick, RCU and POSIX CPU timers."
+  - "`run_local_timers()` only raises `TIMER_SOFTIRQ` when a timer is due."
+  - "Timer callbacks run in the softirq afterwards, in interrupt context, so they must not sleep."
+  - "In the usual setup the tick is an `hrtimer` that re-arms itself every `1/HZ` and stops when the CPU idles."
 ---
 
 ## One interrupt, several jobs

@@ -4,6 +4,12 @@ order: 1
 level: values
 summary: "The four places a value can come from or go to in a module: variables, locals, data sources and outputs, and how you refer to each one."
 topics: ["variable", "locals", "data", "output"]
+takeaways:
+  - "A module works like a function: `variable` is input, `locals` a named expression, `data` a read-only query, `output` a result."
+  - "Only `resource` blocks change the world; the other four feed them or report on them."
+  - "The prefix tells the kind: `var.`, `local.` (singular), `data.`, `module.`, and a bare type like `local_file.motd` is a resource."
+  - "A required variable with no value stops the run: `No value for required variable`."
+  - "References give Terraform its ordering, and each kind of name is unique within a module."
 ---
 
 ## A module is a function

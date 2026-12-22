@@ -4,6 +4,12 @@ order: 2
 level: k8s-threats
 summary: "Defence in depth, least privilege and a small attack surface, applied to a cluster: the layers an attacker must cross, the blast radius of one Pod, and the Kubernetes defaults that go against each principle."
 topics: ["defence in depth", "least privilege", "attack surface", "blast radius"]
+takeaways:
+  - "Three principles: defence in depth, least privilege (small blast radius) and small attack surface."
+  - "Layers only count if they fail for different reasons; two controls sharing one weak point are one layer."
+  - "Give people namespaced roles, one ServiceAccount per app with `automountServiceAccountToken: false`, and non-root Pods."
+  - "Blast radius asks what else falls if this one thing is taken over; \"the whole cluster\" means least privilege failed."
+  - "NetworkPolicy is allow-all and seccomp unconfined by default; PodSecurityPolicy was removed in 1.25, so check each default."
 ---
 
 ## Three ideas that explain most of the advice

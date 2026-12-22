@@ -4,6 +4,12 @@ order: 7
 level: surveillance
 summary: "How police recover data from phones and the cloud, the chain of custody, the rules that decide whether computer evidence is admitted, and what goes wrong: Operation Ore, one-sided evidence, untrained users and tools with bugs."
 topics: ["forensics", "chain of custody", "admissibility", "cloud evidence"]
+takeaways:
+  - "Digital evidence needs lawful collection and a chain of custody: an evidential copy, a recorded hash, and work only on copies."
+  - "Phone kiosks and cloud extraction flood police with evidence faster than rules and training keep up."
+  - "Extraction tools parse attacker-controlled data, so they can have bugs and corrupt the examiner's report."
+  - "Evidence you cannot examine is hard to test: Munden, Horizon and the EncroChat challenges all turn on the defence's access."
+  - "Operation Ore shows what skipping expertise does: thousands of raids on cardholders who were mostly fraud victims."
 ---
 
 Police and courts need to turn data on seized devices and in online accounts into **evidence**. This is hard for three reasons: there is far more data, much of it sits in cloud services that need slow legal process, and many officers have little training. The book also notes the result: cybercrime, bullying and online extremism are rarely prosecuted, because forensics is expensive and forces choose their cases.

@@ -4,6 +4,12 @@ order: 6
 level: static-analysis
 summary: "One GitHub Actions workflow that runs linters, a type checker, Semgrep, CodeQL and a secret scan on every pull request, and how to manage baselines, suppressions and required checks."
 topics: ["GitHub Actions", "SARIF", "baseline", "required checks"]
+takeaways:
+  - "Each check is its own job, listed as a required status check in branch protection."
+  - "Give the workflow `contents: read` and widen rights only on jobs that upload SARIF."
+  - "Semgrep with `--baseline-commit` reports only what the PR introduced; the weekly run scans everything."
+  - "A required check must always report; a path filter that skips it leaves the PR waiting forever."
+  - "Handle old debt with baselines and reasoned inline suppressions, and review the suppression count."
 ---
 
 ## The gate

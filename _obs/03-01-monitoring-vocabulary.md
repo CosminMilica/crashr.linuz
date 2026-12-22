@@ -4,6 +4,11 @@ order: 1
 level: monitoring
 summary: "The words used in the rest of the course: monitoring, dashboards, alerts, root cause, observability and the four signals."
 topics: ["monitoring", "observability", "signals", "alerts"]
+takeaways:
+  - "Monitoring answers questions you planned; observability lets you slice by a field you never planned for, during the incident."
+  - "Metrics are cheap numbers for trends and alerts, logs record one event, traces follow one request, profiles show hot functions."
+  - "Metric cost grows with label combinations; log and trace cost grows with traffic, and traces are usually sampled."
+  - "An alert is a page (wake someone), a ticket (this week) or an email; black box tests from outside, white box is self-reported."
 ---
 
 Every team uses these words a little differently. Fix them once here and the later modules stay short. The ideas come from the SRE book (2016); the signals and tools are today's.

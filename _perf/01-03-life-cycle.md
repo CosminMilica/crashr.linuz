@@ -4,6 +4,11 @@ order: 3
 level: introduction
 summary: "The eleven performance activities, from setting goals for a new product to analyzing production incidents."
 topics: ["benchmarking", "canary", "capacity planning"]
+takeaways:
+  - "Performance work has eleven activities, from setting objectives to incident review and tool development."
+  - "A problem found in steps 6 to 9 (production) means the earlier steps missed it."
+  - "Start before you pick hardware or write code; late fixes are harder to undo."
+  - "Canary testing and blue-green deployment make production testing cheap, but you only learn it is slow, not how fast it could be."
 ---
 
 ## Eleven activities

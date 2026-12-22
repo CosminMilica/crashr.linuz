@@ -4,6 +4,12 @@ order: 6
 level: kernel-source
 summary: "No easy floating point, a small fixed stack, concurrency from every side, 21 architectures, and where Rust fits in."
 topics: ["kernel_fpu_begin()", "THREAD_SIZE", "VMAP_STACK", "Rust"]
+takeaways:
+  - "Kernel code is built without FP or vector registers; the rare user of the FPU wraps it in `kernel_fpu_begin()` and `_end()`."
+  - "Each kernel thread gets one fixed 16 KiB stack on x86_64 and arm64: keep big buffers on the heap, avoid VLAs and deep recursion."
+  - "Other CPUs, interrupts, preemption and sleeping can all run code on your data at once, so use locks or atomics."
+  - "Don't assume `long` size, endianness, 4 KiB pages or ordering: use `u32`, `cpu_to_le32()`, `PAGE_SIZE` and `READ_ONCE()`."
+  - "Rust adds a language, not new rules: a Rust driver still has a fixed stack, no FPU and the kernel's own allocator and locks."
 ---
 
 ## No (easy) floating point

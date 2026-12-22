@@ -4,6 +4,12 @@ order: 3
 level: dra
 summary: "What happens between creating a Pod with a claim and a container that holds the device: scheduling, claim status, kubelet preparation, binding conditions and preemption."
 topics: ["scheduler", "status.allocation", "reservedFor", "binding conditions"]
+takeaways:
+  - "The controller creates the claim, the scheduler picks a device, writes `status.allocation` and `status.reservedFor`, then binds."
+  - "The kubelet calls `NodePrepareResources` on the driver before any container starts, and CDI carries the device into the container."
+  - "The scheduler uses first fit over pools and slices in alphabetical order of name."
+  - "Never set `spec.nodeName` on a Pod with claims; pin with a `kubernetes.io/hostname` node selector so scheduling still runs."
+  - "Binding conditions make the scheduler wait for slow devices (600 seconds by default); DRA preemption is alpha and off by default."
 ---
 
 ## From claim to running container

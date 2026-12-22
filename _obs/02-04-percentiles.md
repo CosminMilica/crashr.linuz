@@ -4,6 +4,12 @@ order: 4
 level: slos
 summary: "Why averages hide slow requests, how to turn latency into a good-over-valid ratio, and what to write down so everyone computes the SLI the same way."
 topics: ["percentiles", "histograms", "latency SLI", "definitions"]
+takeaways:
+  - "The mean describes nobody: 950 requests at 120 ms and 50 at 4 s average 314 ms, yet 5% of users wait four seconds."
+  - "Write a latency SLI as a ratio (\"99% of requests within 300 ms\"), not a percentile; ratios aggregate and give a budget."
+  - "A classic histogram only answers for its bucket boundaries, so add a `0.3` bucket before you promise 300 ms."
+  - "`sum` the buckets across instances before you divide or take a quantile."
+  - "Write down valid events, good events, measurement point, aggregation, evaluation and window, then put it in one recording rule."
 ---
 
 ## The average hides the tail

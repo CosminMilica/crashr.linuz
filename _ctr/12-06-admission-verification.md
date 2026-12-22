@@ -4,6 +4,12 @@ order: 6
 level: supply-chain
 summary: "Make the cluster refuse what it cannot trace: Kyverno verifyImages and the Sigstore policy-controller check signatures and attestations before a Pod starts, and how to roll that out safely."
 topics: ["Kyverno", "verifyImages", "policy-controller", "attestations"]
+takeaways:
+  - "Evidence that nobody checks protects nobody, and admission is the one place every Pod passes."
+  - "Kyverno `verifyImages` or the Sigstore policy-controller check signer identity and attestations, and can rewrite tags to digests."
+  - "Name the exact signer identity, builder and source repo, since a check is only as strong as who can reach that identity."
+  - "`ValidatingAdmissionPolicy` cannot call a registry, so it cannot verify signatures."
+  - "Roll out in `Audit` first, exclude narrowly by image name, sign init containers too, and run the webhook with several replicas."
 ---
 
 ## Why the cluster is the right place

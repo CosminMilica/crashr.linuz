@@ -4,6 +4,12 @@ order: 4
 level: architecture
 summary: "What the cloud-controller-manager does for a cluster that runs on a cloud: node, route and service controllers, why they are split from the core, and the access they need."
 topics: ["cloud-controller-manager", "node controller", "route controller", "service controller"]
+takeaways:
+  - "The cloud-controller-manager keeps provider-specific code out of the core, so providers release on their own pace."
+  - "It runs three loops: Node, Route and Service."
+  - "The node controller stamps the cloud ID and labels on a Node and deletes the Node object if the cloud says the server is gone."
+  - "The Service controller creates and removes the provider load balancers for Services that need one."
+  - "A cluster on your own premises or a laptop has no CCM; on a cloud you install the one your provider supplies."
 ---
 
 ## Why cloud code is kept apart

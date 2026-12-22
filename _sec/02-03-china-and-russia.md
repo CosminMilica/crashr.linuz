@@ -4,6 +4,12 @@ order: 3
 level: opponents
 summary: "Two big state opponents with different goals: China's patient espionage and pre-positioning, Russia's disruption and deniable attacks."
 topics: ["APT", "pre-positioning", "NotPetya", "SolarWinds"]
+takeaways:
+  - "China mostly spies, patiently and at scale; Russia mostly disrupts, deniably, and mixes hacking with propaganda and war."
+  - "Spear phishing is a lure aimed at one person; the 2008 Tibetan office hack spread by infecting every PDF its own mail server sent."
+  - "A lawful-intercept interface is a backdoor someone else may use: Aurora and Salt Typhoon went straight for it."
+  - "Volt Typhoon pre-positions in critical infrastructure to disrupt it in a crisis, not to steal data."
+  - "NotPetya came through a trusted update server, spread with EternalBlue and Mimikatz, and could not decrypt; only backups helped."
 ---
 
 ## Two postures

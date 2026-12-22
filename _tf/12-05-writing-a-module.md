@@ -4,6 +4,12 @@ order: 5
 level: modules
 summary: "The standard module layout, how to design inputs and outputs, nested modules and examples, shown by building a small module from scratch."
 topics: ["standard structure", "variables", "outputs", "examples"]
+takeaways:
+  - "The core of a module is `main.tf`, `variables.tf` and `outputs.tf`, plus `versions.tf` for required versions and providers."
+  - "Give every variable a `type` and `description`, and use `validation` for rules the type cannot express."
+  - "Make variables required unless a default is truly safe, and export ids and names rather than whole resources."
+  - "Call nested modules from `modules/` by relative path, so they version together with the parent."
+  - "Never put `provider` blocks in a module; keep a runnable caller in `examples/`."
 ---
 
 ## The standard layout

@@ -4,6 +4,12 @@ order: 3
 level: boot
 summary: "The text options the kernel gets at boot, the vital root= parameter, and what happens to the ones it doesn't know."
 topics: ["/proc/cmdline", "root=", "ro"]
+takeaways:
+  - "The boot loader hands the kernel a line of text, the command line, which you can read in `/proc/cmdline`."
+  - "`root=` is required, because without it the kernel cannot find init; prefer a UUID or LVM name over `/dev/sda1`."
+  - "`ro` mounts root read-only first so `fsck` can check it safely, and it is remounted read-write later."
+  - "The kernel keeps parameters it does not understand and passes them to init, which is how `-s` or `rescue` reach it."
+  - "Change parameters in the boot loader, once from its menu or permanently in its configuration."
 ---
 
 ## The kernel command line

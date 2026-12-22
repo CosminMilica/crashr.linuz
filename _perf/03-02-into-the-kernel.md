@@ -4,6 +4,12 @@ order: 2
 level: os-internals
 summary: "How work enters the kernel: system calls, mode and context switches, interrupts, the clock tick and the idle loop."
 topics: ["syscalls", "interrupts", "vDSO", "NO_HZ"]
+takeaways:
+  - "The kernel runs on demand: on a system call or a device interrupt."
+  - "In `pidstat -w`, `cswch/s` means the task blocked, `nvcswch/s` means the kernel took the CPU away."
+  - "Count syscalls with `syscount` or `perf trace -s`; `strace` can slow the target many times over."
+  - "Interrupt handlers are split into a quick top half and a deferred bottom half, because ISRs hold back other interrupts."
+  - "An idle CPU sleeps in a C-state; deeper states save power but add wake-up latency."
 ---
 
 ## The kernel's place

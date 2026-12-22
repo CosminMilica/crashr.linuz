@@ -4,6 +4,12 @@ order: 2
 level: authz
 summary: "Role, ClusterRole, RoleBinding and ClusterRoleBinding with real YAML: additive rules, scope, resourceNames, subjects and the built-in escalation check."
 topics: ["RBAC", "Role", "RoleBinding", "least privilege"]
+takeaways:
+  - "RBAC only adds permissions; there are no deny rules, and anything not granted is refused."
+  - "Role and RoleBinding live in one namespace; ClusterRole and ClusterRoleBinding cover the whole cluster."
+  - "A RoleBinding can point at a ClusterRole, which gives its rules in that one namespace only."
+  - "`roleRef` cannot change after creation, and allowing `pods` does not allow `pods/exec`."
+  - "You can only grant what you hold, unless you have the `escalate` or `bind` verb."
 ---
 
 ## Four objects, one idea

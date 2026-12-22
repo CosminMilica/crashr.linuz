@@ -4,6 +4,11 @@ order: 8
 level: system-config
 summary: "Schedule jobs as a regular user with systemd, and keep them running after you log out."
 topics: ["--user", "loginctl", "linger"]
+takeaways:
+  - "Add `--user` to `systemd-run` and `systemctl` to run timers under your own user manager, no root needed."
+  - "Permanent user units go in `~/.config/systemd/user/`; run `systemctl --user daemon-reload` after changes."
+  - "The user manager stops when your last session ends, so a timer then never fires and a running job is killed."
+  - "`loginctl enable-linger` keeps your user manager running from boot; check with `Linger=yes`."
 ---
 
 ## Timers without root

@@ -4,6 +4,12 @@ order: 5
 level: ci-at-scale
 summary: "Run only what a change can affect: path filters, affected-target tools, dependency graphs, and how to stay safe while skipping work."
 topics: ["path filters", "affected targets", "monorepo", "required checks"]
+takeaways:
+  - "Test selection runs the smallest set of jobs and tests that can still catch a regression."
+  - "Three levels: path filters, affected packages (`nx affected`, `turbo --filter`), a real dependency graph (Bazel)."
+  - "A workflow skipped by `paths:` never reports, so a required check waits forever; use a gate job."
+  - "Any change to CI files, lockfiles, shared config or base images should select everything."
+  - "Select on pull requests, run the full suite on `main`; paths cannot see runtime links like HTTP calls."
 ---
 
 ## The idea

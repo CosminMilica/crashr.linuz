@@ -4,6 +4,12 @@ order: 1
 level: metering
 summary: "Meters, tachographs, tags and franking machines: devices that must keep working when the person holding them wants them to lie."
 topics: ["metering", "threat model", "evidence", "IoT"]
+takeaways:
+  - "A meter sits in the hands of someone who gains if it lies or fails, so ask which way the holder wants it to err."
+  - "The holder can feed false input or just make the device fail; a system that looks unreliable is as good as defeated."
+  - "Meters often produce evidence, so design for both tampering with messages and false claims that someone tampered."
+  - "Check who the real opponent is: for postage meters it was bribed insiders, not forgers."
+  - "IoT baselines: no default passwords, a way to report vulnerabilities, and security updates for a stated support period."
 ---
 
 ## Counting for someone else

@@ -4,6 +4,12 @@ order: 8
 level: grafana
 summary: "Organization roles, teams, folder permissions and service accounts: who may see, edit and automate what, and what needs Enterprise."
 topics: ["roles", "teams", "folders", "service accounts"]
+takeaways:
+  - "The unit of access is the folder: give people the minimum basic role (usually Viewer) and folder permissions to teams."
+  - "By default every Viewer can query every data source in the org, so a folder permission hides a dashboard, not the data."
+  - "Automation uses service accounts with the lowest role and one expiring token per consumer."
+  - "Custom roles and data source permissions need Enterprise or Cloud; otherwise isolate sensitive data in another org or instance."
+  - "Use dashboard permissions only for exceptions."
 ---
 
 Grafana holds credentials to your data sources and shows production data, so decide access on purpose. The unit of access is the **folder**.

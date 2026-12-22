@@ -4,6 +4,12 @@ order: 7
 level: scheduling
 summary: "SCHED_FIFO and SCHED_RR, SCHED_DEADLINE with runtime, deadline, period and admission control, the fair server that replaced RT throttling, and PREEMPT_RT."
 topics: ["SCHED_FIFO", "SCHED_DEADLINE", "fair server", "PREEMPT_RT"]
+takeaways:
+  - "`SCHED_FIFO` runs until it blocks or a higher priority appears; `SCHED_RR` adds a 100 ms timeslice among equal priorities."
+  - "A runaway FIFO task owns its CPU, so a deferred per-CPU fair server (50 ms every 1 s) guarantees normal tasks some time."
+  - "`SCHED_DEADLINE` takes runtime, deadline and period with runtime <= deadline <= period."
+  - "EDF runs the nearest deadline, CBS throttles overruns, and admission control refuses with `EBUSY` what would overload the CPUs."
+  - "A deadline task can't `fork()`; `PREEMPT_RT` (merged in 6.12) makes spinlocks sleep and runs interrupt handlers in threads."
 ---
 
 ## Fixed priorities: FIFO and RR

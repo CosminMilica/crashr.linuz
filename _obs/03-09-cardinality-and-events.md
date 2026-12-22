@@ -4,6 +4,12 @@ order: 9
 level: monitoring
 summary: "What a label costs, why high-cardinality detail belongs in traces and logs, and how exemplars connect them to metrics."
 topics: ["cardinality", "labels", "wide events", "exemplars"]
+takeaways:
+  - "Series count multiplies per label: 300 series becomes 15,000 with `pod`, and `user_id` is unaffordable."
+  - "Use route templates, never identifiers or free text, and start with no label until a real question needs one."
+  - "Cap damage per job with `sample_limit`, `label_limit` and `label_value_length_limit`; an over-limit scrape fails and `up` is 0."
+  - "Put per-request detail in one wide event per request or in traces, not in metric labels."
+  - "An exemplar attaches a trace id to a metric point, one click from a latency spike to a real trace."
 ---
 
 ## Series count is a product

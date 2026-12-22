@@ -4,6 +4,12 @@ order: 6
 level: resilience
 summary: "Split a system into independent full copies, each with its own data, so that one bad change or event takes out only part of it."
 topics: ["failure domain", "data isolation", "canary", "last known good"]
+takeaways:
+  - "A failure domain is a complete, independent copy that serves clients alone at a fraction of capacity, like a zone, region or cell."
+  - "Give each domain its own copy of the data, or one bad update breaks them all."
+  - "Receivers validate before accepting, changes are rate-limited across domains, each keeps the last known good config locally."
+  - "Even two domains give you a canary, geographic spread, different versions and parallel incident fixes."
+  - "A shared dependency like DNS or an identity provider quietly links the domains; list them and partition or admit the risk."
 ---
 
 ## Copies, not parts

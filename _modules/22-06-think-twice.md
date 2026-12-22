@@ -4,6 +4,12 @@ order: 6
 level: system-calls
 summary: "Why a new syscall is rarely the answer, the interfaces to try first (device files, sysfs, netlink, BPF, io_uring), and seccomp for limiting which syscalls a process may make."
 topics: ["ioctl", "netlink", "adding-syscalls.rst", "seccomp"]
+takeaways:
+  - "A system call is ABI forever on every architecture and can't be a module, so adding one needs a very good reason."
+  - "Try these first: a device file, sysfs, an fd-based object (`eventfd`, `pidfd`), `prctl()`, netlink, BPF or an io_uring opcode."
+  - "If a call is truly needed, give it one purpose, a rejecting `flags` argument, a sized struct, fds as handles, a narrow capability."
+  - "seccomp drops calls a process doesn't need: strict mode allows four, filter mode runs BPF on the number and raw arguments."
+  - "A seccomp filter can't follow pointers, stacks across `fork()` and `execve()`, and is permanent; set `no_new_privs` first."
 ---
 
 ## A syscall is forever

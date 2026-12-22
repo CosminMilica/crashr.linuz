@@ -4,6 +4,12 @@ order: 6
 level: collector
 summary: "Keep the traces that matter after they finish: the tail_sampling processor, policies, decision wait, memory cost and the routing it requires."
 topics: ["tail sampling", "traces", "memory"]
+takeaways:
+  - "Tail sampling holds every span of a trace in memory until it decides, so it can keep errors, slow requests and a small baseline."
+  - "A `drop` policy match always wins; otherwise a trace is kept if any policy says sample."
+  - "`decision_wait` should exceed your slowest normal request, and at the `num_traces` cap the oldest trace is evicted undecided."
+  - "Spans of one trace must reach one Collector, so put `load_balancing` on `traceID` in front and run it after enrichment."
+  - "Watch `sampling_trace_dropped_too_early`, and make span-derived metrics before sampling."
 ---
 
 ## Why decide late

@@ -4,6 +4,11 @@ order: 5
 level: building-software
 summary: "Read a patch, pick the right directory and -p level, and apply or undo it with patch."
 topics: ["patch", "diff -u", "-p1", ".rej"]
+takeaways:
+  - "A patch is `diff -u` output: `---` is the original file, `+++` the new one, and each `@@` starts a hunk of `-` and `+` lines."
+  - "`-p1` strips the first path directory (`a/`, `b/`), so run `patch -p1 < fix.patch` from the top of the source tree."
+  - "Add `--dry-run` first, and use `patch -R` to undo."
+  - "`Hunk #2 FAILED` leaves a `.rej` file and means your source is not the version the patch was made for."
 ---
 
 ## What a patch is

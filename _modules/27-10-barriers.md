@@ -4,6 +4,12 @@ order: 10
 level: locking
 summary: "Why the compiler and the CPU reorder memory accesses, and the tools that stop it: READ_ONCE, WRITE_ONCE, barrier(), smp_mb(), acquire and release."
 topics: ["memory barriers", "READ_ONCE", "smp_mb", "acquire/release"]
+takeaways:
+  - "Both the compiler and the CPU reorder memory accesses; one thread never notices, two CPUs sharing data do."
+  - "`READ_ONCE()`, `WRITE_ONCE()` and `barrier()` constrain the compiler; `smp_mb()`, `smp_rmb()` and `smp_wmb()` constrain the CPU."
+  - "Barriers work in pairs: `smp_store_release()` on the writer with `smp_load_acquire()` on the reader."
+  - "Locks are acquire and release, so data under a lock needs no extra barriers."
+  - "A missing barrier that works on x86 is still a bug; arm64 shows it first."
 ---
 
 ## Code does not run in the order you wrote it

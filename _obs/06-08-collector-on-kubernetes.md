@@ -4,6 +4,12 @@ order: 8
 level: collector
 summary: "Run the Collector on Kubernetes with the Helm chart or the Operator: DaemonSet agent, gateway Deployment, presets and the RBAC they need."
 topics: ["kubernetes", "helm", "operator"]
+takeaways:
+  - "Helm gives plain workloads plus presets; the Operator adds sidecar injection, target allocator and autoscaling, but uses core."
+  - "In Helm values `null` removes a default and lists replace, so list every component of a pipeline you change."
+  - "`logsCollection` and `kubeletMetrics` need a `daemonset`; `clusterMetrics` and `kubernetesEvents` run on one replica or duplicate."
+  - "The chart's default pipelines still include the deprecated `batch` processor; replace it in your values."
+  - "`k8s_attributes` needs read-only RBAC on pods, namespaces, nodes and replicasets."
 ---
 
 ## Two ways to install

@@ -4,6 +4,12 @@ order: 3
 level: network-attack
 summary: "Why email is easy to read and easy to forge: STARTTLS and MTA-STS against interception, SPF, DKIM and DMARC against forged senders, how the spam business runs, and phishing at scale."
 topics: ["MTA-STS", "SPF", "DKIM", "DMARC"]
+takeaways:
+  - "SMTP is neither encrypted nor authenticated by default, giving two problems: bulk interception and bulk forged mail."
+  - "Protect the hops, not end to end: STARTTLS is opportunistic, MTA-STS and DANE force TLS, and PGP never caught on."
+  - "SPF lists allowed servers, DKIM signs the message, and DMARC needs one of them to pass aligned with the visible From."
+  - "DMARC proves mail came from the From domain, not that it is honest; lookalike domains pass perfectly."
+  - "Business email compromise costs most; defend with call-back on a known number and verified payment processes."
 ---
 
 ## Two problems

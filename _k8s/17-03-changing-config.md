@@ -4,6 +4,11 @@ order: 3
 level: configuration
 summary: "What happens to a running Pod when a ConfigMap changes, how files update and env vars do not, and immutable, versioned ConfigMaps as the safe way to roll out new settings."
 topics: ["live update", "immutable", "subPath", "rollout"]
+takeaways:
+  - "Env vars and args are copied at container start, and `subPath` mounts never update; only files on a plain volume refresh."
+  - "Mounted files update after a delay of seconds to a minute, and your app must reload them itself."
+  - "Editing a ConfigMap does not roll a Deployment, because the Pod template is unchanged; `kubectl rollout restart` forces it."
+  - "Name each version (`shop-config-v2`) with `immutable: true`, so `kubectl rollout undo` also reverts the config."
 ---
 
 ## Edit a ConfigMap, then what?

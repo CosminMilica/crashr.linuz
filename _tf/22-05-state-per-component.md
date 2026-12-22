@@ -4,6 +4,12 @@ order: 5
 level: tg-in-practice
 summary: "Step 6: split every environment into one unit per component, connect them with dependency blocks and mock outputs, and migrate the state with pull and push."
 topics: ["dependency", "mock_outputs", "state pull", "blast radius"]
+takeaways:
+  - "One unit per component gives each its own state, lock and blast radius, so an app change cannot touch the table or bucket."
+  - "`dependency` blocks carry outputs between units and set the run order; destroys run in reverse."
+  - "`mock_outputs` make the first plan possible; allow them only for `validate` and `plan`, and make mocks look like real values."
+  - "Migrate by `state pull`, `state push` into every new unit, then one `moved` and three `removed` blocks per unit."
+  - "Plan state boundaries early; moving them later is the most expensive refactor in the path."
 ---
 
 ## A terralith inside every environment

@@ -4,6 +4,12 @@ order: 6
 level: interrupts
 summary: "Every step from a CPU taking an interrupt to your handler running: IDT entry, irq_desc, the flow handler, the action list. Plus /proc/interrupts, SMP affinity and managed affinity."
 topics: ["irq_desc", "flow handler", "/proc/interrupts", "smp_affinity"]
+takeaways:
+  - "The x86-64 route: IDT stub, `common_interrupt()`, `vector_irq[]` lookup, `irq_desc`, flow handler, `handle_irq_event()`, actions."
+  - "The flow handler speaks the controller's protocol: `handle_fasteoi_irq()` for modern ones, `handle_edge_irq()` acks first."
+  - "`irq_desc` holds `handle_irq`, the `action` list (several if shared), and the per-CPU counters `/proc/interrupts` prints."
+  - "`/proc/irq/N/smp_affinity` is a hex CPU mask (`_list` form: `0-3,8`); `effective_affinity` shows where it really goes."
+  - "Multi-queue devices with `PCI_IRQ_AFFINITY` get managed interrupts: the kernel assigns CPUs and `smp_affinity` is read-only."
 ---
 
 ## The route, on x86-64

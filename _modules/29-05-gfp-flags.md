@@ -4,6 +4,12 @@ order: 5
 level: memory
 summary: "The gfp_t argument of every allocation: what GFP_KERNEL, GFP_ATOMIC, GFP_NOWAIT and friends allow, the modifiers, and the scoped NOIO/NOFS API."
 topics: ["GFP_KERNEL", "GFP_ATOMIC", "__GFP_NOFAIL", "memalloc_nofs_save()"]
+takeaways:
+  - "GFP flags say which memory you want and whether the allocation may sleep and reclaim."
+  - "`GFP_KERNEL` is the default in process context; `GFP_ATOMIC` or `GFP_NOWAIT` when you cannot sleep."
+  - "`GFP_NOFS` and `GFP_NOIO` stop reclaim from re-entering the file system or block layer you are inside, which would deadlock."
+  - "New code marks the section with `memalloc_nofs_save()` or `memalloc_noio_save()` and keeps plain `GFP_KERNEL` inside."
+  - "Always check for `NULL`; only `__GFP_NOFAIL` is a promise, even if small `GFP_KERNEL` allocations rarely fail."
 ---
 
 ## What the flags decide

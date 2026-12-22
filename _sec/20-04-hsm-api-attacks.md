@@ -4,6 +4,12 @@ order: 4
 level: crypto-engineering
 summary: "How sequences of perfectly valid commands broke payment HSMs: key-type confusion, backward compatibility, error oracles, decimalisation tables and an EMV-mandated command, plus firmware bugs, and how to manage the risk."
 topics: ["HSM", "API attacks", "key blocks", "featuritis"]
+takeaways:
+  - "An API attack needs no physical access, only valid commands in an order the designers did not foresee; treat the host as hostile."
+  - "Key-type confusion: XOR a key component with itself to get an all-zero key typed as a trusted working key."
+  - "Backward compatibility broke the 4758: unbound Triple DES halves and check values made a key search cheap."
+  - "Differential protocol attacks (PIN block error oracle, decimalisation table) rerun a command with small input changes."
+  - "The root cause is featuritis; key blocks bind each key to its use, but an HSM only protects keys you put in it."
 ---
 
 ## The split is the attack surface

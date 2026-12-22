@@ -4,6 +4,12 @@ order: 5
 level: dependencies
 summary: "The update spectrum from never to live at head, why delay makes upgrades harder, a cadence by update type, and a nightly canary against upstream."
 topics: ["live at head", "update cadence", "canary job", "end of life"]
+takeaways:
+  - "Never updating or updating only on a CVE makes every upgrade a big, unpractised emergency."
+  - "Late upgrades cost more than the sum of steps: breaking changes interact and deprecations become removals."
+  - "Cadence by type: security within days, patches weekly, minors grouped, majors as planned tasks, runtimes before end of life."
+  - "A nightly canary builds against upstream head as a non-required job, so breakage shows up while still a proposal."
+  - "If you cannot follow upstream, replace it, vendor it or fork it, and accept that you now maintain it."
 ---
 
 ## Pick a point on the line

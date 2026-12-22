@@ -4,6 +4,12 @@ order: 5
 level: scheduling
 summary: "What __schedule() does, how a task sleeps on a wait queue without missing its wake-up, and what try_to_wake_up() does to bring it back."
 topics: ["__schedule()", "wait queues", "wait_event()", "try_to_wake_up()"]
+takeaways:
+  - "`schedule()` is entered by blocking (voluntary), by preemption (involuntary) or by the idle task; wakeups only enqueue."
+  - "A wait queue lists tasks waiting for one event; `wait_event*()` sleeps on it and `wake_up()` is called by the event's source."
+  - "The sleep loop: `prepare_to_wait()`, check the condition, `schedule()`, repeat; checking after setting state avoids lost wakeups."
+  - "A wake-up only means look again, so sleep in a loop; exclusive waiters wake one at a time to avoid a herd."
+  - "`try_to_wake_up()` picks a CPU, enqueues the task and may set need-resched, but never calls `schedule()` itself."
 ---
 
 ## The scheduler entry point

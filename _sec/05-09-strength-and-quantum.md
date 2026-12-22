@@ -4,6 +4,12 @@ order: 9
 level: cryptography
 summary: "How long public keys must be, what quantum computers would break, the 2024 post-quantum standards and hybrid key exchange, and the ways crypto really fails."
 topics: ["key lengths", "post-quantum", "harvest now, decrypt later", "bad randomness"]
+takeaways:
+  - "Public keys need far more bits than symmetric ones: 128-bit strength means about 3072-bit RSA or a 256-bit curve."
+  - "A big quantum computer would break RSA, DH and elliptic curves but only square-roots AES brute force, so AES-256 is safe."
+  - "Mosca rule: if data must stay secret x years and migration takes y, then x plus y above arrival time z means you are late."
+  - "Deploy hybrid post-quantum key exchange now (X25519 with ML-KEM), since new maths can fail like SIKE and Rainbow."
+  - "Most real breaks hit randomness, side channels and bugs, not the maths: use vetted libraries and plan for crypto agility."
 ---
 
 ## How long is long enough?

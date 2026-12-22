@@ -4,6 +4,12 @@ order: 2
 level: safe-proxies
 summary: "How a command proxy works: the request chain, a policy with approval, and why the proxy itself must hold no power."
 topics: ["command proxy", "policy", "approval", "identity forwarding"]
+takeaways:
+  - "A command proxy exposes one generic call, \"run this registered tool with these arguments\", and runs it for the engineer."
+  - "Every request is logged, checked against policy, sent for approval if sensitive, then run; the approver sees the exact command."
+  - "Policy is reviewed data in version control with allow and deny unit tests; new tools start at deny, approval and a rate limit."
+  - "Register tools by exact binary and constrain arguments, since a tool taking any string is a remote shell."
+  - "The proxy forwards the caller's identity with short-lived credentials, so owning it does not hand over production."
 ---
 
 ## Why proxy commands

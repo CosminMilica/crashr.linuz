@@ -4,6 +4,11 @@ order: 1
 level: nuclear-command
 summary: "Why nuclear control shaped security engineering: the stakes, the spin-offs, the arms control record up to 2026, and why five checkers are not five times safer."
 topics: ["nonproliferation", "spin-offs", "dual control", "Minot 2007"]
+takeaways:
+  - "Nonproliferation rests mostly on culture and diplomacy, backed by the NPT, a physical-protection convention and IAEA inspections."
+  - "Weapons-lab tricks now guard ordinary systems: tamper sensing, one-time tags in AES-GCM, secret sharing for wallet custody."
+  - "A credential is only as strong as the issuer-side check; a licence the supplier cannot verify is just an editable document."
+  - "Five checkers are not 1 in 100,000: failures are correlated, people slack when others check, and procedures drift."
 ---
 
 ## Why this section exists

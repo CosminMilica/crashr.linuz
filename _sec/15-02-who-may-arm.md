@@ -4,6 +4,11 @@ order: 2
 level: nuclear-command
 summary: "From improvised safety to coded locks: the Kennedy memorandum, batch arming codes, and the rule that authorisation, environment and intent must all agree."
 topics: ["NSAM 160", "use control", "authorization", "environmental sensing"]
+takeaways:
+  - "Kennedy's memo moved control from guards into the weapon, because your own officers and allies are part of the threat model."
+  - "A weapon should sense an environment unique to its use, such as weightlessness in flight, before it can arm."
+  - "One arming code for all weapons leaks through maintenance, so codes were split into batches matching measured-response options."
+  - "Arming needs authorization, environment and intent together: permission, context and a deliberate act."
 ---
 
 ## From improvisation to drill

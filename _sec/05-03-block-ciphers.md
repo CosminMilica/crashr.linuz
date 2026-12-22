@@ -4,6 +4,12 @@ order: 3
 level: cryptography
 summary: "How block ciphers are built from rounds: SP-networks and AES, Feistel networks and DES, and which key sizes still hold."
 topics: ["AES", "DES", "Feistel", "key length"]
+takeaways:
+  - "Strong ciphers repeat simple rounds of confusion (mix in key, substitute) and diffusion (spread bits across the block)."
+  - "Linear and differential cryptanalysis chain biases through rounds; designers add extra rounds as a safety margin."
+  - "AES (SubBytes, ShiftRows, MixColumns, AddRoundKey) is broken only through implementations: cache timing and power analysis."
+  - "Pick AES or ChaCha20 and do not negotiate algorithms; pluggable crypto bugs are likelier than attacks on AES."
+  - "DES fell to its 56-bit key, and 64-bit blocks like 3DES hit the birthday bound; AES-256 covers long-term and quantum needs."
 ---
 
 ## Confusion and diffusion

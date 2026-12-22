@@ -4,6 +4,12 @@ order: 12
 level: banking
 summary: "Payments outside the banks: remittance services, M-Pesa and phone money, QR payments in China, UPI and Pix, and Sofort's path to open banking."
 topics: ["mobile money", "instant payments", "open banking", "PSD2"]
+takeaways:
+  - "M-Pesa succeeded through its agent network of shops turning cash into phone credit, not through clever cryptography."
+  - "Alipay and WeChat Pay use QR codes, and clear through a central house that sees the transaction data."
+  - "UPI, Pix, FedNow and euro instant payments are fast push rails, so they inherit the authorised push payment problem."
+  - "Sofort was an industrialised man-in-the-middle that the EU turned into open banking under PSD2."
+  - "Open banking lets fraud and laundering migrate to third-party channels where the bank's own controls see less."
 ---
 
 ## Money outside banks

@@ -4,6 +4,11 @@ order: 3
 level: tamper-resistance
 summary: "IBM's three classes of attacker, the four FIPS 140 security levels and the gap between 3 and 4, why critics wanted ISO 19790, and FIPS 140-3, Common Criteria and EUCC today."
 topics: ["FIPS 140-3", "attacker classes", "certification", "EUCC"]
+takeaways:
+  - "IBM graded attackers as clever outsiders, knowledgeable insiders and funded organisations, but class 1 now rents class 3 gear."
+  - "FIPS 140 levels: 1 no physical protection, 2 tamper evidence, 3 detection and response, 4 a full envelope; 3 to 4 is a huge jump."
+  - "FIPS 140-3 points to ISO/IEC 19790, and FIPS 140-2 certificates went historical on 21 September 2026, so check version and status."
+  - "A certificate covers a defined boundary only: the 4758 was level 4 yet leaked keys via its API, and ROCA hit certified chips."
 ---
 
 ## Three classes of attacker

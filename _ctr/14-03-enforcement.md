@@ -4,6 +4,12 @@ order: 3
 level: network
 summary: "NetworkPolicy is only a request to the CNI plugin. Which plugins enforce it, what Cilium and Calico add (L7 and DNS-name rules, cluster-wide policy), and the AdminNetworkPolicy API."
 topics: ["CNI", "Cilium", "Calico", "FQDN policy"]
+takeaways:
+  - "The API server only stores a NetworkPolicy; the CNI plugin turns it into packet rules."
+  - "Flannel alone enforces nothing, and a managed CNI may have policy off, so `kubectl apply` succeeds silently."
+  - "Prove enforcement with a real blocked connection at build time and after CNI upgrades."
+  - "Cilium and Calico add cluster-wide policy, explicit deny, L7 rules and FQDN rules, at the cost of CNI lock-in."
+  - "FQDN rules are IP-based underneath, and they do not stop data leaving through an allowed service."
 ---
 
 ## The API stores it, the CNI enforces it

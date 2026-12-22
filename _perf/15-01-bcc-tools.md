@@ -4,6 +4,12 @@ order: 1
 level: bpf
 summary: "BPF front ends, installing BCC and libbpf-tools, the single- and multi-purpose tools, and one-liners for funccount, stackcount, trace and argdist."
 topics: ["bcc", "libbpf-tools", "funccount", "trace"]
+takeaways:
+  - "BPF tools run a small program in the kernel per event, so only the finished summary reaches user space."
+  - "Run ready-made BCC tools for common questions; write bpftrace for anything new, in minutes."
+  - "libbpf-tools are CO-RE C rewrites that need BTF (`/sys/kernel/btf/vmlinux`), not Clang or kernel headers."
+  - "Single-purpose tools give a useful default with no options, e.g. `biolatency -mF 10 1` splits latency by I/O flags."
+  - "For anything else use `funccount`, `stackcount`, `trace` and `argdist`; kernel function names change between versions."
 ---
 
 ## Why BPF tools

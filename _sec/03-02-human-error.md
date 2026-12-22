@@ -4,6 +4,12 @@ order: 2
 level: psychology
 summary: "Slips, lapses and mistakes, why people ignore warnings, and designing for users unlike you."
 topics: ["slips", "mistakes", "habituation", "diversity"]
+takeaways:
+  - "Errors are predictable: slips, capture errors, post-completion errors (card back before cash), rule mistakes and misconceptions."
+  - "Look for the padlock is obsolete advice because most phishing sites have HTTPS too."
+  - "Habituation kills warnings: warn rarely, be specific, make the safe choice the default, and block truly dangerous actions."
+  - "Run a cognitive walkthrough aimed at attack points, as a code review hunts for bugs."
+  - "Design for users unlike you: older people, children, disabled users and people fleeing abuse."
 ---
 
 ## How memory really works

@@ -4,6 +4,12 @@ order: 3
 level: applications
 summary: "Compiled, interpreted and virtual machine languages, what each means for speed and visibility, and the cost of garbage collection."
 topics: ["gcc -O", "JIT", "bytecode", "GC"]
+takeaways:
+  - "How code reaches the CPU decides what profilers can see: compiled is easy, interpreters and VMs are harder."
+  - "`-fno-omit-frame-pointer` keeps stack traces working for about 1% cost."
+  - "Lowering the `gcc` level to debug can change the code so much that the problem disappears."
+  - "A plain profile of an interpreted app shows the interpreter, not your functions."
+  - "Garbage collection costs memory growth, CPU and pauses; tune the collector or heap, or allocate fewer objects."
 ---
 
 ## Three ways to run a program

@@ -4,6 +4,11 @@ order: 7
 level: system-config
 summary: "Run a command once at a later time with at, or with a transient systemd timer."
 topics: ["at", "atq", "systemd-run"]
+takeaways:
+  - "`at 22:30` reads commands from input until `Ctrl-D`; `atq` lists waiting jobs and `atrm 7` cancels job 7."
+  - "`at` may need the `at` package and `systemctl enable --now atd`."
+  - "`systemd-run --on-calendar=...` or `--on-active=30m` makes a transient timer and service with no unit files."
+  - "Always give `--on-calendar` a date: a bare `18:00` means every day at 18:00."
 ---
 
 ## at

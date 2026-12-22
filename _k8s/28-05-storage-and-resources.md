@@ -4,6 +4,12 @@ order: 5
 level: windows
 summary: "Volumes that work on Windows nodes and the ones that do not, then how Windows limits CPU and memory: job objects, paging instead of an OOM killer, reservations and kubelet priority."
 topics: ["volumes", "job object", "paging", "kube-reserved"]
+takeaways:
+  - "Windows containers have no `subPath`, read-only root filesystem, NFS volumes, Secret `defaultMode` or memory-backed `emptyDir`."
+  - "Mount whole volumes and set `readOnly: true` on data volumes instead of a read-only root."
+  - "Windows has no OOM killer, so memory exhaustion makes the node crawl rather than showing `OOMKilled`."
+  - "CPU can be capped but not guaranteed; a CPU request is only scheduler accounting."
+  - "Set requests and limits on every container, reserve at least 2 GiB for the system, and note reservations only lower allocatable."
 ---
 
 ## Storage: what a container sees

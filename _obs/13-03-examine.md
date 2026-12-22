@@ -4,6 +4,12 @@ order: 3
 level: troubleshooting
 summary: "The examine step with today's tools: from an SLO alert to a RED dashboard, an exemplar, a trace and the logs of one request."
 topics: ["examine", "exemplars", "traceql", "logql"]
+takeaways:
+  - "Walk one path: RED board for where, exemplar for which request, trace for which span, logs for why."
+  - "Split the SLI by route and by version to find where the errors are and whether a release started it."
+  - "Exemplars need exemplar storage in Prometheus and a data source link to Tempo, and they only point to traces that were kept."
+  - "Read a trace by total duration, then the span taking most of it; long spans off the critical path are not your problem."
+  - "Logs help only if they carry the trace id; configure every link between data sources before the incident."
 ---
 
 ## One path, four hops

@@ -4,6 +4,12 @@ order: 7
 level: eviction
 summary: "The alpha EvictionRequest API: requesters ask, responders prepare the application, a default responder falls back to API eviction, and the result is reported in conditions."
 topics: ["EvictionRequest", "evictionResponders", "lifecycle.k8s.io", "EvictionRequestAPI"]
+takeaways:
+  - "`EvictionRequest` is alpha in v1.38 and off by default, so know it rather than depend on it."
+  - "A requester names the Pod by name and UID, so a new Pod reusing the name is never evicted by mistake."
+  - "Responders registered in `spec.evictionResponders` run one at a time, highest `priority` first, before the default evictor."
+  - "A responder that sends no heartbeat for 20 minutes is marked `Interrupted` and the next one takes over."
+  - "The default evictor falls back to API eviction, so budgets still apply; `Withdrawn` cancels a request without deleting it."
 ---
 
 ## What the plain eviction cannot do

@@ -4,6 +4,12 @@ order: 6
 level: unit-tests
 summary: "Why test code should favour readable duplication over clever sharing: builders with defaults, setup that does not hide values, parametrized tables and helpers that assert one fact."
 topics: ["DAMP", "test data builders", "fixtures", "parametrize"]
+takeaways:
+  - "In tests prefer DAMP, Descriptive And Meaningful Phrases, because a test must be obviously right when read."
+  - "Helpers with loops, conditionals and swallowed exceptions can hide a test that checks nothing."
+  - "Use a builder with defaults so each test names only the fields that matter, instead of shared constants."
+  - "Fixtures should build the object under test, not the values the assertions depend on."
+  - "Parametrize with literal rows and `ids`, and keep helpers to one conceptual fact such as `assert_user_has_access`."
 ---
 
 ## Different rules for test code

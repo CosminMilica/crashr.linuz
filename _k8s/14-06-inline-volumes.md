@@ -4,6 +4,12 @@ order: 6
 level: volumes
 summary: "Ephemeral volumes defined inside the Pod: generic ephemeral volumes backed by a claim template, CSI inline volumes, and the alpha way to add node-local volumes to a running Pod."
 topics: ["ephemeral", "volumeClaimTemplate", "CSI inline", "DynamicNodeLocalEphemeralVolumes"]
+takeaways:
+  - "An `ephemeral` volume holds a claim template; the Pod owns the claim, named after the Pod and volume, and it goes with the Pod."
+  - "Use it when scratch needs a guaranteed size, a chosen disk type or snapshots; `emptyDir` covers plain scratch."
+  - "`WaitForFirstConsumer` binding is recommended, so storage is created where the Pod can use it."
+  - "Whoever can create Pods can create claims this way, even without permission to create claims directly."
+  - "Inline `csi` volumes work only with drivers made for them and skip capacity-aware scheduling."
 ---
 
 ## What an ephemeral volume is

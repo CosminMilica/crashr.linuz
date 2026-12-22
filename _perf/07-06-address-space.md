@@ -4,6 +4,12 @@ order: 6
 level: memory
 summary: "The segments of a process address space, why the heap only seems to grow, and how kernel and user-space allocators like glibc malloc, jemalloc and tcmalloc work."
 topics: ["heap", "mmap", "malloc", "slab"]
+takeaways:
+  - "An address space is split into segments: text (read-only code), data, heap, per-thread stacks and libraries."
+  - "`free()` usually hands memory back to the allocator, not the kernel, so RSS stays at its high-water mark without a leak."
+  - "`munmap()`, glibc heap trimming (128 KB by default) or a re-exec really return memory to the kernel."
+  - "Kernel slab caches (`slabtop`) reuse freed objects; SLUB is the only slab allocator since kernel 6.8."
+  - "glibc malloc can bloat threaded programs with arenas; cap them with `MALLOC_ARENA_MAX`, or try jemalloc or TCMalloc."
 ---
 
 ## The segments

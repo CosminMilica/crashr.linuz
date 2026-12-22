@@ -4,6 +4,11 @@ order: 6
 level: disaster-planning
 summary: "The first two kinds of test, which cost no downtime: audit the automatic systems responders rely on, and rehearse the human response in a tabletop exercise."
 topics: ["audit", "restore drill", "tabletop exercise"]
+takeaways:
+  - "Test three layers separately: the automated systems, the processes, and the people, at least once a year."
+  - "A restore drill is a script with a pass or fail: extract the backup, verify checksums, and time it to learn the real RTO."
+  - "Audit that alerts still fire when a dependency such as mail or paging is down."
+  - "A good tabletop is believable, has 10 to 20 decision points, makes people do the steps, and ends in owned action items."
 ---
 
 ## Why test at all

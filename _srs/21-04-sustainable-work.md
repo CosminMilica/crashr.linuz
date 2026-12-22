@@ -4,6 +4,12 @@ order: 4
 level: culture
 summary: "Keep security and reliability work going for years: balance reactive and proactive time, rotate the load, avoid heroics, and exit emergency mode cleanly."
 topics: ["sustainability", "toil", "burnout", "emergency mode"]
+takeaways:
+  - "Heroics do not last: measure operations load against improvement time, and spread on-call load so no single hero holds it up."
+  - "Make emergencies repeatable with runbooks, roles and handovers, and treat burnout and morale as planning inputs."
+  - "Spend part of every week removing the causes of repeated incidents, so the freed time pays for the next fix."
+  - "Say when an all-hands emergency ends, flag every bypass of normal practice, and keep a small standby group for fast exceptions."
+  - "An emergency every quarter is the normal state, so fix the incentives or the staffing."
 ---
 
 ## Heroics do not last

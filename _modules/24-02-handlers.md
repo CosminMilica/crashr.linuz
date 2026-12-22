@@ -4,6 +4,12 @@ order: 2
 level: interrupts
 summary: "What an interrupt handler is, what it returns (IRQ_NONE, IRQ_HANDLED, IRQ_WAKE_THREAD), and why the work is split into a top half and a bottom half."
 topics: ["irq_handler_t", "irqreturn_t", "top half", "bottom half"]
+takeaways:
+  - "A handler is `irqreturn_t fn(int irq, void *dev_id)`; it gets no registers and no task, because it runs for the hardware."
+  - "Return `IRQ_NONE` if the interrupt wasn't yours, `IRQ_HANDLED` if it was, or `IRQ_WAKE_THREAD` to hand off to a threaded part."
+  - "Shared lines call every handler, and too many `IRQ_NONE` answers make the kernel print `nobody cared` and disable the line."
+  - "Never return `IRQ_HANDLED` just to silence a message; `/proc/irq/N/spurious` shows the counters."
+  - "Split the work: the top half acknowledges and takes the data with its line masked, the bottom half does everything that can wait."
 ---
 
 ## One function per device

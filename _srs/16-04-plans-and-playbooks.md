@@ -4,6 +4,11 @@ order: 4
 level: disaster-planning
 summary: "What a response plan must cover, how playbooks differ from it, how to communicate when chat or email is down or compromised, and where to keep the documents."
 topics: ["response plan", "playbook", "out-of-band communication"]
+takeaways:
+  - "A response plan says who does what across teams; a playbook is a numbered, tested procedure for one task."
+  - "Update a playbook in the same change that alters the system, naming exact commands, expected output and when to escalate."
+  - "Your chat may be down or watched by the attacker, so the backup channel must not share its identity provider or account."
+  - "Keep copies of plans where you can read them during the disaster, and know your external reporting deadlines in advance."
 ---
 
 ## Plan and playbook are different things

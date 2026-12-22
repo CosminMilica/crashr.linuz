@@ -4,6 +4,12 @@ order: 6
 level: resources
 summary: "How a resource leaves your infrastructure: delete the block, destroy everything, or forget it with a removed block; plus the provider meta-arguments in brief."
 topics: ["destroy", "removed", "provider", "providers"]
+takeaways:
+  - "`provider = aws.virginia` on a resource and `providers = { aws = aws.virginia }` on a module are bare references, never quoted."
+  - "Without them, the first word of the resource type picks the default configuration, so check it when a region looks wrong."
+  - "Deleting a resource block plans a destroy, and `prevent_destroy` goes away with it."
+  - "`terraform destroy` removes everything in state in reverse order but leaves your files, so `apply` rebuilds it all."
+  - "A `removed` block with `destroy = false` forgets the object but keeps it; to manage it again you must import it."
 ---
 
 ## Two meta-arguments for providers

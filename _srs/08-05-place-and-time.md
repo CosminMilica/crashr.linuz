@@ -4,6 +4,12 @@ order: 5
 level: resilience
 summary: "Two more ways to shrink the blast radius: keep trust and keys inside a location, and make stolen credentials expire."
 topics: ["location separation", "key isolation", "rotation", "short-lived credentials"]
+takeaways:
+  - "Cut each identity three ways: by role, by location and by time."
+  - "Location: separate identities per site, no single-homed backend, one certificate per site, tighter limits on control-plane APIs."
+  - "Give each location its own root of trust and keep its key encryption keys local, so one break-in forges identities only there."
+  - "Location is a useful input but no proof of trust; a device in your datacenter is not trusted for that reason."
+  - "Short lifetimes make a stolen secret die on its own, but monitor credential age so a failing rotation does not take you down."
 ---
 
 ## Three cuts through one identity

@@ -4,6 +4,12 @@ order: 6
 level: inference-control
 summary: "The gap between what anonymisation can do and what people want from it: privacy and anonymity sets, tactical anonymity, machine learning leaks, the law, alternatives and abuses."
 topics: ["anonymity set", "tactical anonymity", "membership inference", "GDPR"]
+takeaways:
+  - "Distinguish the privacy set (who must not learn a fact) from the anonymity set (who you could be confused with)."
+  - "Pseudonymised data stays personal data under GDPR; anonymous data must resist all reasonably likely means of identification."
+  - "Trained models can leak through membership inference and training-data extraction, so a model is not automatically anonymous."
+  - "When de-identification is weak, rely on access control, trusted research environments, consent and honest governance."
+  - "Self-regulated anonymisation suffers adverse selection: the least careful provider promises most and wins."
 ---
 
 ## Wishful thinking meets the evidence

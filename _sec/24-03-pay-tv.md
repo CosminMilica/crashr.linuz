@@ -4,6 +4,12 @@ order: 3
 level: copyright-drm
 summary: "Libraries and cassettes as friends of publishers, the MP3 shock, and the architecture of pay-TV conditional access: ECMs, EMMs, set-top box, smartcard, and the hybrid video scramblers of the 1990s."
 topics: ["conditional access", "ECM", "set-top box", "scrambling"]
+takeaways:
+  - "Each copying scare, from libraries to cassettes, ended up building the market it was feared to kill."
+  - "Pay-TV conditional access sends EMMs to manage entitlements and ECMs that let the card release the control word."
+  - "The split puts bulk descrambling in a cheap fixed box chip and key management in a replaceable smartcard."
+  - "Cut-and-rotate only rearranges a redundant picture, so adjacent lines can be matched back without any key."
+  - "A scrambler must hide the content, not just reorder it."
 ---
 
 ## Every new copying technology was a scare

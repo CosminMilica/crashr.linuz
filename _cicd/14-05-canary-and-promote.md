@@ -4,6 +4,12 @@ order: 5
 level: pipeline
 summary: "Release to a small slice of production first, check it, ask a human, then roll the same digest out to everyone."
 topics: ["canary", "environments", "required reviewers", "promote"]
+takeaways:
+  - "Production gets the staging digest in two steps: a canary Pod, then a promote by rolling update."
+  - "The canary is a second Deployment with the same `app` label, so the Service includes it; only `track` differs."
+  - "One canary beside four stable Pods gets about one request in five."
+  - "A failed canary check deletes the canary, and `promote` records the previous image in the run summary."
+  - "Both production jobs name `production`, so reviewers approve twice: to start the canary and to promote it."
 ---
 
 ## Two production steps, one image

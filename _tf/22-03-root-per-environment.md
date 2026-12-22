@@ -4,6 +4,12 @@ order: 3
 level: tg-in-practice
 summary: "Step 4: split one state into one state per environment with Terraform alone: pull and push the state, then forget what does not belong with removed blocks."
 topics: ["state push", "removed", "blast radius", "boilerplate"]
+takeaways:
+  - "Give each environment its own root module and state, so standing in `live/dev` you cannot change prod."
+  - "Migrate with `state pull`, then `state push` into each new root, plus a `moved` for the module you keep."
+  - "A `removed` block with `lifecycle { destroy = false }` drops the other environment from state without destroying it."
+  - "In the plan, look for \"forget\": entries removed from state, nothing destroyed."
+  - "The cost is identical boilerplate per environment and no way to plan or apply them together."
 ---
 
 ## One directory, one state

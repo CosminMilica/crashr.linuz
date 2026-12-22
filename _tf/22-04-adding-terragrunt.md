@@ -4,6 +4,12 @@ order: 4
 level: tg-in-practice
 summary: "Step 5: replace the copied files in every environment with one terragrunt.hcl each and a shared root.hcl, keeping the same states and the same infrastructure."
 topics: ["terragrunt.hcl", "root.hcl", "include", "run --all"]
+takeaways:
+  - "Each environment becomes a unit: a small `terragrunt.hcl` that includes `root.hcl`, names a module `source` and sets `inputs`."
+  - "`root.hcl` generates the backend, and `path_relative_to_include()` gives each unit its own state file, the same as before."
+  - "In `source`, `catalog/modules//site` copies the whole directory so sibling references like `../assets` still resolve."
+  - "The wrapper module is gone, so addresses lose a level and new `moved` blocks fix it; `run --all plan` should show no changes."
+  - "The cost: Terragrunt must be installed everywhere at a known version, and errors may live in `.terragrunt-cache`."
 ---
 
 ## What goes away

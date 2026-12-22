@@ -4,6 +4,12 @@ order: 7
 level: memory
 summary: "How to analyze memory: the tools method, USE, characterizing usage, cycle analysis, monitoring, leaks versus growth, static tuning, limits, micro-benchmarks and memory shrinking."
 topics: ["USE method", "memory leak", "memleak", "WSS"]
+takeaways:
+  - "When memory looks wrong, start with monitoring, then the USE method, then characterizing usage."
+  - "Check saturation first: `sar -B` scanning over about 10 s, `si`/`so` in `vmstat`, PSI, or OOM lines in `dmesg`."
+  - "Low `free` alone means little; look at `available`, and inside a container compare with `memory.max`."
+  - "A leak is a bug to fix in code; growth is by design but too big, so check the app's config first."
+  - "`memleak` shows unfreed allocations with stacks; `valgrind` is exact but 20 to 30 times slower, so test systems only."
 ---
 
 ## Where to start

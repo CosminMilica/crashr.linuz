@@ -4,6 +4,12 @@ order: 1
 level: cryptography
 summary: "Crypto vocabulary, and what Caesar, Vigenère, the one-time pad, Playfair and bank test keys still teach."
 topics: ["one-time pad", "frequency analysis", "integrity", "test keys"]
+takeaways:
+  - "A huge key space is not security: substitution ciphers fall to frequency analysis because plaintext statistics survive."
+  - "Vigenere repeats show the key length (Kasiski); any reuse of key material leaks structure."
+  - "The one-time pad gives perfect secrecy but no integrity: change the ciphertext and the plaintext changes with it."
+  - "A good block cipher needs diffusion (avalanche): flip one input bit and about half the output bits flip."
+  - "Test keys were the first MACs, and universal hashing turned them into the idea behind AES-GCM tags."
 ---
 
 ## Why you need some crypto

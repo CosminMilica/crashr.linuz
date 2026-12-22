@@ -4,6 +4,12 @@ order: 3
 level: investigating
 summary: "How a security investigation differs from debugging: a different question, different risks, and the signs that a 'bug' may be an adversary."
 topics: ["investigation", "evidence", "compromise signs", "escalation"]
+takeaways:
+  - "A bug investigation starts from the system; a security one starts from an account and an adversary who may fight back."
+  - "Debugging reflexes like deleting strange files, restarting or rotating secrets can destroy evidence and tip off the attacker."
+  - "One oddity is a bug; a pile of missing logs, account-driven behavior, odd files and unknown jobs is a pattern."
+  - "While you doubt, stop changing what you cannot undo, log your own actions and preserve evidence with hashes."
+  - "Talk in a private channel and escalate early; if you were wrong, security closes the case in an hour."
 ---
 
 ## Same data, different question

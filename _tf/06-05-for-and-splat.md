@@ -4,6 +4,12 @@ order: 5
 level: expressions
 summary: "Transform and filter collections with for expressions, choose a list or a map result with the brackets, group with the ellipsis, and use the [*] splat shortcut."
 topics: ["for expression", "if filter", "grouping ...", "splat [*]"]
+takeaways:
+  - "`[for ...]` makes a list and `{for k, v in x : key => value}` makes a map; add `if` to filter."
+  - "With one name you get the value, even for a map; with two you get key (or index) and value."
+  - "Duplicate object keys are an error; add `...` after the value expression to group them into lists."
+  - "`[*]` is shorthand for one attribute of every element, but it does not work on maps or `for_each` resources."
+  - "`x[*]` turns a null into an empty list and a single value into a one-item list, which is what optional blocks need."
 ---
 
 ## Transforming a collection

@@ -4,6 +4,12 @@ order: 3
 level: on-call
 summary: "Why stress makes people worse at incidents, and how escalation paths, playbooks and a blameless culture bring the calm back."
 topics: ["stress", "escalation", "playbooks", "psychological safety"]
+takeaways:
+  - "Under stress people grab the first familiar explanation, so check the data for this page before reusing an old theory."
+  - "Make escalation a rule by time (say 30 minutes stuck) so nobody must decide it is bad enough."
+  - "When an incident grows, use roles: one commander, one person who works, one who communicates."
+  - "Every paging alert gets a playbook linked in `runbook_url`, updated after each incident that taught you something."
+  - "Practise with game days and shadow shifts before taking the pager."
 ---
 
 A frightened on-call makes fast, wrong moves. The goal is to build things that make the careful way the easy way.

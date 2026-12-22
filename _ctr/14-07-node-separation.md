@@ -4,6 +4,12 @@ order: 7
 level: network
 summary: "Keeping workloads of different sensitivity off the same node: taints, tolerations and node selectors, the traps that make them leaky, and when to use separate clusters."
 topics: ["taints", "tolerations", "node pools", "sensitivity levels"]
+takeaways:
+  - "By default a public web server can share a node and kernel with a Pod handling payment data."
+  - "A taint repels, a toleration only permits, and a `nodeSelector` attracts, so you need a taint plus a label and selector."
+  - "Labels under `node-restriction.kubernetes.io/` cannot be set by a kubelet, so a compromised node cannot join the sensitive pool."
+  - "Limit who may add tolerations, since a tenant Pod that tolerates the taint lands next to its target."
+  - "Node separation does nothing for the network, so pair it with NetworkPolicy, and keep to two or three sensitivity levels."
 ---
 
 ## The problem

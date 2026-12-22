@@ -4,6 +4,12 @@ order: 3
 level: ci-at-scale
 summary: "Reuse downloads and build output between runs: cache keys, restore keys, Docker layer cache, GitLab cache, and the traps."
 topics: ["actions/cache", "cache key", "BuildKit", "cache poisoning"]
+takeaways:
+  - "Key a cache on its inputs: OS, tool version and lockfile hash; a key that never changes serves stale files."
+  - "`restore-keys` give a prefix fallback, so a changed lockfile starts from last time's cache."
+  - "Caches are immutable and branch-scoped: pull requests read their own branch and the base branch."
+  - "GitHub gives 10 GB per repo; oldest entries are evicted, and a huge cache can cost more than it saves."
+  - "Cache poisoning: untrusted PR runs must not write caches that release or deploy jobs restore."
 ---
 
 ## What to cache

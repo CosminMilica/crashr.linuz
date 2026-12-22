@@ -4,6 +4,12 @@ order: 4
 level: design-tradeoffs
 summary: "A shared framework with built-in checks makes secure and reliable code the easy path, and turns security and reliability into allies of developer productivity."
 topics: ["frameworks", "conformance checks", "secure by default", "golden path"]
+takeaways:
+  - "A paved road (golden path) is a supported way to build and run a service that is also the easiest way."
+  - "Frameworks make whole bug classes impossible by construction, such as output escaping and parameterized SQL."
+  - "Defaults for metrics, health checks and SLO tracking make every service look the same to an operator."
+  - "Reviews get cheaper because a green build proves the framework's checks passed, leaving time for design questions."
+  - "A patch in the central framework reaches every application on its next rebuild."
 ---
 
 ## Goals that line up

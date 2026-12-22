@@ -4,6 +4,11 @@ order: 2
 level: network-services
 summary: "Trace an HTTP request with curl and see that headers and body are a user-space idea."
 topics: ["curl", "--trace-ascii", "HTTP headers"]
+takeaways:
+  - "`curl --trace-ascii trace.txt URL` records everything sent (`=>`) and received (`<=`); `curl -v` shows headers without offsets."
+  - "The trace starts with the TCP connection, then the HTTP request begins the application layer."
+  - "An HTTP reply is a header, a blank line, then the body."
+  - "To the kernel the reply is one stream of bytes; curl decides it is header until the empty line, then document."
 ---
 
 ## Let curl do the talking

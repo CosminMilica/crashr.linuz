@@ -4,6 +4,12 @@ order: 2
 level: phones
 summary: "How phreaks hijacked in-band tones, why moving signalling out of band to SS7 made attackers become insiders, how switches got hacked, and how SS7 and Diameter access is now rented out and used to steal texts and track people."
 topics: ["blue box", "SS7", "Diameter", "signalling firewall"]
+takeaways:
+  - "In-band signalling let a 2600 Hz tone from a blue box talk to the network; never let users write to the control channel."
+  - "Out-of-band SS7 forced attackers to become insiders, and selling signalling access to SMS firms made everyone a potential insider."
+  - "Break into the LAN beside a switch and you reach subscriber data and call forwarding, as Poulsen did."
+  - "A signalling firewall checks plausibility, but a partner with a valid roaming agreement still passes it."
+  - "Do not use SMS as a login factor if an app approval or passkey is available."
 ---
 
 ## In-band signalling and the blue box

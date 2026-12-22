@@ -4,6 +4,12 @@ order: 3
 level: refactoring
 summary: "Delete a resource block without deleting the infrastructure: the removed block, state rm, and the remove-then-import way of moving an object to another configuration."
 topics: ["removed", "destroy = false", "state rm", "state mv"]
+takeaways:
+  - "Deleting a `resource` block destroys the object; a `removed` block with `destroy = false` forgets it and leaves it running."
+  - "`from` is a whole resource with no instance key, and `lifecycle { destroy = ... }` is required."
+  - "`removed` with `destroy = true` is the only way to run a destroy-time provisioner for a resource whose block is gone."
+  - "To hand an object to another configuration: `removed` in the old one, then `resource` plus `import` in the new one."
+  - "Do the two applies close together, since nobody manages the object between them; `state rm` does the same with no review."
 ---
 
 ## Deleting code deletes things

@@ -4,6 +4,12 @@ order: 8
 level: tg-in-practice
 summary: "Plan the units a pull request changes, apply what a merge changed, in dependency order and with two different roles, and look for drift on a schedule."
 topics: ["--filter-affected", "plan on PR", "apply on merge", "drift"]
+takeaways:
+  - "On a pull request, `terragrunt run --all --filter-affected` plans only the units Git says changed, plus users of an edited module."
+  - "Git filters need full history (`fetch-depth: 0`) and a remote backend keyed by `path_relative_to_include()`, not the checkout."
+  - "After merge, apply `[HEAD^...HEAD]`; a removed unit is destroyed only with `--filter-allow-destroy`."
+  - "Use a read-only plan role for pull requests and an apply role only for main, tied to the OIDC `sub` claim."
+  - "A scheduled `run --all -- plan -refresh-only -detailed-exitcode` is the drift check; set `TG_NON_INTERACTIVE` so nothing hangs."
 ---
 
 ## The same pipeline, with a different unit of work

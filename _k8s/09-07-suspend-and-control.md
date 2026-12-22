@@ -4,6 +4,12 @@ order: 7
 level: jobs
 summary: "Suspending and resuming a Job, editing scheduling directives and resources while it is suspended, handing a Job to another controller with managedBy, the manual selector, and the gang scheduling integration in v1.38."
 topics: ["suspend", "managedBy", "manualSelector", "WorkloadWithJob"]
+takeaways:
+  - "`suspend: true` creates no Pods, or deletes the active ones of a running Job with SIGTERM; `false` continues it."
+  - "Resuming resets `status.startTime`, so the `activeDeadlineSeconds` clock starts over."
+  - "A suspended Job lets a queue controller edit node affinity, tolerations, labels and resources before it runs."
+  - "`spec.managedBy` set to another controller makes the built-in one skip the Job; if nothing runs it, the Job does nothing."
+  - "Gang scheduling through `spec.scheduling` is off by default in v1.38, behind the `WorkloadWithJob` feature gate."
 ---
 
 ## Suspend a Job

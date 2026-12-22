@@ -4,6 +4,12 @@ order: 7
 level: understandability
 summary: "Application frameworks with safe defaults, and APIs that are easy to use correctly and hard to misuse, cryptography included."
 topics: ["application frameworks", "secure defaults", "API usability", "crypto libraries"]
+takeaways:
+  - "Too many framework choices means nobody can say what holds across the system, so a paved road wires safe choices together."
+  - "Defaults are the point: refuse to start without an authorization policy, and treat no rule as no access."
+  - "Make loosening a safe default a visible, reviewable change, and treat the framework as a product people want to use."
+  - "APIs should be hard to misuse: a contextually autoescaping template cannot produce XSS from the data passed in."
+  - "Use a small opinionated crypto library like Tink or libsodium, and know its limits, such as hashed card numbers being guessable."
 ---
 
 ## Too many choices is a risk

@@ -4,6 +4,11 @@ order: 3
 level: file-sharing
 summary: "Copying versus sharing, why network files feel slow, and the three security questions to ask."
 topics: ["file sharing", "latency", "encryption"]
+takeaways:
+  - "Copying gives each machine its own file; sharing keeps one copy on a server that others mount and use over the network."
+  - "Network storage is fine for big files read in order but slow for many small files or random access."
+  - "The culprit is latency: nearly every new file waits on the server before the first byte arrives."
+  - "Ask three questions of any sharing tool: authentication, authorization and encryption, and wrap weak ones in a VPN or `stunnel`."
 ---
 
 ## Copy or share

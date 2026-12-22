@@ -4,6 +4,12 @@ order: 7
 level: lgtm
 summary: "Continuous profiling with Pyroscope: flame graphs, profile types, collecting with Alloy, and span profiles."
 topics: ["Pyroscope", "flame graph", "profiles", "span profiles"]
+takeaways:
+  - "A profile shows which function burns the time; continuous profiling keeps that history so you can look back."
+  - "In a flame graph, width is the share of samples; start at the widest leaf and compare two time ranges to see what changed."
+  - "Profile types answer different questions: CPU, allocations, in-use heap, goroutines, mutex and block."
+  - "Alloy collects by eBPF (`pyroscope.ebpf`, no code change), pull (`pyroscope.scrape`) or SDK push."
+  - "Span profiles link one span to its flame graph, but a very short span may have no samples."
 ---
 
 Metrics tell you a service is slow. Traces tell you which call is slow. A **profile** tells you which **function** burns the time. Profiling samples the running program many times per second and records the call stack each time.

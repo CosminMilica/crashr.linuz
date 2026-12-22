@@ -4,6 +4,12 @@ order: 1
 level: lgtm
 summary: "Grafana Alloy: one collector for logs, metrics, traces and profiles, built from components that you wire into pipelines."
 topics: ["Alloy", "components", "pipelines", "migration"]
+takeaways:
+  - "Alloy is Grafana's Collector distribution for all four signals; Grafana Agent and Promtail are end of life, so install Alloy."
+  - "A config is a graph of components: read values from exports (`type.label.export`) and pass data on with `forward_to` receivers."
+  - "The family prefix tells the job: `discovery.*`, `prometheus.*`, `loki.*`, `otelcol.*`, `pyroscope.*`."
+  - "`loki.source.kubernetes` reads logs through the Kubernetes API, and `tenant_id` becomes the `X-Scope-OrgID` header."
+  - "`alloy validate` checks a file and `alloy convert` migrates Promtail configs; read the `--report` for what it could not translate."
 ---
 
 The LGTM stack is **L**oki (logs), **G**rafana, **T**empo (traces) and **M**imir (metrics), plus Pyroscope for profiles. Something must collect the data and ship it there. In Grafana's world that is **Alloy**.

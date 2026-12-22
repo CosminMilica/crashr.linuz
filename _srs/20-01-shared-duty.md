@@ -4,6 +4,11 @@ order: 1
 level: roles
 summary: "Why security and reliability belong to everyone, what goes wrong when one isolated team carries them, and what specialists add."
 topics: ["shared ownership", "non-functional requirements", "isolated teams"]
+takeaways:
+  - "Security and reliability are non-functional requirements every team carries, like a car whose every part has a safety job."
+  - "A team that cannot make others change code just watches the same bugs return each release."
+  - "Specialists add another viewpoint, judgment calls under uncertainty, and deep-skill work such as crypto and platforms."
+  - "A specialist who only says no becomes a gate that teams route around."
 ---
 
 ## Two questions

@@ -4,6 +4,12 @@ order: 2
 level: pipeline-threats
 summary: "SEC-1: how one stolen account or one bot pushes unreviewed code to production, and the source control settings that put a second pair of eyes on every path."
 topics: ["flow control", "branch protection", "SCM hardening"]
+takeaways:
+  - "No single person or program should be able to send code to production alone."
+  - "Bypasses: direct push, auto-merge abuse, a pipeline that approves, a rogue artifact, hand changes in production."
+  - "Protect branches with no bypass list, require reviews the author and bots cannot satisfy, and use CODEOWNERS."
+  - "Protect `.github/workflows/` and deploy scripts like production; whoever edits them controls the job."
+  - "Put the deploy secret in an environment with required reviewers and `main` only, not a repository secret."
 ---
 
 ## One hand on the lever

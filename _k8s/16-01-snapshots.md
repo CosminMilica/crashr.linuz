@@ -4,6 +4,11 @@ order: 1
 level: storage-ops
 summary: "What a VolumeSnapshot is, how it maps to VolumeSnapshotContent and a copy on the storage backend, who does the work, and what a snapshot is not."
 topics: ["VolumeSnapshot", "VolumeSnapshotContent", "CSI", "snapshot controller"]
+takeaways:
+  - "A `VolumeSnapshot` is your namespaced request and a `VolumeSnapshotContent` is the cluster record of the copy, bound one to one."
+  - "Snapshots are custom resources: the CRDs, the snapshot controller and a snapshot-capable CSI driver must be installed."
+  - "`status.readyToUse` turns `true` when the snapshot is usable; `kubectl wait --for=jsonpath` can wait on it."
+  - "A snapshot is not a backup: it usually sits on the same storage system, so copy data off the backend to survive its loss."
 ---
 
 ## A copy of a volume at one moment

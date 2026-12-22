@@ -4,6 +4,12 @@ order: 2
 level: debugging
 summary: "Log levels, the four numbers in /proc/sys/kernel/printk, the ring buffer and /dev/kmsg, rate limits, once-only messages and dynamic debug."
 topics: ["printk", "pr_debug()", "dynamic debug", "/dev/kmsg"]
+takeaways:
+  - "`printk()` works everywhere, but each wrong guess about where the bug is costs a rebuild."
+  - "The level only filters the console; every message still lands in the ring buffer that `dmesg` and `/dev/kmsg` read."
+  - "`echo 7 > /proc/sys/kernel/printk` prints everything on the console, and `echo \"mark\" > /dev/kmsg` marks where your test started."
+  - "In hot paths use `printk_ratelimited()` or the `_once` variants to avoid flooding the log."
+  - "With `CONFIG_DYNAMIC_DEBUG`, `echo 'file x.c +p' > /proc/dynamic_debug/control` switches `pr_debug()` on at run time."
 ---
 
 ## The first tool

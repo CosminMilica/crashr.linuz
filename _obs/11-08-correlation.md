@@ -4,6 +4,12 @@ order: 8
 level: lgtm
 summary: "Jump between signals: exemplars, trace to logs, trace to metrics, derived fields, profiles and Grafana correlations."
 topics: ["exemplars", "derived fields", "trace to logs", "correlations"]
+takeaways:
+  - "Correlation needs one shared key stored on both sides: trace ID, `service.name` or span ID; Grafana only needs to know which one."
+  - "Exemplars attach a trace ID to a metric sample; enable exemplar storage and set `exemplarTraceIdDestinations` to Tempo."
+  - "A Loki derived field runs a regex on each line to link to the trace, so the trace ID must be in the line or structured metadata."
+  - "Trace to logs maps `service.name` to the Loki label `service_name` and widens the window by a few minutes."
+  - "If a link opens nothing, check whether the trace was sampled out, label names differ, or Tempo retention passed."
 ---
 
 Four signals in four backends are only useful if you can move between them in a click. The trick is a **shared key** that each side stores. Then Grafana only needs to know which key to use.

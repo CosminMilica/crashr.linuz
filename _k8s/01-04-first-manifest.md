@@ -4,6 +4,12 @@ order: 4
 level: what-is-kubernetes
 summary: "Write and apply your first manifest: the four top-level parts (apiVersion, kind, metadata, spec), what status is, and how the cluster reads the file."
 topics: ["manifest", "apiVersion", "spec", "status"]
+takeaways:
+  - "Every manifest: `apiVersion` + `kind` pick the schema, `metadata` names it, `spec` says what you want."
+  - "`status` is written by the cluster, never by you: edits to it are ignored."
+  - "A Deployment's `selector` must match its Pod template labels, or the API server rejects it."
+  - "`kubectl apply` is idempotent: re-applying the same file changes nothing, so files can live in Git."
+  - "YAML indentation is structure: one space off moves a field to another parent."
 ---
 
 ## An object is a record of intent

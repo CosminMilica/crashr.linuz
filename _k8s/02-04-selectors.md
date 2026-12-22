@@ -4,6 +4,12 @@ order: 4
 level: objects
 summary: "How label selectors pick objects: equality and set-based requirements, matchLabels and matchExpressions, where kinds use them, and field selectors."
 topics: ["label selector", "matchLabels", "matchExpressions", "field selector"]
+takeaways:
+  - "A selector is a comma-separated list of requirements, and the comma means AND; there is no OR."
+  - "`tier!=frontend` also matches objects with no `tier` label, and `in`, `notin`, `key` and `!key` are the set-based forms."
+  - "Use `-l` with `get`, `delete`, `label` and `logs`; run the `get` first when the next command is a `delete`."
+  - "A Deployment selector must match its pod template labels and cannot change later, so pick stable labels like `app`, not `version`."
+  - "`--field-selector` filters on object fields such as `status.phase` or `spec.nodeName`, with only `=`, `==` and `!=`."
 ---
 
 ## The grouping primitive

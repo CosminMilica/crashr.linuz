@@ -4,6 +4,12 @@ order: 6
 level: what-is-kubernetes
 summary: "How kubectl turns commands into API calls, how kubeconfig and contexts choose the cluster, and the commands you will use every day."
 topics: ["kubectl", "kubeconfig", "context", "version skew"]
+takeaways:
+  - "`kubectl` has no special powers: every command is one or more HTTP calls to the API server."
+  - "The kubeconfig's current context picks cluster, user and namespace: check it before every change."
+  - "`describe` (events at the bottom) and `get -o yaml` (full status) are the first stops when stuck."
+  - "Run `kubectl diff -f` before `apply` when in doubt; `get`, `describe` and `logs` change nothing."
+  - "kubectl is supported within one minor version of the control plane, in either direction."
 ---
 
 ## A thin client for the API

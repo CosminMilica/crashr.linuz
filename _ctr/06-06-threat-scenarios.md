@@ -4,6 +4,12 @@ order: 6
 level: host-and-ops
 summary: "Three attack flows from NIST (a vulnerable app, a runtime exploit, a poisoned image) with the defences that break each one, and the five phases of a container programme from planning to disposal."
 topics: ["attack flow", "defence in depth", "life cycle", "disposal"]
+takeaways:
+  - "Attack flows show where each control cuts the attacker; NIST gives three scenarios."
+  - "Scenario 1, a vulnerable app: scan before deploy, then network policy, eBPF monitoring, read-only root and no shell after."
+  - "Scenario 2, a runtime exploit: MAC confinement, segmentation by sensitivity, and refusing to schedule onto vulnerable runtimes."
+  - "Scenario 3, a poisoned image: provenance, content scans, least privilege at runtime, and a baseline of normal behaviour."
+  - "Plan across the life cycle, including disposal: revoke credentials, purge images, keep logs and wipe disks."
 ---
 
 ## Why walk through scenarios

@@ -4,6 +4,12 @@ order: 1
 level: containers
 summary: "What a container image is, how an image name breaks into registry, repository, tag and digest, and why a digest is the only name that cannot move."
 topics: ["image", "tag", "digest", "registry"]
+takeaways:
+  - "An image is immutable: to change code you build a new image and replace the container, never patch a running one."
+  - "A reference is registry, repository, tag and digest; no tag means `latest`, no registry means the runtime default."
+  - "Only the digest is immutable; the owner can move a tag, so two nodes can run different code from one Deployment."
+  - "Never run `latest` in production; use a fixed tag for readability and a digest when you need a guarantee."
+  - "An image index serves one name for several CPU architectures, and a pull fails if no entry matches the node."
 ---
 
 ## From image to container

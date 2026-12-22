@@ -4,6 +4,11 @@ order: 11
 level: introduction
 summary: "Two short investigations: slow disks that were really a memory problem, and a load test limited by its own client."
 topics: ["case study", "page cache", "non-regression", "cachestat"]
+takeaways:
+  - "Write a problem statement before touching anything: what, since when, what changed, why blame this."
+  - "One-minute averages hide short peaks; check at one-second resolution."
+  - "Compare with a healthy twin: page cache hit ratio 91% vs 98% pointed at memory, not disks."
+  - "If the server is idle at the throughput ceiling, the limit is elsewhere, such as the load generator."
 ---
 
 ## Case 1: "the disks are slow"

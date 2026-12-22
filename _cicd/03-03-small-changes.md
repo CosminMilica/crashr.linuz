@@ -4,6 +4,12 @@ order: 3
 level: code-review
 summary: "Why size is the biggest lever on review quality and speed, how to write a description that helps, and how to split large work."
 topics: ["PR size", "change description", "stacked PRs", "feature flags"]
+takeaways:
+  - "Review quality drops as size grows: a 40-line diff gets read, a 1500-line diff gets an LGTM."
+  - "One change, one purpose, a few hundred lines at most; if the description needs an and, split it."
+  - "Split big work with refactor-first, vertical slices, flags, expand-then-contract or stacked PRs."
+  - "Keep a change's tests with it so the reviewer sees both."
+  - "A good description gives the why, the what, what is not included, and testing and risk."
 ---
 
 ## Size decides everything

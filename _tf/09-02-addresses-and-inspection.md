@@ -4,6 +4,12 @@ order: 2
 level: state
 summary: "How a resource instance address is built, how to quote it in a shell, and the read-only state commands: list, show, pull, identities and JSON output."
 topics: ["resource address", "state list", "state show", "state pull"]
+takeaways:
+  - "An address is module path, `TYPE.NAME` and instance key: `module.app[1].random_pet.name[\"api\"]`."
+  - "Leave out the key to mean all instances; a module path alone means everything in that module."
+  - "Single-quote addresses in the shell: `terraform state show 'random_pet.name[\"api\"]'`."
+  - "`state list -id=ID` finds which block owns a real object you saw in the console."
+  - "`state pull > before.json` takes a safe copy before any change."
 ---
 
 ## The address

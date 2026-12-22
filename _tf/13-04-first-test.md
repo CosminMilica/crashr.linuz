@@ -4,6 +4,12 @@ order: 4
 level: testing
 summary: "terraform test from scratch: test files, run blocks, assert, plan versus apply runs, variables and where Terraform keeps the state."
 topics: ["terraform test", "run", "assert", "command = plan"]
+takeaways:
+  - "`terraform test` runs `.tftest.hcl` files from the module root or `tests/`, and each file's `run` blocks go in order."
+  - "Each run is one plan or apply followed by `assert` blocks; `apply` is the default."
+  - "Use `command = plan` for fast logic tests, and `apply` for integration, as it builds real objects."
+  - "Each test file has its own in-memory state, so it never touches live infrastructure."
+  - "At the end of a file, everything it created is destroyed in reverse order; use a dedicated test account for cloud applies."
 ---
 
 ## A test is a script of runs

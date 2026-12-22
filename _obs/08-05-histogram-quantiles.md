@@ -4,6 +4,12 @@ order: 5
 level: promql
 summary: "Percentiles from classic and native histograms with histogram_quantile, plus histogram_fraction for SLIs, and the aggregation rule that keeps them honest."
 topics: ["histogram_quantile", "histogram_fraction", "percentiles", "le"]
+takeaways:
+  - "Classic quantile recipe: `rate()` per bucket, `sum by (le)`, then `histogram_quantile`, always in that order."
+  - "Forget `le` in the `by` clause and you get an empty result and a warning; never average percentiles."
+  - "The result is an estimate bounded by bucket layout: a 0.099 s answer can hide a real 0.0004 s."
+  - "Native histograms drop `le`: `histogram_quantile(0.99, sum(rate(metric[5m])))`."
+  - "For SLOs, prefer a bucket ratio at an exact edge or `histogram_fraction` over a percentile."
 ---
 
 Latency is a distribution, so you read it with percentiles ([tail latency]({{ site.baseurl }}{% link _obs/03-07-tail-latency.md %})). Prometheus stores the distribution as a histogram and PromQL estimates the percentile from it.

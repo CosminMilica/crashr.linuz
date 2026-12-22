@@ -4,6 +4,12 @@ order: 8
 level: memory
 summary: "The counter-based memory tools: /proc/meminfo, vmstat, PSI, swapon, sar, slabtop, numastat, ps, top and pmap."
 topics: ["vmstat", "PSI", "sar -B", "pmap"]
+takeaways:
+  - "`MemAvailable` in `/proc/meminfo` is the number to watch; `MemFree` is just RAM nobody uses."
+  - "`vmstat` columns `si` and `so` that stay non-zero mean memory pressure."
+  - "`sar -B`: non-zero `pgscand/s` means threads block in direct reclaim; `%vmeff` below 30% means reclaim struggles."
+  - "`/proc/pressure/memory` gives PSI: `some` is partial stalls, `full` is all non-idle tasks stalled."
+  - "Summed RSS over-counts shared pages; use PSS from `pmap -X`, `smaps_rollup` or `smem`."
 ---
 
 ## Which tool for what

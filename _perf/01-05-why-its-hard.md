@@ -4,6 +4,11 @@ order: 5
 level: introduction
 summary: "Performance is subjective, systems are complex, causes combine, and there is always more than one issue."
 topics: ["subjectivity", "bottlenecks", "root cause"]
+takeaways:
+  - "Performance is subjective, so set a target such as 99% of requests under 200 ms."
+  - "Parts that are fine alone can be slow together, and fixing one bottleneck exposes the next."
+  - "Several harmless events can line up into one problem, so do not stop at the first suspect."
+  - "Every mature project has open performance issues; measure how much each would gain and fix the biggest."
 ---
 
 ## Four reasons

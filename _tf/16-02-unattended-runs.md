@@ -4,6 +4,12 @@ order: 2
 level: automation
 summary: "Making Terraform behave without a person at the keyboard: no prompts, exit codes you can branch on, pinned versions, a read-only lock file, and the environment variables that set flags."
 topics: ["TF_IN_AUTOMATION", "-input=false", "-detailed-exitcode", "-lockfile=readonly"]
+takeaways:
+  - "Unattended means no prompts: `-input=false` or `TF_INPUT=0` turns a missing variable into an error."
+  - "Use `-lock-timeout` to wait for a held lock, and prefer applying a saved plan over `-auto-approve`."
+  - "`plan -detailed-exitcode` returns 0 for no changes, 2 for changes pending and 1 for error; `set -e` stops on 2 too."
+  - "Pin Terraform with `required_version` and providers with the committed lock file plus `init -lockfile=readonly`."
+  - "`TF_LOG=trace` can print credentials, so enable it for one failing job only."
 ---
 
 ## What changes without a person

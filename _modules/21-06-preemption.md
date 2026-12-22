@@ -4,6 +4,12 @@ order: 6
 level: scheduling
 summary: "The need-resched flags, when the kernel honors them in user and kernel mode, the preemption models from none to lazy and RT, and what context_switch() swaps."
 topics: ["TIF_NEED_RESCHED", "PREEMPT_LAZY", "preempt=", "context_switch()"]
+takeaways:
+  - "The scheduler never switches on the spot: it sets `TIF_NEED_RESCHED` and the task stops at the next safe point."
+  - "Return to user space is always a safe point, so an endless user loop still gets preempted by the timer interrupt."
+  - "Inside the kernel, preemption is allowed only while `preempt_count` is 0, for example after `preempt_enable()`."
+  - "With lazy support only full and lazy remain, lazy by default: fair tasks wait for user return or a tick, real-time ones don't."
+  - "`context_switch()` swaps the address space (kernel threads borrow one), then registers and stack with `switch_to()`."
 ---
 
 ## Asking for a reschedule

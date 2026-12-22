@@ -4,6 +4,12 @@ order: 5
 level: what-is-terraform
 summary: "What Terraform is used for, where it sits next to configuration management, cloud-native templates and client libraries, and when another tool fits better."
 topics: ["use cases", "Ansible", "CloudFormation", "Pulumi"]
+takeaways:
+  - "Terraform manages anything with an API and a provider: app stacks, parallel environments, SaaS settings, Kubernetes clusters."
+  - "One configuration can span several clouds and SaaS products, ordered by their references."
+  - "Terraform creates the machine; Ansible, Chef or Puppet configure the software inside it."
+  - "Cloud-native templates stay inside one vendor; Pulumi and the CDK use general-purpose languages, with more power than needed."
+  - "Pick something else when you use one cloud only, the work is inside machines, or you refuse to keep a state file."
 ---
 
 ## What people use it for

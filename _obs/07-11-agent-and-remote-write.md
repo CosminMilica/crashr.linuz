@@ -4,6 +4,12 @@ order: 11
 level: prometheus
 summary: "Agent mode, remote write, federation, long-term stores and local retention."
 topics: ["agent mode", "remote_write", "federation", "retention"]
+takeaways:
+  - "Local retention defaults to 15d; cap size at 80 to 85 percent of the disk because compaction needs room."
+  - "Local storage is not replicated: run two identical servers or ship data away."
+  - "`remote_write` streams samples to a central store; `write_relabel_configs` drops series on the way out to save cost."
+  - "Agent mode scrapes and forwards only: no local queries, rules or alerting."
+  - "Federate only aggregated series like `job:.*`, never raw data, and alert on remote write delay."
 ---
 
 One server, local disk, 15 days: that is the default. This module covers how to grow beyond it.

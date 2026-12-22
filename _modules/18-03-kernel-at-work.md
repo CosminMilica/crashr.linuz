@@ -4,6 +4,12 @@ order: 3
 level: meet-the-kernel
 summary: "How the CPU enters the kernel, the three contexts it can run in, and why Linux is monolithic but borrows from microkernels."
 topics: ["process context", "interrupt context", "preempt_count", "monolithic"]
+takeaways:
+  - "The CPU enters kernel mode through three doors: a system call (on purpose), an exception (by accident) or an interrupt (hardware)."
+  - "On x86-64, `write()` goes from the `syscall` instruction through `entry_SYSCALL_64` and `do_syscall_64()` to the handler."
+  - "Process context runs for a task and may sleep; interrupt context has no task and must not sleep."
+  - "`in_task()` tells which context you are in, and `GFP_ATOMIC` allocations are the ones safe in interrupt context."
+  - "Linux is monolithic but borrows microkernel ideas: loadable modules, kernel threads, user-space drivers (FUSE) and verified eBPF."
 ---
 
 ## The kernel inside the operating system

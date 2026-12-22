@@ -4,6 +4,12 @@ order: 6
 level: testing-code
 summary: "Run fuzzers all the time, not once: a short fuzz job on every pull request, long runs on a schedule or a fuzzing service, crash triage and regression files, and OSS-Fuzz for open source."
 topics: ["OSS-Fuzz", "ClusterFuzz", "CI fuzzing", "crash triage"]
+takeaways:
+  - "A fuzzer run once is a snapshot; build fuzzers on every change and run them continuously."
+  - "Use two tracks: minutes per pull request from the saved corpus, and long scheduled runs on a shared corpus."
+  - "A fuzzing service shares corpora, deduplicates crashes by stack trace, files bugs and closes them when fixed."
+  - "OSS-Fuzz does this free for open-source projects, with findings public after 90 days by default."
+  - "Commit every crashing input as a regression file, add a fuzzer with each new parser, and route findings to an owner."
 ---
 
 ## A fuzzer run once is a snapshot

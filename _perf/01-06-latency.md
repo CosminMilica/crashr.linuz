@@ -4,6 +4,12 @@ order: 6
 level: introduction
 summary: "Time spent waiting: the metric that tells you how much faster things could get."
 topics: ["latency", "speedup", "IOPS", "percentiles"]
+takeaways:
+  - "Latency is time spent waiting, and time adds up, so it shows how big a problem is."
+  - "A 100 ms query with 80 ms blocked on disk can speed up at most 5x: 100 / (100 - 80)."
+  - "IOPS cannot tell you this, because a change can cut IOPS while each I/O grows larger."
+  - "Say which latency you mean: connection, request, disk I/O or query."
+  - "Look at the distribution: 9 I/Os over 16 ms hide behind a fine-looking average."
 ---
 
 ## Time spent waiting

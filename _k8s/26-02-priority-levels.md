@@ -4,6 +4,12 @@ order: 2
 level: api-operations
 summary: "PriorityLevelConfiguration: how the server's seats are split by shares, lent and borrowed, queued or rejected, and the default levels every cluster has."
 topics: ["PriorityLevelConfiguration", "nominalConcurrencyShares", "queuing", "lendablePercent"]
+takeaways:
+  - "A level gets `nominalConcurrencyShares`, not seats, and its limit is the server total times its share of all shares."
+  - "`limitResponse` of `Queue` holds the excess while `Reject` answers HTTP 429 at once."
+  - "`lendablePercent` and `borrowingLimitPercent` let idle levels lend seats; raising one level's shares takes seats from all others."
+  - "One flow can have at most `handSize` times `queueLengthLimit` requests queued, and `queues: 1` turns fairness off."
+  - "Edited suggested objects are overwritten unless `apf.kubernetes.io/autoupdate-spec` is `false`; never copy `true` to your own."
 ---
 
 ## A budget split by shares

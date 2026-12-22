@@ -4,6 +4,12 @@ order: 3
 level: larger-tests
 summary: "Keep doubles faithful with contract tests and record/replay, and seed test data that looks like the real thing."
 topics: ["contract tests", "record and replay", "test data"]
+takeaways:
+  - "A double is an unchecked promise about someone else's service, and it drifts while tests stay green."
+  - "In a consumer-driven contract (Pact) the consumer writes what it needs and the provider's pipeline replays it before deploy."
+  - "Record real traffic on a schedule and replay it with no network; `record_mode=\"none\"` fails on unrecorded requests."
+  - "Re-record regularly, match on what matters, and scrub secrets before committing recordings."
+  - "Seed data through the real path such as the public API, and keep the seed under version control."
 ---
 
 ## Doubles drift

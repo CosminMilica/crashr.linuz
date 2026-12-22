@@ -4,6 +4,12 @@ order: 6
 level: network-attack
 summary: "How organisations defend networks today, the three kinds of filter, ingress versus egress, censorware and wiretaps as firewall cousins, and network architecture from the DMZ to zero trust."
 topics: ["firewalls", "DMZ", "egress filtering", "zero trust"]
+takeaways:
+  - "A packet filter sees addresses and ports, a circuit gateway a whole TCP session, an application proxy the protocol itself."
+  - "HTTPS blinds proxies, so filtering moves to endpoints; a TLS-intercepting firewall acts as a CA and often weakens connections."
+  - "Egress filtering catches outbound spam, spoofed sources and data leaks, not only inbound attacks."
+  - "Keep networks small and boxes simple, and offer something that works or users build back doors."
+  - "Zero trust gives the internal network no privilege; it concentrates trust in the identity provider and the access proxy."
 ---
 
 ## From three tools to dozens

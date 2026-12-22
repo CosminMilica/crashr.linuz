@@ -4,6 +4,12 @@ order: 10
 level: monitoring
 summary: "Keep what pages a person small and boring: four questions for every alert, regular pruning, and monitoring that survives years."
 topics: ["alert design", "simplicity", "pruning", "long term"]
+takeaways:
+  - "Before an alert may page, ask: does it hurt users, is a human needed, is it urgent, is it new information."
+  - "If a restart script or autoscaler fixes it every time, automate that and alert only when automation fails."
+  - "A good page rule is a symptom with a `for:` to ignore blips and a link to the dashboard that explains it."
+  - "Prune on a schedule: delete alerts that never lead to action, drop unused series, and review every page after each on-call week."
+  - "Keep the critical path boring and short; a flood of alerts is a design problem, not a staffing problem."
 ---
 
 Monitoring tends to grow: another threshold, another dashboard, another special case. Left alone it becomes fragile and nobody dares touch it. The cure is to treat it like code that must stay simple.

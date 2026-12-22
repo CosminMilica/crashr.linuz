@@ -4,6 +4,12 @@ order: 1
 level: helm
 summary: "Build a first chart: Chart.yaml, values.yaml and templates, rendered locally with helm template."
 topics: ["Helm", "Chart", "values", "templates"]
+takeaways:
+  - "A chart is templates plus default `values.yaml` plus `Chart.yaml`; `version` is the chart, `appVersion` the software inside."
+  - "Value precedence: `values.yaml`, then each `-f` file, then `--set`, last one wins."
+  - "`helm template` renders plain YAML with no cluster, which is what GitOps tools run for you."
+  - "`helm install` stores a release record in the cluster as a Secret, which `helm history` and `rollback` read."
+  - "Keep writing `apiVersion: v2` charts; Helm 4 still installs them unchanged."
 ---
 
 ## Helm in one minute

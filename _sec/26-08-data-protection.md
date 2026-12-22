@@ -4,6 +4,12 @@ order: 8
 level: surveillance
 summary: "Why Europe and the US took different roads on privacy law: GDPR, the transatlantic transfer saga from Safe Harbour to the Data Privacy Framework, US state laws, China and India, plus freedom of information and where it collides with privacy."
 topics: ["GDPR", "Schrems", "CCPA", "freedom of information"]
+takeaways:
+  - "A concentrated interest (firms using data) usually beats a diffuse one (each person), so regulators get neutered or captured."
+  - "GDPR makes firms document every use and its legal basis in advance, with fines up to 4% of global turnover."
+  - "Transatlantic transfers keep failing in court (Schrems I and II) because surveillance law, not contracts, sets real protection."
+  - "The US has sector laws and state laws, not one general privacy law."
+  - "Freedom of information pulls the other way and collides with privacy over old convictions and public registers."
 ---
 
 For why people trade privacy away and why firms swing between complacency and panic, see [Privacy and organisations]({{ site.baseurl }}{% link _sec/08-08-privacy-and-organisations.md %}); for the limits of anonymisation see [The anonymity gap]({{ site.baseurl }}{% link _sec/11-06-anonymity-gap.md %}). This module is about the law.

@@ -4,6 +4,12 @@ order: 2
 level: design-tradeoffs
 summary: "Put reliability and security questions into every design document, and review early, while changes are still cheap."
 topics: ["design doc", "design review", "SLO", "threat model"]
+takeaways:
+  - "Add a fixed set of reliability and security questions to the design template, answered in writing and reviewed by someone else."
+  - "Ask about scale, redundancy, dependencies, data integrity, service levels (SLOs as numbers) and security and privacy."
+  - "Dependency cycles break recovery: the tool that restarts the service must not need the service."
+  - "Quiet dependencies like DNS, certificate checks and the clock are the ones nobody lists and everyone notices in an outage."
+  - "\"No security considerations\" is valid only if explicit and reasoned, because a blank looks like a forgotten section."
 ---
 
 ## Ask before you build

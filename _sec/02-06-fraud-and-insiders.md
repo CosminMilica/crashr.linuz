@@ -4,6 +4,12 @@ order: 6
 level: opponents
 summary: "Attacks on cards, banking and company payments, crime ecosystems in other sectors, insiders, firms that cheat, and whistleblowers."
 topics: ["card fraud", "BEC", "insiders", "whistleblowing"]
+takeaways:
+  - "Man-in-the-browser malware hides fraud on screen, so confirm each payment on a separate device showing amount and payee."
+  - "Business email compromise beats a procedure, not a cipher: verify new bank details through a channel the attacker lacks."
+  - "Separation of duties, dual approval, audit trails and access reviews stop insiders and bribed clerks."
+  - "Firms attack too (VW diesel tests, ink cartridge locks), so include competitors in the threat model."
+  - "Give honest insiders a safe channel to the audit committee, because the whistleblower may be the one reporting the thief."
 ---
 
 ## Cards and online banking

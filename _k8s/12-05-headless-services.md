@@ -4,6 +4,12 @@ order: 5
 level: services
 summary: "Services with clusterIP None: DNS that returns the Pod addresses themselves, stable per-Pod names through hostname and subdomain, and publishNotReadyAddresses for peer discovery."
 topics: ["clusterIP: None", "headless", "subdomain", "publishNotReadyAddresses"]
+takeaways:
+  - "`clusterIP: None` makes a Service pure DNS: no virtual IP, no proxying, and DNS returns the individual Pod IPs."
+  - "Use it when the client must pick the Pod: a database primary, cluster peers or a client doing its own load balancing."
+  - "`hostname` plus `subdomain` and a headless Service of the same name give a Pod a stable name like `primary.db.shop.svc...`."
+  - "A StatefulSet sets `hostname` and `subdomain` for you from `serviceName`, which gives `db-0.db`."
+  - "`publishNotReadyAddresses: true` lists Pods before they are ready for peer discovery; keep a normal Service for clients."
 ---
 
 ## When one address is the wrong answer

@@ -4,6 +4,12 @@ order: 4
 level: metering
 summary: "Ticket fraud, the many black boxes in vehicles, and how drivers cheated the analogue tachograph: mostly by gaming procedures, not by hacking the device."
 topics: ["ticketing fraud", "tachograph", "ghosting", "procedural fraud"]
+takeaways:
+  - "Revenue sharing invites cheating, so design out the incentive of parties who split the takings to cheat each other."
+  - "Vehicle monitors are cheated for gain: clocking odometers, chipping engines, under-counting tachographs."
+  - "About 70% of tachograph convictions were procedural, like ghosting, which swaps trucks and charts without any tampering."
+  - "Do not aggregate targets: one tachograph guarding both speed and hours makes each fiddle pay twice."
+  - "Before making the box smarter, ask how people will game the rules around it."
 ---
 
 ## Ticketing fraud

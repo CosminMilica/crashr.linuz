@@ -4,6 +4,12 @@ order: 6
 level: pod-lifecycle
 summary: "What happens when a Pod is deleted: the grace period, preStop, SIGTERM and SIGKILL, endpoint removal, forced deletion, sidecar ordering and garbage collection."
 topics: ["terminationGracePeriodSeconds", "SIGTERM", "preStop", "force delete"]
+takeaways:
+  - "Deleting a Pod starts a grace period, 30 seconds by default: `preStop` runs, then `SIGTERM`, and `SIGKILL` only at the deadline."
+  - "Removal from Services runs in parallel with shutdown, so traffic can arrive after `SIGTERM`; a short `preStop` sleep bridges it."
+  - "An app that always takes the full 30s ignores `SIGTERM`, often since a shell script is process 1; use `exec` in it."
+  - "Sidecars get their signal after the last main container stops, in reverse order, all within one grace period."
+  - "`--grace-period=0 --force` skips the kubelet confirmation, so a StatefulSet can end up with two Pods of one identity."
 ---
 
 ## Deleting is a request, not a kill

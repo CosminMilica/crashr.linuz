@@ -4,6 +4,12 @@ order: 2
 level: host-and-ops
 summary: "Containers are never patched in place: rebuild the image and redeploy. Plus the layers people forget, the node OS, the kernel and the container runtime, and how to roll them without downtime."
 topics: ["immutability", "rebuild", "kernel patching", "node rotation"]
+takeaways:
+  - "Three update streams: images, container runtime, and host OS plus kernel; forgetting one leaves a hole."
+  - "Rebuild images with `docker build --pull --no-cache` and replace the container; never `apt upgrade` inside one."
+  - "Kernel bugs like Dirty COW and Dirty Pipe work from inside containers, and the fix lives on the node."
+  - "Update containerd or CRI-O, runc, CNI plugins and the kubelet together; `live-restore` keeps containers up during daemon restarts."
+  - "Replace nodes by cordon and drain, and set a maximum node age such as 14 to 30 days."
 ---
 
 ## Three things to update

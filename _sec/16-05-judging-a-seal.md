@@ -4,6 +4,12 @@ order: 5
 level: printing-and-seals
 summary: "Uncontrolled sealing materials, protecting the wrong part, the real limits of inspection, and a whole-life checklist for evaluating any seal product."
 topics: ["materials control", "threat model", "inspection", "evaluation"]
+takeaways:
+  - "A seal is only as good as control over blank seals, and often anyone can buy or forge the materials."
+  - "Protect the part that carries the value: crooks re-encoded the stripe, and a hologram over four digits left twelve to re-emboss."
+  - "Name the threat first: counterfeiting, alteration, duplication, simulation, diversion, dilution or substitution."
+  - "In a 2006 study, 71 experts did no better than chance at spotting tampered products, so unique serials checked online help."
+  - "Judge a seal over its whole life, from design and materials to application, wear, inspection, disposal and court."
 ---
 
 ## Who else can get the materials

@@ -4,6 +4,12 @@ order: 2
 level: secure-development
 summary: "What security engineers borrow from safety engineering: the safety case, designing hazards out, fault trees as threat trees, and failure modes and effects analysis."
 topics: ["safety case", "threat tree", "FMEA", "hazard elimination"]
+takeaways:
+  - "Safety engineering ends in a safety case: the argument and evidence that you exercised due care."
+  - "Best defence is to design the hazard out, as with the motor reversing circuit or SWIFT's direct bank keys."
+  - "Fault and threat trees work top-down from unacceptable outcomes; branches sharing a leaf show where one fix stops many attacks."
+  - "FMEA works bottom-up from each component's failure modes; use both, since neither runs itself."
+  - "Challenger shows failures are organisational: two known facts never met at the top."
 ---
 
 ## Critical systems

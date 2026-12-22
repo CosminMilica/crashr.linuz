@@ -4,6 +4,12 @@ order: 3
 level: units
 summary: "How a unit passes values to its module as TF_VAR variables, which source wins on conflict, how locals name values, and the order Terragrunt evaluates a file in."
 topics: ["inputs", "TF_VAR", "locals", "parsing order"]
+takeaways:
+  - "`inputs` become JSON-encoded `TF_VAR_` environment variables, so give every module variable a `type`."
+  - "Inputs rank lowest: `-var`, `*.tfvars` files and your own `TF_VAR_` all override them."
+  - "`locals` name a value once for one file; a unit and its includes cannot see each other's locals."
+  - "A file is evaluated in a fixed order, so locals cannot read `dependency` outputs; read those in `inputs`."
+  - "`get_env(\"X\")` without a default fails when unset, which suits values that must come from CI."
 ---
 
 ## inputs

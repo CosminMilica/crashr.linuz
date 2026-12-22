@@ -4,6 +4,12 @@ order: 5
 level: deploying-code
 summary: "What makes a build's provenance trustworthy: three verification architectures, hermetic versus reproducible versus verifiable, and a builder that keeps untrusted build steps away from the signing identity."
 topics: ["verifiable builds", "hermetic", "reproducible builds", "privilege separation"]
+takeaways:
+  - "A verifiable build is one whose provenance you can trust; a compromised builder can write any provenance."
+  - "Most organizations trust a build service that signs; rebuilding yourself is too slow at deploy time."
+  - "Hermetic means every input is pinned, reproducible means identical bits, and reproducible almost always needs hermetic."
+  - "CI runs user-defined steps, which is remote code execution by design, so keep those steps away from the signing key."
+  - "A small orchestrator fetches declared inputs and signs, while a sandbox with no keys or network runs the build."
 ---
 
 ## Provenance is only as good as the builder

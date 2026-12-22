@@ -4,6 +4,12 @@ order: 8
 level: incidents
 summary: "Keep one record per incident and look at all of them together to find trends, why MTTR and other averages mislead, and which numbers to track instead."
 topics: ["incident data", "MTTR", "trends", "bad minutes"]
+takeaways:
+  - "Keep one tagged record per incident: capture everything, group notifications, annotate by those present, then review all together."
+  - "Record timestamps for started, detected, declared, mitigated and resolved, since they split an incident into phases."
+  - "Count bad minutes (minutes with error ratio above a threshold) and rank noisy alerts with `ALERTS` and `topk`."
+  - "MTTR misleads: its definition varies, durations are lopsided, and a few incidents make the mean pure chance."
+  - "Track bad minutes, budget spent and time to detect instead, and show individual incidents next to every aggregate."
 ---
 
 ## One record per incident, then look at all of them

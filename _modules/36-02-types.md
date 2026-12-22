@@ -4,6 +4,12 @@ order: 2
 level: portability
 summary: "Word size and data models, what long and pointers hold, opaque and fixed-size types, UAPI types, and why char is unsigned everywhere now."
 topics: ["LP64", "u32 / __u32", "opaque types", "-funsigned-char"]
+takeaways:
+  - "Linux is either ILP32 or LP64, so `unsigned long` is as wide as a pointer; you may store an address in it, never in an `int`."
+  - "Opaque types such as `pid_t`, `gfp_t` and `atomic_t` have meaning, not width: do not assume their size or do arithmetic on them."
+  - "Use `u8` to `u64` when the width matters, and `__u32` and friends in UAPI headers; never put a `long` in a UAPI struct."
+  - "`u64` is `unsigned long long` everywhere, so `%llu` prints it on every architecture."
+  - "Plain `char` is unsigned in kernel code on every architecture (`-funsigned-char`), so `c < 0` is always false."
 ---
 
 ## Word size

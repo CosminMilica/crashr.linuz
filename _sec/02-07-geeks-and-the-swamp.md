@@ -4,6 +4,12 @@ order: 7
 level: opponents
 summary: "Researchers who find bugs and how disclosure works, then abuse: hate mobs, abuse material, bullying and intimate partner abuse."
 topics: ["disclosure", "bug bounty", "harassment", "abusability"]
+takeaways:
+  - "Geeks are mostly on your side: coordinated disclosure, bug bounties and a security.txt file give them a way to report."
+  - "Exploit brokers sell bugs to states; once an exploit is used it spreads and is eventually patched."
+  - "Design for abusability as well as usability: brigading, doxxing and swatting are cheap for a mob."
+  - "In intimate partner abuse the attacker knows the passwords, answers the recovery questions and has held the phone."
+  - "Abuse-resistant design: devices are not personal, allow multiple accounts, alert on new logins, design for stress."
 ---
 
 ## Geeks

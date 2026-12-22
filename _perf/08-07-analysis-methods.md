@@ -4,6 +4,12 @@ order: 7
 level: file-systems
 summary: "Measure file system latency at the right layer, express it as a share of request time, characterize the workload, and check the static setup."
 topics: ["latency analysis", "workload characterization", "WSS"]
+takeaways:
+  - "Start with latency analysis, then monitoring and workload characterization; looking only at `iostat` misses file system problems."
+  - "File system latency is bimodal: cache hits in microseconds, disk misses in milliseconds, and the average hides the slow 1%."
+  - "Percent time in file system = 100 times blocking file system latency divided by request time."
+  - "At 1% of request time the file system and disks are innocent; at 90%, dig into storage."
+  - "The working set size decides what a benchmark measures: if it fits in RAM you test the page cache, not the disk."
 ---
 
 ## Where to start

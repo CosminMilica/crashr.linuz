@@ -4,6 +4,12 @@ order: 6
 level: understandability
 summary: "The trusted computing base for a property, why a small one is easier to understand and safer, and how splitting a system shrinks it."
 topics: ["TCB", "security boundary", "microservices", "web origins"]
+takeaways:
+  - "The trusted computing base (TCB) is whatever must be correct for one property to hold; it belongs to the property, not the system."
+  - "Smaller is better: code in the TCB without needing to be adds risk and reading time."
+  - "Split the app into services with their own data and per-service database accounts so catalog bugs cannot reach addresses."
+  - "A boundary is real only if the interface is narrow; an RPC `GetAddress(user_id)` open to any user puts the frontend in the TCB."
+  - "Require a short-lived signed token naming the user, and match boundaries to the threat, such as a separate web origin for XSS."
 ---
 
 ## The trusted computing base

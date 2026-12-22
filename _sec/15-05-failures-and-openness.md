@@ -4,6 +4,11 @@ order: 5
 level: nuclear-command
 summary: "Accidents, cyber attacks on the systems around the weapons, AI and false alarms, the subliminal channel found in a treaty protocol, and why most of this was published."
 topics: ["false alarms", "NC3", "subliminal channels", "Kerckhoffs"]
+takeaways:
+  - "Nuclear systems have ordinary bugs and blunders; accident and decay are bigger risks than forging a command."
+  - "Cyber risk sits around the unforgeable channel: false warning (Petrov 1983), warning sensors, shared networks and people."
+  - "Any signature using a fresh random value can carry a subliminal channel, because the signer can retry until the bits fit."
+  - "Publish the design, keep the keys: public review is worth more than what an opponent learns from it."
 ---
 
 ## Same bugs, bigger stakes

@@ -4,6 +4,11 @@ order: 13
 level: shell-basics
 summary: "man pages and their sections, --help, info and /usr/share/doc."
 topics: ["man", "man -k", "--help", "info"]
+takeaways:
+  - "`man` pages are reference, not tutorials: they list options but do not say which ones matter."
+  - "`man -k word` searches by keyword when you do not know a command's name."
+  - "`ping(8)` means section 8; pick a section with `man 5 passwd` to read the file, not the command."
+  - "For a quick reminder use `command --help`, and try `info` or `/usr/share/doc` for more detail."
 ---
 
 ## man

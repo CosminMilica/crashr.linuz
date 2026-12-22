@@ -4,6 +4,12 @@ order: 4
 level: methods
 summary: "What utilization and saturation really measure, how profiling samples, how caches pay off, and what you don't know yet."
 topics: ["utilization", "saturation", "hit ratio", "profiling"]
+takeaways:
+  - "100% busy is not 100% capacity: `%util` in `iostat` is busy time, and an SSD or RAID can still take more."
+  - "Any saturation costs time, because requests wait in a queue."
+  - "Going from a 98% to a 99% cache hit ratio halves the misses, so judge caches by miss rate."
+  - "A cache warms only as fast as the slow tier fills it, so expect slow performance after a restart."
+  - "Unknown-unknowns turn into known-unknowns as you learn what could be checked."
 ---
 
 ## Common metrics

@@ -4,6 +4,12 @@ order: 1
 level: jobs
 summary: "What a Job is for, a minimal manifest, why only Never and OnFailure are allowed as restart policy, how to run it, read its logs and find its Pods, and why the work must be safe to run twice."
 topics: ["Job", "restartPolicy", "kubectl create job", "job-name label"]
+takeaways:
+  - "A Job counts Pods that exit with code 0 and leaves them in place, so you can still read their logs."
+  - "`restartPolicy` must be `Never` or `OnFailure`: `Never` makes a new Pod per failure, `OnFailure` reruns the container in place."
+  - "Use `Never` while debugging, because every failed Pod and its logs stay."
+  - "`kubectl delete job` deletes its Pods and their logs too, so read the logs first."
+  - "A Job runs at least once, not exactly once, so make the work idempotent."
 ---
 
 ## Work that ends

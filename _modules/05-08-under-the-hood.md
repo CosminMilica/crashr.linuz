@@ -4,6 +4,12 @@ order: 8
 level: boot
 summary: "How a PC finds its boot loader with BIOS and MBR or with UEFI and the EFI system partition, and the steps GRUB takes up to the kernel."
 topics: ["MBR", "ESP", "/boot/efi"]
+takeaways:
+  - "A BIOS runs the 441-byte boot code in the MBR, which is too small, so GRUB loads in stages."
+  - "The GRUB core usually sits in the gap after the MBR; a GPT disk on BIOS needs a small BIOS boot partition instead."
+  - "UEFI reads GPT and FAT itself and runs `.efi` loaders from the ESP, mounted at `/boot/efi`."
+  - "New UEFI loaders must be registered in NVRAM boot entries with `efibootmgr`, and a BIOS loader cannot be copied into the ESP."
+  - "GRUB's path to the kernel: firmware, core loads, `grub.cfg` from `$prefix`, menu, then the `linux` and `initrd` lines."
 ---
 
 ## Two ways a PC boots

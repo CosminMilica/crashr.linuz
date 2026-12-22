@@ -4,6 +4,12 @@ order: 4
 level: network
 summary: "Controlling what Pods can reach outwards: default-deny egress, the cloud metadata endpoint, egress proxies and gateways, and why DNS is an exfiltration path."
 topics: ["egress", "metadata endpoint", "egress gateway", "exfiltration"]
+takeaways:
+  - "Ingress rules protect the app; egress rules limit what an attacker can do after getting in."
+  - "The metadata address `169.254.169.254` can hand node credentials to any Pod, the classic SSRF route to a cloud account."
+  - "Block it in egress, require IMDSv2 with hop limit 1 on AWS, and give Pods their own narrow cloud identity."
+  - "`hostNetwork` Pods usually escape Pod-level policy, so block them for ordinary workloads."
+  - "Send external traffic through one logged exit such as an egress proxy or gateway, and remember DNS is an exit too."
 ---
 
 ## Why egress matters

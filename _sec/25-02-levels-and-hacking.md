@@ -4,6 +4,12 @@ order: 2
 level: new-directions
 summary: "The five levels of driving automation and why the handover between machine and human is the weak point, then how connected cars are attacked: the CAN bus, fleet servers, fooled sensors and the legal rules now required."
 topics: ["SAE levels", "CAN bus", "UN R155", "adversarial sensors"]
+takeaways:
+  - "For each automation level ask who monitors the road and who is the fallback; Level 2 plus an inattentive driver is a bad Level 3."
+  - "Safety gains are eaten by the risk thermostat, easy-driving affordances and names like autopilot."
+  - "The CAN bus trusts every node, so split the car into buses behind gateways and authenticate critical messages."
+  - "Attacks reach the fleet: back-end servers and cloud inputs matter as much as the car itself."
+  - "Liability flips from driver negligence to product liability when the computer drives, so makers blur who is driving."
 ---
 
 ## Who is watching the road?

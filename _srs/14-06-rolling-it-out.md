@@ -4,6 +4,12 @@ order: 6
 level: deploying-code
 summary: "Introduce deployment controls without causing outages: one step at a time, errors people can act on, one provenance and one policy per deploy, and a monitored breakglass."
 topics: ["rollout", "error messages", "breakglass", "threat model review"]
+takeaways:
+  - "Deployment controls sit on every release path, so roll them out like a risky change, observably and in small steps."
+  - "Take one part of the chain at a time so colleagues learn one new workflow, not five."
+  - "A rejection must say what was checked, what was found and how to fix it."
+  - "Carry provenance with the artifact so one artifact has one record, and keep one policy per deployment."
+  - "Keep a breakglass that is rare, noisy, tested and reviewed, and record accepted leftover risks with an owner."
 ---
 
 ## The controls can cause the outage

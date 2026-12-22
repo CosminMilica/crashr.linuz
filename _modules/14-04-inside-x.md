@@ -4,6 +4,12 @@ order: 4
 level: desktop
 summary: "The X server and its displays, display managers, remote X over SSH, and tools to poke at windows, events and input."
 topics: ["Xorg", "DISPLAY", "xev", "xinput"]
+takeaways:
+  - "`Xorg` serves a display such as `:0`, found through the `DISPLAY` variable, and runs on a virtual terminal."
+  - "A display manager (GDM, SDDM, LightDM) starts the server and your session; without one, `startx` starts a bare X session."
+  - "The old TCP port 6000 is unencrypted, so use `ssh -X` to show a remote program's window on your screen."
+  - "`xwininfo`, `xlsclients -l` and `xev` reveal windows and events, and `xinput` and `setxkbmap` configure input."
+  - "On Wayland these X tools see only Xwayland windows; use `wev` or `libinput debug-events` instead."
 ---
 
 ## The X server

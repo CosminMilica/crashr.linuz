@@ -4,6 +4,12 @@ order: 26
 level: networking
 summary: "How a host finds the hardware (MAC) address behind an IP address on its own subnet, and how to read the neighbor table with ip neigh."
 topics: ["ARP", "NDP", "ip neigh", "MAC"]
+takeaways:
+  - "Ethernet frames carry MAC addresses, so the kernel must map the next hop's IP address to a MAC before sending."
+  - "IPv4 uses ARP: broadcast \"who has this address?\" and the owner answers; it works only inside your own subnet."
+  - "For remote destinations the only MAC needed is the router's."
+  - "`ip neigh` shows the cache with states like `REACHABLE`, `STALE` and `FAILED`; `ip neigh flush dev DEV` clears it."
+  - "IPv6 uses NDP in ICMPv6 with multicast instead of broadcast, and `ip neigh` shows both."
 ---
 
 ## The missing link

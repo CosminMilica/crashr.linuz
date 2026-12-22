@@ -4,6 +4,11 @@ order: 4
 level: introduction
 summary: "Everything outside the kernel: your programs, libraries, services and the shell."
 topics: ["processes", "libc", "services"]
+takeaways:
+  - "User space is the memory given to user processes, and it is where most of the real work happens."
+  - "Roughly three levels: applications on top, utility services in the middle, small basic services at the bottom."
+  - "A component usually uses others on its own level or below it."
+  - "The layering is only a way to think: some programs skip syslog, and web servers fit both top and middle."
 ---
 
 ## 1. What runs in user space

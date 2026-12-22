@@ -4,6 +4,12 @@ order: 6
 level: vfs
 summary: "The dentry: one cached path component with a name, a parent and an inode. Its three states and the callbacks a filesystem can hook in."
 topics: ["struct dentry", "dcache", "negative dentry", "dentry_operations"]
+takeaways:
+  - "A dentry links one name component to an inode; it exists only in memory and is rebuilt on lookup."
+  - "A dentry is used (held), unused (cached on the LRU) or negative (`d_inode` is `NULL`, the name does not exist)."
+  - "Negative dentries are cached on purpose, so a repeated lookup of a missing name never reaches the disk."
+  - "The shrinker frees old unused dentries under memory pressure; a held dentry pins every parent above it."
+  - "`d_revalidate()` lets network filesystems check cached dentries; setting `d_hash` or `d_compare` slows lookup for those dentries."
 ---
 
 ## A path is made of dentries

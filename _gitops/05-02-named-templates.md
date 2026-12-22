@@ -4,6 +4,11 @@ order: 2
 level: helm
 summary: "Define a snippet once in _helpers.tpl and include it everywhere, so a label change is a one-line edit."
 topics: ["_helpers.tpl", "define", "include", "labels"]
+takeaways:
+  - "Define a snippet once in `_helpers.tpl` and call it with `include \"name\" . | nindent N`."
+  - "Prefix template names with the chart name, because they are global across subcharts."
+  - "`include` returns a string you can pipe; the older `template` action only prints."
+  - "Selector labels of an installed Deployment are immutable, so keep that set small and stable."
 ---
 
 ## The repetition problem

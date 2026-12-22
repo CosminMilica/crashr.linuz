@@ -4,6 +4,12 @@ order: 1
 level: deferred-work
 summary: "Top half and bottom half: what must happen now, what can wait, and the five mechanisms the kernel offers today for the waiting part."
 topics: ["bottom halves", "softirq", "workqueue", "deferred work"]
+takeaways:
+  - "A handler masks its line and often all CPU interrupts, so the top half only touches hardware and the bottom half does the rest."
+  - "If the work needs to sleep (a mutex, `GFP_KERNEL`, I/O), it must go in a bottom half that runs in a thread."
+  - "Softirqs and tasklets run in softirq context and can't sleep; workqueues and threaded IRQs run in kernel threads and can."
+  - "The tasklet is deprecated; the BH workqueue replaces it with softirq execution and the workqueue API."
+  - "`/proc/softirqs` has a row per softirq and a column per CPU; `ksoftirqd/N` and `kworker/...` do the deferred work."
 ---
 
 ## Two halves of one job

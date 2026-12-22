@@ -4,6 +4,12 @@ order: 4
 level: resources
 summary: "One instance per key of a map or set, stable addresses, chaining resources, the plan-time limits, and a decision table for count versus for_each."
 topics: ["for_each", "each.key", "toset", "count vs for_each"]
+takeaways:
+  - "`for_each` takes a map or a set of strings and keys each instance by name, so removing one touches only that instance."
+  - "`each.key` is the key and `each.value` the value; for a set they are the same string; a list needs `toset(...)`."
+  - "Use a map of objects when copies need different settings, and chain `for_each = random_pet.service` to keep keys aligned."
+  - "Keys must be known at plan time; keep keys static and let only the values be unknown after apply."
+  - "Default to `for_each` for collections of named things and `count` for the on/off switch; switching changes every address."
 ---
 
 ## One instance per key

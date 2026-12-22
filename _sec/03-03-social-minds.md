@@ -4,6 +4,12 @@ order: 3
 level: psychology
 summary: "Obedience, conformity and bystanders, and why our brains evolved to deceive and to spot deception."
 topics: ["authority", "conformity", "bystander effect", "fraud triangle"]
+takeaways:
+  - "People obey anything that sounds like authority: over 60% obeyed Milgram, and Officer Scott got managers to strip-search staff."
+  - "Train staff that real authority never needs them to skip a procedure, and give them a safe way to check."
+  - "Diffusion of responsibility: ask one named person, give each system an owner, make reporting one click."
+  - "Our brains evolved for social deception, so victims and managers avoid evidence that they were fooled."
+  - "Fraud needs the excuse as well as motive and opportunity; attack the excuse, as the NCA search ads did for booter sites."
 ---
 
 ## Groups and authority

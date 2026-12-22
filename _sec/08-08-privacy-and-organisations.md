@@ -4,6 +4,12 @@ order: 8
 level: economics
 summary: "Why people say they value privacy but give it away, and why organisations swing from complacency to panic."
 topics: ["privacy paradox", "salience", "dark patterns", "complacency"]
+takeaways:
+  - "The privacy paradox: people say they care about privacy yet give data away for very little."
+  - "Context beats preference: strong privacy promises made students disclose less, a jokey devil logo made them disclose double."
+  - "Burying settings or pre-ticking boxes is a design choice regulators now treat as deliberate."
+  - "Organisations cycle through relaxing, denying, panicking and fixing; get steady funding before the crisis."
+  - "Principal-agent problems mean staff pursue their own interests, so make someone senior answerable for abuse."
 ---
 
 ## The privacy paradox

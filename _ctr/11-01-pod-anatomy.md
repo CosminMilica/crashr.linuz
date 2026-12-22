@@ -4,6 +4,12 @@ order: 1
 level: pod-security
 summary: "What a pod really is on the node: the pause container, the namespaces its containers share, volumes, the service-account token, and the boundaries around it."
 topics: ["pod", "pause container", "shared namespaces", "service account token"]
+takeaways:
+  - "Containers in a pod share network, IPC and UTS; PID is shared only with `shareProcessNamespace: true`."
+  - "A pod is one trust domain, so split a container that holds a key from one that handles untrusted input."
+  - "Every pod gets a bound service-account token by default; set `automountServiceAccountToken: false` if the app never calls the API."
+  - "Need a token for another service? Project one with its own `audience` instead of reusing the API token."
+  - "A namespace is a naming and policy scope, not a kernel or network boundary; only a cluster is a hard one."
 ---
 
 ## A pod is a shared sandbox

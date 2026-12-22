@@ -4,6 +4,12 @@ order: 3
 level: banking
 summary: "Insider and executive fraud, why auditors miss it, accounting systems that are simply wrong, and how to find the weak spots in your own firm."
 topics: ["insider fraud", "executive fraud", "audit", "Post Office Horizon"]
+takeaways:
+  - "Most theft is by insiders, and the biggest nine-figure frauds involve senior insiders where internal controls do not reach."
+  - "Only about a fifth of frauds were found by the bodies paid to find them; employees blew the whistle most often."
+  - "Horizon shows never to call a system foolproof, because zero failure probability means no evidence can change your mind."
+  - "Ecological validity: check the books against the outside world, as Wirecard's missing cash shows (confirm it with the bank)."
+  - "Ask of every role who could damage us and how, and design controls people can follow without workarounds."
 ---
 
 ## Insider frauds

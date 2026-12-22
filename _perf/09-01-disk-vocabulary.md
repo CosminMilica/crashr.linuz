@@ -4,6 +4,12 @@ order: 1
 level: disks
 summary: "The words this section uses: virtual disk, transport, sector, I/O, disk commands, throughput, bandwidth and latency."
 topics: ["sector", "IOPS", "throughput", "latency"]
+takeaways:
+  - "Disk I/O can take thousands of times longer than memory, so under load disks are where CPUs sit idle waiting."
+  - "An I/O is a direction, an address and a size; commands like flush and TRIM are disk commands, not I/O."
+  - "Throughput is the rate now and bandwidth is the hardware ceiling; for disks, latency means the whole I/O, not just the start."
+  - "`lsblk -d -o NAME,LOG-SEC,PHY-SEC,ROTA` shows sector sizes and whether a disk spins (1) or is flash (0)."
+  - "A write smaller than the physical sector costs the disk extra work."
 ---
 
 ## Why disks

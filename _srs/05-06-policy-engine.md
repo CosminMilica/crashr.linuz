@@ -4,6 +4,12 @@ order: 6
 level: least-privilege
 summary: "Authentication versus authorization, and why services should ask a shared policy framework instead of each coding their own access rules."
 topics: ["authentication", "authorization", "policy as code", "ACL"]
+takeaways:
+  - "Authentication asks who is calling; authorization asks whether this role may do this request, here and now."
+  - "Reuse a strong existing authentication: SSO with passkeys for people, mutual TLS or short-lived OIDC tokens for services."
+  - "Keep policy out of business code: the service asks a simple question and a framework evaluates shared policy."
+  - "One library change can add MFA or multi-party approval to every endpoint, then be switched on per action in policy."
+  - "Ship policy separately from the binary and treat it as sensitive config with version control, review and staged rollout."
 ---
 
 ## Two questions

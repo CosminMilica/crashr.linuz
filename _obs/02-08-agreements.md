@@ -4,6 +4,12 @@ order: 8
 level: slos
 summary: "An SLA is an SLO with consequences written into a contract. How it differs in practice, and why the internal target must sit above it."
 topics: ["SLA", "contract", "credits", "margin"]
+takeaways:
+  - "An SLA is an SLO with a price on missing it; the difference is the consequence, not the number."
+  - "Give lawyers facts: how often you met it, what one more nine costs, what you do not control, how it is measured."
+  - "An SLA must define metric, measurement point, exclusions, remedy, claim process and reporting."
+  - "Nest the targets: an internal SLO tighter than the SLA gives chronic problems room before they cost money."
+  - "Build the SLA dashboard from the contract text, with the same window and exclusions."
 ---
 
 ## SLO or SLA?

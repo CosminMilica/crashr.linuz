@@ -4,6 +4,12 @@ order: 5
 level: values
 summary: "Name an expression once and reuse it: naming conventions, shared tags, computed settings, and when a local makes code worse."
 topics: ["locals", "local.", "naming", "tags"]
+takeaways:
+  - "A local names an expression inside one module; callers cannot set it, and it may use variables, resources, data and other locals."
+  - "Several `locals` blocks merge into one set of names; a name defined twice, or a cycle, is an error."
+  - "Use a local for a naming rule, shared tags or a derived setting, so you change it in one place."
+  - "Skip locals for a value used once or a plain rename like `local.env = var.environment`."
+  - "A local using a resource attribute makes everything that uses it depend on that resource."
 ---
 
 ## A name for an expression

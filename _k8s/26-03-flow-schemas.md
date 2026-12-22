@@ -4,6 +4,12 @@ order: 3
 level: api-operations
 summary: "FlowSchema: the rules that match requests by subject and resource, the precedence order, the distinguisher, an isolation example and the health-check exemption."
 topics: ["FlowSchema", "matchingPrecedence", "distinguisherMethod", "rules"]
+takeaways:
+  - "The lowest `matchingPrecedence` that matches wins, so give each schema its own number, ahead of the one it must beat."
+  - "A rule matches only if both its subject and its resource or non-resource half match."
+  - "`clusterScope: true` is needed to match cluster-wide lists, because `*` in `namespaces` does not match them."
+  - "`distinguisherMethod` of `ByUser`, `ByNamespace` or omitted decides what counts as one flow."
+  - "To isolate a noisy client, write a schema for it that points at a level with a small share."
 ---
 
 ## From request to level

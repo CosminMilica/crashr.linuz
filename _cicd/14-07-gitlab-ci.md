@@ -4,6 +4,12 @@ order: 7
 level: pipeline
 summary: "Map each stage and each GitHub Actions feature used here to its GitLab CI form, with a compact .gitlab-ci.yml."
 topics: ["GitLab CI", "stages", "protected environments"]
+takeaways:
+  - "The pipeline shape (build once, pass the digest, gate production) is the same; only the vocabulary changes."
+  - "A dotenv report artifact carries the digest between jobs, replacing GitHub job outputs."
+  - "`resource_group` replaces `concurrency`, `id_tokens` replaces `id-token: write`, merge trains replace the merge queue."
+  - "`when: manual` alone lets anyone who can run the pipeline deploy; add a protected environment."
+  - "Learn the shape first and the syntax second."
 ---
 
 ## Same design, different words

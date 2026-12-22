@@ -4,6 +4,12 @@ order: 2
 level: copyright-drm
 summary: "Free software and open licences (GPL, BSD, Creative Commons), open access in academia, business models beyond selling copies, and what has happened since 2020: supply-chain risk, relicensing, and lawsuits over AI training."
 topics: ["GPL", "Creative Commons", "open source", "relicensing"]
+takeaways:
+  - "GPL copyleft makes modified versions share their source; BSD, MIT and Apache let you build closed products."
+  - "Open licences exist so a work with hundreds of authors does not carry hundreds of conflicting copyright claims."
+  - "Free-culture and open-access arguments rest on near-zero copying cost; the business moves to services, data or subscriptions."
+  - "Open-source supply chains depend on unpaid maintainers: Log4Shell and the xz backdoor made that a security topic."
+  - "A licence is a lever and a fork is the counter, as OpenTofu and Valkey show."
 ---
 
 ## Sharing came first

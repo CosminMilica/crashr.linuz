@@ -4,6 +4,10 @@ order: 6
 level: shell-basics
 summary: "Change your password with passwd and your login shell with chsh."
 topics: ["passwd", "chsh"]
+takeaways:
+  - "`passwd` changes your password: it asks for the current one, then the new one twice."
+  - "Length beats complexity: a long memorable nonsense sentence of 16 characters or more is a good password."
+  - "`chsh` changes your login shell, but this course assumes bash, so examples may differ in another shell."
 ---
 
 ## passwd

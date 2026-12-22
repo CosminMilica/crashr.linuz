@@ -4,6 +4,12 @@ order: 7
 level: methods
 summary: "Check every resource for utilization, saturation and errors, and every service for rate, errors and duration."
 topics: ["USE method", "RED method", "PSI", "checklist"]
+takeaways:
+  - "USE iterates over resources, not tools: check errors, then saturation, then utilization."
+  - "Any non-zero saturation can be a problem; utilization above about 60% can already hurt."
+  - "In containers, cgroup limits are resources too, and can saturate while the host is idle (`nr_throttled`, `oom_kill`)."
+  - "PSI files in `/proc/pressure/` show the share of time tasks stalled waiting for CPU, memory or I/O."
+  - "RED covers services: request rate, errors and duration, with percentiles, not just the average."
 ---
 
 ## USE in one line

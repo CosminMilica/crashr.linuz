@@ -4,6 +4,12 @@ order: 12
 level: perf
 summary: "perf trace: a cheaper, system-wide strace that also prints any tracepoint live, with filters and readable arguments."
 topics: ["perf trace", "syscalls", "--duration", "--filter"]
+takeaways:
+  - "`perf trace` is a cheaper `strace`: syscall tracepoints instead of `ptrace`, and it can trace the whole system with `-a`."
+  - "Narrow it with `-p`, `-e`, `--duration 10` and `--failure`."
+  - "On a busy process start with `-s` for a per-thread summary."
+  - "`perf trace -e block:block_rq_issue,block:block_rq_complete` watches any tracepoint live, with filters."
+  - "Cheaper is not free; at hundreds of thousands of syscalls a second use a summary or `syscount`."
 ---
 
 ## A cheaper strace

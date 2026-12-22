@@ -4,6 +4,11 @@ order: 2
 level: persistent-storage
 summary: "The PersistentVolume object field by field: capacity, modes, class, reclaim policy, mount options and node affinity, with an NFS share and a local disk as examples."
 topics: ["PersistentVolume", "nodeAffinity", "mountOptions", "local"]
+takeaways:
+  - "A PV is cluster-wide and describes one existing disk or share: size, access modes, reclaim policy and the real source."
+  - "A PV with a class binds only to claims asking for that class; a PV with no class binds only to claims that ask for none."
+  - "Write `csi` for almost everything; use `hostPath` for single-node testing only, and move old in-tree manifests to the CSI driver."
+  - "A `local` volume must carry `nodeAffinity`, so Pods land on that node; fast, but the data is tied to it."
 ---
 
 ## An administrator creates a PV

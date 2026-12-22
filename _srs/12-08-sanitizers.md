@@ -4,6 +4,12 @@ order: 8
 level: writing-code
 summary: "Compiler-built runtime checkers for memory errors, undefined behavior and data races: what each one catches, how to run it and where to use it."
 topics: ["AddressSanitizer", "ThreadSanitizer", "UBSan", "race detector"]
+takeaways:
+  - "Memory and concurrency bugs often pass tests; a sanitizer turns silent corruption into a failure with a stack trace."
+  - "ASan (`-fsanitize=address`) finds overflows and use after free; UBSan finds undefined behavior at small cost."
+  - "ASan and TSan cannot share a binary, so run ThreadSanitizer as a separate CI job."
+  - "Run sanitized builds on tests and fuzzers, not production, and use `go test -race` for Go."
+  - "Sanitizers need an input that triggers the bug, so pair them with fuzzing; a clean run is a net, not a proof."
 ---
 
 ## Catch what tests miss

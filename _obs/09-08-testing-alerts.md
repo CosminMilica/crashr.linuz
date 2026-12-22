@@ -4,6 +4,12 @@ order: 8
 level: alerting
 summary: "Check and unit-test alert rules with promtool, check Alertmanager config and routes with amtool, and run all of it in CI."
 topics: ["promtool", "unit tests", "amtool", "CI"]
+takeaways:
+  - "Check in order: `promtool check config`, `check rules`, `test rules`, then `amtool check-config` and `amtool config routes test`."
+  - "`promtool test rules` feeds fake series like `0+90x20` and asserts which alerts fire at which `eval_time`."
+  - "Always test the negative case with `exp_alerts: []` and the moment just before `for` is satisfied."
+  - "`routes test` with `--verify.receivers` exits 1 on a mismatch; it does not cover inhibition or silences."
+  - "Pin tool image versions to production, change rules by pull request, and ship each new alert with a test."
 ---
 
 An alert you never tested is a guess. Most alert failures are silent: a typo in a label makes a rule never match, a route sends pages to the wrong team, a template error eats the message. You find out during the incident. All of it can be checked offline, in seconds, with the tools that ship with Prometheus and Alertmanager.

@@ -4,6 +4,12 @@ order: 9
 level: assurance
 summary: "The course in one page: how security engineering grew from technology to economics, usability, psychology and politics, and the three open problems the book ends on: complexity, sustainability and politics."
 topics: ["conclusion", "complexity", "sustainability", "politics"]
+takeaways:
+  - "Security engineering means dependability against malice, and also against error, mischance and coercion."
+  - "Many lasting failures are incentive or usability failures, and goals can conflict, as accountability does with deniability."
+  - "Watch three things: social complexity, sustainability over 20 to 40 years, and politics."
+  - "Security is a relationship about who holds power, so ask who gains when the computer says no."
+  - "Engineers speed up societal learning by joining the policy debate."
 ---
 
 ## From islands to bridges

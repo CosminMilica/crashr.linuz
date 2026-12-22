@@ -4,6 +4,12 @@ order: 7
 level: debugging
 summary: "Find the commit that broke it by binary search: git bisect by hand and with a script that boots each kernel in the lab VM, then report the regression."
 topics: ["git bisect", "regression", "vng", "regzbot"]
+takeaways:
+  - "Bisecting halves the commit range each test, so 10 000 commits take about 14 builds."
+  - "Give git one good and one bad point, then answer `good`, `bad` or `skip`; `skip` is for commits that will not build or boot."
+  - "`git bisect run` reads the exit code: `0` good, `1` to `127` bad, except `125`, which means skip."
+  - "One wrong answer poisons the search, so run an intermittent bug many times before calling a commit good."
+  - "Report the commit with the bisect log, config and oops to its maintainers; a regression must be fixed or reverted."
 ---
 
 ## The idea

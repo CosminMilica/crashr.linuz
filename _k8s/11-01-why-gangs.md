@@ -4,6 +4,12 @@ order: 1
 level: workload-api
 summary: "Why one-Pod-at-a-time scheduling deadlocks batch and training jobs, and the four objects that fix it."
 topics: ["gang scheduling", "Workload", "PodGroup", "feature gates"]
+takeaways:
+  - "Placing Pods one by one can leave two jobs each holding half their slots, so neither starts and capacity is wasted."
+  - "Gang scheduling places a group of Pods all together or not at all; it suits batch and training, not stateless services."
+  - "`Workload` is the template, `PodGroup` the running instance, and a Pod joins it through `spec.schedulingGroup`."
+  - "Everything is off by default behind gates like `GenericWorkload`, and the API server must serve `scheduling.k8s.io/v1beta1`."
+  - "If `kubectl get podgroups` says the resource type is unknown, the API group is not served."
 ---
 
 ## The partial-start problem

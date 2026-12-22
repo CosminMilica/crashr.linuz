@@ -4,6 +4,12 @@ order: 2
 level: stateful-daemon
 summary: "How volumeClaimTemplates give each Pod its own PersistentVolumeClaim, why the claims outlive the Pods, and how persistentVolumeClaimRetentionPolicy can delete them on scale-down or delete."
 topics: ["volumeClaimTemplates", "PersistentVolumeClaim", "retention policy"]
+takeaways:
+  - "`volumeClaimTemplates` create one claim per Pod, named like `data-queue-0`, and a rebuilt Pod remounts the same claim."
+  - "By default claims are never deleted, neither on scale-down nor when you delete the StatefulSet, so they keep costing money."
+  - "`persistentVolumeClaimRetentionPolicy` has `whenDeleted` and `whenScaled`, each `Retain` (default) or `Delete`."
+  - "The policy applies only to a delete or scale-down; a Pod replaced after a node failure always keeps its claim."
+  - "A claim with no provisioner or matching PersistentVolume stays `Pending`, and so does its Pod."
 ---
 
 ## One claim per Pod

@@ -4,6 +4,12 @@ order: 1
 level: interrupts
 summary: "Why hardware interrupts exist, how a device reaches a CPU through IRQ lines, interrupt controllers and MSI, and how that differs from an exception."
 topics: ["IRQ", "APIC", "GIC", "MSI-X"]
+takeaways:
+  - "An interrupt is an asynchronous tap from a device; an exception comes from the running instruction and bills the current task."
+  - "The path is device, interrupt controller (APIC on x86, GIC on arm64), vector, handler; irq domains map hardware to IRQ numbers."
+  - "`/proc/interrupts` shows IRQ number, per-CPU counts, controller and device name on one screen."
+  - "MSI and MSI-X replace the wire with a memory write, so one device gets many independent interrupts, such as one per NIC queue."
+  - "On x86 the vectors per CPU are limited (256 IDT entries, some reserved), so a many-queue device can run out on a small machine."
 ---
 
 ## Don't poll, get told

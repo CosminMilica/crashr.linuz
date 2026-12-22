@@ -4,6 +4,12 @@ order: 5
 level: autoscaling
 summary: "Scalers beyond the HPA and VPA: Cluster Proportional Autoscalers for system add-ons, KEDA for events and schedules, and how to choose."
 topics: ["Cluster Proportional Autoscaler", "KEDA", "event-driven", "Cron scaler"]
+takeaways:
+  - "The HPA does not cover scaling by cluster size, by events or by the clock; separate add-on projects do."
+  - "The Cluster Proportional Autoscaler scales replicas with node and core count; the vertical variant scales requests."
+  - "KEDA scales a workload by work waiting, such as queue length, with adapters for many event sources."
+  - "KEDA `Cron` scaler scales on a timetable with time zones, which cuts consumption off-peak."
+  - "Every workload scaler still needs Nodes, so a node autoscaler belongs in the picture."
 ---
 
 ## Gaps the HPA leaves

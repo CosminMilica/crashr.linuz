@@ -4,6 +4,12 @@ order: 3
 level: tg-stacks
 summary: "Plan and validate units whose dependencies are not applied yet: mock_outputs, which commands may use them, and how they merge with real outputs."
 topics: ["mock_outputs", "allowed commands", "merge strategy", "skip_outputs"]
+takeaways:
+  - "A never-applied dependency has no outputs, so a plan of its dependents fails before OpenTofu starts."
+  - "`mock_outputs` give stand-in values, so plans and validates of a brand-new estate work."
+  - "Always set `mock_outputs_allowed_terraform_commands = [\"validate\", \"plan\"]`; unset, every command may apply mock values."
+  - "A plan saved from mocks contains mock values, so plan again once the dependencies are applied."
+  - "`mock_outputs_merge_strategy_with_state` fills outputs a dependency gained after its last apply: `shallow` or `deep_map_only`."
 ---
 
 ## The first-plan problem

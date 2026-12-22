@@ -4,6 +4,11 @@ order: 2
 level: introduction
 summary: "CPU, main memory and devices: the parts the kernel manages for everyone else."
 topics: ["CPU", "RAM", "devices"]
+takeaways:
+  - "Main memory is a huge store of bits, and the kernel, every process and all device I/O live there as bits."
+  - "The CPU only operates on memory: it reads instructions and data, then writes results back."
+  - "A state is one particular arrangement of bits, but in practice we describe it in words like \"waiting for input\"."
+  - "An image is one actual arrangement of bits, which is why `vmlinuz` is called the compressed kernel image."
 ---
 
 ## 1. Main memory and the CPU

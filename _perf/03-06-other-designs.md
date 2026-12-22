@@ -4,6 +4,12 @@ order: 6
 level: os-internals
 summary: "Profile-guided kernels, unikernels, microkernels and hybrids, distributed OSes, and how to compare kernels fairly."
 topics: ["PGO", "unikernel", "microkernel", "benchmarks"]
+takeaways:
+  - "Profile-guided optimization replaces compiler guesses with a real profile of your workload."
+  - "Kernel designs move the line between user and kernel mode, and each boundary crossing has a price."
+  - "A unikernel has no `top`, `perf` or SSH inside, so profile from outside or build it in."
+  - "Published kernel comparisons are mostly micro-benchmarks and mislead easily."
+  - "A fair comparison uses the real workload, tunes each kernel, and explains every difference."
 ---
 
 ## Profile-guided kernels

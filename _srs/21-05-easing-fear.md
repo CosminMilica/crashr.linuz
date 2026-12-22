@@ -4,6 +4,12 @@ order: 5
 level: culture
 summary: "Why people resist new controls, and how to introduce them: aligned incentives, canaries, dogfooding, opt-in first, progressive stringency and a breakglass safety net."
 topics: ["incentives", "progressive stringency", "dogfooding", "breakglass"]
+takeaways:
+  - "Fear of lost productivity or control is the first obstacle, and the belief that security must create friction is a myth."
+  - "Align incentives: measure the work, reward it in career ladders, and keep it visible in promotion packets."
+  - "Make the change look safe and be safe with canaries, dogfooding, trusted testers and opt-in before mandatory."
+  - "Progressive stringency starts mild, accepting weak justifications with teaching errors, and locks out only when metrics say so."
+  - "Leave an audited breakglass path so people dare to lock the front door."
 ---
 
 ## Change meets fear

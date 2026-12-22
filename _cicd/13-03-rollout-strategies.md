@@ -4,6 +4,12 @@ order: 3
 level: delivery
 summary: "Rolling, blue/green and canary releases, progressive delivery with automatic analysis, and how to compare a new version with the old one."
 topics: ["blue/green", "canary", "progressive delivery"]
+takeaways:
+  - "Strategies trade risk, cost and speed to undo: recreate, rolling, blue/green, canary, shadow."
+  - "Blue/green gives an instant switch back for double capacity; the shared database is the hard part."
+  - "Compare the canary with the stable version at the same time, and set abort thresholds before the rollout."
+  - "A canary shows the version is stable, not that it is better; use an experiment for that."
+  - "Progressive delivery automates canary steps and rollback with Argo Rollouts or Flagger reading metrics."
 ---
 
 ## Choose how traffic moves

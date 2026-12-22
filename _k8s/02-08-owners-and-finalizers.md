@@ -4,6 +4,12 @@ order: 8
 level: objects
 summary: "Which objects own which (ownerReferences), why labels are not ownership, and how finalizers hold an object in Terminating until a controller has cleaned up."
 topics: ["ownerReferences", "finalizers", "deletionTimestamp", "blockOwnerDeletion"]
+takeaways:
+  - "`ownerReferences` carry the owner kind, name and `uid`; the garbage collector deletes dependents when every owner is gone."
+  - "Owner references cannot cross namespaces, and a hand-written one with a missing owner gets the object deleted."
+  - "Labels find a group; owner references decide what is cleaned up along with an owner."
+  - "A finalizer means \"do this before deletion\": the object sits in `Terminating` until its controller removes the key."
+  - "A stuck `Terminating` means a stalled controller; clearing finalizers by hand skips the cleanup they stood for."
 ---
 
 ## Owners and dependents

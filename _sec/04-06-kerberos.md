@@ -4,6 +4,12 @@ order: 6
 level: protocols
 summary: "How Kerberos issues tickets, how it is attacked in real Windows networks, OAuth and OpenID Connect as today's introducers, key management and protocol verification."
 topics: ["Kerberos", "OAuth", "OpenID Connect", "formal methods"]
+takeaways:
+  - "Kerberos splits the KDC into an authentication and a ticket granting server; type your password once, the TGT does the rest."
+  - "Timestamps fix Needham-Schroeder but need clocks within about five minutes, and the KDC is trusted with everything."
+  - "Real attacks target keys and tickets: Kerberoasting, AS-REP roasting, pass-the-ticket, golden and silver tickets."
+  - "OAuth is delegation and OIDC adds sign-in; use the code flow with PKCE and watch for consent and device-code phishing."
+  - "Do not design your own protocol: use a reviewed standard, because proofs cover only what was modelled."
 ---
 
 ## Kerberos

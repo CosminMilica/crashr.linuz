@@ -4,6 +4,12 @@ order: 3
 level: timers
 summary: "The hardware that keeps time, and the two kernel abstractions on top of it: clocksource reads time, clock_event_device fires interrupts."
 topics: ["clocksource", "clock_event_device", "TSC", "RTC"]
+takeaways:
+  - "Time hardware does two jobs: a counter that tells the time and an alarm that fires an interrupt later."
+  - "The RTC only seeds the date at boot and saves it at shutdown; a running kernel never asks it the time."
+  - "`struct clocksource` reads time, `struct clock_event_device` raises timed interrupts."
+  - "The highest `rating` wins (TSC 300, HPET 250, `acpi_pm` 200 on x86), and a watchdog demotes unstable sources."
+  - "One-shot clock events are what make tickless idle and `hrtimer` microsecond timers possible."
 ---
 
 ## Two jobs, two kinds of hardware

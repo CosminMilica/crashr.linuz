@@ -4,6 +4,11 @@ order: 8
 level: introduction
 summary: "Experiments: put a known load on a system and measure what it does. Micro and macro benchmarks, iperf3."
 topics: ["benchmark", "iperf3", "throughput"]
+takeaways:
+  - "A benchmark is an experiment that changes what it measures, so avoid it on a busy production server."
+  - "A macro-benchmark tests the whole system; a micro-benchmark tests one component and is easier to repeat."
+  - "A fixed, synthetic load removes client noise and exposed the two modes, 9.4 and 5.9 Gbit/s, in the `iperf3` run."
+  - "Observability and experiments are your two hands; one experiment can answer in minutes what watching cannot."
 ---
 
 ## Experiments

@@ -4,6 +4,12 @@ order: 2
 level: modules
 summary: "The module block in detail: inputs and outputs, several instances with count and for_each, dependencies, replacing and removing a module."
 topics: ["module block", "for_each", "depends_on", "removed"]
+takeaways:
+  - "Every argument except `source`, `version`, `count`, `for_each`, `providers` and `depends_on` is an input variable."
+  - "`for_each` on a module call makes `module.NAME` a map of instances; prefer it over `count` for named things."
+  - "All instances of one call share the same provider configurations, so different regions or accounts need separate blocks."
+  - "`depends_on` on a module makes every resource wait; pass the value you depend on as an input instead."
+  - "Deleting a `module` block destroys what is inside; use `removed` with `destroy = false` to keep the objects."
 ---
 
 ## Inputs and outputs

@@ -4,6 +4,12 @@ order: 1
 level: pipeline
 summary: "One small service, four workflow files, and the stages that carry a commit from a pull request to production and back."
 topics: ["GitHub Actions", "workflow design", "environments"]
+takeaways:
+  - "Build once, identify the image by digest, and pass that same digest through staging, canary and production."
+  - "Split workflows by trigger and trust: `ci.yml` holds no deploy rights, only `release.yml` and `rollback.yml` touch a cluster."
+  - "`deploy.yml` is reusable: staging and production differ only in variables and secrets."
+  - "The `production` environment has required reviewers; deploy jobs use OIDC, not stored keys."
+  - "Fail safe: a failed canary check stops the release and restores the old version."
 ---
 
 ## What we build

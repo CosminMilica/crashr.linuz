@@ -4,6 +4,11 @@ order: 4
 level: actions
 summary: "The file and remote-exec provisioners, the connection block, bastion hosts and proxies, and why reaching into a server from Terraform is fragile."
 topics: ["remote-exec", "file", "connection", "bastion"]
+takeaways:
+  - "`file` uploads and `remote-exec` runs commands on the new server, both through a shared `connection` block."
+  - "SSH host keys are not verified by default; set `host_key` if a fake target matters."
+  - "Remote provisioners need a network path, a credential and a finished server at apply time, so autoscaled servers are out."
+  - "Prefer boot data or a baked image so Terraform never has to log in; feed keys from ephemeral values if you must."
 ---
 
 ## Reaching into a server
@@ -106,7 +111,7 @@ Remote provisioners ask a lot of the environment:
 | a network path from where Terraform runs to the target | VPN, bastion or public SSH, and a CI runner that can use it |
 | a credential for the target in Terraform's hands | a private key or password on the runner, and in state if it comes from a resource |
 | a finished, reachable server at creation time | autoscaled servers that Terraform never sees cannot be provisioned |
-| a command that works on the first try | otherwise the whole server is tainted and rebuilt (module 15-05) |
+| a command that works on the first try | otherwise the whole server is tainted and rebuilt (module 15-03) |
 
 The alternatives from module 15-01 avoid all four: boot data runs inside the server, a baked image already holds the software, and a configuration management tool connects with its own agent and credentials. If you do keep a provisioner, treat the key like any other secret and see how pipelines handle it in [secrets in CI]({{ site.baseurl }}{% link _cicd/10-05-sast-and-secrets.md %}).
 

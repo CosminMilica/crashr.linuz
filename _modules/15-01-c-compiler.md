@@ -4,6 +4,12 @@ order: 1
 level: dev-tools
 summary: "Compile and link C programs, find libraries and headers, and keep shared libraries under control."
 topics: ["cc", "ld", "ldd", "ld.so"]
+takeaways:
+  - "`cc -c` compiles each `.c` into a `.o` object file, and the linker joins objects and libraries into one executable."
+  - "`undefined reference` is a link error: add `-lname` after the objects that use it, plus `-Ldir` for odd places."
+  - "Shared libraries (`.so`) are found again at every start; `ldd prog` lists them and `=> not found` means it won't start."
+  - "`ld.so` searches `LD_LIBRARY_PATH`, then RUNPATH, then the `ldconfig` cache; link with `-Wl,-rpath=dir` for odd locations."
+  - "Never set `LD_LIBRARY_PATH` globally; a missing header usually means the `-dev` or `-devel` package, or `-Idir`."
 ---
 
 Most programs on a Linux system are written in C or C++. You don't need to write C yourself, but knowing how a C program is built tells you where executables and shared libraries come from, and how to fix them when they won't build or won't start.

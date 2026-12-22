@@ -4,6 +4,12 @@ order: 4
 level: concurrency
 summary: "A lock that is held too often makes CPUs queue. Coarse versus fine-grained locking, how to avoid locks, and how to measure with lock_stat and perf lock."
 topics: ["lock contention", "scalability", "lock_stat", "perf lock"]
+takeaways:
+  - "Contention is a lock wanted while someone holds it; one hot lock caps scalability, so hold locks briefly and never sleep in them."
+  - "Coarse locks are easy but scale poorly; fine locks scale but add ordering and deadlock risk, so start coarse and split on data."
+  - "The Big Kernel Lock shows it: every one-lock-for-everything design becomes the bottleneck; it was removed in 2.6.39."
+  - "The best lock is none: per-CPU data, RCU, atomics, or a shorter critical region."
+  - "Measure with `/proc/lock_stat` (needs `CONFIG_LOCK_STAT`) or `perf lock contention` on a normal kernel."
 ---
 
 ## Correct is not enough

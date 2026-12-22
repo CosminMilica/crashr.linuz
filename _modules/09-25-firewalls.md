@@ -4,6 +4,12 @@ order: 25
 level: networking
 summary: "Packet filtering in the kernel: tables, chains, rules and policies, with iptables and nftables, and a default-deny strategy."
 topics: ["iptables", "nft", "chains", "policy"]
+takeaways:
+  - "netfilter checks packets against ordered chains: `INPUT` for this machine, `OUTPUT` for local processes, `FORWARD` for routed."
+  - "A chain is read top to bottom and the first match wins; its policy handles packets no rule matches."
+  - "So order matters: a broad `DROP` above a specific `ACCEPT` blocks it; use `iptables -I` to put the exception on top."
+  - "Deny by default: accept loopback, `ESTABLISHED,RELATED` replies, ICMP and only the services you offer, then set `-P INPUT DROP`."
+  - "On a remote machine set the `DROP` policy last, after the rule that keeps your SSH session alive."
 ---
 
 ## What a firewall does

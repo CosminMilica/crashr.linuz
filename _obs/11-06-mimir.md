@@ -4,6 +4,12 @@ order: 6
 level: lgtm
 summary: "Mimir: Prometheus-compatible long-term storage that scales out, with tenants, remote write and per-tenant limits."
 topics: ["Mimir", "tenants", "remote write", "retention"]
+takeaways:
+  - "Mimir takes Prometheus remote write in and serves PromQL out, spreading data over many replicas with object storage behind."
+  - "New installs should use ingest storage (distributor to Kafka), which isolates reads from writes."
+  - "Every request carries a tenant in `X-Scope-OrgID`, and Mimir does not authenticate, so a proxy must inject and verify it."
+  - "Limits like active series and ingestion rate are per tenant, set in `limits` and raised in the runtime overrides."
+  - "Retention is the compactor's job and off by default; there is no per-series deletion."
 ---
 
 One Prometheus is limited by one machine and one disk. **Mimir** takes the same data (remote write in, PromQL out) and spreads it over many replicas with object storage behind. It is the "M" of LGTM, and it is the long-term store option next to Thanos from [remote write and long-term stores]({{ site.baseurl }}{% link _obs/07-11-agent-and-remote-write.md %}).

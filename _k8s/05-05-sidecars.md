@@ -4,6 +4,12 @@ order: 5
 level: pods
 summary: "Native sidecar containers: an init container with restartPolicy Always that starts before the app, keeps running beside it and stops after it, and how that differs from init and app containers."
 topics: ["sidecar", "restartPolicy: Always", "initContainers"]
+takeaways:
+  - "A native sidecar is an init container with `restartPolicy: Always`: it starts in order and then keeps running beside the app."
+  - "A sidecar only has to be started, not finished, before the next container begins; a `startupProbe` defines started."
+  - "On shutdown the app containers stop first, then sidecars stop in reverse order of the spec."
+  - "Sidecars support all probes and `lifecycle`, and their readiness counts towards Pod readiness."
+  - "Sidecar requests are added to the app, so list regular init containers before sidecars to keep their requests from stacking."
 ---
 
 ## A helper that lives as long as the app

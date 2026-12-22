@@ -4,6 +4,12 @@ order: 4
 level: isolation
 summary: "System-call filtering for containers: Docker's default allowlist, writing and testing a custom profile, the Kubernetes default, and why unconfined is dangerous."
 topics: ["seccomp", "system calls", "default profile", "unconfined"]
+takeaways:
+  - "seccomp runs a filter on every system call; children inherit it, it cannot be removed, and it sees call numbers not paths."
+  - "Docker's default profile is an allowlist blocking `mount`, `unshare`, module loading and `bpf`; Kubernetes: `RuntimeDefault`."
+  - "Kubernetes pods run unfiltered unless you set `seccompProfile: RuntimeDefault` or the kubelet `--seccomp-default`."
+  - "Never ship `seccomp=unconfined` as a fix; learn what the app needs with `SCMP_ACT_LOG` and allow that one call."
+  - "Custom profiles should be allowlists from recorded calls; they differ by CPU architecture and can break on image updates."
 ---
 
 ## Shrinking the kernel's front door

@@ -4,6 +4,12 @@ order: 2
 level: version-control
 summary: "Why long-lived development branches work against CI, how short-lived branches and small merges replace them, and which merge style to pick."
 topics: ["trunk-based development", "branches", "merge"]
+takeaways:
+  - "Any change not yet on main is a branch, and the longer it lives the more integration pain it hides."
+  - "The cure for scary merges is small, frequent merges backed by tests, not merge freezes and more branches."
+  - "Trunk-based: merge to trunk at least daily in small changes, keep it releasable, and hide unfinished work behind a flag."
+  - "`git push --force-with-lease` is the safe way to force-push your own branch; never force-push `main`."
+  - "Pick one landing method for the whole repo; squash gives one commit per change, easy to revert and bisect."
 ---
 
 ## Work in progress is a branch

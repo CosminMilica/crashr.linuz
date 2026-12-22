@@ -4,6 +4,12 @@ order: 4
 level: api-operations
 summary: "Telling an APF rejection from a slow control plane with the flowcontrol metrics, then fixing it by changing the clients first and the settings second."
 topics: ["apiserver_flowcontrol metrics", "429", "list pagination", "tuning"]
+takeaways:
+  - "Read `apiserver_flowcontrol_rejected_requests_total` by schema, level and `reason` before changing any setting."
+  - "One outlier flow in the queue-length histogram means a user or namespace is flooding; all queues long means the level needs seats."
+  - "Fix clients first: paginate lists, prefer `watch` to repeated lists, and have controllers use informers with exponential backoff."
+  - "Rejections across several levels with no workload change point at a slow etcd or webhook, not at APF settings."
+  - "To give a level more seats, raise its `nominalConcurrencyShares` or competitors' `lendablePercent`; a new level takes from all."
 ---
 
 ## Is APF the problem?

@@ -4,6 +4,12 @@ order: 5
 level: system-calls
 summary: "A syscall runs in process context: it may sleep, signals can interrupt it. What it takes to register a new one today, and how to call it with syscall(2)."
 topics: ["process context", "ERESTARTSYS", "COND_SYSCALL", "syscall(2)"]
+takeaways:
+  - "A handler runs in process context: `current` is the caller, it may sleep, and it can run in parallel, so lock shared data."
+  - "A signal during an interruptible sleep makes the handler return `-ERESTARTSYS`; the call is restarted or user space sees `EINTR`."
+  - "Timed calls like `nanosleep()` restart via `restart_syscall` with the remaining time, so a signal doesn't reset the sleep."
+  - "A new call needs `SYSCALL_DEFINEn`, a prototype, a `COND_SYSCALL` stub and a line in each architecture table; never a module."
+  - "A new call has no libc wrapper, so call it by number with `syscall()`; a kernel without it gives -1 and `ENOSYS`."
 ---
 
 ## Process context

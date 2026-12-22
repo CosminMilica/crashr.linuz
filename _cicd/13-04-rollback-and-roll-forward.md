@@ -4,6 +4,12 @@ order: 4
 level: delivery
 summary: "Rollback versus roll forward, the order of fastest fixes, and the database rule that decides whether going back is possible at all."
 topics: ["rollback", "roll forward", "expand and contract"]
+takeaways:
+  - "Default to rollback first: get users safe, then investigate calmly."
+  - "Roll forward when going back is blocked by changed data, or the fix is tiny and the pipeline fast."
+  - "Rollback needs old artifacts kept, one command, the same pipeline path, matching config, and practice."
+  - "Schema changes must work with the previous code: expand, migrate, switch, then contract."
+  - "Cheapest lever first: flag off, then roll back, then roll forward."
 ---
 
 ## Two ways out of a bad release

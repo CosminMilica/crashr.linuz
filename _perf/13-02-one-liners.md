@@ -4,6 +4,12 @@ order: 2
 level: perf
 summary: "The perf commands worth keeping at hand: list, count, profile, trace and report, grouped by task."
 topics: ["perf list", "perf stat", "perf record", "perf probe"]
+takeaways:
+  - "Work in order: find the event with `perf list`, count it with `perf stat`, then record it."
+  - "`-a` is not implied by `sleep`: `perf record -a -- sleep 10` needs `-a` or it records only `sleep`."
+  - "`-F 99 -a -g` gives stack traces on all CPUs; `--call-graph dwarf` unwinds one process with debuginfo."
+  - "`perf trace` prints system calls or tracepoints live with no `perf.data`."
+  - "`perf probe --add tcp_sendmsg` makes a kprobe; `--del` removes it."
 ---
 
 ## A safe order of work

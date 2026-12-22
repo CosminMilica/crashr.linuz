@@ -4,6 +4,12 @@ order: 5
 level: dra
 summary: "How a driver describes the hardware it manages: ResourceSlices, pools, generations, node access and attributes."
 topics: ["ResourceSlice", "pool", "generation", "attributes"]
+takeaways:
+  - "ResourceSlices are the driver inventory: you read them and never write them, since the driver overwrites hand edits."
+  - "Each device has attributes (properties to choose by) and capacity (amounts to consume), and a slice holds at most 128 devices."
+  - "A pool spans several slices; the driver raises `generation` in all of them, and incomplete pools are skipped."
+  - "Reach is set by one of `nodeName`, `nodeSelector`, `allNodes` or `perDeviceNodeSelection`."
+  - "When a claim never allocates, run `kubectl get resourceslices` first: no slice means no usable device."
 ---
 
 ## The driver's catalogue

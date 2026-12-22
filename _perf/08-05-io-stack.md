@@ -4,6 +4,12 @@ order: 5
 level: file-systems
 summary: "The path from a read() to the disk: VFS, the page cache, dentry and inode caches, flusher threads, and features like extents, journaling and copy-on-write."
 topics: ["VFS", "page cache", "dentry cache", "copy-on-write"]
+takeaways:
+  - "A buffered read goes syscall, VFS, page cache, file system, block layer, disk, and stops at the first cache that has the data."
+  - "Tracing `vfs_read` and `vfs_write` sees every file system at once, but also sockets, pipes and `/proc`, so filter."
+  - "The dentry cache remembers path lookups, including negative entries for names that do not exist."
+  - "ext4 `data=ordered` journals metadata only; `data=journal` writes every data block twice."
+  - "Copy-on-write never overwrites in place: a crash leaves the old or the new block, and random writes become sequential."
 ---
 
 ## From syscall to disk

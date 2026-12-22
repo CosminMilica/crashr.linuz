@@ -4,6 +4,12 @@ order: 5
 level: k8s-threats
 summary: "Turn a list of threats into a tree: the attacker's goal at the top, AND and OR nodes below, leaves you can cut with a control. One worked tree for a compromised container, and how to use trees to choose defences."
 topics: ["attack tree", "AND / OR", "cut set", "compromised container"]
+takeaways:
+  - "An attack tree puts the goal at the root, ways in as branches and concrete actions as leaves."
+  - "An OR node needs every child stopped; an AND node needs only one child stopped."
+  - "The leaf RCE in container appears twice and cannot be removed, so the other leaf of each AND must hold."
+  - "Defend AND nodes first, since one control cuts a whole branch, and redraw after each new control."
+  - "Add historical attacks such as CVE-2019-11253 as branches, and draw one tree per goal."
 ---
 
 ## From a list to a tree

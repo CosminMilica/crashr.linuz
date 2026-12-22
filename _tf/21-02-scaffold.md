@@ -4,6 +4,12 @@ order: 2
 level: tg-scale
 summary: "terragrunt scaffold turns a module, template, unit or stack from your catalog into files in your live repository: pinned source, inputs listed, custom boilerplate templates and a values file."
 topics: ["scaffold", "boilerplate", "--var", "terragrunt.values.hcl"]
+takeaways:
+  - "`terragrunt scaffold MODULE_URL` writes a `terragrunt.hcl` with a pinned `?ref=`, `include \"root\"` and module `inputs`."
+  - "Required inputs come first with `TODO`; optional ones are commented out with their defaults."
+  - "`--non-interactive`, or no terminal, skips the form and writes placeholders, so pipelines do not hang."
+  - "Template order: second argument, module `.boilerplate/`, then `default_template`; use `sourceUrl` alone, it has `?ref=`."
+  - "Units and stacks are copied, never overwriting existing files; you fill in `terragrunt.values.hcl`."
 ---
 
 ## One command, one directory

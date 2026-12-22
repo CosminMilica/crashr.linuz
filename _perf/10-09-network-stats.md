@@ -4,6 +4,12 @@ order: 9
 level: network
 summary: "The counter-based tools: ss with TCP internals, ip, nstat, the legacy ifconfig and netstat, sar -n, nicstat and ethtool."
 topics: ["ss -tiepm", "nstat", "sar -n DEV", "ethtool -S"]
+takeaways:
+  - "`ss -tiepm` shows per-connection `rtt`, `cwnd` and what limits the sender: `app_limited`, `sndbuf_limited` or `rwnd_limited`."
+  - "`minrtt` far below `rtt` means queueing on the path."
+  - "`nstat` shows counters changed since the last run; watch `TcpRetransSegs`, `TcpExtTCPTimeouts` and `TcpExtListenDrops`."
+  - "`ip -s link` counts errors, drops and missed packets since the interface came up; use `sar -n DEV 1` for rates."
+  - "`ethtool -S` shows driver counters, such as cloud `*_allowance_exceeded` ones that mean the instance hit its limit."
 ---
 
 ## Which tool sees which layer

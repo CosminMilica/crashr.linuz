@@ -4,6 +4,12 @@ order: 4
 level: authz
 summary: "The permissions that look small and equal cluster-admin: create pods, read secrets, escalate, bind, impersonate, nodes/proxy, pods/exec, service-account tokens, CSR approval and webhook edits."
 topics: ["escalate", "impersonate", "secrets", "nodes/proxy"]
+takeaways:
+  - "Reviews that only hunt for `*` and `cluster-admin` miss permissions that lead to admin without being it."
+  - "`create` on pods or workloads lets you pick any service account and mount any Secret in the namespace."
+  - "`list` and `watch` on secrets return full contents, not names, so they leak every token and key."
+  - "`escalate`, `bind`, `impersonate`, `nodes/proxy`, `pods/exec` and token minting each reach admin; grant them like root."
+  - "Each risky rule lets you run code, read a credential, assume an identity, or rewrite the rules."
 ---
 
 ## Small verbs, big consequences

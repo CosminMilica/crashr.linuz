@@ -4,6 +4,12 @@ order: 1
 level: network
 summary: "Every Pod can reach every other Pod, Service and node by default. What a compromised Pod can touch, and why namespaces are not network walls."
 topics: ["flat network", "lateral movement", "segmentation"]
+takeaways:
+  - "Every Pod gets an IP and can reach any other Pod without NAT; the network is flat and open by default."
+  - "A Kubernetes namespace draws no line on the network, so `shop` reaches `payments` as easily as a neighbour."
+  - "A hacked Pod can reach other namespaces, the API server, the kubelet, the cloud metadata endpoint and your corporate network."
+  - "Overlay traffic blinds a host firewall; get visibility from CNI flow logs such as Hubble or Calico."
+  - "With no NetworkPolicy applied and enforced, assume internal services are open to every workload."
 ---
 
 ## The Kubernetes network model

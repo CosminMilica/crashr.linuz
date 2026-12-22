@@ -4,6 +4,11 @@ order: 8
 level: networking
 summary: "Test reachability with ping, find the path with traceroute, and look up names with host and dig."
 topics: ["ping", "traceroute", "host", "dig"]
+takeaways:
+  - "`ping` sends ICMP echo requests; a gap in `icmp_seq` is a lost packet, and no reply does not prove the host is down."
+  - "`traceroute` raises the TTL one step at a time so each router on the path reveals itself; `* * *` is often not an error."
+  - "`host` and `dig +short name TYPE` ask DNS for addresses, while `host address` is an unreliable reverse lookup."
+  - "`host` and `dig` skip `/etc/hosts`; `getent hosts name` shows what your programs actually get."
 ---
 
 ## Two helper protocols

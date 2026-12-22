@@ -4,6 +4,12 @@ order: 1
 level: concurrency
 summary: "Why two things touching the same data break it: critical regions, the i++ race step by step, and why even one variable needs more than C."
 topics: ["race condition", "critical region", "atomic operations", "i++"]
+takeaways:
+  - "A race is a decision or update on shared data that another context can change halfway; a critical region must run atomically."
+  - "The bug lives between the lines: check-then-update lets two CPUs both see one seat left and both sell it."
+  - "Even `i++` is load, add, store, so two CPUs starting at 7 can both write 8, with no crash and no error."
+  - "A race needs at least one writer, and it shows only on unlucky timing, which a `printk()` can hide."
+  - "A plain `int` is no protection (compiler and CPU reorder); use `atomic_t` for one variable, a lock for several steps."
 ---
 
 ## Two at once

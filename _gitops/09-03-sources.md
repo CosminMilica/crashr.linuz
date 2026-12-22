@@ -4,6 +4,12 @@ order: 3
 level: flux-basics
 summary: "GitRepository, OCIRepository, HelmRepository and Bucket: where Flux gets the desired state and how it proves it is the right one."
 topics: ["GitRepository", "OCIRepository", "HelmRepository", "Bucket"]
+takeaways:
+  - "The four sources are `GitRepository`, `OCIRepository`, `Bucket` and `HelmRepository`, all on `source.toolkit.fluxcd.io/v1`."
+  - "A `GitRepository` `ref` takes branch, tag, semver, name or commit; use `ignore` and `sparseCheckout` to keep artifacts small."
+  - "`OCIRepository` `ref` takes `tag`, `semver` or `digest`, and `verify` checks cosign or notation signatures."
+  - "Prefer `OCIRepository` over `HelmRepository` with `type: oci`, which is in maintenance mode."
+  - "`flux reconcile source git shop` fetches now; a webhook `Receiver` avoids polling."
 ---
 
 ## Four kinds of origin

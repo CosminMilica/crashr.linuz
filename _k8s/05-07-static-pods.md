@@ -4,6 +4,12 @@ order: 7
 level: pods
 summary: "Pods run by the kubelet straight from a file on one node, without the control plane: mirror Pods, the limits, and why kubeadm uses them for the control plane."
 topics: ["static Pod", "mirror Pod", "kubelet", "DaemonSet"]
+takeaways:
+  - "A static Pod is a manifest file in the kubelet `staticPodPath`; that kubelet runs and restarts it with no API server or scheduler."
+  - "The API server only shows a read-only mirror Pod named with the node hostname added, like `web-node-1`."
+  - "Deleting the mirror does nothing; edit or remove the file to control the Pod."
+  - "Static Pods cannot reference ServiceAccounts, ConfigMaps or Secrets, and have no rollouts or scaling."
+  - "kubeadm runs the control plane as static Pods; use a DaemonSet for node agents."
 ---
 
 ## A Pod without the control plane

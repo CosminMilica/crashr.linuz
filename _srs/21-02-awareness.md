@@ -4,6 +4,12 @@ order: 2
 level: culture
 summary: "How to make people know their own risks and the right reflex: hands-on learning, short reference docs, campaigns and nudges at the moment of a decision."
 topics: ["awareness", "training", "nudges", "documentation"]
+takeaways:
+  - "People act safely when they know which risks apply to their role and what to do about each."
+  - "Teach by doing: labs and games for skills, talks for why, owned and current docs for lookup."
+  - "A just-in-time nudge explains why in one line, offers the safe alternative, is rare, and logs overrides."
+  - "Passkeys and hardware keys make the dangerous mistake impossible, which beats be careful what you click."
+  - "Make reporting welcome, or you will hear about the next incident too late."
 ---
 
 ## Know your own risk

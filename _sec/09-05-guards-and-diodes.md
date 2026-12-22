@@ -4,6 +4,12 @@ order: 5
 level: multilevel-security
 summary: "SCOMP and the Orange Book, mail guards, the NRL Pump and data diodes, and where one-way links are used today: cross-domain solutions and industrial plants."
 topics: ["Orange Book", "mail guard", "data diode", "cross-domain solution"]
+takeaways:
+  - "SCOMP was the first A1 system, and the Orange Book classes ran from D (failed) through C and B up to A1."
+  - "Instead of MLS inside one machine, keep each network at one level (system high) and join them with guards and diodes."
+  - "A data diode is a physical one-way link; the Pump adds acknowledgements with random timing to limit signalling back."
+  - "A cross-domain solution inspects content moving between levels, such as file formats and malware scans."
+  - "A diode protects only the direction it blocks; malware still rides in on USB sticks, as Stuxnet did."
 ---
 
 ## SCOMP and the Orange Book

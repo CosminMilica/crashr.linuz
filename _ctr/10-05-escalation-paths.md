@@ -4,6 +4,12 @@ order: 5
 level: authz
 summary: "Walk three real routes from a weak namespace permission to cluster-admin: create pods, list secrets and impersonate, and where each one can be cut."
 topics: ["privilege escalation", "service account", "attack path"]
+takeaways:
+  - "With `create pods` in a namespace you can run as any strong service account there, since RBAC does not check `serviceAccountName`."
+  - "Treat each namespace as a trust boundary and keep privileged service accounts where weak subjects cannot write."
+  - "Cluster-wide `list secrets` is cluster-admin in practice, because tokens, cloud keys and CI tokens sit in Secrets."
+  - "`create` on bindings plus `bind` on `cluster-admin` lets a subject bind itself to admin; `impersonate` skips the binding."
+  - "Ask four questions per subject: run as, read, mint or impersonate, or write RBAC for a stronger identity?"
 ---
 
 ## Path 1: from "edit in one namespace" to cluster-admin

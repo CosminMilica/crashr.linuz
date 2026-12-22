@@ -4,6 +4,12 @@ order: 7
 level: network-attack
 summary: "Threshold, misuse and anomaly detection, honeypots and Benford's law, why false alarms and the base rate dominate everything, why network intrusions are especially hard to spot, and today's EDR and SIEM stack."
 topics: ["IDS", "anomaly detection", "base rate", "EDR"]
+takeaways:
+  - "Detection complements prevention: threshold, signature (misuse) and anomaly detectors differ in whether they catch new attacks."
+  - "The base rate kills accuracy: 10 attacks in 10 million sessions at a 0.1% false alarm rate means one real alarm in a thousand."
+  - "Ask a vendor for the false alarm rate and multiply by your own traffic; filter out what you can explain first."
+  - "Encryption and living off the land hide intrusions, so combine endpoint agents, flow metadata like JA3 and JA4, and central logs."
+  - "Honeypots work because nothing legitimate touches them, so any contact is suspicious."
 ---
 
 ## Prevent some, detect the rest

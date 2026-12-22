@@ -4,6 +4,12 @@ order: 3
 level: build-systems
 summary: "A build that sees only what it declares: tools as dependencies, sandboxed actions, pinned and hashed external inputs, and how that differs from reproducible."
 topics: ["hermetic", "sandbox", "Bzlmod", "lockfile"]
+takeaways:
+  - "A hermetic build depends only on declared inputs: sources, dependencies, tools and flags, nothing from the machine."
+  - "Leaks to hunt: tools from `PATH`, environment variables, undeclared files, network at build time, clocks and absolute paths."
+  - "A sandbox turns an undeclared file read into a clear error; turning it off just hides a future bug."
+  - "Pin every external input to a version and a hash in the repo, and commit the lockfile such as `MODULE.bazel.lock`."
+  - "Hermetic means only declared inputs; reproducible means bit-identical output, a stricter step."
 ---
 
 ## Hermetic means sealed

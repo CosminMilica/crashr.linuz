@@ -4,6 +4,12 @@ order: 4
 level: promql
 summary: "Combine two vectors with arithmetic, comparison and set operators; match labels with on and ignoring; join metadata with group_left or info()."
 topics: ["binary operators", "on", "group_left", "info()"]
+takeaways:
+  - "A binary operator pairs series with identical labels, ignoring the metric name; no partner means the sample is dropped."
+  - "Use `on (...)` or `ignoring (...)` to shape the match, and `group_left` when the left side has many series."
+  - "The error `many-to-many matching not allowed` usually means aggregate the one side down first, then use `group_left`."
+  - "A comparison filters by default; add `bool` to get 0 or 1 instead."
+  - "Join info metrics with `* on (job, instance) group_left (version) metric_info`; the value 1 leaves numbers unchanged."
 ---
 
 Two vectors can only be combined when Prometheus knows which series belongs with which. It pairs them by their **labels**, and most binary-operator errors are really matching errors.

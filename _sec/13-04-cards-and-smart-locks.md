@@ -4,6 +4,12 @@ order: 4
 level: locks-and-alarms
 summary: "Electronic entry control: why it wins on revocation, where the chain breaks, how MIFARE Classic and proximity cards were cloned, vendor lock-in, and the weak spots of home smart locks."
 topics: ["access control", "MIFARE Classic", "card cloning", "smart locks"]
+takeaways:
+  - "Electronic locks fix revocation: a lost credential is cancelled in seconds and every door logs who passed."
+  - "An electronic lock is a chain of credential, reader, wire, controller and server, and the weakest link decides."
+  - "MIFARE Classic's 48-bit Crypto-1 was broken, so cards became as copyable as metal keys; 125 kHz cards have no protection."
+  - "Today's baseline is AES cards like DESFire with a separate key per card, and readers must not accept every legacy format."
+  - "Smart locks add risks: the cloud account, Bluetooth relay, the vendor going away, and a fail-secure or fail-safe choice."
 ---
 
 ## Why electronic locks win

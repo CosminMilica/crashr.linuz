@@ -4,6 +4,12 @@ order: 3
 level: test-doubles
 summary: "A fake is a small working copy of a dependency: how to keep it faithful with contract tests, and when it is worth writing."
 topics: ["fake", "contract test", "fidelity", "in-memory"]
+takeaways:
+  - "A fake is a simplified working implementation that keeps state, so you test outcomes instead of calls."
+  - "Aim for fidelity to the API contract, not to speed or memory."
+  - "Make a fake fail fast on unsupported calls, because a silent wrong answer passes a test for the wrong reason."
+  - "A contract test runs one shared suite against both the fake and the real implementation."
+  - "The team that owns the real thing should write the fake, and a fake still needs a few larger tests against the real service."
 ---
 
 ## What a fake is

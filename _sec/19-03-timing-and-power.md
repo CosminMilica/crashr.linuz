@@ -4,6 +4,12 @@ order: 3
 level: side-channels
 summary: "Covert channels between programs, timing attacks on RSA and AES, simple and differential power analysis, faults and differential fault analysis, and the constant-time and masking defences."
 topics: ["timing attack", "differential power analysis", "fault analysis", "constant time"]
+takeaways:
+  - "If time, current or correctness depends on a secret, statistics over enough runs pull the secret out."
+  - "Timing attacks work remotely: an Apache RSA key fell over the network, and blinding stops it if switched on."
+  - "Write constant-time code with no secret-dependent branches or memory addresses; KyberSlash and Marvin show how hard it is."
+  - "Differential power analysis needs no knowledge of the code; defend with fresh keys per transaction, masking and noise."
+  - "A single fault in an RSA-CRT signature leaks the key, so check every result before it leaves the device."
 ---
 
 ## From covert channels to side channels

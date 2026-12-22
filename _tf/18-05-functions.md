@@ -4,6 +4,12 @@ order: 5
 level: units
 summary: "The functions you can call in a terragrunt.hcl: every Terraform function plus Terragrunt's own for paths, environment, commands, files and shelling out."
 topics: ["get_terragrunt_dir", "path_relative_to_include", "run_cmd", "read_terragrunt_config"]
+takeaways:
+  - "You get Terraform built-ins plus Terragrunt functions that answer where this unit is and which command is running."
+  - "Directory functions differ by folder: `get_terragrunt_dir()` is the unit, `get_parent_terragrunt_dir()` the included file."
+  - "`path_relative_to_include()` gives a unique path such as `prod/mysql`, ideal as a state key."
+  - "`find_in_parent_folders` fails if nothing is found unless you pass a fallback as the second argument."
+  - "`run_cmd` runs no shell and runs for every unit on `plan` and `render`; keep it fast and side-effect free."
 ---
 
 ## Two sets of functions

@@ -4,6 +4,12 @@ order: 5
 level: incidents
 summary: "Status pages, stakeholder updates and update cadence for reliability incidents: who needs what, a fixed message shape, and turning an SLI into one clear sentence."
 topics: ["status page", "stakeholders", "cadence", "updates"]
+takeaways:
+  - "Silence is the worst update; a short honest one beats a long wait."
+  - "Write for four audiences (responders, support, leadership, customers), with one named communicator."
+  - "Host the status page outside your own infrastructure; resolve only after a pre-agreed healthy period, not when the fix ships."
+  - "Use a fixed template that starts with what the customer sees, quantified from the SLI; never guess a cause or an ETA in public."
+  - "Promise the next update time and keep it, even to say no change; turn `1 / error_ratio` into 1 in N."
 ---
 
 ## Silence is the worst update

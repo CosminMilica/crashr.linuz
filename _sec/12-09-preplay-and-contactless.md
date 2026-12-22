@@ -4,6 +4,12 @@ order: 9
 level: banking
 summary: "The preplay attack on predictable terminal nonces, contactless cards and their limits, relay attacks, and tokens in phone wallets."
 topics: ["preplay", "contactless", "NFC relay", "tokenisation"]
+takeaways:
+  - "Preplay: the terminal makes the nonce but the issuer checks the MAC, so a predictable counter lets crooks collect future ARQCs."
+  - "A nonce protects whoever generates it; here the party relying on freshness let an outside party choose it."
+  - "Contactless is capped by per-payment and cumulative limits, and unauthenticated flags let researchers bypass them."
+  - "Relay attacks need no keys; since 2024 NGate and Ghost Tap relay real cards over ordinary Android phones."
+  - "Tokens and per-payment cryptograms in phone wallets make a number stolen from a shop database worth little."
 ---
 
 ## The preplay attack

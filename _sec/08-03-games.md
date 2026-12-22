@@ -4,6 +4,12 @@ order: 3
 level: economics
 summary: "Game theory for security: payoff matrices, dominant strategies and Nash equilibria, the prisoners' dilemma, tit-for-tat, hawks and doves, and tacit collusion."
 topics: ["prisoners' dilemma", "Nash equilibrium", "tit-for-tat", "reputation"]
+takeaways:
+  - "A payoff matrix shows each player's gain per choice; a Nash equilibrium is where neither gains by changing alone."
+  - "In the prisoners' dilemma, confessing is dominant for both, yet (deny, deny) is better for both."
+  - "Security dilemmas (sharing data, filtering routes, patching) are fixed only by changing the game: laws, standards, reporting."
+  - "Repeated play lets tit-for-tat win: cooperate first, then copy the last move; reputation systems create such repetition."
+  - "Hawks and doves: when fighting costs more than the prize, the hawk share is v/c, so costlier attacks mean fewer attackers."
 ---
 
 ## Cooperate or fight

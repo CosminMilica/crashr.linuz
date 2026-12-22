@@ -4,6 +4,12 @@ order: 6
 level: memory
 summary: "Memory that is contiguous only in kernel virtual addresses: how vmalloc() builds it from scattered pages, what it costs, and when it is the right tool."
 topics: ["vmalloc()", "vfree()", "page tables", "/proc/vmallocinfo"]
+takeaways:
+  - "`vmalloc()` takes pages from anywhere and maps them into one straight run of kernel virtual addresses."
+  - "It costs page-table work, TLB misses and flushes on free, and rounds up to whole pages."
+  - "It is process context only, and its memory is not usable for DMA."
+  - "Use `kmalloc()` for small objects and anything a device touches; `vmalloc()` for big CPU-only buffers."
+  - "Not sure? `kvmalloc()` tries `kmalloc()` first and falls back to `vmalloc()`; `VMAP_STACK` also puts kernel stacks here."
 ---
 
 ## Contiguous where it counts

@@ -4,6 +4,11 @@ order: 7
 level: persistent-storage
 summary: "Volumes created on demand: the claim-to-disk flow, the default class, portable manifests and the usual reasons a claim stays Pending."
 topics: ["dynamic provisioning", "StorageClass", "Pending", "portable config"]
+takeaways:
+  - "A claim that names a class makes the cluster ask the provisioner for a disk, create the PV and bind the two."
+  - "With the default `Delete` policy, deleting the claim destroys the real disk."
+  - "Ship PVCs with your app, never PVs, and leave `storageClassName` out so the deployer picks or the default applies."
+  - "A long `Pending` claim: run `kubectl describe pvc`; check the class exists, the driver runs and there is no `selector`."
 ---
 
 ## From claim to disk

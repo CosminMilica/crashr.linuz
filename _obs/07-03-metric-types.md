@@ -4,6 +4,12 @@ order: 3
 level: prometheus
 summary: "Counter, gauge, histogram and summary, and what the text exposition format looks like."
 topics: ["counter", "gauge", "histogram", "exposition format"]
+takeaways:
+  - "Counter for things that happen, gauge for levels, histogram for distributions, summary for app-side quantiles."
+  - "Never graph a raw counter; `rate()` makes it per-second and survives restarts."
+  - "Classic histogram buckets are cumulative, and every bucket is its own series."
+  - "You cannot average or add summary quantiles across instances, so histograms are the default."
+  - "Prometheus 3 fails a scrape with a missing or unknown `Content-Type`; `fallback_scrape_protocol` is the escape hatch."
 ---
 
 Prometheus has four metric types. The server stores them all as plain series; the type is a **convention** that tells you which queries make sense.

@@ -4,6 +4,12 @@ order: 3
 level: secrets
 summary: "Passing a Secret to a container as environment variables or as mounted files, what each leaks, and what the kubelet can see."
 topics: ["env vars", "tmpfs volume", "kubelet", "NodeRestriction"]
+takeaways:
+  - "Env vars leak through `/proc/PID/environ`, child processes, crash dumps and logs; files leak far less."
+  - "Mount Secrets read-only with `defaultMode: 0400` and `items` for only the keys you need; they live on tmpfs."
+  - "File updates arrive in about a minute and the app must reread them, but `subPath` mounts never update."
+  - "If you must use env vars, use `secretKeyRef` for one key, not `envFrom` for the whole Secret."
+  - "The Node authorizer limits a kubelet to Secrets of Pods on its node; NodeRestriction limits what it may write."
 ---
 
 ## Two ways in

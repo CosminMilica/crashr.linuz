@@ -4,6 +4,12 @@ order: 8
 level: investigating
 summary: "Debugging needs access to production, and that access is itself a risk. Keep the logging and debug path reliable, and give just-enough, justified, audited access to the data."
 topics: ["debug access", "impersonation", "emergency credentials", "metadata"]
+takeaways:
+  - "The debugging path must work when everything else fails and must not become the easiest way to attack."
+  - "Choose per event whether logging fails open or closed: security audit events closed or queued, debug noise open."
+  - "Keep emergency credentials offline and loud when used, and practise the break-glass path in drills."
+  - "Prefer the least data that works; some work needs real data, given through time-boxed, approved and recorded access."
+  - "Use ephemeral debug containers, encrypt and expire core dumps, and keep debug endpoints off the public listener."
 ---
 
 ## Two risks in one tool

@@ -4,6 +4,12 @@ order: 14
 level: networking
 summary: "The daemon that picks a network, configures it and keeps it up. nmcli, connection profiles, and where systemd-networkd and Netplan fit."
 topics: ["NetworkManager", "nmcli", "systemd-networkd", "netplan"]
+takeaways:
+  - "A manager is a daemon that reconfigures the network as things change: NetworkManager on desktops, systemd-networkd on servers."
+  - "NetworkManager keeps devices and connections, and a connection is a saved profile, not a TCP connection."
+  - "It prefers a cable, then known Wi-Fi by priority and recency, and keeps it until it drops or a better one appears."
+  - "`nmcli device status`, `connection show` and `connection up NAME` do the daily work; `connection modify` sets fixed IPs."
+  - "Profiles live as keyfiles in `/etc/NetworkManager/system-connections/`; mark an interface unmanaged to configure it by hand."
 ---
 
 ## Why a manager

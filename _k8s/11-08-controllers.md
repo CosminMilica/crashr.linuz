@@ -4,6 +4,12 @@ order: 8
 level: workload-api
 summary: "Getting gangs from a Job or a Deployment with spec.scheduling, which objects each controller creates, and the workloadbuilder library."
 topics: ["Job", "Deployment", "spec.scheduling", "workloadbuilder"]
+takeaways:
+  - "Set `spec.scheduling` on a Job (beta in v1.38) or Deployment (alpha) and the controller builds the Workload, PodGroup and links."
+  - "A gang with no `minCount` takes the Job `parallelism`, and the objects are named from the Job UID and deleted with it."
+  - "After creation `spec.scheduling` is frozen, except the gang count, which lets you scale a gang Job."
+  - "A gang Deployment must use the `Recreate` strategy; the API server rejects `RollingUpdate`."
+  - "If a gate is off, fields like `schedulingConstraints` are dropped without an error, so check the PodGroup."
 ---
 
 ## You rarely create the objects

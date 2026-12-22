@@ -4,6 +4,12 @@ order: 4
 level: jobs
 summary: "Pod failure policy rules by exit code or Pod condition (FailJob, Ignore, Count, FailIndex), a retry limit per index with maxFailedIndexes, a success policy for partial success, and naming rules in v1.38."
 topics: ["podFailurePolicy", "backoffLimitPerIndex", "successPolicy", "FailIndex"]
+takeaways:
+  - "`podFailurePolicy` rules match exit codes or Pod conditions and pick `FailJob`, `Ignore`, `Count` or `FailIndex`; first wins."
+  - "It needs `restartPolicy: Never`, and a disrupted Pod (`DisruptionTarget`) can be ignored so it uses no retry."
+  - "`backoffLimitPerIndex` gives each shard its own retries; `maxFailedIndexes` stops the Job early."
+  - "If any index fails, the finished Job is marked `Failed`, even when nearly all indexes succeeded."
+  - "`successPolicy` lets an Indexed Job succeed early with `succeededIndexes` or `succeededCount`, unless a failure triggers first."
 ---
 
 ## Not every failure deserves a retry

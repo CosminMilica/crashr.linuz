@@ -4,6 +4,12 @@ order: 5
 level: data-structures
 summary: "A decision table for the kernel's data structures, and Big-O in brief: why constants and cache behaviour matter as much as the exponent."
 topics: ["hashtable", "rhashtable", "Big-O", "bitmap"]
+takeaways:
+  - "Pick by your top question: walk (`list_head`), key lookup (hash), ID to pointer (XArray), smallest (rbtree), range (maple)."
+  - "`DEFINE_HASHTABLE()` has a fixed bucket count; `rhashtable` resizes under RCU readers when the count is unbounded."
+  - "Big-O is an upper bound and Theta a tight one; O(1) is flat and O(log n) is about 20 steps for a million items."
+  - "Cache misses cost hundreds of instructions, so a plain list can lose to wide nodes like the maple tree's."
+  - "n is usually small, so measure hot paths: interrupt and spinlock code needs a bounded worst case, not just a good average."
 ---
 
 ## One question per structure

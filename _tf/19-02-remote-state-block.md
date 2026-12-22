@@ -4,6 +4,12 @@ order: 2
 level: tg-state-auth
 summary: "The remote_state block: a generated backend that Terragrunt can also create for you, the backend commands, and when to turn bootstrapping off."
 topics: ["remote_state", "backend bootstrap", "disable_init", "backend commands"]
+takeaways:
+  - "`remote_state` writes the same `backend.tf` as `generate` but also knows how to create S3, GCS or Azure storage."
+  - "Use `remote_state` or a `generate` backend, never both, since they write the same file."
+  - "Bootstrapping is opt-in: run `terragrunt backend bootstrap` or add `--backend-bootstrap` to any command."
+  - "`--backend-require-bootstrap` fails if a bucket would need creating; `backend migrate` and `delete` need `--force` unversioned."
+  - "`disable_init = true` stops storage creation, so for validate-only CI jobs the bucket must already exist."
 ---
 
 ## A generate block that knows the storage

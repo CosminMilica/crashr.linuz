@@ -4,6 +4,11 @@ order: 8
 level: configuration
 summary: "The kubeconfig file that tells kubectl which cluster to call and as whom: clusters, users, contexts, the KUBECONFIG merge rules and the commands that edit it."
 topics: ["kubeconfig", "context", "KUBECONFIG", "kubectl config"]
+takeaways:
+  - "A kubeconfig lists `clusters`, `users` and `contexts`; a context bundles one cluster, one user and a namespace."
+  - "`kubectl` reads `--kubeconfig`, else `$KUBECONFIG`, else `~/.kube/config`, and picks `--context`, else `current-context`."
+  - "With several files in `$KUBECONFIG`, the first file to set a value wins and later files never change it."
+  - "Pass `--context` on commands that change things; treat the file as a credential (`config view --raw` shows secrets)."
 ---
 
 ## Config for the client side

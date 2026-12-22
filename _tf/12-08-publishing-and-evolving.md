@@ -4,6 +4,12 @@ order: 8
 level: modules
 summary: "How modules are distributed (registries and the registry protocol), how to version them, and how to change a published module without breaking its users."
 topics: ["registry", "semver", "moved", "deprecated"]
+takeaways:
+  - "Distribute by registry or Git tags; a registry release is a semver tag on a repo named `terraform-<PROVIDER>-<NAME>`."
+  - "Inputs, outputs and resource addresses are the public interface: removing an input or adding a required one is a major bump."
+  - "Renaming a resource inside a module without `moved` is a destroy and create for every user."
+  - "Keep every `moved` block while anyone may upgrade from old releases, and chain them for double moves."
+  - "Deprecate with the `deprecated` argument and a minor release before removing it in the next major."
 ---
 
 ## Ways to distribute

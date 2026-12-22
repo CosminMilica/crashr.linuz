@@ -4,6 +4,12 @@ order: 3
 level: multilevel-security
 summary: "Where Bell-LaPadula falls short (label changes, high water marks, trusted subjects) and the models that followed: noninterference, type enforcement, RBAC and ABAC."
 topics: ["tranquility", "high water mark", "type enforcement", "RBAC"]
+takeaways:
+  - "System Z showed BLP can be defeated by relabelling files, so tranquility rules must limit how labels change."
+  - "Under the high water mark a process rises with each higher read, so data drifts to the top or shatters into tiny compartments."
+  - "BLP cannot constrain trusted subjects, such as a program that writes a Top Secret report down to Secret."
+  - "Type enforcement puts subjects in domains and objects in types with a matrix of allowed access; SELinux is built on it."
+  - "RBAC attaches rights to roles; ABAC adds context like device and location, as cloud IAM policy conditions do."
 ---
 
 ## System Z and tranquility

@@ -4,6 +4,12 @@ order: 5
 level: grafana
 summary: "Lay out dashboards in levels: RED per service, USE per resource, with links from alerts and drill-downs, and keep the count of dashboards low."
 topics: ["design", "RED", "USE", "drill-down"]
+takeaways:
+  - "A dashboard should answer one question; at 03:00 that is what is broken and where to look next."
+  - "Use three levels: overview (is anything on fire), service (RED, dependencies), resource (USE)."
+  - "Lay out left to right and general to specific, one row per service in call order; colour only from thresholds."
+  - "Link the levels with dashboard links that keep variables and time range, and give every alert a dashboard link."
+  - "Delete unused dashboards and generate copies from code instead of editing production in the browser."
 ---
 
 A dashboard should answer one question. At 03:00 the question is "what is broken, and where do I look next?". Design for that reader.

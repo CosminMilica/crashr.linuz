@@ -4,6 +4,12 @@ order: 2
 level: ftrace
 summary: "Where Ftrace lives: mounting tracefs, the control and output files that matter, instances, and how to leave the system clean."
 topics: ["tracefs", "/sys/kernel/tracing", "current_tracer", "instances"]
+takeaways:
+  - "Ftrace lives in tracefs at `/sys/kernel/tracing`; prefer it over the legacy `/sys/kernel/debug/tracing`."
+  - "Write to control files to configure (`echo function > current_tracer`) and read `trace` or `trace_pipe` for results."
+  - "When a write fails, `cat error_log` tells you why; the shell only says `Invalid argument`."
+  - "The files are global, so use `mkdir instances/NAME` for a private setup and `rmdir` to remove it."
+  - "Reset when done: `nop` tracer, empty `set_ftrace_filter`, `echo 0 > events/enable`."
 ---
 
 ## Where it is mounted

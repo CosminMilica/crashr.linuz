@@ -4,6 +4,12 @@ order: 2
 level: understandability
 summary: "How much assurance you can get for how much effort, and why the mental models engineers carry fail exactly when it matters."
 topics: ["mental models", "assurance", "formal methods"]
+takeaways:
+  - "Match effort to the cost of a violation: tests sample a tiny part, proofs are costly, and short-argument designs sit between."
+  - "Absence of evidence from tests is not evidence of absence; injection and XSS stayed on top-vulnerability lists for decades."
+  - "Structure the system so each invariant depends on a small, isolated part you can read in an afternoon."
+  - "Mental models come from normal days but the work happens on abnormal ones, like thrashing where more load gives less throughput."
+  - "Make failure sharp and attributable: hard limits, load shedding and timeouts turn \"everything is slow\" into a named condition."
 ---
 
 ## How sure can you be?

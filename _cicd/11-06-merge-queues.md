@@ -4,6 +4,12 @@ order: 6
 level: ci-at-scale
 summary: "Keep the main branch green when many people merge at once: merge queues, batching, culprit finding and fast rollback."
 topics: ["merge queue", "merge_group", "culprit finding", "rollback"]
+takeaways:
+  - "Two PRs can each be green and still break `main` together; nobody tested the combination."
+  - "A merge queue builds main plus the queued PRs, runs CI on that result, and only then moves `main`."
+  - "On GitHub add the `merge_group` event to workflows, or required checks never report for the queue."
+  - "Batching divides CI cost by group size, but a failed batch must be bisected; `git bisect run` needs deterministic tests."
+  - "When main is red, revert first and fix after; a revert restores a known good state."
 ---
 
 ## The race a green pull request cannot see

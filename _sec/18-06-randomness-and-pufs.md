@@ -4,6 +4,12 @@ order: 6
 level: tamper-resistance
 summary: "Why security chips need good random numbers, how hardware generators fail, where factory keys leak, and what physical unclonable functions can and can't do."
 topics: ["RNG", "Dual_EC_DRBG", "PUF", "personalisation"]
+takeaways:
+  - "Weak randomness is rarely a small bug: a reused ECDSA nonce leaks the long-term key, and a resetting PRNG repeats keys."
+  - "Dual_EC_DRBG held an NSA trapdoor and NIST withdrew it in 2014, so distrust designs you cannot inspect."
+  - "Run health tests continuously, mix sources and follow hardware with software; a Ryzen RDRAND returned all ones yet said OK."
+  - "Safest personalisation has the chip generate its own key pair and export only the public key; GCHQ copied SIM keys at Gemalto."
+  - "A weak PUF gives a per-chip secret so no key sits at rest; strong PUFs fell to machine learning, so do not call them unclonable."
 ---
 
 ## Why chips need dice

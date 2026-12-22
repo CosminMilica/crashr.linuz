@@ -4,6 +4,12 @@ order: 3
 level: state
 summary: "How state locking stops two runs from writing at once, what the lock error looks like, -lock-timeout, -lock=false and when force-unlock is safe."
 topics: ["state lock", "-lock-timeout", "force-unlock"]
+takeaways:
+  - "Locking makes a second writer fail instead of silently overwriting the first one's state."
+  - "`plan`, `apply`, `destroy`, `state mv` and `state rm` lock; read-only commands like `state list` do not."
+  - "`-lock-timeout=5m` waits for a busy lock; `-lock=false` is only for a quick look, never for writes."
+  - "The `Lock Info` block shows who holds the lock and when, and gives the ID that `force-unlock` needs."
+  - "Use `force-unlock` only after confirming the run is dead, then plan again; never put it in a pipeline."
 ---
 
 ## Why a lock

@@ -4,6 +4,12 @@ order: 3
 level: deployments
 summary: "The Deployment object field by field: replicas, selector, template and strategy, what the controller builds from it, and the pod-template-hash that keeps ReplicaSets apart."
 topics: ["Deployment", "selector", "pod-template-hash", "kubectl apply"]
+takeaways:
+  - "A Deployment is a selector, a Pod template and a replica count, with an update plan on top."
+  - "The selector must match the template labels and cannot be changed after creation, so plan labels up front."
+  - "`kubectl get deployments` shows `READY`, `UP-TO-DATE` and `AVAILABLE`; available means ready for `minReadySeconds`."
+  - "Each template version gets its own ReplicaSet, tagged with a `pod-template-hash` label so the ReplicaSets never fight over Pods."
+  - "Never edit or scale a ReplicaSet a Deployment owns, and never let two Deployments select the same Pods."
 ---
 
 ## A Deployment, field by field

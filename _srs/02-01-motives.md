@@ -4,6 +4,11 @@ order: 1
 level: adversaries
 summary: "Why people attack systems: eight motives, how each one shapes the attack you will see, and why one attacker often has several."
 topics: ["motive", "attacker", "adversary mindset"]
+takeaways:
+  - "Attackers are people with reasons: fun, fame, activism, money, coercion, manipulation, espionage or destruction."
+  - "One actor can hold several motives at once, so never file an attacker under a single label."
+  - "Ask of any system: who would want what is here, and why?"
+  - "A wiper and a failed disk both leave you restoring data, so capacity, backups and least privilege pay on both sides."
 ---
 
 ## Two kinds of adversary

@@ -4,6 +4,11 @@ order: 2
 level: disaster-planning
 summary: "Find the systems whose loss would stop you, list the disasters that can hit them, and rank them on a likelihood and impact matrix."
 topics: ["risk matrix", "criticality tiers", "RTO and RPO"]
+takeaways:
+  - "Tier systems as mission-essential, mission-important or nonessential; dependencies like DNS and identity inherit the tier."
+  - "Rate each scenario on likelihood and impact separately, with a written scale, and multiply to rank."
+  - "Review outliers by hand: rare but critical events, like losing a cloud account or ransomware hitting backups, need a plan."
+  - "RTO is how long you can be down; RPO is how much recent data you can lose, and both set what preparation costs."
 ---
 
 ## Start with what you cannot lose

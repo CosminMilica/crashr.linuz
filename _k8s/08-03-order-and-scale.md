@@ -4,6 +4,12 @@ order: 3
 level: stateful-daemon
 summary: "How a StatefulSet creates and removes Pods one at a time, what podManagementPolicy Parallel changes, and the traps around zero grace periods, deleting, and replicas under apply or an autoscaler."
 topics: ["podManagementPolicy", "OrderedReady", "Parallel", "scaling"]
+takeaways:
+  - "`OrderedReady` creates Pods from 0 up and removes them from the highest number down, one at a time."
+  - "Each step waits for the lower-numbered Pods to be ready, so one unhealthy `queue-0` blocks every scale operation."
+  - "`podManagementPolicy: Parallel` starts and stops all Pods at once; names, DNS and claims stay the same."
+  - "A manifest with `replicas: 3` overrides manual scaling on the next apply; leave `replicas` out when an HPA controls it."
+  - "Never set `terminationGracePeriodSeconds: 0`: it could start a second Pod with the same identity while the old one still writes."
 ---
 
 ## One step at a time

@@ -4,6 +4,12 @@ order: 1
 level: debugging
 summary: "The kinds of kernel bug, why they are harder to chase than user-space bugs, and why you reproduce first and break things only in your lab VM."
 topics: ["kernel bugs", "reproduce", "lab VM", "race"]
+takeaways:
+  - "A kernel bug is a crash, hang, corruption, race, leak or regression; with corruption, the crash you see is only a victim."
+  - "The kernel gives you no debugger or safety net, and adding output can shift timing and hide a race."
+  - "Reproduce first: shrink the steps, loop them, and record config, command line and hardware."
+  - "A non-zero `/proc/sys/kernel/tainted` means the kernel may already be untrustworthy."
+  - "Anything that crashes or hangs belongs in the lab VM, never on the machine you work on."
 ---
 
 ## Six kinds of trouble

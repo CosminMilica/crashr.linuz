@@ -4,6 +4,12 @@ order: 7
 level: deployments
 summary: "Scaling a Deployment by hand or with an autoscaler, proportional scaling during a rollout, canary with two Deployments, and the safe ways to change a live object."
 topics: ["kubectl scale", "proportional scaling", "kubectl patch", "replace --force"]
+takeaways:
+  - "`kubectl scale` changes `spec.replicas` without a rollout or a revision."
+  - "Leave `replicas` out of the manifest when an autoscaler manages it, or the next `apply` fights it."
+  - "Scaling during a rollout spreads extra Pods over the ReplicaSets in proportion to their sizes (proportional scaling)."
+  - "A canary is two Deployments sharing a label the Service selects, with different `track` labels in each selector."
+  - "`kubectl replace --force` deletes then recreates, so use it only for immutable fields such as the selector."
 ---
 
 ## Scaling

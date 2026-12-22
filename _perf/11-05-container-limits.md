@@ -4,6 +4,12 @@ order: 5
 level: cloud
 summary: "Dividing a host between containers: CPU weights, quotas and throttling, cpusets, memory limits, disk and network controls, with cgroup v2 names."
 topics: ["cpu.max", "cpu.weight", "memory.max", "io.max"]
+takeaways:
+  - "A weight decides who gets more when a resource is contended; a limit is a ceiling enforced even on an idle host."
+  - "Container CPU is all CPUs times its weight over the sum of weights of busy containers; anything above that minimum is bursting."
+  - "`cpu.max` quota is spent by all threads together: 4 busy threads on a 1 CPU limit burn 100 ms of quota in 25 ms, then wait 75 ms."
+  - "`memory.max` triggers an OOM kill in that cgroup; `memory.high` only slows and reclaims; page cache counts against the limit."
+  - "Kubernetes `limits.cpu` and `limits.memory` become `cpu.max` and `memory.max`, and it still has no disk I/O limit for Pods."
 ---
 
 ## Priorities and limits

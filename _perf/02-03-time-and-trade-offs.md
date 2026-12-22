@@ -4,6 +4,12 @@ order: 3
 level: methods
 summary: "Latency as the common unit, the time scales of a computer, where to tune, when to stop, and how systems stop scaling."
 topics: ["latency", "time scales", "knee point", "scalability"]
+takeaways:
+  - "Express problems in time: you can rank them, predict speedups and compare unlike things."
+  - "Remember the jumps: cache to DRAM about 10x, DRAM to SSD about 1000x, SSD to spinning disk about 100x."
+  - "Every tunable is a trade-off, such as CPU vs memory or small vs large record size."
+  - "Stop digging when you have explained the bulk of the problem or the win is worth less than your time."
+  - "Past the knee point throughput drops, and tuning advice expires when hardware, software or load changes."
 ---
 
 ## Latency is a time

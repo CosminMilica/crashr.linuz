@@ -4,6 +4,12 @@ order: 1
 level: ci-at-scale
 summary: "Tests that depend only on what the job brings with it: why they are stable, how to get them in CI, and what to run before and after the merge."
 topics: ["hermetic", "presubmit", "post-submit", "service containers"]
+takeaways:
+  - "A hermetic test owns its world: same code gives the same answer, so red means \"my change\"."
+  - "Leaks are usually the network, a shared database, the clock, unseeded randomness or floating versions."
+  - "Get a hermetic backend with fakes, a real instance per job (service container), or record and replay."
+  - "Pin the image and seed data; a setup that pulls `latest` is not hermetic."
+  - "Presubmit stays fast and deterministic; slow, less stable tests run post-submit and raise alerts."
 ---
 
 ## What hermetic means

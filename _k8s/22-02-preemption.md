@@ -4,6 +4,12 @@ order: 2
 level: eviction
 summary: "How the scheduler removes lower-priority Pods to place a pending one: the steps, nominatedNodeName, preemptionPolicy Never, the limits, and troubleshooting."
 topics: ["preemption", "preemptionPolicy", "nominatedNodeName", "PodDisruptionBudget"]
+takeaways:
+  - "Preemption removes strictly lower-priority Pods on one node so the pending Pod fits; equal priority never preempts."
+  - "`nominatedNodeName` is a reservation hint, not a promise; the Pod may land elsewhere if room frees sooner."
+  - "`preemptionPolicy: Never` keeps the queue advantage but waits for room, and the Pod can still be preempted itself."
+  - "Victims keep running through their grace period, and PodDisruptionBudgets are only best effort during preemption."
+  - "There is no cross-node preemption: the scheduler never removes a Pod on node B to make room on node A."
 ---
 
 ## Making room

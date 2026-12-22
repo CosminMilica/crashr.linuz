@@ -4,6 +4,12 @@ order: 8
 level: terragrunt
 summary: "An honest decision guide: what Terragrunt costs, which problems it solves, the alternatives, and how to read old tutorials against the current CLI."
 topics: ["trade-offs", "alternatives", "run --all", "root.hcl"]
+takeaways:
+  - "Terragrunt pays off with repeated backends, one module across many targets, cross-unit ordering and huge states."
+  - "For one root module, one environment, or environments differing by a few variables, plain Terraform with `.tfvars` is better."
+  - "Costs: another file format, indirection, generated files not in Git, version coupling and a scratch copy per unit."
+  - "`terragrunt render` prints the final merged configuration when the indirection gets confusing."
+  - "Old forms like `run-all` and `--terragrunt-` flags are now `run --all` and `TG_` variables."
 ---
 
 ## Growth stages

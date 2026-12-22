@@ -4,6 +4,12 @@ order: 6
 level: recovery-aftermath
 summary: "What to rotate after a compromise, in what order, why a password reset is not enough for sessions and tokens, and how phishing-resistant sign-in makes the next incident smaller."
 topics: ["credential rotation", "revocation", "MFA", "passkeys"]
+takeaways:
+  - "Assume the attacker holds credentials of every kind: accounts, service keys, sessions and tokens, crypto keys, device passwords."
+  - "Revoke, do not just reset: a password change leaves sessions and OAuth tokens valid."
+  - "Rotate in dependency order, since rotating a secret while the one that fetches it is still stolen changes nothing."
+  - "Rotate keys that lived on reachable hosts, including TLS and data keys, and watch for logins with retired credentials."
+  - "OTP and push MFA can be phished and cookies skip it; aim for FIDO2 keys, passkeys and short-lived credentials."
 ---
 
 ## Assume stolen credentials are in use

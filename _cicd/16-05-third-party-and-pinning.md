@@ -4,6 +4,12 @@ order: 5
 level: securing-pipelines
 summary: "Govern the actions, plugins, apps and downloaded scripts your pipeline runs: allow-lists, SHA pinning with automated updates, hash-checked downloads and a lifecycle with a deprovisioning step."
 topics: ["SHA pinning", "allow-list", "Renovate", "GitHub Apps"]
+takeaways:
+  - "Every plug-in runs with your rights: approve it, scope it narrowly, observe it and remove it when unused."
+  - "Allow-list actions centrally in organisation settings, and require full commit SHAs where the policy exists."
+  - "A tag like `@v4` can move; a 40-character SHA cannot, so pin it and keep the version in a comment."
+  - "Let Dependabot or Renovate update pins, with a cooldown or `minimumReleaseAge` of about seven days."
+  - "Pins miss composite actions, Docker actions pulling `latest`, and `curl | bash`; check hashes on downloads."
 ---
 
 ## Everything you plug in runs with your rights

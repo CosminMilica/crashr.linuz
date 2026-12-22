@@ -4,6 +4,11 @@ order: 1
 level: cpus
 summary: "Processor, core, hardware thread, logical CPU, scheduler and run queue: the words the rest of this section uses."
 topics: ["core", "hardware thread", "logical CPU", "lscpu"]
+takeaways:
+  - "Logical CPUs equal sockets times cores times hardware threads, as `lscpu` shows."
+  - "A logical CPU is what the kernel schedules on; two hardware threads are not two full cores."
+  - "On most clouds one vCPU is one hardware thread on the host, not a whole core."
+  - "`nproc` follows affinity, not cgroup quotas, so a 2-CPU container can still see 64 CPUs."
 ---
 
 ## From chip to CPU

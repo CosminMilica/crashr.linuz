@@ -4,6 +4,12 @@ order: 9
 level: access-control
 summary: "Tricking the guards (Trojans, confused deputies, dialog fatigue), the remedies that made software safer, from exploit mitigations to memory-safe languages, and how a changing environment breaks old security models."
 topics: ["confused deputy", "exploit mitigations", "memory safety", "least privilege"]
+takeaways:
+  - "A confused deputy uses its own greater authority for someone else: the fake ls on the admin PATH, and SSRF in Capital One."
+  - "Too many dialogs train people to click yes, so malware got full control; MFA fatigue is the same failure at login."
+  - "Mitigations (canary, NX, ASLR, CFI, shadow stacks, MTE) raise the cost of exploits but none removes the bug."
+  - "Memory-safe languages remove a whole bug class: Android memory bugs fell from 76% to 24% by writing new code in Rust and Kotlin."
+  - "Recheck your security model when the environment grows: Unix assumed a friendly LAN, now zero trust authenticates every request."
 ---
 
 ## Tricking the guards

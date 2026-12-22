@@ -4,6 +4,12 @@ order: 3
 level: secure-development
 summary: "Meet-in-the-middle threat modelling with STRIDE, hazard matrices and STPA, then the numbers: human error rates, safe defaults, fault masking, Satan's computer, and CVSS, EPSS and KEV as scoring tools."
 topics: ["STRIDE", "threat modelling", "error rates", "EPSS"]
+takeaways:
+  - "Meet-in-the-middle threat modelling lists assets on both sides, traces attack paths, and checks each trust barrier against STRIDE."
+  - "STRIDE: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege."
+  - "Safety assumes random failure; security assumes Satan's computer, an attacker who forces the rare failure at the worst time."
+  - "Default to a safe state, but keep faults visible, since voting redundancy hides them while eroding the margin."
+  - "Triage vulnerabilities: known exploited (KEV) first, then likely exploited (EPSS), then severe on assets that matter (CVSS)."
 ---
 
 ## Threat modelling

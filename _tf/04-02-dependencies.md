@@ -4,6 +4,12 @@ order: 2
 level: resources
 summary: "How Terraform orders resources from references, when to add depends_on for a hidden dependency, and why that is a last resort."
 topics: ["depends_on", "implicit dependency", "plan"]
+takeaways:
+  - "Terraform walks a graph built from references, not your block order; independent resources run in parallel."
+  - "A reference both passes a value and orders the work, which is almost always all you need."
+  - "Use `depends_on` only for a hidden dependency where no value flows; it takes plain references, not calculations."
+  - "`depends_on` is coarse: a data source behind it is read at apply, so its readers become known after apply."
+  - "Prefer a reference to one attribute over `depends_on` a whole resource, and comment every `depends_on` you keep."
 ---
 
 ## References are the normal way

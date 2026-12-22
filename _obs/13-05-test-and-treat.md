@@ -4,6 +4,12 @@ order: 5
 level: troubleshooting
 summary: "Design tests that rule causes out, change one thing at a time, avoid the observer effect, and keep negative results."
 topics: ["testing", "experiments", "negative results", "notes"]
+takeaways:
+  - "Prefer read-only observation to settle a question; treat (change production) only when just a change can tell."
+  - "A good test splits the hypothesis list; run the cheapest and likeliest first, from where real traffic starts."
+  - "Debug logging adds work, so compare the changed pod with an untouched one."
+  - "Change one variable on a small slice, mark the time with an annotation, compare, then keep or revert and write down which."
+  - "Negative results are results: record what you ruled out, with the evidence and the scope."
 ---
 
 ## Two kinds of test

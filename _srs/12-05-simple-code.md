@@ -4,6 +4,12 @@ order: 5
 level: writing-code
 summary: "Why simple code is safer code: flat control flow, no code for imagined futures, paying down debt, and refactoring without mixing in behavior changes."
 topics: ["simplicity", "nesting", "YAGNI", "technical debt", "refactoring"]
+takeaways:
+  - "Bugs hide in rarely run paths like error branches, so simple code is a security tool, not only style."
+  - "Guard clauses put each error next to its check and make a swapped error return impossible to hide."
+  - "YAGNI: unused options like `Close(force bool)` bring untested paths and attack surface; generalize from two real cases."
+  - "Keep technical debt visible and repaid with dashboards, linters and a regular cleanup slot."
+  - "Never mix a refactoring and a functional change in one commit, and measure coverage before you refactor."
 ---
 
 ## Less code, fewer bugs

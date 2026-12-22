@@ -4,6 +4,11 @@ order: 2
 level: monitoring
 summary: "lsof: which process has which file, library, device or socket open."
 topics: ["lsof", "file descriptor", "FD"]
+takeaways:
+  - "`lsof` lists open files with the process holding each, and that includes directories, sockets and pipes."
+  - "The FD column is a role (`cwd`, `txt`, `mem`) or a descriptor number with its mode, like `4u` for read and write."
+  - "`lsof /path/file` and `lsof -p pid` narrow the list; run as root to see every process."
+  - "`lsof /mnt/usb` finds what keeps `umount` busy, and `lsof +L1` finds deleted files still using disk space."
 ---
 
 ## What lsof lists

@@ -4,6 +4,12 @@ order: 8
 level: disks
 summary: "USE for disks and controllers, workload characterization, latency by layer, micro-benchmarks and sizing a storage system."
 topics: ["USE method", "workload", "latency analysis", "scaling"]
+takeaways:
+  - "Check errors first, because RAID and mirrors keep working on a failing disk, just slowly."
+  - "Linux reports statistics per disk, not per controller; add up disks per controller, and a flat total hints at a controller limit."
+  - "Characterize the load by IOPS, throughput, I/O size, read/write ratio and random versus sequential."
+  - "Measure latency at each layer; the layer where it jumps is where the time comes from."
+  - "Size storage for a target utilization like 50%, not the disk's maximum, and remember a mirror doubles writes."
 ---
 
 ## Which method, in which order

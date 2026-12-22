@@ -4,6 +4,12 @@ order: 1
 level: block-io
 summary: "Block versus character devices, sectors, logical and physical block sizes, and the two structures that describe a disk: gendisk and block_device."
 topics: ["block devices", "gendisk", "sectors", "sysfs"]
+takeaways:
+  - "A block device is addressable (read block 7, then 90000); a character device is a stream."
+  - "The sector is always 512 bytes and is the block layer's counting unit, whatever the drive's logical or physical block size."
+  - "A 512e drive accepts 512-byte writes but does them slowly, so align partitions to 4 KiB."
+  - "One `gendisk` per disk, one `block_device` per disk and per partition; a partition only adds an offset and size."
+  - "Device limits like `max_sectors_kb`, `rotational` and `nr_requests` are files under `/sys/block/DEV/queue/`."
 ---
 
 ## Random access, in chunks

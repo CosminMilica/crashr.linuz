@@ -4,6 +4,12 @@ order: 1
 level: host-and-ops
 summary: "The host is the floor under every container: why a small container-only OS beats a general-purpose one, how Bottlerocket, Flatcar and Talos work, and how to keep workloads and people apart."
 topics: ["host OS", "Bottlerocket", "Talos", "segregation"]
+takeaways:
+  - "The host is the one component whose compromise breaks every container on it; NIST lists five host risks."
+  - "Use a minimal container OS with an immutable root, no package manager, atomic A/B updates and API-driven config."
+  - "Bottlerocket, Flatcar, Talos (no SSH, no shell), Fedora CoreOS and Google COS are container OSes; check old guides."
+  - "If you cannot switch, install only the runtime, avoid password SSH, log logins, and replace nodes instead of patching by hand."
+  - "Put workloads of different sensitivity on different hosts: separate accounts, node pools with taints, or sandboxed runtimes."
 ---
 
 ## The floor under every container

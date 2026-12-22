@@ -4,6 +4,12 @@ order: 2
 level: collector
 summary: "How a Collector config is built: declare components, wire them in service.pipelines, expand env vars, merge files and validate before you deploy."
 topics: ["configuration", "pipelines", "validate"]
+takeaways:
+  - "Declaring a component does nothing; the `service` section wires it into a pipeline."
+  - "Processor order is execution order, and a processor listed in two pipelines runs as two separate instances."
+  - "Name two components of one type `type/name`, such as `otlp_grpc/tempo`, and two pipelines `traces` and `traces/redacted`."
+  - "Use `${env:NAME:-default}` for env vars, keep secrets out of committed YAML, and merge files with repeated `--config`."
+  - "Run `validate` in CI with the same `--config` flags and env vars as the real pod; it needs no network."
 ---
 
 ## Declare, then wire

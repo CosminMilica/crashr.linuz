@@ -4,6 +4,12 @@ order: 7
 level: tamper-resistance
 summary: "Security inside FPGAs, systems-on-chip, TPMs, phone security processors and CPU enclaves, the attack paths into them, and how far tamper resistance really goes today."
 topics: ["TPM", "secure enclave", "FPGA", "fault injection"]
+takeaways:
+  - "Clipper pattern: the chip held but the protocol failed, since a 16-bit LEAF check fell to about 65,000 tries."
+  - "Big chips fail at the edges: upgrade paths that brick or roll back, bus sniffing, copied storage, a glitch that skips one check."
+  - "The iPhone 5c attack copied the flash and reset the retry counter; the fix keeps the counter in a secure processor."
+  - "A discrete TPM sends the disk key over a few wires in clear, so use a pre-boot PIN or a TPM inside the CPU."
+  - "Design so one chip's secrets gain one device, not the fleet; a good single-chip product now falls to a determined attacker."
 ---
 
 ## Clipper: the protocol broke first

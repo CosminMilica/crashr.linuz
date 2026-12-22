@@ -4,6 +4,12 @@ order: 2
 level: containers-in-ci
 summary: "How the layer cache decides build time, how to order a Dockerfile for it, and how to keep that cache alive on CI runners that start empty."
 topics: ["layer cache", "BuildKit", "cache mounts", "multi-stage"]
+takeaways:
+  - "The first changed layer rebuilds, and so does everything after it; put rarely changing steps on top."
+  - "Copy the manifest and install first, then `COPY . .`; keep `.dockerignore` and volatile values out of early layers."
+  - "Multi-stage builds give independent targets: `--target test` runs tests, a plain build skips them."
+  - "`--mount=type=cache` keeps package downloads between builds, never ships, and must not be required."
+  - "A CI runner starts empty, so export and import the cache with `--cache-to mode=max` and `--cache-from`."
 ---
 
 ## The layer cache

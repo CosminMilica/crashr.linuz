@@ -4,6 +4,12 @@ order: 2
 level: cloud-native-cicd
 summary: "Write a one-step Task, run it with tkn or with a TaskRun, and read the log."
 topics: ["Task", "TaskRun", "steps", "tkn"]
+takeaways:
+  - "Steps run one after another in the same pod, so they share its volumes."
+  - "`tkn task start hello --showlog` creates a TaskRun and streams the log."
+  - "Create a TaskRun with `generateName` using `kubectl create`, not `apply`."
+  - "Pass params through `env` and use `$WHO` in the script so a value cannot become shell code."
+  - "In `v1` a step's `resources` is called `computeResources`."
 ---
 
 ## A Task is a list of steps

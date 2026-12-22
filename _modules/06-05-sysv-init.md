@@ -4,6 +4,12 @@ order: 5
 level: startup
 summary: "inittab, the rc scripts and their link farm, run-parts, telinit, and how systemd ran old init scripts."
 topics: ["/etc/inittab", "/etc/init.d", "rc5.d", "telinit"]
+takeaways:
+  - "`/etc/inittab` has colon-separated fields; `initdefault` sets the default runlevel and `respawn` restarts a command when it exits."
+  - "`rc` runs the links in `/etc/rcN.d` in numeric order, and they point to the real scripts in `/etc/init.d`."
+  - "`S` links run the script with `start` and `K` links run it with `stop`; the number is the position in the sequence."
+  - "Start or stop a service with `/etc/init.d/httpd start`, and disable one by renaming its link, like `_S99httpd`."
+  - "`telinit 3` switches runlevel and `telinit q` rereads `/etc/inittab`; systemd 260 dropped support for `init.d` scripts."
 ---
 
 You will rarely meet System V init today: mostly on old servers (RHEL before 7) and some embedded devices such as routers. It is still worth knowing, because old packages and habits come from it. It has two parts: one configuration file, `/etc/inittab`, and a set of boot scripts reached through a "farm" of symbolic links.

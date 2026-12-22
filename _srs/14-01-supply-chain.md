@@ -4,6 +4,12 @@ order: 1
 level: deploying-code
 summary: "Source, build, test and deploy as one chain, what counts as a deployment, and a threat model of benign insiders, malicious insiders and stolen accounts."
 topics: ["supply chain", "threat model", "deployment", "insiders"]
+takeaways:
+  - "Deployment is a change to your system, so ask whether the code in production is the code you meant, provably."
+  - "Config changes and publishing a package or image are deployments too and need the same care."
+  - "A honest mistake and an attack look the same in the supply chain, so one set of controls covers both."
+  - "Write your own threat list per stage (source, build, deploy) and map each row to a control; rows without one are your work list."
+  - "SUNBURST was a build-system compromise: the product was built and signed as usual but contained a backdoor."
 ---
 
 ## Is the code in production the code you meant?

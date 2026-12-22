@@ -4,6 +4,12 @@ order: 2
 level: virtualization
 summary: "Processes in a box made of namespaces and cgroups: Docker and Podman, image layers, overlay filesystems, LXC and Kubernetes."
 topics: ["docker", "podman", "namespaces", "overlayfs"]
+takeaways:
+  - "A container is ordinary host processes fenced in by namespaces (what they see) and cgroups (what they use); there is one kernel."
+  - "An image is a read-only stack of layers, each `RUN` adds one, and a container adds one writable layer on top via overlayfs."
+  - "The writable layer vanishes with the container, so keep important data in a volume or bind mount."
+  - "Docker needs a root daemon, Podman is daemonless and rootless; LXC and Incus run whole systems, Kubernetes runs many."
+  - "Limit with `--memory` and `--cpus`, use `--init` to reap zombies, pin tags, and check `docker system df` when disks fill."
 ---
 
 ## One kernel, many boxes

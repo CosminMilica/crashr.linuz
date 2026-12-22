@@ -4,6 +4,12 @@ order: 4
 level: locking
 summary: "rwlock_t: many readers or one writer, its API, why writers can starve, and why new code reaches for RCU or seqlocks instead."
 topics: ["rwlock_t", "read_lock()", "tasklist_lock", "writer starvation"]
+takeaways:
+  - "`rwlock_t` lets any number of readers share, or one writer hold it alone, with spin-lock rules."
+  - "Every spin lock variant has a twin: `read_lock_irqsave()`, `write_lock_bh()` and so on."
+  - "The queued rwlock stops writers from starving: new readers wait behind a waiting writer."
+  - "A reader can't take the lock twice, and read-then-write upgrade deadlocks; release and take the write side instead."
+  - "Readers still write the shared counter, so they don't scale; new code prefers RCU or a seqlock."
 ---
 
 ## Many readers, one writer

@@ -4,6 +4,11 @@ order: 1
 level: what-is-kubernetes
 summary: "The problem Kubernetes solves once you run many containers, what it gives you, and what it deliberately leaves to other tools."
 topics: ["orchestration", "K8s", "scope", "PaaS"]
+takeaways:
+  - "Containers are cheap, so you run many: placement, healing, scaling and rollouts become the hard part."
+  - "Kubernetes automates that work: discovery, self-healing, bin packing, rollouts, scaling, config."
+  - "It is a base for building a platform, not a finished PaaS: builds, monitoring and databases are your choice."
+  - "It does not run a fixed workflow: independent control loops keep nudging reality toward what you declared."
 ---
 
 ## The problem with many containers

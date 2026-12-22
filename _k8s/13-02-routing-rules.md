@@ -4,6 +4,12 @@ order: 2
 level: ingress-gateway
 summary: "Path types and matching, fanout, name-based hosts, wildcards, the default backend, resource backends and TLS termination in an Ingress."
 topics: ["pathType", "host", "defaultBackend", "TLS"]
+takeaways:
+  - "Every path needs a `pathType`: `Exact`, `Prefix` (whole path elements) or `ImplementationSpecific`."
+  - "With several matches the longest path wins, and `Exact` beats `Prefix` on a tie."
+  - "A `*.` wildcard host stands for exactly one DNS label, so `*.example.com` does not match `a.shop.example.com`."
+  - "`defaultBackend` takes unmatched requests, and an Ingress with no rules must have one."
+  - "TLS needs a `kubernetes.io/tls` Secret in the same namespace, and TLS hosts must equal rule hosts."
 ---
 
 ## Path types

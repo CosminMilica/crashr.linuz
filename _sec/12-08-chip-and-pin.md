@@ -4,6 +4,12 @@ order: 8
 level: banking
 summary: "How an EMV chip card transaction works, SDA, DDA and CDA, magnetic-stripe fallback and bugged terminals, the No-PIN attack, and the liability shift."
 topics: ["EMV", "ARQC", "No-PIN attack", "liability shift"]
+takeaways:
+  - "EMV is a construction kit: its options can build a quite secure payment system or a very insecure one."
+  - "The card's ARQC is a MAC over the transaction that only the issuer can check; offline, the terminal relies on what it can verify."
+  - "SDA cards can be replayed as yescards; DDA signs a nonce; CDA also signs the transaction."
+  - "The No-PIN wedge works because the CVM list is unauthenticated: the terminal thinks a PIN was checked, the card does not."
+  - "A MAC covers only the fields it signs; assume a middleperson will change any decision sent outside it."
 ---
 
 ## From stripes to chips

@@ -4,6 +4,10 @@ order: 18
 level: networking
 summary: "The simple network again: one subnet, one router. A map of what the rest of this section adds to it."
 topics: ["LAN", "router", "subnet"]
+takeaways:
+  - "A small network is one LAN, one subnet, and a router that is the hosts' default gateway."
+  - "The router also hands out addresses (DHCP, SLAAC), translates private ones (NAT) and filters traffic (firewall)."
+  - "ARP and NDP turn IP addresses into hardware addresses on the LAN."
 ---
 
 ## The picture so far

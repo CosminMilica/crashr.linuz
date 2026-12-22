@@ -4,6 +4,12 @@ order: 1
 level: expressions
 summary: "What an expression is, the value types of the language, how to read elements, null, automatic conversion and how to experiment in terraform console."
 topics: ["types", "null", "terraform console", "conversion"]
+takeaways:
+  - "`terraform console` evaluates any expression against your config and state and changes nothing; try anything unclear there."
+  - "Primitives are `string`, `number` and `bool`; list, set and map hold uniform data, tuple and object hold mixed data."
+  - "A set has no index, so `var.regions[0]` fails; use `tolist(var.regions)[0]`, and note set strings sort alphabetically."
+  - "Assigning `null` to an argument is the same as leaving it out."
+  - "`==` does no conversion (number 1 is not string 1), and `var.tags == []` is false for an empty list; use `length(var.tags) == 0`."
 ---
 
 ## Everything is an expression

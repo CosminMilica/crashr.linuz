@@ -4,6 +4,11 @@ order: 10
 level: shell-basics
 summary: "The names and common uses of the symbols you will keep meeting."
 topics: ["*", "|", "$", "~"]
+takeaways:
+  - "Many symbols mean something to the shell, so quote one when you want it taken literally."
+  - "Single quotes keep text literal; double quotes still expand variables; backticks do command substitution."
+  - "`!` is bang, `|` is pipe, `#` starts a comment and `~` means your home directory."
+  - "`^C` is shorthand for `Ctrl-C`, and a backslash is never a directory separator."
 ---
 
 ## Names and uses

@@ -4,6 +4,11 @@ order: 5
 level: protocols
 summary: "Trust on first use (the resurrecting duckling), how a trusted server introduces two strangers, and the freshness flaw in Needham-Schroeder."
 topics: ["TOFU", "key distribution", "Needham-Schroeder", "freshness"]
+takeaways:
+  - "Trust on first use means the device imprints on the first key it sees, like the resurrecting duckling; first contact wins."
+  - "A trusted third party introduces strangers: Sam gives Alice and Bob a session key, each copy under their own key with Sam."
+  - "In Needham-Schroeder Bob must assume the key is fresh, so a stolen old session key lets an attacker replay the old ticket."
+  - "Timestamps in the ticket fix the replay and bound how long revoked keys work; design revocation in from day one."
 ---
 
 ## The resurrecting duckling

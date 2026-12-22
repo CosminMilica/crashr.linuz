@@ -4,6 +4,12 @@ order: 3
 level: pipeline
 summary: "The first stage of release.yml: build the image once, push it to GHCR and hand its digest to every later stage."
 topics: ["GHCR", "digest", "BuildKit", "release.yml"]
+takeaways:
+  - "`release.yml` runs on `main`, builds once and outputs the digest that every later job deploys."
+  - "Use `cancel-in-progress: false` for releases: two quick merges must queue, not kill each other."
+  - "Tag the image with the commit SHA for people, but deploy by digest: a tag can move, a digest cannot."
+  - "The build job needs only `packages: write`; `GITHUB_REPOSITORY` must be lowercased for the registry."
+  - "Never deploy `:latest`; it says nothing about what runs and has no previous version."
 ---
 
 ## One build, one digest

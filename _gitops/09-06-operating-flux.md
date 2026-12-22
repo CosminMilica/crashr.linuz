@@ -4,6 +4,12 @@ order: 6
 level: flux-basics
 summary: "The daily flux commands: get, events, trace, tree, reconcile, suspend, resume, diff and check."
 topics: ["flux CLI", "reconcile", "suspend", "troubleshooting"]
+takeaways:
+  - "Read with `flux get`, `events`, `tree` and `trace`; act with `reconcile`, `suspend` and `resume`."
+  - "`flux reconcile kustomization shop --with-source` fetches first, then applies."
+  - "A suspended object stops applying and healing, so find forgotten ones with `flux get ks -A`."
+  - "`flux diff kustomization` exits 0 for no difference and 1 when it finds some, so it fits a PR check."
+  - "To debug: `flux get ks -A --status-selector ready=false`, then `flux events --for`, then fix in Git and reconcile."
 ---
 
 ## Look, then act

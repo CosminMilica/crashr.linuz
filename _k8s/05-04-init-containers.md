@@ -4,6 +4,12 @@ order: 4
 level: pods
 summary: "Containers that run one after another to completion before the app starts: what they are for, the rules for retries and restarts, how their resources count and how to read their status."
 topics: ["initContainers", "Init:0/2", "idempotent", "activeDeadlineSeconds"]
+takeaways:
+  - "Init containers go in `spec.initContainers` and run one at a time, in order, each exiting successfully before the app starts."
+  - "A failed init container is retried until it succeeds, unless the Pod has `restartPolicy: Never`, which fails the whole Pod."
+  - "`Init:0/2` in `kubectl get pod` means 0 of 2 init containers finished; read the stuck one with `kubectl logs POD -c NAME`."
+  - "Regular init containers have no probes or `lifecycle`, and their code must be idempotent."
+  - "The Pod request is the larger of the biggest init container request and the sum of the app containers requests."
 ---
 
 ## Setup before the app

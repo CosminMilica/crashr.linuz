@@ -4,6 +4,12 @@ order: 8
 level: understandability
 summary: "Carry validity in the type of a value, so injection and format bugs can be ruled out by reading a few small constructors instead of the whole program."
 topics: ["strong types", "injection", "data flow", "safe sinks"]
+takeaways:
+  - "A plain string says nothing, so putting the claim in a type removes the need to read all upstream code."
+  - "\"Parse, don't validate\": turn unknown data into a typed value once at the edge, and make the constructor the only door."
+  - "Make injection sinks accept only safe types: parameterized SQL, autoescaping templates, Trusted Types, argument arrays for shells."
+  - "Then \"no SQL injection or XSS\" rests on the constructors and sink APIs, not on every code path."
+  - "Types are not a security boundary: reflection, `unsafe` or memory corruption break them, and a type guards only its exact promise."
 ---
 
 ## The problem: invariants about values

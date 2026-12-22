@@ -4,6 +4,12 @@ order: 3
 level: system-calls
 summary: "From the syscall or svc instruction to the handler and back: entry code, registers, the dispatch switch, and what makes the trip expensive."
 topics: ["entry_SYSCALL_64", "do_syscall_64()", "pt_regs", "KPTI"]
+takeaways:
+  - "On x86-64 the `syscall` instruction jumps to `entry_SYSCALL_64`; on arm64 `svc #0` enters the exception vectors."
+  - "The number and up to six arguments travel in registers (`rax`, then `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9`); result in `rax`."
+  - "The path: save `pt_regs`, run entry work (ptrace, seccomp, tracepoints), dispatch by number, run the handler, exit work, `sysret`."
+  - "Each crossing costs more since the CPU fixes (KPTI, branch flushes), so the cure is crossing less often."
+  - "Cross less with the vDSO, bigger or batched calls like `readv()`, `mmap()` and io_uring."
 ---
 
 ## From int $0x80 to syscall

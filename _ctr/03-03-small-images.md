@@ -4,6 +4,12 @@ order: 3
 level: images
 summary: "Build images with less in them: multi-stage builds, distroless and scratch bases, BuildKit secret mounts, a non-root user and checked downloads."
 topics: ["multi-stage", "distroless", "BuildKit secrets", "Dockerfile"]
+takeaways:
+  - "Less inside means fewer CVEs and no shell or `curl` for an intruder; use multi-stage builds to ship only the built result."
+  - "Distroless has no shell or package manager, `scratch` is for static binaries, and Alpine uses musl instead of glibc."
+  - "Pass build secrets with `RUN --mount=type=secret`, never ARG, ENV or COPY, and keep a `.dockerignore`."
+  - "Set a numeric non-root `USER` (like `10001`) so Kubernetes `runAsNonRoot` can verify it."
+  - "Debug shell-less images with `kubectl debug` ephemeral containers, not by shipping tools in production."
 ---
 
 ## Less inside, less to attack

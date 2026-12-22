@@ -4,6 +4,12 @@ order: 1
 level: version-control
 summary: "What version control gives a pipeline, centralized versus distributed, and why one repository and one branch must be declared the truth."
 topics: ["Git", "source of truth", "mainline"]
+takeaways:
+  - "A pipeline needs one stable answer to what the code is: the same commit must give the same files every time."
+  - "Git has no built-in centre, so declare one repository and one branch as the source of truth."
+  - "Done means merged into the default branch of the main repository; forks and mirrors are only copies."
+  - "Limit release builds to the default branch and protected tags, or the truth is whatever someone types."
+  - "Keep source, lockfiles, pipeline files, Dockerfiles and infra code in the repo; keep build output and secrets out."
 ---
 
 ## What a pipeline needs from version control

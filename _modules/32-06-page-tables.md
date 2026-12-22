@@ -4,6 +4,12 @@ order: 6
 level: address-space
 summary: "How a virtual address becomes a physical one: the PGD-to-PTE walk, the TLB, what a page fault does, and huge pages."
 topics: ["page tables", "TLB", "page fault", "huge pages"]
+takeaways:
+  - "Page tables are a tree (PGD, PUD, PMD, PTE on x86-64); branches for unmapped ranges simply don't exist."
+  - "A 4-level x86-64 address is four 9-bit indexes plus a 12-bit offset; each table is one 4 KiB page of 512 entries."
+  - "The TLB caches finished translations; after changing a PTE the kernel must flush stale entries on every CPU using that `mm`."
+  - "A page fault is normal: `handle_mm_fault()` maps a zero page, reads a file page, swaps in or copies on write."
+  - "A minor fault needs no I/O, a major one reads storage; a PMD-level huge page maps 2 MiB with one TLB entry."
 ---
 
 ## Why a tree

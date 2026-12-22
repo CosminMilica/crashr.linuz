@@ -4,6 +4,12 @@ order: 5
 level: least-privilege
 summary: "Auditing finds misuse that access control allowed: granular logs, structured justifications, who should review them, and the culture that keeps reviews real."
 topics: ["audit logs", "justification", "peer review", "tripwires"]
+takeaways:
+  - "Auditing looks back for wrong yes answers; what you learn depends on how fine-grained the decision was and its metadata."
+  - "One narrow endpoint produces one meaningful event; \"user opened a shell on host 17\" tells a reviewer nothing."
+  - "Log the action and arguments (or a hash), and keep logs where the audited person cannot edit or delete them."
+  - "Attach a structured justification like a ticket or case ID, so a machine can check it; generic reasons are an alert in themselves."
+  - "Teams review for best practice and a central group audits for breaches; both need a culture that keeps reviews real."
 ---
 
 ## What auditing is for

@@ -4,6 +4,11 @@ order: 2
 level: objects
 summary: "How objects are identified: unique names per kind and namespace, the four DNS-style naming rules, generateName, and the cluster-wide UID."
 topics: ["name", "generateName", "UID", "DNS label"]
+takeaways:
+  - "A name is unique per kind and namespace and cannot change; to rename, delete and create again."
+  - "A UID is unique in the whole cluster for all time, so a recreated object with the same name gets a new one."
+  - "Names follow one of four rules: DNS subdomain (253 chars), RFC 1123 label and RFC 1035 label (63 chars), or path segment."
+  - "Use `generateName` with `kubectl create` for throwaway objects; `kubectl apply` needs a fixed name."
 ---
 
 ## Two identifiers

@@ -4,6 +4,12 @@ order: 1
 level: secrets
 summary: "What a Kubernetes Secret really is, who can read it, where a secret lives from store to process, and how to keep the set small."
 topics: ["Secret", "base64", "immutable", "least privilege"]
+takeaways:
+  - "Secret values are base64, not encrypted, and sit in etcd in the clear unless you turn on encryption."
+  - "Anyone who can create a Pod in a namespace can mount and print its Secrets, so `create pods` equals read secrets."
+  - "A manifest with `data:` or `stringData:` is a plaintext secret; do not commit it to Git."
+  - "Mount few Secrets per workload, split trust boundaries by namespace, and grant `get` on named Secrets instead of `list`."
+  - "`immutable: true` stops silent swaps and lowers API load, but rotation then means a new name and a rollout."
 ---
 
 ## A Secret is an API object, not a safe

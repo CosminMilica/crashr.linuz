@@ -4,6 +4,12 @@ order: 7
 level: testing
 summary: "Testing without a cloud: mock_provider, generated values, mock_resource and mock_data defaults, and the override blocks for resources, data sources and modules."
 topics: ["mock_provider", "mock_resource", "override_data", "override_module"]
+takeaways:
+  - "`mock_provider \"random\" {}` replaces a provider with a local stand-in, so tests run with no credentials or API calls."
+  - "Mocks invent computed values by type only (`0`, `false`, random strings), so set the ones your logic needs with `defaults`."
+  - "A mock cannot test what the real provider computes, and never proves the API accepts your arguments."
+  - "`override_resource`, `override_data` and `override_module` replace one thing at a known `target`."
+  - "Keep most tests as mocked plan runs and a few apply tests against a real account."
 ---
 
 ## Fake the provider, keep the logic

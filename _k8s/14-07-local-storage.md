@@ -4,6 +4,12 @@ order: 7
 level: volumes
 summary: "The node's local ephemeral storage: what uses it, ephemeral-storage requests and limits, how the scheduler and kubelet count it, and when a Pod is evicted."
 topics: ["ephemeral-storage", "eviction", "writable layer", "project quota"]
+takeaways:
+  - "Local ephemeral storage covers disk `emptyDir`, container writable layers and logs; memory-backed `emptyDir` counts as memory."
+  - "Declare `ephemeral-storage` requests for the scheduler and limits for the kubelet, which evicts a Pod that goes over."
+  - "Watch the suffix: `400m` means 0.4 bytes, you want `400Mi`."
+  - "A ResourceQuota on `ephemeral-storage` counts only Pods that set the limit, so pair it with a LimitRange default."
+  - "The kubelet enforces limits only on supported disk layouts; project quotas only monitor and are off by default."
 ---
 
 ## What lives on the node disk

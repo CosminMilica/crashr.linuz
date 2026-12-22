@@ -4,6 +4,11 @@ order: 1
 level: configuration
 summary: "A ConfigMap keeps settings outside the image so one image runs everywhere: the object, its keys, size limit and three ways to create it."
 topics: ["ConfigMap", "data", "binaryData", "kubectl create configmap"]
+takeaways:
+  - "A ConfigMap holds non-secret settings under `data` and `binaryData`, not `spec`; never put a credential in one."
+  - "Values are strings (write `\"20\"`, not `20`), the object is at most 1 MiB, and Pods can use only ConfigMaps of their own namespace."
+  - "`--from-file` uses the file name as the key; `--from-env-file` makes one key per `NAME=value` line."
+  - "Keep config in YAML in Git for the normal case, so one tested image runs everywhere with different settings."
 ---
 
 ## One image, many environments

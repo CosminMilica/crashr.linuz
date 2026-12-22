@@ -4,6 +4,12 @@ order: 5
 level: ci-basics
 summary: "Why a CI system is the early half of monitoring, and what that teaches about flaky tests, red builds and who should be paged."
 topics: ["alerting", "flaky tests", "fidelity", "actionable"]
+takeaways:
+  - "CI is the early half of your alerting: every red build should be automatic, actionable and owned."
+  - "A flaky test is a false alarm; people re-run, then ignore, then miss the real failure."
+  - "Handle flakes in order: measure, do not retry silently, quarantine with an owner and deadline, then fix or delete."
+  - "Unit tests are cheap and narrow; end-to-end tests are realistic but slow and flaky, so use all three in proportion."
+  - "Chasing 100% green is as costly as 100% uptime, but keep security and data checks blocking."
 ---
 
 ## Two systems, one job

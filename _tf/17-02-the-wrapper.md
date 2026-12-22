@@ -4,6 +4,12 @@ order: 2
 level: terragrunt
 summary: "How Terragrunt works: it reads terragrunt.hcl, prepares a scratch directory with your module and generated files, then runs OpenTofu or Terraform there."
 topics: ["terragrunt.hcl", ".terragrunt-cache", "orchestrator", "tofu"]
+takeaways:
+  - "Terragrunt is an orchestrator: `.tf` files say what to build, `terragrunt.hcl` says where, with what settings and in which order."
+  - "A unit is one directory with a `terragrunt.hcl`; keep modules generic and let units instantiate them."
+  - "A run copies the module into `.terragrunt-cache`, sets `inputs` as `TF_VAR_` variables, then calls `tofu` or `terraform`."
+  - "Keep `.terragrunt-cache` in `.gitignore`; it is scratch and rebuilt on demand."
+  - "Set the binary with `--tf-path` or `TG_TF_PATH`; every flag has a `TG_` environment twin."
 ---
 
 ## An orchestrator, not a replacement

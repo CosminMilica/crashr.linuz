@@ -4,6 +4,12 @@ order: 1
 level: dependencies
 summary: "Why dependencies are a network and not a list: transitive versions, the diamond conflict, ways out of it, and what to ask before adding a library."
 topics: ["transitive dependencies", "diamond dependency", "third_party"]
+takeaways:
+  - "Dependencies form a network of direct and transitive packages, not a list, and its authors do not talk to each other."
+  - "The diamond: your app uses lib-a and lib-b, both use lib-base, and they upgrade on their own schedules."
+  - "Ways out, in order: move versions, ask upstream, override locally, patch or fork, then drop the dependency."
+  - "An override means your tests are the only proof it works; a fork means you carry it forever."
+  - "Before adding one, check tests, maintainers, break history, stability promise and who will upgrade it; give each a named owner."
 ---
 
 ## A list is the wrong picture

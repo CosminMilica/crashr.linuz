@@ -4,6 +4,12 @@ order: 7
 level: instrumentation
 summary: "Let the OpenTelemetry Operator inject agents into pods: the Instrumentation resource, the opt-in annotations, per-language defaults, and the Collector resource in one view."
 topics: ["operator", "Instrumentation CR", "annotations", "auto-injection"]
+takeaways:
+  - "The Operator manages Collectors (`OpenTelemetryCollector`) and injects agents into pods (`Instrumentation`); needs cert-manager."
+  - "Opt in with `instrumentation.opentelemetry.io/inject-python: \"true\"` on the pod template, not on the Deployment."
+  - "Existing pods are not mutated, so run `kubectl rollout restart` and look for the extra init container."
+  - "Python defaults to HTTP on 4318 and Node.js to gRPC on 4317, so pick an endpoint the Collector receives on."
+  - "Only the first container is instrumented unless you set `container-names`; treat the webhook as critical."
 ---
 
 ## What the Operator does

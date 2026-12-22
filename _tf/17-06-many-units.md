@@ -4,6 +4,12 @@ order: 6
 level: terragrunt
 summary: "Run one command across a whole tree of units with run --all: the dependency graph, ordering, parallelism, mock outputs and what a destroy does."
 topics: ["run --all", "dependency", "mock_outputs", "DAG"]
+takeaways:
+  - "`terragrunt run --all plan` runs the command in every unit below you, in parallel where units are independent."
+  - "A `dependency` block both passes another unit outputs into `inputs` and fixes the order."
+  - "Apply runs dependencies first; destroy reverses the order; a dependency loop is an error."
+  - "`mock_outputs` let a plan work early; limit them with `mock_outputs_allowed_terraform_commands`."
+  - "In pipelines add `--non-interactive` so `run --all apply` assumes yes."
 ---
 
 ## One command, many units

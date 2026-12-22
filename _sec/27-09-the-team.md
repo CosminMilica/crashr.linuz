@@ -4,6 +4,12 @@ order: 9
 level: secure-development
 summary: "Managing people who build secure systems: elite engineers, diversity, skills and habits, who owns security, tools, workflow, and a recap of the whole section."
 topics: ["elite engineers", "security champions", "memory-safe languages", "static analysis"]
+takeaways:
+  - "Strong engineers who stay hands-on need a career path with respect, not a forced move into management."
+  - "Diverse teams work better, and culture shifts with enough people, not the first one."
+  - "Never fix bugs quietly: bugs are correlated, so one signals more."
+  - "Make developers fix their own bugs, backed by boot camps and subject-matter experts."
+  - "Pick tools that remove whole classes of bug, such as memory-safe languages and maintained crypto, and add analysers early."
 ---
 
 ## Elite engineers

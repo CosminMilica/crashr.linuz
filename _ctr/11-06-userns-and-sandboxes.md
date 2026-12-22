@@ -4,6 +4,12 @@ order: 6
 level: pod-security
 summary: "Two layers that still help when a container is compromised: user namespaces in pods (hostUsers: false) and sandboxed RuntimeClasses, and how to require them with policy."
 topics: ["hostUsers", "user namespace", "RuntimeClass", "gVisor"]
+takeaways:
+  - "With `hostUsers: false`, root in the pod is an unprivileged user on the node, so a breakout no longer lands as root."
+  - "It needs a recent kernel and runtime, and does not combine with `hostNetwork`, `hostPID` or `hostIPC`."
+  - "Keep `runAsNonRoot`; a user namespace adds to it, it does not replace it."
+  - "`runtimeClassName: gvisor` or `kata` puts a second kernel between the pod and the host, for untrusted code."
+  - "Neither layer enforces itself, so require them with admission policy and keep the securityContext under them."
 ---
 
 ## Why add more layers

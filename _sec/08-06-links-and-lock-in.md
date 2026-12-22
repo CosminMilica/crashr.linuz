@@ -4,6 +4,12 @@ order: 6
 level: economics
 summary: "Weakest link, best shot or sum of efforts: how defence adds up, and how security mechanisms get used to lock customers in."
 topics: ["weakest link", "free riding", "lock-in", "DRM"]
+takeaways:
+  - "Weakest link gets worse as you add people, best shot invites free-riding, and sum of efforts gets better with more people."
+  - "When a defence only protects its owner, attackers just need enough weak targets: outrun the other campers, not the bear."
+  - "Firms with both attack and defence missions tend to stockpile vulnerabilities instead of getting them fixed."
+  - "Vendors use secret formats, tying and DRM to lock customers in; adversarial interoperability, like Samba, is the countermove."
+  - "When a security feature also raises the cost of leaving, ask whose interest it serves."
 ---
 
 ## How defence adds up

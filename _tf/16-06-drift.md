@@ -4,6 +4,12 @@ order: 6
 level: automation
 summary: "Finding changes made outside Terraform with a scheduled plan: -detailed-exitcode, refresh-only plans, resource_drift in the JSON, and the four honest answers to a drift alert."
 topics: ["drift", "-refresh-only", "scheduled plan", "ignore_changes"]
+takeaways:
+  - "Drift is any difference between state and reality caused by something other than Terraform."
+  - "`terraform plan -refresh-only -detailed-exitcode` on a schedule, with a read-only role, makes exit code 2 your drift alert."
+  - "A normal plan mixes unapplied code and drift; refresh-only shows only what changed in the world."
+  - "Answer drift deliberately: revert, adopt into the code, accept with `apply -refresh-only`, or `ignore_changes`."
+  - "Start by alerting only; auto-remediation turns a monitoring job into a deploy job."
 ---
 
 ## What drift is

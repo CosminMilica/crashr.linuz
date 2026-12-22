@@ -4,6 +4,11 @@ order: 2
 level: user-environment
 summary: "Good reasons to edit startup files, and why a wrapper script is often the better fix."
 topics: ["wrapper script", "/etc/profile", "exec"]
+takeaways:
+  - "Edit startup files only for a better prompt, a setting that important local software needs, or to fix something broken."
+  - "Yours run after the system-wide files in `/etc` (such as `/etc/profile`), so read what the system sets before overriding it."
+  - "For one program's needs, a wrapper script in `/usr/local/bin` is cleaner than setting a variable for every shell."
+  - "A wrapper sets its variable, then uses `exec` and `\"$@\"` to hand over to the real program; it needs `chmod 755`."
 ---
 
 ## Good reasons

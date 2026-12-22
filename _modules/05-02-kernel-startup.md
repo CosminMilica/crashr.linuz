@@ -4,6 +4,12 @@ order: 2
 level: boot
 summary: "The order in which the kernel brings the machine up, and the log lines that mark user space starting."
 topics: ["kernel init", "root filesystem", "PID 1"]
+takeaways:
+  - "The kernel starts from the inside out: CPU and memory, buses and devices, the root filesystem, and finally init."
+  - "The order follows dependencies, such as a disk driver needing its bus and the SCSI layer first."
+  - "Trouble starts when a driver needed for the root filesystem is a loadable module stored on that same filesystem."
+  - "The fix is an initramfs, loaded by the boot loader next to the kernel."
+  - "A `systemd[1]` line in the log means init is running and user space has started."
 ---
 
 ## Seven steps

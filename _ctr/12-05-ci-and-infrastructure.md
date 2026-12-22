@@ -4,6 +4,12 @@ order: 5
 level: supply-chain
 summary: "Why the build pipeline is the richest target, how to harden CI (pinned actions, no stored secrets, least permissions), and the same care for charts, operators, Terraform modules and base images."
 topics: ["CI/CD", "pin by SHA", "Helm", "Terraform modules"]
+takeaways:
+  - "CI holds your keys and ships with valid signatures, so a compromised pipeline lets attackers ship through you."
+  - "Pin third-party actions by full commit SHA, since a tag like `@v4` can be re-pointed."
+  - "Use read-only default permissions and OIDC short-lived tokens instead of stored cloud keys."
+  - "Never put `github.event.*` text into a `run:` line; pass it through an environment variable."
+  - "Treat Helm charts, operators, Terraform modules and base images as dependencies: pin, review the diff, verify."
 ---
 
 ## CI is the crown jewel

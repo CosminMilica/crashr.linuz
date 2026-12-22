@@ -4,6 +4,12 @@ order: 3
 level: jobs
 summary: "How a Job retries: backoffLimit and the growing delay, how failures are counted for Never and OnFailure, activeDeadlineSeconds as a time limit, why a failed Job stays failed, and when replacement Pods are created."
 topics: ["backoffLimit", "activeDeadlineSeconds", "podReplacementPolicy", "Failed"]
+takeaways:
+  - "`backoffLimit` (default 6) is the number of retries, with delays that double from 10 seconds up to ten minutes."
+  - "A hanging Pod never fails and never counts, so set `activeDeadlineSeconds` to cap the Job total run time."
+  - "On the Job spec `activeDeadlineSeconds` limits the whole Job; inside `template.spec` it limits only one Pod."
+  - "A Job that is `Failed` is never restarted by Kubernetes: fix the cause, then delete and recreate it."
+  - "`podReplacementPolicy: Failed` waits for the old Pod to be fully gone, which helps when Pods hold a GPU or licence."
 ---
 
 ## Retry with a limit

@@ -4,6 +4,11 @@ order: 1
 level: risk-budgets
 summary: "Site reliability engineering in one page: operations done as software engineering, the cap on manual work, and the tenets every SRE team covers."
 topics: ["SRE", "toil", "ops cap", "tenets"]
+takeaways:
+  - "SRE means treating operations as a software problem: if you do the same fix a third time, write it as code."
+  - "Toil is manual, repetitive work that grows with the service and teaches you nothing; cap it (50% is the classic limit)."
+  - "You can only defend a cap you measure, so count tickets, pages and hours per week."
+  - "Postmortems and capacity reviews are deliberate overhead, not toil; toil is the part a script could do."
 ---
 
 ## Two ways to run a service

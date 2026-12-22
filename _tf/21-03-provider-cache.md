@@ -4,6 +4,12 @@ order: 3
 level: tg-scale
 summary: "Why 50 units should not download the same provider 50 times, how the automatic cache directory and the provider cache server fix it, and which one to use."
 topics: ["provider cache", "TF_PLUGIN_CACHE_DIR", "--provider-cache", "providers lock"]
+takeaways:
+  - "Every unit runs its own `init`, so without a cache each one stores its own large provider copy."
+  - "With OpenTofu 1.10 or later, Terragrunt sets a shared cache directory automatically, and units hold symlinks into it."
+  - "The provider cache server is off by default; enable it with `--provider-cache` or `TG_PROVIDER_CACHE=1`."
+  - "Use the server for Terraform, older OpenTofu, very large trees or NFS caches; for one unit it may cost more than it saves."
+  - "Generate lock files for every team platform with `providers lock -platform=...` flags."
 ---
 
 ## The cost of many units

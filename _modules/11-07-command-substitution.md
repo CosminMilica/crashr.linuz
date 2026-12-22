@@ -4,6 +4,11 @@ order: 7
 level: shell-scripts
 summary: "Command substitution: use one command's output as arguments to another, or store it in a variable."
 topics: ["$(...)", "backticks", "VAR=$(cmd)"]
+takeaways:
+  - "`$(cmd)` runs the command first and pastes its standard output into the command line; store it with `today=$(date +%F)`."
+  - "Trailing newlines are dropped, and `\"$(cmd)\"` keeps the output as one word while unquoted output is split and globbed."
+  - "It nests (`$(basename \"$(pwd)\")`); prefer it to backticks, which are hard to nest and misread."
+  - "Use `for f in *`, not `for f in $(ls)`, and `find -exec cmd {} +` rather than `cmd $(find ...)`."
 ---
 
 ## Output back into the command line

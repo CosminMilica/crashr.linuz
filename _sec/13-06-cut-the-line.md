@@ -4,6 +4,12 @@ order: 6
 level: locks-and-alarms
 summary: "Fire, power and the alarm path: how attackers go after the communications and the response instead of the sensors, how alarm signalling moved to IP and cellular, and the lessons alarms teach about availability."
 topics: ["feature interactions", "alarm signalling", "spoofing", "service denial"]
+takeaways:
+  - "Attackers exploit seams with power, fire alarms and fire exits, so treat fire plus intrusion as a possible attack."
+  - "Cut the line and watch: if the responders leave with a \"fault\", the attacker has hours."
+  - "Supervise every path and treat loss of signal as an alarm; a panel key must not be its serial number."
+  - "Insiders and coerced keyholders need dual control that makes threatening one person pointless."
+  - "Use dual-path signalling with jamming alerts, and plan for mass service denial of the response force."
 ---
 
 ## Fire, power and other interactions

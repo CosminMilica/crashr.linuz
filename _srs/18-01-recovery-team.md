@@ -4,6 +4,12 @@ order: 1
 level: recovery-aftermath
 summary: "Why recovery is its own workstream, who staffs it, how it stays in step with the investigation, and where its notes live so the attacker cannot read them."
 topics: ["remediation lead", "parallel teams", "out-of-band comms", "incident timeline"]
+takeaways:
+  - "Investigation asks what the attacker did; recovery removes them and repairs the damage, so give them different people."
+  - "The best recovery engineers are the ones who run the system daily, because only they know what known good looks like."
+  - "A remediation lead builds the plan, gathers skills, absorbs new findings and reports to the commander."
+  - "Plan in a clean tenant or even on paper, because the attacker may read your mail, chat and tickets."
+  - "Never act with no plan, and start the postmortem and long-term fixes as soon as recovery ends."
 ---
 
 ## Recovery is not investigation

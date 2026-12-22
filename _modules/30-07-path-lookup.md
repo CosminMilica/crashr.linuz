@@ -4,6 +4,12 @@ order: 7
 level: vfs
 summary: "How the kernel turns a path string into a dentry: the dentry cache, the walk one component at a time, and the two modes, RCU-walk and REF-walk."
 topics: ["path walk", "dcache", "RCU-walk", "openat2()"]
+takeaways:
+  - "Path lookup walks one component at a time: a dentry cache hit is one hash, a miss calls the directory's `->lookup()`."
+  - "A `struct path` pairs a dentry with its `vfsmount`, because the same filesystem can be mounted twice."
+  - "RCU-walk is tried first: no locks, no references, and each dentry's `d_seq` is rechecked to detect concurrent renames."
+  - "If RCU-walk would sleep or sees a change, it falls back to REF-walk, which takes references and can sleep."
+  - "`openat2()` `RESOLVE_*` flags such as `RESOLVE_BENEATH` and `RESOLVE_NO_SYMLINKS` limit what the walk may follow."
 ---
 
 ## The dentry cache

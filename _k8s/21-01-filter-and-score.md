@@ -4,6 +4,12 @@ order: 1
 level: scheduling
 summary: "How kube-scheduler picks a node for a new Pod: the queue, filtering, scoring and binding, what a Pending Pod means, and which Pod field acts at which step."
 topics: ["kube-scheduler", "filter", "score", "binding"]
+takeaways:
+  - "The scheduler binds each Pod once, by writing `spec.nodeName`; it never moves a running Pod to a better node."
+  - "Filter drops nodes that cannot run the Pod, then score ranks the feasible ones and the highest total wins."
+  - "Required rules, `nodeSelector` and untolerated `NoSchedule` taints filter; preferred rules score; `requests` count, not usage."
+  - "A Pod with no feasible node stays `Pending` with a `FailedScheduling` event; read it with `kubectl describe pod`."
+  - "Setting `spec.nodeName` yourself skips the scheduler and all its rules, so keep it for tools, not applications."
 ---
 
 ## What the scheduler does

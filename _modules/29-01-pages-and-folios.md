@@ -4,6 +4,12 @@ order: 1
 level: memory
 summary: "Physical memory in page-sized frames: what struct page records, why it is kept tiny, and why the kernel now handles groups of pages as folios."
 topics: ["struct page", "PAGE_SIZE", "struct folio", "compound pages"]
+takeaways:
+  - "The kernel tracks every physical page frame with one `struct page`, which describes the frame, not its data."
+  - "`struct page` stays tiny, 64 bytes on common builds, because there is one per 4 KiB: about 1.6 % of RAM."
+  - "Test `PG_*` flag bits with helpers, never by hand; `PG_dirty` means changed in memory, not yet written back."
+  - "A folio is never a tail page, so it speaks for a whole compound group and carries one count, lock and dirty bit."
+  - "`page_folio(page)` converts once; after that, code works on the whole unit."
 ---
 
 ## The page frame

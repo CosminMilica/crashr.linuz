@@ -4,6 +4,12 @@ order: 4
 level: grafana
 summary: "Reshape query results in the panel with transformations, and combine queries with server-side expressions; know when to do it in the query instead."
 topics: ["transformations", "expressions", "tables", "join"]
+takeaways:
+  - "Transformations reshape fetched data frames in the browser, between the query and the drawing."
+  - "Typical table recipe: Join by field, Organize fields, Sort by, with units and thresholds in overrides."
+  - "Server-side expressions (Math, Reduce, Threshold) run in Grafana and are what alert rules use."
+  - "Alert rules are a chain: query A, reduce B, threshold C."
+  - "Push real computation back into PromQL or a recording rule; joins only line up when time stamps match."
 ---
 
 Queries return data frames: tables with typed columns. A **transformation** changes those frames after the query and before the drawing. It runs in the browser, on the data already fetched.

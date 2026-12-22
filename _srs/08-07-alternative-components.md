@@ -4,6 +4,12 @@ order: 7
 level: resilience
 summary: "High-capacity, high-availability and low-dependency copies of a critical component, and the failover mistakes that turn a backup into an outage."
 topics: ["high availability", "low dependency", "failover", "redundancy"]
+takeaways:
+  - "Keep three kinds for critical parts: high capacity (main fleet), high availability (fewer dependencies), low dependency (simple)."
+  - "Redundancy works only to the degree that the same root cause cannot hit both, so the backup must not share a failure domain."
+  - "Fail over to a separate backend set, decide in the caller, and disable automatic failback to avoid flapping."
+  - "Pitfalls: the backup becomes the normal path, is never used, grows dependencies or drifts behind the main fleet."
+  - "Failing over must not weaken security, so settle trade-offs like old code versus unproven patches in design review."
 ---
 
 ## Three kinds of component

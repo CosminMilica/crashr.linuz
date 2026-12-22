@@ -4,6 +4,12 @@ order: 4
 level: on-call
 summary: "Too much load burns people out, too little makes them rusty. How to measure both and what to do, including giving the pager back."
 topics: ["overload", "underload", "toil", "pager back"]
+takeaways:
+  - "Overload shows as pages above budget, many alerts per incident and tickets piling up."
+  - "Fix it in order: tune, group, automate, fix the cause, lend a hand."
+  - "Do not relax a good symptom alert just because it fires; that hides a real problem."
+  - "As a last step, a team can hand paging back to the developers until the service meets the bar."
+  - "Underload is a danger too: keep rotations small enough for a shift every few months, and run game days."
 ---
 
 Two opposite problems hurt on-call. One is easy to see. The other hides.

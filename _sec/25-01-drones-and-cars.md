@@ -4,6 +4,12 @@ order: 1
 level: new-directions
 summary: "Why the last chapter looks at fast-moving applications, how cheap sensors made drones and self-driving cars possible, and why other road users, not the technology, are the hard part."
 topics: ["drones", "self-driving cars", "Remote ID", "robotaxis"]
+takeaways:
+  - "Cheap sensing fell about a millionfold in cost, which is why consumer drones and self-driving cars exist."
+  - "Remote ID only helps against operators who cooperate; someone who builds their own drone leaves the broadcast out."
+  - "Other road users' intentions are the hard part, and AEB tuned to stay quiet is also less sensitive."
+  - "The 2018 Uber crash combined switched-off emergency braking and a safety driver who had stopped watching."
+  - "Real progress comes from restricting the domain (mapped city, good weather), not from solving general driving."
 ---
 
 ## Why a chapter on new directions

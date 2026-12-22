@@ -4,6 +4,12 @@ order: 1
 level: banking
 summary: "Why banking matters to security engineers, how double-entry bookkeeping makes fraud need two people, and what a core banking system holds."
 topics: ["double-entry", "integrity", "core banking", "dual control"]
+takeaways:
+  - "Banking is the classic integrity model: records must be correct and unchangeable, and confidentiality barely matters."
+  - "Double entry writes every transaction as an equal debit and credit, so the books must always balance."
+  - "Different clerks keep different books, so most frauds need two or more people to collude (dual control)."
+  - "An out-of-balance ledger is the alarm, so an insider cannot just raise his own balance without a trail."
+  - "If every ledger is just a view of one database, a technician with a database editor can bypass all the controls."
 ---
 
 ## Why banking matters

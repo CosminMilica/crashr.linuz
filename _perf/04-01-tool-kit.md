@@ -4,6 +4,11 @@ order: 1
 level: observability
 summary: "Which tools cover which part of the system, checking configuration at rest, and the crisis tools to install before you need them."
 topics: ["crisis tools", "static tuning", "sysstat", "bpftrace"]
+takeaways:
+  - "Four multi-tools reach almost everywhere: `perf`, Ftrace, BCC and bpftrace."
+  - "Check static configuration first: a surprising share of problems are one wrong setting."
+  - "Install crisis tools like `sysstat`, `perf` and `bpfcc-tools` in every base image before the fire."
+  - "Tools also need kernel options, frame pointers or debuginfo; test each once on a real server, not at 3 a.m."
 ---
 
 ## One tool per part, plus a few multi-tools

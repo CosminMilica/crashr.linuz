@@ -4,6 +4,12 @@ order: 4
 level: containers-in-ci
 summary: "A pipeline that builds an image on every commit, tests the image itself, pushes it only from the main branch and hands its digest to the deploy step."
 topics: ["GitHub Actions", "build-push-action", "smoke test", "digest"]
+takeaways:
+  - "Pull requests build and test but never push; only `main` logs in and pushes."
+  - "The push step outputs a digest, and the deploy job consumes it as `app@sha256:...`."
+  - "Grant `packages: write` only on the job that pushes; keep the top-level permissions read-only."
+  - "Unit tests do not prove the image: smoke test that it starts, answers a health check and runs as non-root."
+  - "Scan the image you just built, not its base image tag."
 ---
 
 ## The shape

@@ -4,6 +4,12 @@ order: 3
 level: sensitive-data
 summary: "Ephemeral variables and module outputs: values that exist only during one run, where they may be used, and ephemeralasnull."
 topics: ["ephemeral", "variable", "output", "ephemeralasnull"]
+takeaways:
+  - "An ephemeral value exists only during the run and is never written to state or to a saved plan."
+  - "Set `ephemeral = true` on a variable, plus `sensitive = true` so the value is also hidden on screen."
+  - "An ephemeral value may flow only into locals, providers, provisioners, write-only arguments and other ephemeral places."
+  - "Elsewhere plan fails with `Ephemeral value used in non-ephemeral context`, so a plan that works cannot store the value."
+  - "Only child modules may declare `ephemeral = true` outputs; `ephemeralasnull()` swaps ephemeral parts for null."
 ---
 
 ## Present now, gone after the run

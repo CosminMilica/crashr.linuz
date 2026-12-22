@@ -4,6 +4,12 @@ order: 3
 level: instrumentation
 summary: "Create spans yourself with the Python SDK: tracer provider, nested spans, attributes, events, errors and status. Go and Java equivalents in one table."
 topics: ["tracer provider", "spans", "attributes", "record_exception"]
+takeaways:
+  - "Configure the SDK once at startup; everywhere else code uses only the API, as in `trace.get_tracer(...)`."
+  - "`start_as_current_span` makes a span current, so spans started inside it nest as children with no ID passing."
+  - "Use attributes for searchable facts, events for moments in a span and links for causal relations that are not parent-child."
+  - "A span notices a passing exception and sets `ERROR` with an `exception` event; call `record_exception` when you handle it."
+  - "Leave success `UNSET`, and never put secrets or card numbers in attributes."
 ---
 
 ## Setup once, use everywhere

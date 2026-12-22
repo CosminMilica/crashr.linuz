@@ -4,6 +4,12 @@ order: 9
 level: cloud-native-cicd
 summary: "Close the loop: CI builds an image, then commits the new digest into the config repo with kustomize edit, and the GitOps tool deploys it."
 topics: ["kustomize edit", "config repo", "git push", "image digest"]
+takeaways:
+  - "CI changes one line in Git with `kustomize edit set image`; the GitOps controller applies it."
+  - "Pin every tag and write the digest the build produced, not `latest`."
+  - "Run `git pull --rebase` before pushing so two pipelines finishing together do not fail."
+  - "Use a deploy key or token limited to the config repo, never a person's personal token."
+  - "Direct push suits dev overlays; for production use a pull request."
 ---
 
 ## CI writes, GitOps deploys

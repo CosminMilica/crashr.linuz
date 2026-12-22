@@ -4,6 +4,12 @@ order: 6
 level: argo-cd
 summary: "Give Argo CD read access to private Git and chart repositories with labelled Secrets, kept out of Git."
 topics: ["repository Secret", "repo-creds", "SSH", "GitHub App"]
+takeaways:
+  - "Repository access is a Secret in the `argocd` namespace labelled `argocd.argoproj.io/secret-type: repository`."
+  - "Listing repos in `argocd-cm` was removed in Argo CD 3.0; move them to Secrets."
+  - "A `repo-creds` Secret matches by URL prefix, so one credential covers many repos."
+  - "Use read-only credentials; a GitHub App gives short-lived tokens not tied to a person."
+  - "Keep these Secrets out of Git in clear text and never switch off host checks to make it work."
 ---
 
 Argo CD finds its credentials in the cluster, in Secrets of the `argocd` namespace with a special label. The older way of listing repos in `argocd-cm` was **removed in Argo CD 3.0**: if you still have it, move it to Secrets before you upgrade.

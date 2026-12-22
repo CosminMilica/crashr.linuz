@@ -4,6 +4,12 @@ order: 7
 level: pipeline-threats
 summary: "SEC-5: what a job can reach once code runs in it, why shared and persistent runners spread a compromise, and how to shrink each job's reach."
 topics: ["PBAC", "runners", "least privilege"]
+takeaways:
+  - "Assume a job will be compromised and shrink what it can reach: data, token, host and network."
+  - "Set `permissions: {}` at the top and give each job only what it needs; scope secrets to one job or step."
+  - "A persistent runner lets job 2 read what job 1 left behind; use ephemeral, one-job runners."
+  - "Never share a runner between trust levels, and no privileged containers or Docker socket in build jobs."
+  - "Limit egress to an allow-list and block the metadata endpoint (IMDSv2, hop limit 1 on AWS)."
 ---
 
 ## Blast radius of one job

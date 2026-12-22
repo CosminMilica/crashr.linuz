@@ -4,6 +4,12 @@ order: 7
 level: dra
 summary: "Moving from device plugins without rewriting Pods, and letting DRA devices count towards a node's CPU, memory and storage."
 topics: ["extendedResourceName", "DeviceClass", "nodeAllocatableResources", "overhead"]
+takeaways:
+  - "Set `extendedResourceName` on a DeviceClass and old `limits: example.com/gpu` Pods run on DRA devices unchanged."
+  - "One resource name can be served by a device plugin on some nodes and DRA on others, so you can migrate node by node."
+  - "Any class is also reachable as `deviceclass.resource.kubernetes.io/NAME`, but such Pods lose selectors, constraints and config."
+  - "A device can declare host CPU or memory it costs with `nodeAllocatableResources`, as `mapping` or `overhead`."
+  - "The scheduler writes these amounts to `status.extraNodeAllocatableResources`, and cgroups, quota and eviction count them."
 ---
 
 ## Old Pod specs, new devices

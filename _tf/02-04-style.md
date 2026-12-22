@@ -4,6 +4,12 @@ order: 4
 level: configuration
 summary: "The formatting and naming conventions of Terraform code: terraform fmt, two-space indentation, aligned equals signs, naming, the order of arguments inside a block, and linting."
 topics: ["terraform fmt", "naming", "argument order", "TFLint"]
+takeaways:
+  - "`terraform fmt` fixes indentation and alignment; `fmt -check` exits non-zero in CI, and `-recursive` covers subdirectories."
+  - "`terraform validate` checks syntax and references without reading state, so run it on every save, pre-commit and CI."
+  - "Name with descriptive underscore nouns and do not repeat the type: `aws_instance.web_api`, not `web_api_instance`."
+  - "In a resource, meta-arguments come first, then arguments, then nested blocks, with blank lines between groups."
+  - "Give every variable a `type` and `description`, comment why not what, and add TFLint since Terraform has no built-in linter."
 ---
 
 ## Why a style guide

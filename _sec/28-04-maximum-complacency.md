@@ -4,6 +4,12 @@ order: 4
 level: assurance
 summary: "The economics of certification games: the Lerner-Tirole model, why owners pick the laziest certifier, certificates as liability shields, adverse selection (Trust-e), and the next steps from the EU, UK, US and insurers."
 topics: ["certification games", "liability shield", "EU Cybersecurity Act", "IoT labels"]
+takeaways:
+  - "When the product owner picks and pays the certifier, forum shopping makes maximum complacency win."
+  - "Competition improves quality only in special cases, such as NGOs certifying sustainability or elite universities."
+  - "A certificate is a liability shield: Bob argues he met the standard, so everyone does the minimum."
+  - "A cheap voluntary seal attracts the weak and can become a negative signal, as with Trust-e."
+  - "Newer schemes judge process, updates and outside scanning (PSTI, EUCC, Bitsight), but each can be gamed too."
 ---
 
 ## Certification is a game

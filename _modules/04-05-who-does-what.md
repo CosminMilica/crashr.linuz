@@ -4,6 +4,10 @@ order: 5
 level: disks
 summary: "Where user space stops and the kernel takes over when you work with disks."
 topics: ["block I/O", "device files", "filesystem"]
+takeaways:
+  - "User space touches raw blocks only to set things up: `fdisk`, `parted`, `mkfs` and `mkswap` write the device file directly."
+  - "After setup, the kernel does the work: files go through the filesystem and memory goes through swap."
+  - "LVM follows the same pattern: tools work out the layout in user space, and the device mapper does the work in the kernel."
 ---
 
 ## Two ways to the disk

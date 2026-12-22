@@ -4,6 +4,12 @@ order: 3
 level: persistent-storage
 summary: "How a claim finds its volume: the matching rules, claims that stay Pending, pre-binding with volumeName and claimRef, and the four PV phases."
 topics: ["binding", "claimRef", "volumeName", "phase"]
+takeaways:
+  - "Binding is one-to-one: a controller matches a claim to a PV by class, access modes, size, volume mode and any selector."
+  - "A claim gets at least what it asked for, so a 5Gi claim can bind a 100Gi volume."
+  - "With no fit, a claim stays `Pending` with no timeout until a fitting volume appears."
+  - "PV phases are `Available`, `Bound`, `Released` and `Failed`; a claim can also be `Lost`."
+  - "To pair by hand, set `volumeName` on the claim and `claimRef` on the volume, and use `storageClassName: \"\"`."
 ---
 
 ## What the control loop does

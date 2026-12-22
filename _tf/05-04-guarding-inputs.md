@@ -4,6 +4,12 @@ order: 4
 level: values
 summary: "Validation rules that reject bad values early, and the variable flags sensitive, ephemeral, const and deprecated."
 topics: ["validation", "sensitive", "ephemeral", "const"]
+takeaways:
+  - "A `type` checks the shape; a `validation` block with `condition` and `error_message` checks the content, before any change."
+  - "Write error messages as full sentences that tell the caller what to do and show the offending value."
+  - "`sensitive = true` only hides the value on screen; it still lands in the state."
+  - "`ephemeral = true` keeps a value out of state and plan files, so it can feed only other ephemeral things."
+  - "`const = true` lets a variable be used in a module `source`; `deprecated = \"message\"` warns callers when you rename an input."
 ---
 
 ## Fail early, fail clearly

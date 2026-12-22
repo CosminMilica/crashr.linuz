@@ -4,6 +4,12 @@ order: 5
 level: test-doubles
 summary: "A decision flow for picking real, fake, stub or interaction check, the usual things to double in Go, and how doubles fit a CI pipeline."
 topics: ["decision flow", "clock", "httptest", "hermetic tests"]
+takeaways:
+  - "Walk down the order: real, fake, stub, interaction check; double only what makes a test slow or flaky."
+  - "The usual suspects are the clock, randomness, HTTP to other services, the database and side effects such as email."
+  - "Wrap each behind a small interface you own, such as a `Clock`, and the seam comes for free."
+  - "A green suite of doubles proves little about the wiring, so keep integration and end-to-end stages."
+  - "Over-doubled smells: setup longer than the assertion, and every refactor breaking tests that did not matter."
 ---
 
 ## The decision flow

@@ -4,6 +4,12 @@ order: 5
 level: testing
 summary: "What code coverage measures, what it cannot say, how to use it in CI without gaming it, and mutation testing as the honest check."
 topics: ["code coverage", "line vs branch", "coverage gates", "mutation testing"]
+takeaways:
+  - "Coverage shows what lines ran, not whether any test checked the result; 100% with no assertions is possible."
+  - "A low number means nobody checks that code; a high number does not prove it works."
+  - "In CI track patch coverage on changed lines and use branch coverage, with a modest floor at most, never a target."
+  - "Once coverage is a target it stops measuring quality (Goodhart's law); look for tests without assertions."
+  - "Mutation testing changes the code and reruns the suite; a surviving mutant is a bug your tests would miss."
 ---
 
 ## What coverage measures

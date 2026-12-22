@@ -4,6 +4,12 @@ order: 5
 level: prometheus
 summary: "Write scrape_configs, understand jobs and instances, and read the up and scrape_* series."
 topics: ["scrape_configs", "job", "instance", "up"]
+takeaways:
+  - "A job is a group of identical instances; an instance is one `host:port` endpoint."
+  - "`scrape_timeout` must never exceed `scrape_interval`, and `sample_limit` fails the whole scrape when exceeded."
+  - "Every scrape writes `up` and `scrape_*` series; a spike in `scrape_series_added` means a cardinality leak."
+  - "Alert on a vanished job with `absent(up{job=\"checkout\"})`, because no targets means no `up` at all."
+  - "Keep `honor_labels: true` for the Pushgateway and federation only; ordinary apps could impersonate another job."
 ---
 
 A **scrape config** tells Prometheus what to fetch, how often and with which labels.

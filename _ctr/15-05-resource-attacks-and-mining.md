@@ -4,6 +4,12 @@ order: 5
 level: k8s-ops
 summary: "Quotas, LimitRange and PID limits against noisy and hostile workloads, the fork bomb, and why cryptomining is the most common real payload in a compromised cluster."
 topics: ["ResourceQuota", "LimitRange", "pid limit", "cryptomining"]
+takeaways:
+  - "A ResourceQuota caps a namespace; once it covers CPU or memory, every Pod must declare requests and limits."
+  - "A LimitRange fills in defaults and refuses Pods above `max`."
+  - "A CPU limit only throttles and a memory limit means an OOM kill, so limits reduce damage but do not detect a miner."
+  - "Set `podPidsLimit` in the kubelet config, or a fork bomb can exhaust the node's PID space."
+  - "A miner shows as flat full CPU, odd DaemonSets and a rising bill; close the entry, block egress, and do not just delete the Pod."
 ---
 
 ## Why this is a security topic

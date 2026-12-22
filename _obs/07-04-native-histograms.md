@@ -4,6 +4,12 @@ order: 4
 level: prometheus
 summary: "Histograms as one series with automatic exponential buckets: stable since Prometheus 3.8, off until you scrape them."
 topics: ["native histograms", "exponential buckets", "NHCB", "scrape_native_histograms"]
+takeaways:
+  - "A native histogram is one series with exponential buckets, instead of one series per bucket."
+  - "They aggregate across instances by dropping to the lowest common resolution, which classic buckets cannot do."
+  - "Scraping is off by default: set `scrape_native_histograms`, and use `send_native_histograms: true` for remote write."
+  - "`convert_classic_histograms_to_nhcb` stores fixed classic buckets as one series when you cannot change the app yet."
+  - "During migration, `always_scrape_classic_histograms: true` keeps old dashboards and alerts working."
 ---
 
 Classic histograms (module before) make you pick bucket limits up front, and charge one series per bucket. **Native histograms** fix both.

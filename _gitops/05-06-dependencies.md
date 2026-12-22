@@ -4,6 +4,12 @@ order: 6
 level: helm
 summary: "Declare subcharts in Chart.yaml, download them with helm dependency update, and wire values through to them."
 topics: ["dependencies", "Chart.lock", "subcharts", "condition"]
+takeaways:
+  - "Declare subcharts under `dependencies` in `Chart.yaml`; `condition` skips one when its value is false."
+  - "`helm dependency update` rewrites `Chart.lock`; `build` in CI fetches exactly what the lock says."
+  - "Commit `Chart.lock` so renders are reproducible."
+  - "Values under the subchart name reach it; values under `global` reach every chart."
+  - "Run `helm show values` again after raising a dependency version."
 ---
 
 ## Charts that need charts

@@ -4,6 +4,12 @@ order: 6
 level: system-config
 summary: "Run programs on a schedule with cron or with systemd timer units, and when to pick which."
 topics: ["cron", "crontab", "OnCalendar", "list-timers"]
+takeaways:
+  - "A crontab line is minute, hour, day of month, month, day of week, then the command; `*/15` means every 15th value."
+  - "Edit yours with `crontab -e`; `crontab -r` removes it without asking, and cron output is mailed, so redirect it."
+  - "`/etc/crontab` and `/etc/cron.d/` have an extra user field before the command."
+  - "A timer unit only activates a service unit, so each job needs a `.timer` and a `.service` file."
+  - "Timers log to the journal and `Persistent=true` catches up missed runs; cron skips them."
 ---
 
 ## cron

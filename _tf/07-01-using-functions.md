@@ -4,6 +4,12 @@ order: 1
 level: functions
 summary: "How to call a built-in function, try one in the console, when Terraform runs it, and how the library is grouped."
 topics: ["function call", "console", "expansion", "provider functions"]
+takeaways:
+  - "The function library is closed and pure: you cannot write your own, and a function does not create dependencies."
+  - "Test anything in `terraform console`; `type(value)` there prints the exact type and settles most inconsistent-types errors."
+  - "`min([55, 3453, 2]...)` expands a list into separate arguments; the dots work only in a function call."
+  - "`file` and `templatefile` run at validate time, while `timestamp` and `uuid` are unknown in the plan and change each run."
+  - "Any sensitive argument makes the result sensitive; provider functions are called as `provider::name::fn` (Terraform 1.8)."
 ---
 
 ## Functions are for shaping values

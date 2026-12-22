@@ -4,6 +4,12 @@ order: 3
 level: networking
 summary: "The four layers of the internet stack, what each one does, and which run in the kernel."
 topics: ["layers", "TCP", "IP", "Ethernet"]
+takeaways:
+  - "The internet stack has four layers: application, transport, internet and physical."
+  - "In Linux the application layer runs in user space, while the kernel handles transport and the layers below."
+  - "Data goes down the stack on the sender and up on the receiver."
+  - "Layer slang comes from the OSI model: layer 2 is link, 3 is IP, 4 is TCP/UDP, 7 is the application."
+  - "Names mislead: TLS means Transport Layer Security but lives in the application layer."
 ---
 
 ## Four layers

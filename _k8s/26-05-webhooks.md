@@ -4,6 +4,12 @@ order: 5
 level: api-operations
 summary: "Running admission webhooks without hurting the cluster: choosing the lightest mechanism, narrow scope, fast and idempotent mutations, safe failure and a careful roll-out."
 topics: ["admission webhooks", "failurePolicy", "matchConditions", "idempotence"]
+takeaways:
+  - "A webhook sits in every matching write, so if it is slow writes slow down, and if it is down with `Fail` they are refused."
+  - "Prefer CEL admission policies; keep webhook calls cheap with a small `timeoutSeconds`, several replicas and few API calls inside."
+  - "Narrow what reaches it with selectors and `matchConditions`, and skip `kube-system`, node leases and its own namespace."
+  - "Mutations must be idempotent and patch only needed fields; let them fail open with `Ignore` behind a validating check."
+  - "Never let a webhook guard itself or its dependencies, and roll out with a canary `namespaceSelector`, widening step by step."
 ---
 
 ## A webhook is part of every write

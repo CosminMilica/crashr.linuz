@@ -4,6 +4,12 @@ order: 1
 level: community
 summary: "Where to start today: read lore, learn the process documents, review and test other people's patches, and see who forwards a change to Linus."
 topics: ["lore", "howto", "review", "chain of command"]
+takeaways:
+  - "You need no permission: read the process docs, pick one subsystem, and lurk on its list before posting."
+  - "Testing and reviewing a patch is a real contribution; reply with what you ran and what you saw, not \"+1\"."
+  - "Add `Reviewed-by:` only if you read all of the patch and believe it is right; it carries your name."
+  - "Linus merges from maintainers' trees, so your patch is judged by the maintainer nearest the code."
+  - "`scripts/get_maintainer.pl` tells you who and which list to send to, and subsystem handbooks give their own rules."
 ---
 
 ## You do not need permission

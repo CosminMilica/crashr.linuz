@@ -4,6 +4,11 @@ order: 5
 level: storage-ops
 summary: "VolumeAttributesClass changes performance settings such as IOPS on a live volume: how a class is defined, how a PVC switches to another, and how to read the progress."
 topics: ["VolumeAttributesClass", "volumeAttributesClassName", "ModifyVolume", "modifyVolumeStatus"]
+takeaways:
+  - "A `StorageClass` is fixed at creation; a `VolumeAttributesClass` holds mutable settings such as IOPS and throughput."
+  - "Switch by editing `spec.volumeAttributesClassName` on the claim; the CSI driver must implement `ModifyVolume`."
+  - "The parameters of a class are driver-specific strings and immutable, so new numbers mean a new class."
+  - "`status.modifyVolumeStatus.status` is `Pending`, `InProgress` or `Infeasible`; revert the field to cancel an infeasible change."
 ---
 
 ## Changing a volume without moving it

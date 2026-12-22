@@ -4,6 +4,12 @@ order: 2
 level: distributed-systems
 summary: "Deadlock, ACID versus convergence, finality versus recovery after fraud, and why secure time is harder than it looks."
 topics: ["deadlock", "ACID", "convergence", "secure time"]
+takeaways:
+  - "Deadlock is a wait cycle: use lock ordering, timeouts and leases, and fencing tokens that reject writes from an expired holder."
+  - "ACID is atomic, consistent, isolated, durable, but many systems only need convergence: copies eventually agree."
+  - "Finality fights recoverability: instant payments help fraud money leave fast, and reversal helps victims."
+  - "An attacker who moves your clock can replay Kerberos tickets, accept expired certificates or extend one-time codes."
+  - "Authenticate time with NTS and use several sources, because plain NTP is easy to spoof and abuse."
 ---
 
 ## Deadlock

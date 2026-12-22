@@ -4,6 +4,12 @@ order: 5
 level: helm
 summary: "Install charts from OCI registries and classic repositories, read their values first, and pin versions."
 topics: ["helm install", "oci://", "helm repo", "helm show values"]
+takeaways:
+  - "OCI install references include the chart name, unlike `helm push`; always add `--version`."
+  - "Classic repos use `helm repo add`, `update` and `search repo`; registries have no search."
+  - "Run `helm show values` first and keep only your overrides in a small values file in Git."
+  - "Vet a chart's maintainer and images, since Bitnami moved its free images in 2025."
+  - "`--set` secrets land in shell history and the release record."
 ---
 
 ## Two sources, one command

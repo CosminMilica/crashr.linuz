@@ -4,6 +4,12 @@ order: 3
 level: perf
 summary: "What perf list shows: hardware, cache, PMU and vendor events, software events, tracepoints and SDT events."
 topics: ["perf list", "PMU", "tracepoint", "SDT"]
+takeaways:
+  - "Every `-e` argument is an event; `perf list` shows what your kernel, CPU and build support."
+  - "Filter the huge list with a keyword or substring, like `perf list mem_load_l3` or `perf list 'sched:*'`."
+  - "Event types: hardware, cache, PMU, vendor, metric, raw, breakpoint, software, tracepoint and SDT."
+  - "`(Precise event)` means PEBS-style sampling that points at the exact instruction."
+  - "A kprobe made with `perf probe` appears afterward as a Tracepoint event."
 ---
 
 ## perf list

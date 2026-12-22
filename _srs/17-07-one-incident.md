@@ -4,6 +4,12 @@ order: 7
 level: crisis-management
 summary: "One incident from noon to the next afternoon: an unknown cloud service account, a handover to another office, a coin-mining finish and a clean closure."
 topics: ["case walkthrough", "handover", "cloud credentials", "closure"]
+takeaways:
+  - "A small team can run the full process: assume the worst on triage, declare, and move to a clean room before telling executives."
+  - "Stolen credentials were the intrusion here: saved cloud keys in a shell history opened the cloud without staying on the laptop."
+  - "The commander handed over after 12 hours, and London analysed the backdoor overnight."
+  - "Writing and cleanup ran in parallel: a writer drafted communications while a sysadmin listed the affected resources."
+  - "Wipe and rebuild the workstation instead of hunting persistence, and decide on keeping attacker VMs as evidence before deleting."
 ---
 
 ## The story

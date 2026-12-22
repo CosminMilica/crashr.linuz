@@ -4,6 +4,12 @@ order: 3
 level: expressions
 summary: "The named values you can refer to (var, local, resource, data, module, path, each, count), the shape of a reference with count or for_each, implicit dependencies and unknown values."
 topics: ["var", "local", "count.index", "known after apply"]
+takeaways:
+  - "References start from a fixed list: `var`, `local`, `data`, `module`, `path`, `terraform.workspace`, `count`, `each`, or a type."
+  - "Prefer `path.module` over `path.cwd`, and pass `terraform.workspace` or `path.*` results into child modules as variables."
+  - "A `count` resource is a list (`x[1]`, `x[*].id`); a `for_each` resource is a map keyed by name."
+  - "References build the dependency graph, so you need `depends_on` only when no reference exists."
+  - "Unknown values show `(known after apply)` and may never decide `count` or `for_each`; use values known at plan time."
 ---
 
 ## The names you can use

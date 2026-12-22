@@ -4,6 +4,12 @@ order: 5
 level: shell-basics
 summary: "grep, less, pwd, diff, file, find, head, tail and sort."
 topics: ["grep", "less", "find", "sort"]
+takeaways:
+  - "`grep` finds matching lines and `find` searches the tree live, while `locate` uses a fast index that can be stale."
+  - "`grep -i` ignores case and `grep -v` prints the lines that do not match."
+  - "In regular expressions `.` is one character and `.*` is any number, including none; globs use a different syntax."
+  - "In `less`, Space and `b` page, `/word` searches, `n` repeats, `q` quits."
+  - "Quote patterns for `find`, like `'*.c'`, so the shell does not expand them first."
 ---
 
 ## The toolbox

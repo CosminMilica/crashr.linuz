@@ -4,6 +4,12 @@ order: 5
 level: argo-cd
 summary: "Roll out new image tags automatically: watch a registry, commit the new tag to Git, let Argo CD sync."
 topics: ["Image Updater", "ImageUpdater CR", "write-back", "semver"]
+takeaways:
+  - "Image Updater polls the registry and records the best new tag; 1.x uses an `ImageUpdater` resource, not annotations."
+  - "`updateStrategy` can be `semver` (default), `newest-build`, `alphabetical` or `digest`; `:~1.4` allows 1.4.x."
+  - "The `argocd` write-back changes only the Application object, so Git is not the truth; `git` commits the new tag."
+  - "For git write-back the Application must track a branch, not a tag or commit."
+  - "A `latest` tag is not updated with `semver`, so tag images with versions or digests."
 ---
 
 CI builds an image and pushes a tag. Something still has to put that tag into the manifests. **Argo CD Image Updater** (a separate project from argoproj-labs, version 1.x) does that step: it polls the registry, finds the best new tag and records it. This is the "image automation" idea; Flux has its own version, see [image automation in Flux]({{ site.baseurl }}{% link _gitops/10-01-image-automation.md %}).

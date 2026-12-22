@@ -4,6 +4,12 @@ order: 6
 level: metering
 summary: "Ankle tags for offenders and suspects: false alarms, contractors who are also prosecutors, straps that break, and why GPS is weaker evidence than salesmen claim."
 topics: ["electronic monitoring", "GPS", "spoofing", "evidence"]
+takeaways:
+  - "A tag is evidence, so its error rates, failure modes and owner's incentives must be open to challenge in court."
+  - "One contractor supplying tags, running the call centre and bringing breach cases is a conflict of interest."
+  - "Straps that fall off and false alarms convicted people until courts let experts test the equipment."
+  - "GPS is good on average but weak in the worst case: multipath, poor geometry, jamming and spoofing (meaconing)."
+  - "If your business depends on GPS, learn the worst case and when it happens, not only the average."
 ---
 
 ## What tags do

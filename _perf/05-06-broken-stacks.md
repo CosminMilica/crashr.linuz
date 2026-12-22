@@ -4,6 +4,12 @@ order: 6
 level: applications
 summary: "Why profiles show [unknown] frames and one-frame stacks, how to fix symbols and frame pointers, and what modern distributions changed."
 topics: ["[unknown]", "frame pointers", "perf-PID.map", "debuginfo"]
+takeaways:
+  - "`[unknown]` frames mean missing symbols: install debuginfo, or have the JIT runtime write a perf map."
+  - "Stacks that stop after a frame or two mean missing frame pointers."
+  - "Rebuild with `-fno-omit-frame-pointer`, costing about 1%, or use `perf record --call-graph dwarf`."
+  - "A bogus frame can land in an unrelated function and give a believable but wrong name."
+  - "BPF tools cannot unwind DWARF and rely on frame pointers; Fedora 38 and Ubuntu 24.04 ship libraries with them."
 ---
 
 You usually hit these two problems the first time you open a flame graph: functions without names, and stacks that stop after a frame or two.

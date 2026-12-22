@@ -4,6 +4,12 @@ order: 2
 level: cluster
 summary: "The path of a request through the API server, the flags and settings that keep it closed, anonymous access, private endpoints and the files on a control-plane node."
 topics: ["API server", "anonymous auth", "private endpoint", "control plane files"]
+takeaways:
+  - "Every request passes TLS, authentication, authorization and admission; each step can refuse."
+  - "Use `--authorization-mode=Node,RBAC`, `--anonymous-auth=false` where unused, `--profiling=false` and TLS 1.2 or higher."
+  - "Anonymous requests are `system:anonymous` and harmless by default; list every binding to it and expect only the defaults."
+  - "Keep the endpoint private or allowlisted: a VPN, a bastion or the provider's private endpoint option."
+  - "`admin.conf` is a permanent cluster-admin key; set the cluster CA in the kubeconfig, never `--insecure-skip-tls-verify`."
 ---
 
 ## The path of a request

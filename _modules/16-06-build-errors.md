@@ -4,6 +4,12 @@ order: 6
 level: building-software
 summary: "Find the real error in a wall of make output, and fix the build failures you'll meet most often."
 topics: ["make errors", "missing header", "apt-file", "dnf provides"]
+takeaways:
+  - "`Error 1 (ignored)` is expected and harmless; `make: *** ... Error 1` is a real failure."
+  - "With nested `make[N]` levels, only the first error counts: keep a log with `make 2>&1 | tee build.log` and rerun without `-j`."
+  - "`implicit declaration` means a missing `#include`; ask `man 3 func` for the right header."
+  - "A missing header file usually means a missing `-dev` or `-devel` package; find it with `apt-file search` or `dnf provides`."
+  - "`undefined reference` is a linker error: add the library or its directory with `LDFLAGS=-L...`."
 ---
 
 ## Real errors and ignored ones

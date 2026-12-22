@@ -4,6 +4,12 @@ order: 4
 level: ci-at-scale
 summary: "Split a slow test suite across runners with matrices and shards, balance the shards, and keep one required check for the whole set."
 topics: ["matrix", "sharding", "parallel", "required checks"]
+takeaways:
+  - "A matrix runs the same tests in many environments; sharding splits different tests and cuts wall time."
+  - "Set `fail-fast: false` on shards and give each shard's artifact a unique name."
+  - "Require only one `gate` job with `if: always()`, so changing the shard count never strands branch protection."
+  - "A skipped job is not a failed job: check the needed job result for `success` explicitly."
+  - "Balance shards by measured file duration, and stop adding shards when setup time equals test time."
 ---
 
 ## Two kinds of parallelism

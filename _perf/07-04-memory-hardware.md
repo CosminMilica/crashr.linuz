@@ -4,6 +4,12 @@ order: 4
 level: memory
 summary: "DRAM and its latency, UMA versus NUMA, DDR generations and memory channels, and how the MMU and TLB translate addresses."
 topics: ["DRAM", "NUMA", "DDR5", "TLB"]
+takeaways:
+  - "A load that misses every cache costs about 100 ns from DRAM, hundreds of CPU cycles."
+  - "On NUMA, remote memory costs an extra hop; `numactl --hardware` shows distances (10 local, 21 remote)."
+  - "Bandwidth is channels times per-channel rate, so an empty memory channel silently costs its share."
+  - "The TLB caches page translations and a miss costs a page table walk of extra memory reads."
+  - "TLB reach grows with page size (6 MB at 4 KB, 3 GB at 2 MB), which is why huge pages help big working sets."
 ---
 
 ## DRAM

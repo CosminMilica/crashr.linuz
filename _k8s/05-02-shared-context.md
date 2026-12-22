@@ -4,6 +4,12 @@ order: 2
 level: pods
 summary: "What the containers of one Pod share (network, volumes, IPC, optionally processes), what they do not, and the port and localhost rules that follow."
 topics: ["localhost", "emptyDir", "shareProcessNamespace", "podNetwork"]
+takeaways:
+  - "Containers in a Pod share one IP and `localhost`, so two of them cannot bind the same port."
+  - "`localhost` is private to the Pod: a service on `127.0.0.1` cannot be reached from another Pod."
+  - "Volumes are shared only if you mount them; an `emptyDir` survives container restarts and is the usual way to hand files over."
+  - "Process namespaces are separate unless `shareProcessNamespace: true`; IPC and the hostname are shared by default."
+  - "Everything in a Pod lands on one node and scales together, so a web server and its database belong in different Pods."
 ---
 
 ## What is shared and what is not

@@ -4,6 +4,12 @@ order: 6
 level: perf
 summary: "Find kernel tracepoints, read their arguments, then count, record, filter and print them with perf."
 topics: ["tracepoints", "--filter", "tracefs", "perf script"]
+takeaways:
+  - "Tracepoints are named `group:event`; read their fields in the `format` file under `/sys/kernel/tracing/events/`."
+  - "Count first with `perf stat -e block:block_rq_issue -a -- sleep 10`, record next, print with `perf script`."
+  - "`--filter` runs in the kernel, so non-matching events never reach `perf.data`."
+  - "`-g` shows why an event happened; cap depth with `/max-stack=5/` on the event."
+  - "Scheduler, syscall and memory tracepoints can fire millions of times a second, so count or summarize them instead."
 ---
 
 ## Finding tracepoints

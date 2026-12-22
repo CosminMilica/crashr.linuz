@@ -4,6 +4,12 @@ order: 4
 level: benchmarking
 summary: "Analyze the system while the benchmark runs: confirm what it tests, profile it, find the limiter with USE, and compare it with production."
 topics: ["active benchmarking", "perf", "bpftrace", "USE method"]
+takeaways:
+  - "Passive benchmarking is fire and forget; active benchmarking analyzes the system during the run."
+  - "A \"disk\" test showing 1M IOPS with an idle `iostat` and 100% cache hits measured the page cache."
+  - "Profile CPUs with `perf record -F 99 -a -g` on both target and client to see what burns time."
+  - "Apply USE to every resource, clients included; if none is busy, the limit is software."
+  - "Compare the benchmark to production on mix, I/O size, working set and concurrency."
 ---
 
 ## Passive vs active

@@ -4,6 +4,12 @@ order: 3
 level: observability
 summary: "Where counter tools get their numbers: /proc, /sys, delay accounting and netlink."
 topics: ["/proc", "/sys", "delay accounting", "netlink"]
+takeaways:
+  - "Counter tools measure nothing themselves; they read `/proc`, `/sys`, netlink or delay accounting."
+  - "Run `strace -e trace=openat` on a tool to see which files it reads."
+  - "`/proc/PID/` holds per-process data; `/proc` and `/sys` hold system-wide data and device settings."
+  - "`smaps` walks page tables, so reading it on a huge process is slow."
+  - "Delay accounting shows how long a task waited for CPU, disk or swap; since 5.14 enable it with `kernel.task_delayacct=1`."
 ---
 
 ## Where the numbers come from

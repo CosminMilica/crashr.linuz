@@ -4,6 +4,12 @@ order: 9
 level: architecture
 summary: "Upgrading a highly available control plane: the mixed version proxy and peer-aggregated discovery that hide version differences from clients, and the emulated version that holds a binary at an older behaviour."
 topics: ["mixed version proxy", "peer-aggregated discovery", "--emulated-version", "upgrade"]
+takeaways:
+  - "During an upgrade two API server versions sit behind one load balancer, so a request for a new API can hit an old one: `404`."
+  - "The mixed version proxy forwards such a request to a peer that serves the API, or answers `503` if the peer does not respond."
+  - "Peer-aggregated discovery makes `/apis` list every resource served by any API server, so controllers see the full set."
+  - "`--emulated-version` makes a new binary behave like an older release, so you replace binaries first and move the version later."
+  - "The proxy needs servers to authenticate to each other with the aggregation layer flags plus `--peer-ca-file`."
 ---
 
 ## The problem: for a while, the API servers disagree

@@ -4,6 +4,12 @@ order: 2
 level: lab-setup
 summary: "Get a Git host account, fork the course repositories and authenticate with SSH or a scoped token."
 topics: ["fork", "SSH key", "token"]
+takeaways:
+  - "Work on a fork, because the tools you install later read and often write to your repo."
+  - "Clone your fork, not the upstream URL; add upstream as a second remote for later fixes."
+  - "Use an SSH key with a passphrase on your laptop and a one-repo, expiring token for tools."
+  - "A deploy key is read-only by default; add write only for tools that commit back."
+  - "A leaked token on the repo is a leaked cluster, so never paste it into a file."
 ---
 
 ## Why a fork

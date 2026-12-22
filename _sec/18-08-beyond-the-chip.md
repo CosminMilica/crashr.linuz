@@ -4,6 +4,12 @@ order: 8
 level: tamper-resistance
 summary: "The risks no amount of tamper resistance removes: untrusted displays, parties at war with each other, a lemons market in certificates, secrecy that hides weakness, and uses the designers never planned."
 topics: ["trusted interface", "evaluation", "security by obscurity", "SIM swap"]
+takeaways:
+  - "A chip cannot trust the PC telling it what to sign; fix with a secure-chip display, a second device, or origin binding like FIDO."
+  - "Tamper resistance can worsen your position: a qualified signature device means liability for anything signed with your key."
+  - "Chips are a lemons market: certificates cover less than they seem, and vendors pick the yardstick and shop for a friendly lab."
+  - "Openness did better than obscurity: IBM CCA, SGX and TrustZone were attacked in public and fixed."
+  - "Changing environments break designs: the SIM became the bank token, so SIM swap went mainstream until liability moved."
 ---
 
 ## The trusted interface problem

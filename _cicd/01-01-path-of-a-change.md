@@ -4,6 +4,12 @@ order: 1
 level: ci-basics
 summary: "What CI and CD mean, and one change followed from your laptop to production: the picture the rest of the course refers to."
 topics: ["CI", "CD", "pipeline", "release candidate"]
+takeaways:
+  - "CI is a habit plus a machine: merge small changes often, and every change is built and tested automatically."
+  - "Continuous delivery means ready to release at any moment; continuous deployment removes the release button."
+  - "Build the artifact once and promote that exact thing from staging to production; never rebuild it."
+  - "Checks grow bigger as you go right, and a change is done only when it runs well for users."
+  - "CI is a fast safety net, not proof of correct software: it cannot test what you never wrote."
 ---
 
 ## Two letters, two promises

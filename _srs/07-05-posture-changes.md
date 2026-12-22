@@ -4,6 +4,12 @@ order: 5
 level: designing-for-change
 summary: "The medium-term change: raise your security posture by groups, not percentages, with dry runs, opt-in first and a fast feedback loop. Example: moving from codes to phishing-resistant sign-in."
 topics: ["phased rollout", "dry run", "FIDO2", "passkeys"]
+takeaways:
+  - "Roll out a posture change by group, not by traffic percentage, with success criteria that must be met before the next phase."
+  - "The team making the change should live through it first, or they will not notice that it hurts."
+  - "Ramp strictness: optional first, then audit mode that logs who would be blocked, then enforce."
+  - "Phishing-resistant sign-in (passkeys, FIDO2 keys) beats one-time codes, which a fake page can relay at once."
+  - "Enrol a spare credential, tell people within minutes of old-way use, and design recovery so a help desk is not the weak path."
 ---
 
 ## Roll out by who, not by how much

@@ -4,6 +4,11 @@ order: 8
 level: shell-basics
 summary: "Shell variables, environment variables, and how export passes values to programs."
 topics: ["$VAR", "export", "PS1"]
+takeaways:
+  - "Set a shell variable with `STUFF=blah` and read it with `$STUFF`; spaces around `=` are an error."
+  - "A plain shell variable stays in the shell and is not passed to programs you run."
+  - "`export STUFF` makes it an environment variable, which every child process inherits."
+  - "Programs read options from the environment: `less` uses `LESS`, and man pages list these under ENVIRONMENT."
 ---
 
 ## Shell variables

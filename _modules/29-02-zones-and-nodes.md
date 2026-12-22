@@ -4,6 +4,12 @@ order: 2
 level: memory
 summary: "How physical memory is grouped: NUMA nodes, then zones inside each node (DMA, DMA32, Normal, Movable, Device), and the watermarks that decide when to reclaim."
 topics: ["NUMA node", "zones", "watermarks", "/proc/zoneinfo"]
+takeaways:
+  - "Memory is grouped by node (closeness to CPUs, NUMA) and then by zone (what addresses it can serve)."
+  - "Zones are logical ranges, not different RAM: `ZONE_DMA` and `ZONE_DMA32` serve devices with limited address lines."
+  - "The allocator falls back downwards only: a DMA32 request never gets Normal memory, hence `lowmem_reserve`."
+  - "`ZONE_HIGHMEM` does not exist on 64-bit kernels; `ZONE_MOVABLE` holds only migratable pages."
+  - "Per-zone min, low and high watermarks decide when `kswapd` runs and when allocators must reclaim themselves."
 ---
 
 ## Two levels of grouping

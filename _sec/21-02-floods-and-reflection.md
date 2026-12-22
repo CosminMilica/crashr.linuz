@@ -4,6 +4,12 @@ order: 2
 level: network-attack
 summary: "How service-denial attacks abuse TCP and UDP: SYN floods and SYN cookies, reflection and amplification through DNS, NTP, memcached and friends, botnet floods, and who launches them."
 topics: ["SYN flood", "amplification", "BCP 38", "booters"]
+takeaways:
+  - "A SYN flood fills the half-open table; SYN cookies encode state in the sequence number so nothing is stored until the final ACK."
+  - "Never let a stranger make you hold state or do work before they have done as much themselves."
+  - "Reflection with a forged source amplifies traffic: memcached over UDP reaches 10,000 to 51,000 times, NTP monlist about 550."
+  - "Fix spoofing and amplifiers collectively with BCP 38 and closing open services; no single victim can."
+  - "Botnets of default-password IoT devices (Mirai) and application floods like HTTP/2 Rapid Reset cost attackers little."
 ---
 
 ## SYN floods

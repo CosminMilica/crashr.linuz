@@ -4,6 +4,12 @@ order: 5
 level: volumes
 summary: "projected volumes merge Secrets, ConfigMaps, downward API data, service account tokens, trust bundles and Pod certificates into one directory."
 topics: ["projected", "serviceAccountToken", "clusterTrustBundle", "podCertificate"]
+takeaways:
+  - "A `projected` volume merges `configMap`, `secret` and `downwardAPI` data plus token or certificate sources into one directory."
+  - "`defaultMode` is set once on the volume, `mode` overrides one file, and two sources must not produce the same path."
+  - "Project your own `serviceAccountToken` for another `audience` or lifetime; the kubelet renews it, so re-read the file."
+  - "A `clusterTrustBundle` source is picked by `name` or `signerName`; with no match the Pod will not start unless `optional: true`."
+  - "With `podCertificate`, prefer `credentialBundlePath`, because separate key and chain files can straddle a rotation."
 ---
 
 ## Many sources, one directory

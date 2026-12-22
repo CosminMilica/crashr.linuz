@@ -4,6 +4,12 @@ order: 3
 level: scheduling
 summary: "Placing a Pod relative to other Pods: podAffinity and podAntiAffinity, topology keys, required and preferred terms, namespaces, matchLabelKeys, and what the rules cost."
 topics: ["podAffinity", "podAntiAffinity", "topologyKey", "matchLabelKeys"]
+takeaways:
+  - "Pod affinity matches Pods already running in a domain, and `topologyKey` names the node label that defines the domain."
+  - "Required terms are written directly; preferred terms wrap the term in `podAffinityTerm` next to a `weight`."
+  - "Add `matchLabelKeys: [pod-template-hash]` to anti-affinity, or a rolling update cannot place the new Pod and stalls."
+  - "`mismatchLabelKeys` with an `Exists` selector gives one tenant per node, and `Exists` keeps unlabeled agent Pods out of the match."
+  - "Required anti-affinity strands replicas beyond the number of domains, and pod affinity is costly beyond a few hundred nodes."
 ---
 
 ## Near, or away from, other Pods

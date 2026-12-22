@@ -4,6 +4,12 @@ order: 7
 level: introduction
 summary: "Observability: counters and metrics, CPU profiles and flame graphs, tracing with static and dynamic probes, and BPF."
 topics: ["perf", "flame graphs", "tracepoints", "BPF"]
+takeaways:
+  - "Observability tools only read what the system already does; benchmarks add load, so start with observability in production."
+  - "Counters give totals, profiling samples at a fixed rate, and tracing records every event."
+  - "In a flame graph, width is time on CPU and the order left to right is by name, not time."
+  - "Prefer a tracepoint to a kprobe; kprobes can break when the kernel changes."
+  - "BPF runs small programs in the kernel and keeps summaries in maps, so overhead stays low in production."
 ---
 
 ## Watch before you poke

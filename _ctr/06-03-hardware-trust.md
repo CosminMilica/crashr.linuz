@@ -4,6 +4,12 @@ order: 3
 level: host-and-ops
 summary: "Software security is defeated by software. Secure boot, measured boot, the TPM, remote attestation and verified root file systems let a node prove what it runs before it gets workloads."
 topics: ["TPM", "measured boot", "attestation", "dm-verity"]
+takeaways:
+  - "A root attacker can fool software checks, so anchor trust in hardware the attacker cannot rewrite."
+  - "Secure boot refuses unsigned code; measured boot records what ran; use both, one as gate and one as evidence."
+  - "A TPM PCR can only be extended, so its value summarises the whole ordered boot history."
+  - "In remote attestation a verifier sends a nonce and the TPM returns a signed quote; only passing nodes join the pool."
+  - "dm-verity, IMA and TPM-bound disk encryption extend trust into the OS; attestation does nothing against bugs after boot."
 ---
 
 ## Why hardware

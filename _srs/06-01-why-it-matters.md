@@ -4,6 +4,12 @@ order: 1
 level: understandability
 summary: "What understandable means for a system, why it pays back in security and reliability, and what an invariant is."
 topics: ["understandability", "invariants", "reasoning"]
+takeaways:
+  - "Understandable means you can predict behaviour in operation and the invariants that must always hold, not just readable code."
+  - "An invariant holds whatever the environment does; \"true when everyone behaves\" is a hope, not an invariant."
+  - "Examples: only authorized callers reach the store, load grows in proportion, an overloaded component returns errors, not a crash."
+  - "A missing access check and an instant retry without backoff both break an invariant, one as a vulnerability, one as overload."
+  - "Understanding pays back in fewer outages, faster incident response and security claims you can trust."
 ---
 
 ## Understandable means you can predict it

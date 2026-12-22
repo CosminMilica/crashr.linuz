@@ -4,6 +4,12 @@ order: 9
 level: methods
 summary: "Predict how throughput grows with load: scalability profiles, Amdahl's law, the USL and queueing theory."
 topics: ["scalability", "Amdahl", "USL", "queueing"]
+takeaways:
+  - "Combine at least two of measurement, simulation and analytical modeling to understand a system."
+  - "The curve shape tells the story: linear, contention, coherence, knee point or ceiling."
+  - "Amdahl: capacity never exceeds `1/α`, so with `α = 0.05` you cannot beat 20x."
+  - "USL adds coherence `β`: with any `β > 0` adding resources eventually makes throughput worse."
+  - "A disk is already at double its response time at two thirds busy and triple at 80%."
 ---
 
 ## Three ways to evaluate

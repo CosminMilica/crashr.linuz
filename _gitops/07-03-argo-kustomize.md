@@ -4,6 +4,12 @@ order: 3
 level: argo-cd
 summary: "Point an Application at a Kustomize overlay, override images and know who runs the build."
 topics: ["Kustomize", "overlays", "images", "buildOptions"]
+takeaways:
+  - "A folder with a `kustomization.yaml` is built by the Argo CD repo server; only the path changes."
+  - "Use one Application per overlay, for example `overlays/prod`."
+  - "The `kustomize` block (`images`, `namePrefix`, `patches`) overrides the build without touching the folder."
+  - "An image set in the Application lives in the cluster, not Git; commit the new tag instead."
+  - "Argo CD bundles its own Kustomize version, so a laptop render can differ."
 ---
 
 If the folder in `source.path` holds a `kustomization.yaml`, Argo CD builds it for you. The Application stays the same as for plain YAML: only the path changes. Read [Kustomize basics]({{ site.baseurl }}{% link _gitops/04-01-kustomize-basics.md %}) and [overlays]({{ site.baseurl }}{% link _gitops/04-04-overlays.md %}) first if the words below are new.

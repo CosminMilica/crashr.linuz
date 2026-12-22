@@ -4,6 +4,12 @@ order: 4
 level: memory
 summary: "The everyday kernel allocator for small buffers: the kmalloc family, its size classes, the typed kzalloc_obj() helpers, and kvmalloc() for sizes that might be too big."
 topics: ["kmalloc()", "kzalloc_obj()", "kvmalloc()", "size classes"]
+takeaways:
+  - "`kmalloc()` returns physically contiguous bytes from size-class slab caches, and you must always check for `NULL`."
+  - "`kzalloc()` zero-fills and is the safe default; plain `kmalloc()` may hold old data, so never copy it to user space."
+  - "Sizes round up to a class (100 bytes uses `kmalloc-128`), and `ksize()` tells you what you really got."
+  - "Use `kmalloc_array()` or `kcalloc()` for arrays so `n * size` overflow fails cleanly."
+  - "`kvmalloc()` falls back to `vmalloc()` for big sizes; free it with `kvfree()`, never hand it to DMA."
 ---
 
 ## malloc for the kernel

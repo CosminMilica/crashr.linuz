@@ -4,6 +4,12 @@ order: 5
 level: deferred-work
 summary: "A decision ladder between threaded IRQ, workqueue, BH workqueue and softirq, and how to lock between bottom halves and process context."
 topics: ["bottom halves", "spin_lock_bh", "local_bh_disable", "threaded IRQ"]
+takeaways:
+  - "Ask three questions in order: can it sleep, how fast must it start, and does the CPU matter."
+  - "Default to a workqueue; use a threaded IRQ when the work belongs to one interrupt line, with `IRQF_ONESHOT` masking the line."
+  - "Use the no-sleep kinds (BH workqueue, tasklet, softirq) only for speed; new drivers choose threaded IRQ or workqueue."
+  - "Data shared with a softirq needs `spin_lock_bh()` on the process side, or a softirq on the same CPU spins forever."
+  - "Never guard data shared with a softirq using a mutex, since a softirq can't sleep to take it."
 ---
 
 ## Three questions

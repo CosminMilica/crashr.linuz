@@ -4,6 +4,12 @@ order: 1
 level: crisis-management
 summary: "Is this alert a crisis? Sort false alarms, playbook jobs and real crises, and decide when a vulnerability should be run like an incident."
 topics: ["triage", "severity", "vulnerability as incident", "CVD"]
+takeaways:
+  - "Triage ends three ways: false alarm (tune the rule), small known problem (playbook), or complex (declare an incident)."
+  - "The same ransomware is routine or a crisis depending on your defences, so write severity criteria for your own environment."
+  - "Ask four questions in ten minutes: what data, what trust relationships, which compensating controls, commodity or targeted."
+  - "Assume the highest plausible risk: standing down is cheaper than starting late. Triage identities and tokens too."
+  - "A new vulnerability is usually routine patching; a severe unpublished or already public one needs the incident process."
 ---
 
 ## Most alerts are not crises

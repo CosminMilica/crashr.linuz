@@ -4,6 +4,12 @@ order: 5
 level: crisis-management
 summary: "What the incident commander does all day: the check-in loop, parallel work, handovers every 12 hours at most, and the morale of the team."
 topics: ["IC loop", "handover", "follow-the-sun", "morale"]
+takeaways:
+  - "The commander steers full time; if you catch yourself reading logs, hand the task to the ops lead."
+  - "Assign foreseeable work early: indicator list, remediation lead, draft communications and the postmortem owner."
+  - "Cap shifts at about 12 hours; small teams accept a slower response because hero mode produces worse work."
+  - "A handover ends with the incoming commander able to say what the next 12 hours of work are, and owning the documents."
+  - "Meals, sleep and visible rest by the commander are part of the job, not extras."
 ---
 
 ## The IC steers

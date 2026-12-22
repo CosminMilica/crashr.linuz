@@ -4,6 +4,12 @@ order: 5
 level: cli-workflow
 summary: "Planning modes (normal, destroy, refresh-only), controlling refresh, forcing a rebuild with -replace and the narrow, risky uses of -target."
 topics: ["-refresh-only", "-replace", "-target", "-refresh=false"]
+takeaways:
+  - "Three modes: normal makes reality match code, `-destroy` removes everything, `-refresh-only` updates state only."
+  - "If a hand fix was right, run `apply -refresh-only` and then change the code to match."
+  - "`-replace=ADDRESS` rebuilds one object inside a reviewed plan, and replaces the old `taint` command."
+  - "`terraform refresh` writes state without showing it first, so use `apply -refresh-only` instead."
+  - "`-target` and `-refresh=false` are repair tools; for slow plans, split into smaller root modules."
 ---
 
 ## Three planning modes

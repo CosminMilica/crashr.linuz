@@ -4,6 +4,12 @@ order: 7
 level: network
 summary: "The path of a packet through Linux: socket buffers and connection queues, offloads, qdiscs, NAPI and softirqs, spreading packets over CPUs, and bypassing the stack with XDP or DPDK."
 topics: ["NAPI", "softirq", "RSS/RPS", "XDP"]
+takeaways:
+  - "A received packet goes NIC, ring buffer, NAPI poll in softirq (XDP first), GRO, IP, TCP, socket buffer, application."
+  - "A listening socket has a SYN queue and an accept queue; a full accept queue means the application is slow to `accept()`."
+  - "TSO, GSO and GRO handle big super packets to cut per-packet CPU cost; LRO is often off."
+  - "`fq_codel` fights bufferbloat; `fq` paces flows and is the usual choice for busy TCP servers and BBR."
+  - "RSS, RPS, RFS and XPS spread network work; one CPU with high `%soft` in `mpstat -P ALL` means it is not spread."
 ---
 
 ## The path of a packet

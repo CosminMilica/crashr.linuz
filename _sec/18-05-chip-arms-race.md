@@ -4,6 +4,12 @@ order: 5
 level: tamper-resistance
 summary: "Thirty years of attacks on smartcards and the defences they forced: protocol and voltage tricks, probing, fault injection, sensor meshes and ion beams, power analysis, lasers through the back of the chip, and direct memory readout."
 topics: ["probing", "fault injection", "power analysis", "semi-invasive attacks"]
+takeaways:
+  - "Satellite TV paid for real chip security; before about 1995 cards relied on obscurity and scarce test tools."
+  - "Cheap tricks came first: blocking messages, starving VPP, clock games; defend by paying before trying, with the counter first."
+  - "Faults are a whole attack class: linearisation, test-mode bypass, and one wrong RSA-CRT bit that lets you factor the key."
+  - "Defences met probes, ion-beam mesh repair, power analysis, lasers and memory readout; each answer was cheaper than the last."
+  - "Attacks are invasive, semi-invasive or non-invasive; no chip stays secret forever, so make a break costly and worth only one card."
 ---
 
 ## Who paid for security

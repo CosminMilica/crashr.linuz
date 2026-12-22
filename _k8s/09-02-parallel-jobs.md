@@ -4,6 +4,12 @@ order: 2
 level: jobs
 summary: "completions and parallelism, the three kinds of Job, Indexed mode and the completion index, the common work-splitting patterns, and scaling an Indexed Job while it runs."
 topics: ["completions", "parallelism", "Indexed", "JOB_COMPLETION_INDEX"]
+takeaways:
+  - "`completions` is how many Pods must succeed; `parallelism` is how many run at once, and it is only a ceiling."
+  - "Leave `completions` unset for a work queue: once one Pod succeeds and the rest exit, the Job is done."
+  - "`completionMode: Indexed` gives each Pod an index from 0 to `completions - 1` in `JOB_COMPLETION_INDEX`."
+  - "Prefer one Indexed Job or a queue over many Job objects when the item count is large."
+  - "When you shrink an Indexed Job by patching `parallelism` and `completions` together, the highest indexes go first."
 ---
 
 ## Two numbers

@@ -4,6 +4,12 @@ order: 6
 level: build-systems
 summary: "Which build tool fits which project, what moving to Bazel really costs, and how to build only what a change affects in CI."
 topics: ["Bazel", "Nx", "Gradle", "affected builds"]
+takeaways:
+  - "Start from the pain, not from what Google uses: pick the smallest change that fixes what hurts."
+  - "One language: native tool with a lockfile and cache; JS monorepo: Nx or Turborepo; big polyglot repo: Bazel, Buck2 or Pants."
+  - "Bazel gives the strongest guarantees but costs Starlark, BUILD files, rules, IDE friction and a team to own it."
+  - "Adopt in steps: one command, pin everything, add a cache, then bring in an artifact tool one component at a time."
+  - "Affected-only builds need a correct graph and enough git history, so use `fetch-depth: 0` in CI."
 ---
 
 ## Start from the pain, not the tool

@@ -4,6 +4,12 @@ order: 10
 level: cpus
 summary: "profile, cpudist, runqlat, runqlen, softirqs, hardirqs and bpftrace: CPU and scheduler analysis summarized in the kernel."
 topics: ["runqlat", "profile", "bpftrace", "bcc"]
+takeaways:
+  - "BCC tools summarize in the kernel, so they cost far less than tracing every event."
+  - "`profile` counts on-CPU stacks, and the busiest stack prints last."
+  - "`runqlat` measures how long runnable threads wait for a CPU; it hooks every wakeup, so try `runqlen` first."
+  - "`runqlen -O` gives the percent of time anything waited, one number for dashboards and alerts."
+  - "`softirqs` and `hardirqs` show interrupt time that CPU profilers often miss."
 ---
 
 ## Where the tools come from

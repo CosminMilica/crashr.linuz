@@ -4,6 +4,12 @@ order: 13
 level: methods
 summary: "Line charts, scatter plots, heat maps, timelines and surface plots: what each shows and hides."
 topics: ["heat map", "scatter plot", "waterfall", "Grafana"]
+takeaways:
+  - "Line charts show trends, but one line of mean latency hides the distribution."
+  - "Scatter plots show every event but suffer overplotting and data volume at scale."
+  - "Heat maps bucket time and latency, so one chart works for one disk or a thousand hosts; two bands mean two modes."
+  - "Timelines (like a browser waterfall) show what ran when, and surface plots work only for smooth data."
+  - "Text tools start in a second over SSH on a live problem; use them with graphical tools."
 ---
 
 ## Why draw it

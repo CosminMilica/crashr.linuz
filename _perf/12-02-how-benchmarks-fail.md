@@ -4,6 +4,12 @@ order: 2
 level: benchmarking
 summary: "Sixteen classic benchmarking mistakes, fallacies and misdeeds, and how to avoid each."
 topics: ["casual benchmarking", "variance", "benchmark paradox"]
+takeaways:
+  - "Casual benchmarking measures A and concludes C, and a wrong number looks just as convincing as a right one."
+  - "Check the success/error ratio and the variance; never trust a run shorter than a second."
+  - "Change one factor at a time, and copy the production configuration to the test box."
+  - "Winning every one of 3 benchmarks at 50% odds each happens only 12.5% of the time."
+  - "Treat vendor numbers as an upper bound and read the fine print."
 ---
 
 ## Measure A, conclude C

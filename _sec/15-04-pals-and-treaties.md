@@ -4,6 +4,11 @@ order: 4
 level: nuclear-command
 summary: "Permissive action links and the layers around them, the extreme care tamper resistance needs, and how to build sensors two distrustful states can both believe."
 topics: ["PAL", "tamper resistance", "two-person rule", "treaty verification"]
+takeaways:
+  - "A PAL is the innermost of many layers: coded switches, tamper-sensing containers, weak links and penalty mechanisms."
+  - "Assume the attacker will sacrifice several weapons to get one working, so protection must hold across many attempts."
+  - "Procedures decay in people: launch officers cheated on proficiency tests, so surprise exams only help if not gamed."
+  - "Between enemies, the side that would be cheated does every check: keys born inside sealed sensors, cut and choose on units."
 ---
 
 ## Permissive action links

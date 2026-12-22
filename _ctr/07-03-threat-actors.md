@@ -4,6 +4,12 @@ order: 3
 level: k8s-threats
 summary: "Casual and motivated attackers, a taxonomy of seven actors by motivation and capability, where each one enters a cluster, and which ones a threat model should spend its effort on."
 topics: ["threat actors", "insider", "cryptojacking", "ransomware"]
+takeaways:
+  - "Sort attackers into casual and motivated, and do basic hygiene first because it stops most casual ones."
+  - "Seven actors: vandal, motivated individual, insider, organised crime, cloud-provider insider, state actor, supplier or maintainer."
+  - "Cryptojacking is the most common outcome of a Kubernetes breach, as in Tesla's 2018 exposed console."
+  - "Mark where each actor enters on the architecture diagram."
+  - "For each actor ask: do they care about us, what do they want, what can they already reach?"
 ---
 
 ## Who are you defending against?

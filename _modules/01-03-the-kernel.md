@@ -4,6 +4,11 @@ order: 3
 level: introduction
 summary: "What the kernel does: runs processes, hands out memory, drives devices and answers system calls."
 topics: ["processes", "memory", "syscalls", "drivers"]
+takeaways:
+  - "The kernel handles four areas: processes, memory, device drivers and system calls."
+  - "A context switch hands the CPU to another process after its time slice, and the kernel runs between slices."
+  - "The MMU translates each process's virtual addresses to physical ones using a page table the kernel swaps on every switch."
+  - "Every new process starts with `fork()`, a copy of the caller, and then usually `exec()` turns that copy into another program."
 ---
 
 ## 1. What the kernel does

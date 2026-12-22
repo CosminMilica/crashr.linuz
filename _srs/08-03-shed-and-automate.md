@@ -4,6 +4,12 @@ order: 3
 level: resilience
 summary: "Load shedding, throttling and automated responses: how a server protects its core under load, and how to keep automation from making things worse."
 topics: ["load shedding", "throttling", "fail open", "change budget"]
+takeaways:
+  - "An overloaded server serving everything ends up serving nothing; a crash removes all capacity and moves load to neighbours."
+  - "Load shedding answers excess requests at once with 429 or 503, and throttling delays them; rank requests by priority and cost."
+  - "Shed before 100% utilisation, and let the server decide from its own measurements, since an outside signal can be faked."
+  - "Write down a non-negotiable security floor; checks must not fail open under load, but can swap to a cheaper, stricter check."
+  - "Never let automation cut the recovery path; bound it with a change budget and do not auto-undo manual decisions."
 ---
 
 ## Shed instead of crash

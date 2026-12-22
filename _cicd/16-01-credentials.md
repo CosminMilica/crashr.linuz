@@ -4,6 +4,12 @@ order: 1
 level: securing-pipelines
 summary: "Where pipeline secrets leak (repos, logs, image layers, third-party steps), how to catch them early, and the three places a secret can live, from weakest to strongest."
 topics: ["secrets", "secret scanning", "environments", "rotation"]
+takeaways:
+  - "Secrets leak through git history, logs, image layers, artifacts, third-party steps and fork PRs."
+  - "Log masking matches the exact string; base64 or split values print in clear, so it is a net, not a control."
+  - "Best is no secret in CI; next a manager reached with a short-lived identity, since a static key just moves the problem."
+  - "An environment releases its secrets only to jobs that declare it, with reviewers and a branch rule set in repo settings."
+  - "When a secret leaks: revoke or rotate first, check the provider log, and clean history last."
 ---
 
 ## Credentials are the loot

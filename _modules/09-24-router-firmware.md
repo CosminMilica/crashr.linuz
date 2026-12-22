@@ -4,6 +4,11 @@ order: 24
 level: networking
 summary: "Most home routers run Linux. What is inside one, and why people replace the vendor's firmware with OpenWrt."
 topics: ["OpenWrt", "BusyBox", "firmware"]
+takeaways:
+  - "Most home routers are small boxes running Linux, which already had routing, NAT and firewalling."
+  - "OpenWrt is a Linux distribution for routers that gives security fixes, stability and features after the vendor gives up."
+  - "Check that your exact model and hardware revision are supported before flashing, or the device may not boot."
+  - "On OpenWrt, BusyBox provides the commands, `procd` is init, `dropbear` is SSH and `uci` edits `/etc/config/`."
 ---
 
 ## Linux in a box

@@ -4,6 +4,11 @@ order: 1
 level: lab-setup
 summary: "Pick a container registry, log in with a token instead of a password, and read an image name."
 topics: ["registry", "access token", "image name"]
+takeaways:
+  - "Log in with a scoped token over stdin, never your account password: `docker login --password-stdin`."
+  - "GHCR uses a personal access token, Quay a robot account, Docker Hub an access token."
+  - "An image name left without a registry host means Docker Hub."
+  - "A tag can point to new content tomorrow; a digest is a content hash and never moves."
 ---
 
 ## What you need it for

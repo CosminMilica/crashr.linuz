@@ -4,6 +4,12 @@ order: 5
 level: monitoring
 summary: "Latency, traffic, errors and saturation: the four signals to measure on every user-facing service, with PromQL for each."
 topics: ["latency", "traffic", "errors", "saturation"]
+takeaways:
+  - "The four golden signals are latency, traffic, errors and saturation; show all four at the top of every service dashboard."
+  - "Errors are explicit (HTTP 500), implicit (200 with a wrong body) or by policy (answered too slowly)."
+  - "Measure latency of successes and failures separately; a fast failure makes the service look quick."
+  - "Saturation is closeness to your tightest limit: pick a target like 70% as \"full\" and forecast disk with `predict_linear`."
+  - "Break traffic down by `http_route`, never by raw URL."
 ---
 
 If you can measure only four things about a service that users call, measure these. They were named in the SRE book and are still the best starting set.

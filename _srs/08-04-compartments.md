@@ -4,6 +4,12 @@ order: 4
 level: resilience
 summary: "Controlling the blast radius: small compartments with checked identities, one role per job, and how fine to cut them."
 topics: ["blast radius", "compartmentalization", "service identity", "tenancy"]
+takeaways:
+  - "Compartments limit the blast radius of attackers and accidents, and let responders quarantine one part while repairing the rest."
+  - "A boundary is only as strong as your ability to name the caller: mutual TLS with short-lived certificates or workload identities."
+  - "Give each job its own role; one shared database user, cloud role or API key means owning one job owns them all."
+  - "One compartment per API method is a reasonable middle; per parameter value costs too much to manage."
+  - "Even a leaky compartment slows the attacker and may trip an alert, so rehearse sealing one in proportion."
 ---
 
 ## Ship compartments

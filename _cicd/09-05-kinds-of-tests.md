@@ -4,6 +4,12 @@ order: 5
 level: larger-tests
 summary: "Functional, browser, load, configuration, diff, acceptance, exploratory, probers, canary analysis and chaos tests: what each one is for."
 topics: ["load test", "A/B diff", "probers", "chaos engineering"]
+takeaways:
+  - "Every larger test is a mix of three choices: which SUT, which data, which kind of verdict."
+  - "Keep browser tests few and on critical journeys; locate elements by role or test id and let the tool wait."
+  - "Load tests need a baseline from the same kind of machine; run them nightly with a short smoke version in the PR."
+  - "An A/B diff test runs A against A first to filter noise, then a person reviews the A versus B differences."
+  - "Probers must be read-only, canary analysis compares a slice against baseline, and a backup never restored is a hope."
 ---
 
 ## One map

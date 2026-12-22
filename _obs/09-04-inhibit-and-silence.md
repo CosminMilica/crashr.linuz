@@ -4,6 +4,12 @@ order: 4
 level: alerting
 summary: "Inhibition mutes alerts that a firing cause already explains; silences mute alerts by hand for a limited time."
 topics: ["inhibition", "silences", "amtool", "noise"]
+takeaways:
+  - "Inhibition is automatic and encodes a dependency; a silence is manual and encodes a temporary decision."
+  - "An inhibit rule has `source_matchers` (the cause), `target_matchers` (the muted effects) and `equal` (labels that must match)."
+  - "An empty `equal` makes the mute global, so make sure the label exists on every alert you match."
+  - "Match silences narrowly, give them a short expiry and a comment with a reason."
+  - "A silence older than a week means the rule needs fixing or deleting."
 ---
 
 Both features keep an alert out of your notifications, but for opposite reasons. Inhibition is **automatic and permanent**: it encodes a dependency ("if the cluster is down, ignore what runs on it"). A silence is **manual and temporary**: it encodes a decision ("I am deploying, ignore this for an hour").

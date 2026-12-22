@@ -4,6 +4,12 @@ order: 7
 level: scheduling
 summary: "Three smaller scheduling inputs: scheduling gates that hold a Pod back, Pod overhead that adds the cost of the sandbox to its request, and the features a node declares."
 topics: ["schedulingGates", "SchedulingGated", "overhead", "declaredFeatures"]
+takeaways:
+  - "`spec.schedulingGates` can only be set at creation; while it is non-empty the Pod shows `SchedulingGated` and is not even queued."
+  - "Gates can be removed in any order, but a gated Pod's placement fields may only get stricter, never looser."
+  - "RuntimeClass `overhead.podFixed` is copied into `spec.overhead` and added to requests for scheduling, quota and cgroups."
+  - "A Pod with overhead 250m CPU plus requests of 200m and 300m needs 750m free on the node."
+  - "`status.declaredFeatures` keeps Pods needing a new feature off nodes whose kubelet is not upgraded yet."
 ---
 
 ## Scheduling gates

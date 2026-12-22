@@ -4,6 +4,12 @@ order: 6
 level: resources
 summary: "A namespace budget for compute, storage and object counts: the quota keys, scopes such as BestEffort and PriorityClass, and what happens to a Deployment that goes over."
 topics: ["ResourceQuota", "hard", "count/", "quota scopes"]
+takeaways:
+  - "A ResourceQuota caps the namespace total: compute requests and limits, storage, and object counts such as `count/jobs.batch`."
+  - "With a compute quota, every new Pod must state its numbers, so pair it with a LimitRange that supplies defaults."
+  - "Over-budget creates fail with `403`, and a Deployment can succeed while its ReplicaSet cannot create Pods."
+  - "`scopes` narrow what is counted; `pods: \"0\"` on the `BestEffort` scope bans Pods with no numbers."
+  - "A quota never touches existing objects, and whoever can edit the quota can lift it."
 ---
 
 ## A budget for a namespace

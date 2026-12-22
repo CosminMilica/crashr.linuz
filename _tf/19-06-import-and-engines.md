@@ -4,6 +4,12 @@ order: 6
 level: tg-state-auth
 summary: "Adopt existing resources into the right unit's state with terragrunt import or generated import blocks, and a short look at IaC engines."
 topics: ["terragrunt import", "import block", "generate", "engine"]
+takeaways:
+  - "`terragrunt import` lands in the state of the unit you run it from, so `cd` into the owning unit first."
+  - "The address refers to the module the unit sources; quote bracketed addresses and import one unit at a time, not under `run --all`."
+  - "A good import ends with a plan showing no changes."
+  - "An `import` block via `generate` is reviewable and repeatable in CI, and goes inactive once in state."
+  - "Engines are an experimental plug-in feature; know they exist, but do not rely on them in production."
 ---
 
 ## Import goes into one unit's state

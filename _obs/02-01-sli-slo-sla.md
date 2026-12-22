@@ -4,6 +4,11 @@ order: 1
 level: slos
 summary: "Three terms, three jobs: the measurement, the target for it, and the contract with consequences."
 topics: ["SLI", "SLO", "SLA", "ratio"]
+takeaways:
+  - "SLI is how well it works now, SLO is how good it must be, SLA is what you owe if it is not; miss it and nobody pays means SLO."
+  - "An SLI is `good events / valid events`; health checks and malformed requests are usually not valid."
+  - "An SLO is a target plus a window, such as 99.9% over a rolling 28 days; \"the site should be fast\" is not one."
+  - "\"We violated the SLA\" usually means \"we missed the SLO\"; a real SLA breach is a contract matter."
 ---
 
 ## Three terms, three jobs

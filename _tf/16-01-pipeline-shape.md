@@ -4,6 +4,11 @@ order: 1
 level: automation
 summary: "The usual shape of a Terraform pipeline: plan on the pull request, review the plan, apply from the main branch, one pipeline per state, applies one at a time."
 topics: ["plan on PR", "apply on merge", "concurrency", "one state per pipeline"]
+takeaways:
+  - "Check on every pull request (`fmt`, `init`, `validate`, `plan`), review the plan, then plan again and apply on main."
+  - "The pull request plan is advice; the apply stage applies the saved plan from main, and a stale state makes it refuse."
+  - "Plan jobs use `cancel-in-progress: true`; apply jobs use `false`, because killing an apply half-way loses track of resources."
+  - "One pipeline per state: smaller root modules give smaller plans, separate locks and narrower credentials."
 ---
 
 ## Why automate

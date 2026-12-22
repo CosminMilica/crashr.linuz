@@ -4,6 +4,12 @@ order: 7
 level: startup
 summary: "Why a tiny RAM filesystem runs before the real init, what it does, and how to inspect and rebuild it."
 topics: ["initramfs", "switch_root", "dracut", "update-initramfs"]
+takeaways:
+  - "The kernel needs a storage driver to mount root, but drivers are modules stored on that unmounted root filesystem."
+  - "The initramfs is a small archive of drivers and tools that the boot loader loads next to the kernel, via GRUB's `initrd` line."
+  - "The kernel runs `/init` inside it, which loads the drivers for the real root device and mounts it."
+  - "`switch_root` then frees the RAM filesystem, makes the real root `/`, and runs the real init."
+  - "Rebuild it with `update-initramfs -u`, `dracut -f` or `mkinitcpio -P` after changing storage or encryption settings."
 ---
 
 ## Why it exists

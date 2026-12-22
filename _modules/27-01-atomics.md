@@ -4,6 +4,12 @@ order: 1
 level: locking
 summary: "atomic_t and friends: indivisible counters without a lock, the ordering variants, compare-and-exchange, and refcount_t for reference counts."
 topics: ["atomic_t", "cmpxchg", "memory ordering", "refcount_t"]
+takeaways:
+  - "`atomic_t` makes read-modify-write one indivisible step, so a lone counter needs no lock."
+  - "You can't use `+` on an `atomic_t`; every access goes through a function like `atomic_inc()` or `atomic_read()`."
+  - "`atomic_try_cmpxchg()` in a retry loop builds any operation the list lacks."
+  - "Value-returning atomics are fully ordered; `atomic_inc()` and `_relaxed` forms are atomic only."
+  - "Use `refcount_t`, not `atomic_t`, for reference counts: it saturates and warns instead of wrapping."
 ---
 
 ## The smallest lock is no lock

@@ -4,6 +4,12 @@ order: 4
 level: disks
 summary: "Why IOPS alone mean little, commands that move no data, the traps in %util and iowait, saturation, and why disk I/O doesn't match application I/O."
 topics: ["%util", "aqu-sz", "iowait", "/proc/pressure/io"]
+takeaways:
+  - "Always say what the IOPS are: random or sequential, size, read or write, buffered or direct, and queue depth."
+  - "Flush, discard and write-zeroes move no data but keep the disk busy; big discard batches and frequent flushes cause spikes."
+  - "`%util` only means at least one I/O in flight, so it is honest for one HDD and misleading for SSDs, NVMe and arrays."
+  - "Measure saturation by queue length (`aqu-sz`) and judge by latency (`r_await`, `w_await`), not by 100% busy."
+  - "Iowait is idle CPU time while tasks wait on disk; PSI (`/proc/pressure/io`) measures the time threads are really blocked."
 ---
 
 ## IOPS are not equal

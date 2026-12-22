@@ -4,6 +4,12 @@ order: 12
 level: networking
 summary: "How network settings get applied at boot, why every distribution does it differently, and what Netplan unifies."
 topics: ["ifup", "Netplan", "/etc/netplan"]
+takeaways:
+  - "Permanent network settings live in distribution-specific files, such as `/etc/netplan/*.yaml` or `/etc/systemd/network/*.network`."
+  - "Many formats exist because each network manager solves the whole problem its own way."
+  - "Netplan is only a YAML format translated into files for systemd-networkd or NetworkManager."
+  - "On a remote machine use `netplan try`, which rolls back after 120 seconds unless you confirm; `netplan apply` is permanent."
+  - "Set the gateway with a `routes:` entry using `to: default`, since `gateway4:` is deprecated."
 ---
 
 ## From scripts to config files

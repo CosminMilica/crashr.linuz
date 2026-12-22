@@ -4,6 +4,12 @@ order: 3
 level: access-control
 summary: "Discretionary control, where owners and root decide, versus mandatory control, where a policy set by someone else decides; trusted boot, and the Linux MAC toolkit."
 topics: ["DAC", "MAC", "TPM", "SELinux"]
+takeaways:
+  - "In DAC each owner decides who may use their files and root can override; in MAC a central policy binds everyone, including root."
+  - "The TPM measures each boot stage into PCRs, and a key sealed to those values is released only if the expected software booted."
+  - "Trusted boot moves real control from the owner to the OS vendor, protecting you from malware and limiting what you may run."
+  - "Linux Security Modules hook in after normal checks: SELinux uses labels and types, AppArmor uses per-program profiles."
+  - "Running setenforce 0 because an app broke removes the protection everywhere, usually for good."
 ---
 
 ## Who is the boss?

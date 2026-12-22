@@ -4,6 +4,12 @@ order: 2
 level: prometheus
 summary: "Every Prometheus series is a metric name plus labels, holding timestamped samples."
 topics: ["series", "labels", "samples", "UTF-8"]
+takeaways:
+  - "A series is a metric name plus a label set; the name is really the label `__name__`."
+  - "Change, add or remove one label and you get a different series with its own storage cost."
+  - "Prometheus adds `job` and `instance` itself; labels starting with `__` are internal and removed before storage."
+  - "Since Prometheus 3, names can be any UTF-8 text, but non-classic names must be quoted in PromQL."
+  - "Colons belong only in recording rule names like `job:http_requests:rate5m`, never in instrumentation."
 ---
 
 Prometheus stores one thing: **time series**. Learn its shape once and every query in [section 8]({{ site.baseurl }}{% link _obs/08-01-selectors.md %}) makes sense.

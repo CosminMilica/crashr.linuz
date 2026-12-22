@@ -4,6 +4,11 @@ order: 5
 level: introduction
 summary: "GitOps as the delivery side of DevOps: shorter lead time, a feedback loop, and the habit change that comes with it."
 topics: ["DevOps", "lead time", "culture"]
+takeaways:
+  - "Lead time is the time from \"we need this\" to \"it runs for users\"; GitOps shortens the last stretch."
+  - "DevOps is the culture of shared ownership; GitOps makes it concrete with a commit and an agent."
+  - "The hard part is people: ops stop fixing live and developers own manifests."
+  - "Start with one service and one cluster, and measure merge-to-running time and manual changes reverted."
 ---
 
 ## Lead time

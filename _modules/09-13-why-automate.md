@@ -4,6 +4,10 @@ order: 13
 level: networking
 summary: "Why fixed settings applied once at boot no longer fit laptops, Wi-Fi and dynamic addresses."
 topics: ["static IP", "DHCP", "network manager"]
+takeaways:
+  - "Most machines no longer have a static IP: IPv4 asks via DHCP and IPv6 hosts can configure themselves from router announcements."
+  - "A boot script cannot pick an interface, join Wi-Fi, ask DHCP or react when the link drops."
+  - "A network configuration manager is a service that watches events, configures interfaces by rules and takes user requests."
 ---
 
 ## Addresses that move

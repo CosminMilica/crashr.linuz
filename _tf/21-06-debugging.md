@@ -4,6 +4,12 @@ order: 6
 level: tg-scale
 summary: "A ladder for finding where a run goes wrong: debug logs, --inputs-debug to replay the exact tofu call, TF_LOG for the tool itself, and OpenTelemetry traces and metrics."
 topics: ["--inputs-debug", "TF_LOG", "OpenTelemetry", "traces"]
+takeaways:
+  - "A bug hides in your configuration, in Terragrunt, or in `tofu` and its providers; debug cheapest first."
+  - "`--log-level debug` shows the exact `tofu` command that ran; read that line first."
+  - "`--inputs-debug` writes `terragrunt-debug.tfvars.json` so you see what arrived and can replay the call; it may hold secrets."
+  - "`TF_LOG=debug` shows what the tool and providers did."
+  - "OpenTelemetry traces, via `TG_TELEMETRY_TRACE_EXPORTER`, show which stage or unit took the time."
 ---
 
 ## Three places a bug can hide

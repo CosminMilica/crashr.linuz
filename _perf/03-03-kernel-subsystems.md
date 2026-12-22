@@ -4,6 +4,12 @@ order: 3
 level: os-internals
 summary: "Processes, stacks, virtual memory, scheduling, the I/O stack, caches, NUMA, preemption and resource controls, seen as a performance engineer."
 topics: ["stack trace", "scheduler", "I/O stack", "preemption"]
+takeaways:
+  - "`fork()` is copy-on-write, so it shares pages but still copies the page tables."
+  - "Memory is mapped on demand, and steady non-zero `si`/`so` in `vmstat` means memory pressure."
+  - "When more tasks are runnable than CPUs, the wait is run queue latency."
+  - "A read checks caches in order; the page cache shows as `buff/cache` in `free -h`."
+  - "A hard CPU limit shows up as throttling, a common hidden cause of latency in containers."
 ---
 
 ## Processes

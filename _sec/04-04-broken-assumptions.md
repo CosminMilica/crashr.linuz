@@ -4,6 +4,11 @@ order: 4
 level: protocols
 summary: "Attacks that change the message, protocols that fail when the world around them changes, and chosen protocol attacks that reuse your key."
 topics: ["message manipulation", "environment change", "chosen protocol", "key reuse"]
+takeaways:
+  - "Authenticate the content and its sequence, not just the sender: replayed tokens, pulses and satellite commands all worked."
+  - "Protocols fail when the world moves under their assumptions: stripe data went from harmless to secret yet stayed in clear."
+  - "In a chosen protocol attack the attacker designs a new protocol that makes you sign or answer for another; one key, one job."
+  - "Cross-protocol attacks are real: DROWN broke modern TLS through a server still speaking SSLv2 with the same RSA key."
 ---
 
 ## Manipulating the message

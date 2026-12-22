@@ -4,6 +4,12 @@ order: 4
 level: boot
 summary: "How a boot loader reads the kernel from disk before any driver runs, what it can do, and which ones exist."
 topics: ["BIOS", "UEFI", "LBA", "efibootmgr"]
+takeaways:
+  - "A boot loader loads the kernel and its parameters, but it must read the disk before any kernel driver exists."
+  - "It reads raw blocks through the BIOS or UEFI firmware, and carries small filesystem code of its own."
+  - "A list from `efibootmgr`, or an existing `/sys/firmware/efi`, means you booted with UEFI."
+  - "A boot loader lets you pick kernels or parameter sets, edit them by hand for repair, and dual boot."
+  - "GRUB is the near-universal Linux boot loader for both BIOS and UEFI."
 ---
 
 ## The chicken-and-egg problem

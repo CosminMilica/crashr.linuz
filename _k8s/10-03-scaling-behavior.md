@@ -4,6 +4,12 @@ order: 3
 level: autoscaling
 summary: "Tuning the HPA: scaling policies, stabilization window, tolerance, scaling to zero, and the replicas-field trap when you add an HPA to an existing Deployment."
 topics: ["behavior", "stabilizationWindowSeconds", "tolerance", "minReplicas: 0"]
+takeaways:
+  - "By default scale-up is immediate, while scale-down uses a 300-second stabilization window."
+  - "Policies cap speed per `periodSeconds`; `selectPolicy` picks `Max` (default), `Min` or `Disabled`."
+  - "The stabilization window picks the highest recommendation of the last N seconds, so replicas drop only if all were low."
+  - "`minReplicas: 0` works only with Object or External metrics, never CPU or memory."
+  - "Remove `spec.replicas` from manifests an HPA controls, or every `kubectl apply` resets the count and causes flapping."
 ---
 
 ## Why tune it

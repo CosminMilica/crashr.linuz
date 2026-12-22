@@ -4,6 +4,12 @@ order: 5
 level: side-channels
 summary: "Environmental side channels: keystrokes from sound, packet timing and Wi-Fi, screens and data read from reflected light and LEDs, clock skew, smudges and motion sensors, and how much of it matters."
 topics: ["acoustic", "keystroke inference", "optical", "sensors"]
+takeaways:
+  - "Encryption hides content, not timing or size: SSH keystroke packets and AI chatbot token lengths both leaked."
+  - "Acoustic attacks recover typing from key clicks, laptop capacitor whine and phone microphones; deep learning made them practical."
+  - "Optical channels leak through screen glow, status LEDs, vibrating light bulbs and video of a power LED."
+  - "Heat, smudges, motion sensors and Wi-Fi sensing add more channels; every new sensor adds one."
+  - "Limit sensor access, pad and pace sensitive traffic, and do not assume a channel is too noisy to matter."
 ---
 
 ## Your typing is a signal

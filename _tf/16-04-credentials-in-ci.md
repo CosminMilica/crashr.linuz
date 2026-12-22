@@ -4,6 +4,12 @@ order: 4
 level: automation
 summary: "Giving a Terraform pipeline cloud access without stored keys: short-lived OIDC credentials, separate roles for plan and apply, and why a plan job runs code from the pull request."
 topics: ["OIDC", "plan role", "apply role", "trust policy"]
+takeaways:
+  - "Use OIDC for short-lived cloud credentials instead of a stored access key, and keep credentials out of `provider` blocks."
+  - "Plan and apply get different roles, told apart by the token `sub` claim (`pull_request` versus `environment:production`)."
+  - "Even a plan job needs a little write access, since it takes the state lock; `-lock=false` trades that for risk of a wrong diff."
+  - "`terraform plan` executes code from the branch, so give plan jobs read-only roles and no credentials for forks."
+  - "Whoever can read the state can read its secrets, so scope the plan role to the one state key."
 ---
 
 ## What a Terraform job needs

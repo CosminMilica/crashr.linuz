@@ -4,6 +4,12 @@ order: 12
 level: cpus
 summary: "Generate a known CPU load to check your tools, and run a simple CPU benchmark with SysBench."
 topics: ["sysbench", "stress-ng", "known load"]
+takeaways:
+  - "Before trusting a tool, give it a load you understand and check that it reports it."
+  - "A shell loop `while :; do :; done &` should show exactly one CPU near 100% `%usr` in `mpstat -P ALL 1`."
+  - "`stress-ng --cpu 8 --taskset 0-1` builds a run queue to test `runqlat` and PSI."
+  - "SysBench events per second is the result to compare; max latency shows outliers like throttling or a noisy neighbor."
+  - "SysBench fits in CPU caches, so use it to compare CPUs and settings, not to predict application speed."
 ---
 
 ## Test the tools with a known load

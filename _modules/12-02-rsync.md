@@ -4,6 +4,12 @@ order: 2
 level: file-sharing
 summary: "Copy and synchronize directory trees: archive mode, the trailing slash rule, --delete, excludes and safeguards."
 topics: ["rsync -a", "--delete", "--exclude", "-nv"]
+takeaways:
+  - "`rsync -a` copies whole trees with links, permissions and timestamps; both machines need `rsync`, and `-nv` is a dry run."
+  - "A trailing slash on the source means contents: `dir` lands as `dest_dir/dir/a`, but `dir/` lands as `dest_dir/a`."
+  - "`--delete` makes the destination an exact mirror; read the `deleting ...` lines of a `-nv` run first."
+  - "Files with the same size and modification time are skipped, and changed ones send only the changed parts; `-c` compares checksums."
+  - "`--exclude=name` matches anywhere, `--exclude=/src/name` only that path; `--bwlimit` caps the speed."
 ---
 
 ## Getting started

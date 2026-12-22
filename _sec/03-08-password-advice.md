@@ -4,6 +4,12 @@ order: 8
 level: psychology
 summary: "Typing and remembering passwords, how people really choose them, which advice failed, and what current NIST guidance says works."
 topics: ["passphrases", "password expiry", "blocklists", "NIST 800-63B"]
+takeaways:
+  - "Forced complexity rules and periodic changes backfired: password became password1 and julia03 became julia04."
+  - "Mnemonic passwords are as memorable as naive ones and as strong as random ones, but about a third of people do not comply."
+  - "Blocklist the most common and breached passwords instead of demanding character mixes."
+  - "Warning users with rules like check the padlock or the English fails because phishers adapt; design for safe use instead."
+  - "NIST now says length over complexity, no forced changes, a blocklist, allow password managers, no hints or security questions."
 ---
 
 ## Typing it right

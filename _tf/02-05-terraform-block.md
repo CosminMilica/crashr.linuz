@@ -4,6 +4,12 @@ order: 5
 level: configuration
 summary: "The block that configures Terraform itself: required_version, required_providers, backend or cloud, experiments. Why it takes only constants, and why a module may have several."
 topics: ["terraform block", "required_version", "required_providers", "backend"]
+takeaways:
+  - "The `terraform` block configures the CLI, not infrastructure: `required_version`, `required_providers` and where state lives."
+  - "`\">= 1.6, < 2.0\"` allows 1.6 up to 2.0; commas mean and, and `~> 1.6` stays in the 1.x series."
+  - "Always write `source` in `required_providers`; the default `hashicorp/` plus local name is wrong for most third-party providers."
+  - "Its values must be literals, so no variables or functions; OpenTofu 1.8 loosens this for `backend` only."
+  - "Several `terraform` blocks merge, but a second `backend` fails with Duplicate backend configuration."
 ---
 
 ## Settings for the tool, not for the infrastructure

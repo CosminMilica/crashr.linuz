@@ -4,6 +4,12 @@ order: 5
 level: psychology
 summary: "The persuasion principles scams exploit, dark patterns, and social engineering by phone and help desk."
 topics: ["persuasion", "scams", "pretexting", "social engineering"]
+takeaways:
+  - "Scammers use the same levers as sales: Cialdini reciprocity, commitment, social proof, liking, authority and scarcity."
+  - "Stajano and Wilson scam principles include distraction, herd, kindness, need and greed, and time pressure."
+  - "Defend with procedures that never depend on judging the caller in the moment, such as a callback to a number you already have."
+  - "Social engineering builds credibility with small requests, then spends it on the big one; 62 of 102 IRS staff obeyed."
+  - "Cheap trust signals like seals and badges prove nothing, and paid search ads were worse than top results."
 ---
 
 ## From nudge to sludge

@@ -4,6 +4,12 @@ order: 5
 level: roles
 summary: "Blue, red and purple teams, how a red team differs from vulnerability scanning and penetration testing, how to set it up safely, and what its limits are."
 topics: ["red team", "blue team", "purple team", "penetration test"]
+takeaways:
+  - "Blue defends and detects, red imitates realistic attackers, and purple shares plans and findings in real time."
+  - "A scan finds known weaknesses, a pen test exploits a narrow scope, and a red team pursues a goal across boundaries."
+  - "Set boundaries first: no real customer data or outages, and agree what happens when blue detects red."
+  - "Use red team results blamelessly; they show where trust boundaries and hidden couplings are."
+  - "An insider red team knows too much, and you cannot run it often enough for real-time statistics."
 ---
 
 ## Colors

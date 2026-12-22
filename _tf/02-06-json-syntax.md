@@ -4,6 +4,12 @@ order: 6
 level: configuration
 summary: "The JSON form of the language, .tf.json: how blocks, labels and expressions map to JSON, the special cases, and when generating JSON is better than writing HCL."
 topics: [".tf.json", "JSON", "expression mapping", "generated code"]
+takeaways:
+  - "`.tf.json` is the same language for generated code; write HCL by hand and JSON only for what a program emits."
+  - "Each label of a block adds one level of nesting, and `\"//\"` is the only comment."
+  - "A string that is exactly one `${...}` keeps the value type; with any text around it, the result is a string."
+  - "`depends_on`, `provider` and `ignore_changes` are plain strings in JSON, and `type` holds a type expression as a string."
+  - "Repeated blocks are arrays of objects; use the array form when order matters, as with provisioners."
 ---
 
 ## Why a second syntax exists

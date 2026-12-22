@@ -4,6 +4,12 @@ order: 5
 level: pipeline-threats
 summary: "SEC-4: how an attacker who can only touch the repository makes the pipeline run their code: direct, indirect and public PPE, with vulnerable and fixed workflows."
 topics: ["poisoned pipeline execution", "pull_request_target", "GitLab CI"]
+takeaways:
+  - "PPE needs only repo access: the pipeline file and the files it calls live in the repo and run unreviewed."
+  - "Direct PPE edits the workflow file; indirect PPE edits what it calls, like a `Makefile` or a test script."
+  - "Keep powerful credentials away from unreviewed code with environments, protected variables and OIDC trust rules."
+  - "Split by trust: a secret-free test job on every change, a deploy job only after merge."
+  - "`pull_request_target` has secrets and a write token, so never check out or run the PR's code in it."
 ---
 
 ## The pipeline is code from the repository

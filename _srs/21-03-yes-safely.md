@@ -4,6 +4,12 @@ order: 3
 level: culture
 summary: "Avoid the culture of no: measure risk, bound it with layers and error budgets, and accept that failure will happen, so rehearse it and learn from it."
 topics: ["culture of yes", "error budget", "inevitability", "postmortems"]
+takeaways:
+  - "A culture of no comes from fear of blame; layers like least privilege, staged rollout and rollback mean no one is the last line."
+  - "An error budget turns is it too risky into arithmetic: budget left means ship freely, spent means pause and fix reliability."
+  - "The same budget idea works for security, for example a ceiling on overdue critical vulnerabilities."
+  - "100% is never the right target, because each extra nine costs more."
+  - "Treat failure as inevitable: rehearse it, run blameless postmortems and study other companies incident reports."
 ---
 
 ## The culture of no

@@ -4,6 +4,12 @@ order: 1
 level: k8s-ops
 summary: "The Kubernetes API server can record every request: who did what, to which object, from where. Policy levels, stages, backends, and what must never be logged in full."
 topics: ["audit policy", "RequestResponse", "webhook backend", "managed audit logs"]
+takeaways:
+  - "The API audit log records who, what, when, from where and with what result, but nothing inside a container."
+  - "`ResponseComplete` is the stage you want, and `omitStages: [\"RequestReceived\"]` drops the duplicate."
+  - "The first matching policy rule wins, so put specific rules above general ones and end with a catch-all."
+  - "Log Secrets and tokens at `Metadata` only, or the audit log becomes a second copy of every credential."
+  - "Ship the log off the control plane, and on EKS, GKE or AKS check it is actually turned on, kept and protected."
 ---
 
 ## The API is the one door

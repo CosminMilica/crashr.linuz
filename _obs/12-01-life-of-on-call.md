@@ -4,6 +4,12 @@ order: 1
 level: on-call
 summary: "What being on-call means: a promise to respond within a time, a primary and a secondary, and a response time that follows from the SLO."
 topics: ["on-call", "response time", "primary and secondary"]
+takeaways:
+  - "On-call is a promise to respond to production within an agreed time, backed by a device that is always on and charged."
+  - "Response time follows the SLO: allowed downtime is `(1 - SLO) × 90 × 24 × 60` minutes over 90 days."
+  - "A 5-minute ack on a 99% service is wasted effort, while 30 minutes on a 99.99% service eats the budget."
+  - "If an alert honestly belongs to the ticket class, it should not page."
+  - "Write down primary, secondary and each escalation timeout in the schedule tool, not in people's heads."
 ---
 
 Being on-call means one thing: for a set period, you can respond to production problems within an agreed time. Everything else in this section protects that promise and the person who keeps it.

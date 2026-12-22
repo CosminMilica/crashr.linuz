@@ -4,6 +4,11 @@ order: 1
 level: multilevel-security
 summary: "What a security policy really is, why most corporate policies are useless, and the three documents engineers use instead: policy model, security target, protection profile."
 topics: ["security policy", "policy model", "security target", "protection profile"]
+takeaways:
+  - "Multilevel security (MLS) keeps data at different classifications from people without enough clearance; its ideas live on in MAC."
+  - "A security policy says what protection must achieve, precisely enough to build and test against."
+  - "\"Need-to-know\" without saying who decides is a platitude, not a policy."
+  - "A policy model is a page of properties, a security target covers one product, a protection profile is product-independent."
 ---
 
 ## One big idea

@@ -4,6 +4,12 @@ order: 4
 level: vfs
 summary: "The super_block object, the super_operations methods that exist today (and the ones the book lists that are gone), and how a mount creates a superblock through fs_context."
 topics: ["super_block", "super_operations", "fs_context", "fill_super"]
+takeaways:
+  - "A `struct super_block` is one mounted filesystem instance; the same device mounted twice shares one superblock."
+  - "`s_fs_info` is the private pointer where a filesystem keeps its own data, and `s_op` points to its `super_operations`."
+  - "The book's `s_dirt`, `write_super()` and `delete_inode()` are gone; `evict_inode()` and `sync_fs()` replaced them."
+  - "Mounting builds a `fs_context`, driven by `fsopen()`, `fsconfig()`, `fsmount()`, ending in `get_tree()` and `fill_super()`."
+  - "`get_tree_nodev()` is for filesystems without a device; `get_tree_bdev()` reuses an existing superblock for a mounted device."
 ---
 
 ## What a superblock object is

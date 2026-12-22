@@ -4,6 +4,12 @@ order: 5
 level: denial-of-service
 summary: "Automate detection and response, challenge instead of block, keep the controller independent and fail static, and answer the attacker strategically."
 topics: ["detection", "challenge", "fail static", "strategic response"]
+takeaways:
+  - "An automatic detection and response system acts in seconds and buys the team time to decide on a custom answer."
+  - "False positives are certain, so prefer challenges and throttles over blocks, especially by address."
+  - "A signed exemption cookie lets a user who solved a challenge go on without being challenged every request."
+  - "The mitigation system must not depend on what is under attack, and should fail static by keeping the last policy."
+  - "Respond by addresses, not the one string you saw, so the attacker cannot tell what you matched on."
 ---
 
 ## Automate the first response

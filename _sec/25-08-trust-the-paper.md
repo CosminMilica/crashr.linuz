@@ -4,6 +4,12 @@ order: 8
 level: new-directions
 summary: "Software independence, risk-limiting audits, cryptographic end-to-end verification and its limits, and why election systems are close to a pathological case for engineering: fixed dates, lost know-how, ageing machines, registration fights, ad auctions and the loser as customer."
 topics: ["software independence", "risk-limiting audit", "end-to-end verifiable", "election security"]
+takeaways:
+  - "Software independence: an undetected software error must not be able to cause an undetectable change in the outcome."
+  - "A risk-limiting audit hand-counts a random sample of paper ballots and widens it as the race gets closer."
+  - "Cryptographic tallies such as ElectionGuard add up encrypted votes, but the voting interface and registration stay open."
+  - "Electronic elections are hard: the date cannot move, know-how leaves, and patching is risky."
+  - "The election's real customer is the loser, who must accept the result."
 ---
 
 ## Software independence

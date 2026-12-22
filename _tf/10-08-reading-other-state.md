@@ -4,6 +4,12 @@ order: 8
 level: backends
 summary: "Use terraform_remote_state to read another stack's root outputs, what it exposes, why it couples stacks, and the explicit-publishing alternatives."
 topics: ["terraform_remote_state", "outputs", "stack boundaries", "coupling"]
+takeaways:
+  - "`terraform_remote_state` reads another root module's latest state and exposes only its root outputs."
+  - "The producer must publish an output; a child module output has to be passed up through the root."
+  - "It orders nothing: a missing state or output is an error, so apply the producer first."
+  - "Read access means the whole state, secrets included, and moving the producer's backend breaks every consumer."
+  - "For other teams or secret-bearing state, publish to DNS, SSM or similar and read it with a normal data source."
 ---
 
 ## Why share data between stacks

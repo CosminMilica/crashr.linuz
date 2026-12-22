@@ -4,6 +4,12 @@ order: 4
 level: processes
 summary: "Parents, children and siblings as linked lists in task_struct, the three roots of the tree, and who adopts orphans."
 topics: ["real_parent", "list_head", "init_task", "PR_SET_CHILD_SUBREAPER"]
+takeaways:
+  - "The tree has three kernel-made roots: PID 0 `swapper` (idle), PID 1 init, and PID 2 `kthreadd`, parent of every kernel thread."
+  - "`children` and `sibling` are `list_head` links embedded in `task_struct`, and `container_of()` turns a link back into its task."
+  - "Walk the tree only under `rcu_read_lock()` or `tasklist_lock`, because tasks can exit while you look."
+  - "Orphans go to another thread of the process, then the nearest child subreaper, then the namespace's PID 1."
+  - "A PID 1 that never calls `wait()` fills up with zombies, and if a namespace's PID 1 exits, everything left in it is killed."
 ---
 
 ## One tree, three roots

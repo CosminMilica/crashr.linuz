@@ -4,6 +4,11 @@ order: 1
 level: benchmarking
 summary: "What benchmarks are for, what makes one useful, and the four things you must know before trusting a result."
 topics: ["benchmark", "price/performance", "limiter"]
+takeaways:
+  - "Benchmarks let you compare choices, catch regressions and find limits before production does."
+  - "A good benchmark is repeatable, observable, portable, easy to present, realistic and runnable."
+  - "Compare systems on price/performance, or flip it to performance/price so bigger is better."
+  - "Before trusting a number, ask what was tested, what limited it, what perturbed it and what you can conclude."
 ---
 
 ## What benchmarks are for

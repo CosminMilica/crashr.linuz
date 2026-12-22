@@ -4,6 +4,11 @@ order: 3
 level: kustomize
 summary: "Change any field with the patches list: JSON Patch for exact edits, strategic merge for partial YAML, plus the replicas shortcut."
 topics: ["patches", "JSON Patch", "strategic merge", "replicas"]
+takeaways:
+  - "Prefer the `images` and `replicas` fields; use `patches` only when they are not enough."
+  - "A JSON Patch (`op`, `path`, `value`) is for one exact edit; a strategic merge patch is a partial manifest."
+  - "Strategic merge matches container lists by `name`, not position."
+  - "A JSON Patch with a missing path fails `kustomize build`, so typos are caught in CI."
 ---
 
 ## Pick the lightest tool

@@ -4,6 +4,12 @@ order: 7
 level: boundaries
 summary: "Children's databases, social care and schools, where metadata itself stigmatises; then the Chinese Wall model, where what you may read depends on what you have already read."
 topics: ["social care", "children's data", "Chinese Wall", "conflict of interest"]
+takeaways:
+  - "Metadata can stigmatise: knowing a child is in contact with certain services is harmful even without case details."
+  - "Sharing across professions breaks integrity too: a social worker's \"diabetic?\" note became a diagnosis in the GP system."
+  - "Chinese Wall: your first read in a conflict-of-interest class closes that class except for the company you chose."
+  - "The write rule stops laundering secrets through a shared client; access control becomes stateful, depending on history."
+  - "Walls are mostly manual and temporary, and a cooling-off period that is too short is the classic failure."
 ---
 
 ## Children's data

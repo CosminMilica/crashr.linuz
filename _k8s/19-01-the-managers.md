@@ -4,6 +4,11 @@ order: 1
 level: node-resources
 summary: "The four resource managers inside the kubelet, what each one hands out, how they agree on NUMA placement through the Topology Manager, and when you need any of this."
 topics: ["kubelet", "Topology Manager", "CPU Manager", "Memory Manager"]
+takeaways:
+  - "Requests and limits do not say which CPUs or memory a container gets; four kubelet managers (CPU, Memory, Device, Topology) do."
+  - "The Topology Manager hands out nothing itself; it makes the other three agree on one NUMA node."
+  - "They are per-node kubelet settings with defaults of `none`, and the scheduler knows nothing about them."
+  - "Most web apps, APIs and batch jobs need none of this; pinning trades utilisation for predictability."
 ---
 
 ## Beyond requests and limits

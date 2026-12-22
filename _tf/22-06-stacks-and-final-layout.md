@@ -4,6 +4,12 @@ order: 6
 level: tg-in-practice
 summary: "Steps 7 and 8: replace the repeated unit files with one stack file per environment, then move the state to the default generated layout, and decide where to stop."
 topics: ["terragrunt.stack.hcl", "values", ".terragrunt-stack", "state migration"]
+takeaways:
+  - "A `terragrunt.stack.hcl` lists an environment units and fills catalog templates through `values`, so each unit is written once."
+  - "`no_dot_terragrunt_stack = true` generates units where the hand-written ones were, so state keys stay and plans show no changes."
+  - "Default generation goes to `.terragrunt-stack`, which changes the state key, so the last step is one more pull and push."
+  - "Commit the lock file next to each catalog template, since generated units are thrown away and rebuilt."
+  - "Stop at the step whose costs your team can carry; the step 6 layout is a valid place to stay."
 ---
 
 ## The last repetition

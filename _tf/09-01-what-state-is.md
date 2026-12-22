@@ -4,6 +4,12 @@ order: 1
 level: state
 summary: "Why Terraform keeps a state file: the map from addresses to real objects, dependency metadata and a cache, what the JSON contains and the rules for handling it."
 topics: ["state", "terraform.tfstate", "serial", "lineage"]
+takeaways:
+  - "State maps each resource address to a real object ID, and also holds dependency metadata and cached attributes."
+  - "One remote object belongs to exactly one address; importing it twice makes plans ambiguous and can destroy it."
+  - "`serial` goes up with every snapshot; `lineage` names one history and never changes."
+  - "State holds every value in plain text; `(sensitive value)` only masks the CLI display."
+  - "Never hand-edit the JSON or commit `*.tfstate`; use `state` commands and `show -json` instead."
 ---
 
 ## A map between two worlds

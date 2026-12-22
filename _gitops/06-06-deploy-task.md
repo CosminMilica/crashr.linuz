@@ -4,6 +4,12 @@ order: 6
 level: cloud-native-cicd
 summary: "Run kubectl from a Task with a ServiceAccount that has only the permissions a deployment needs."
 topics: ["kubectl", "RBAC", "ServiceAccount", "array params"]
+takeaways:
+  - "The deploy Task is just `kubectl` in a pod; the ServiceAccount's Role decides what it may do."
+  - "An array param keeps arguments separate, so no shell parses them."
+  - "Bind a narrow `Role` (a few verbs on deployments and services), not `*` on Secrets."
+  - "`kubectl create` is imperative: a second run fails and Git shows nothing, so push the change to Git instead."
+  - "Give each Task its own ServiceAccount, apart from the one that pushes images."
 ---
 
 ## A Task that runs kubectl

@@ -4,6 +4,11 @@ order: 7
 level: shell-basics
 summary: "Hidden configuration files whose names start with a dot."
 topics: [".bashrc", "ls -a", ".*"]
+takeaways:
+  - "Dot files, like `.bashrc` and `.ssh`, usually hold configuration and are only hidden by default, nothing more special."
+  - "`ls` hides them and `ls -a` shows them; `*` skips them while `.*` matches them."
+  - "`.*` also matches `.` and `..`, so commands can touch more than you meant."
+  - "To match only real dot files, use `.[^.]*` or `.??*`."
 ---
 
 ## What they are

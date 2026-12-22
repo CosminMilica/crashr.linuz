@@ -4,6 +4,12 @@ order: 1
 level: cluster
 summary: "Which components make up the control plane, which ports an attacker can reach, and why NIST calls the orchestrator the most foundational node."
 topics: ["attack surface", "ports", "node trust", "NIST 3.3.5"]
+takeaways:
+  - "The API server is the hub and only talks to etcd; the kubelet API and etcd are side doors that skip it."
+  - "Know the listeners: 6443 API server, 10250 kubelet, 10255 read-only kubelet, 2379 and 2380 etcd, NodePorts 30000-32767."
+  - "A Pod can usually reach what an outside attacker can, so only reachable inside the cluster is a weak defence."
+  - "NIST orchestrator risks: unauthorized hosts joining, shared keys across nodes, and unencrypted or unauthenticated links."
+  - "To remove a bad node: cordon, drain, delete the node object, revoke its credentials, replace from a clean image."
 ---
 
 ## Hub and spoke

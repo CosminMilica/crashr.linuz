@@ -4,6 +4,12 @@ order: 6
 level: tg-stacks
 summary: "Define a stack in a terragrunt.stack.hcl file: unit and stack blocks, values, generation into .terragrunt-stack, and the commands that run and clean it."
 topics: ["terragrunt.stack.hcl", "unit block", "stack block", "values"]
+takeaways:
+  - "An explicit stack is a `terragrunt.stack.hcl` blueprint of `unit` and `stack` blocks, each with `source`, `path` and `values`."
+  - "`terragrunt stack generate` writes plain units into `.terragrunt-stack` (git-ignore it); `values` land in `terragrunt.values.hcl`."
+  - "Catalog units read their variable parts as `values.name`."
+  - "A `stack` block nests a blueprint, so `east` and `west` can share one shape and differ only in `values`."
+  - "A directory is either a unit or a stack, never both."
 ---
 
 ## A blueprint instead of copies

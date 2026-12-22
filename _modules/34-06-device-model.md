@@ -4,6 +4,12 @@ order: 6
 level: devices-and-modules
 summary: "The structures that describe every device in the machine: device, driver, bus and class, how a driver binds to a device, and the kobject underneath."
 topics: ["struct device", "bus_type", "probe", "kobject"]
+takeaways:
+  - "The device model gives every device a place in a tree, which power management, hotplug and sysfs all depend on."
+  - "A bus groups devices by where they plug in, a class by what they do: one network card is on `pci` and in `net`."
+  - "The bus `match` pairs a device with a driver, then `probe` binds it; `-EPROBE_DEFER` means a resource is not ready, so try later."
+  - "Module load only registers the driver; existing devices get bound from `driver_attach()`."
+  - "A kobject sits inside a bigger struct, and `container_of()` takes you back to the whole object."
 ---
 
 ## Why a device model

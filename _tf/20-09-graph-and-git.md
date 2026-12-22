@@ -4,6 +4,12 @@ order: 9
 level: tg-stacks
 summary: "Select units by their place in the dependency graph, or by what changed between two Git references, and run only the units a change really affects."
 topics: ["graph filter", "...", "[main...HEAD]", "--filter-affected"]
+takeaways:
+  - "`db...` selects `db` and its dependencies, `...db` selects `db` and its dependents, and `^` leaves the unit itself out."
+  - "A number limits depth: `db...1` is `db` and its direct dependencies only."
+  - "`[main...HEAD]` selects units changed between two Git references, using temporary worktrees."
+  - "`...[main...HEAD]` is the usual pull request filter: changed units plus everything that depends on them."
+  - "Removed units are only planned with `-destroy`; `apply` needs `--filter-allow-destroy`, and Git filters need remote state."
 ---
 
 ## Selecting along dependencies

@@ -4,6 +4,12 @@ order: 3
 level: chrome-security
 summary: "Fast updates, layered defenses such as process sandboxes and site isolation, and open disclosure: three principles that work beyond browsers."
 topics: ["fast updates", "sandboxing", "site isolation", "disclosure"]
+takeaways:
+  - "Fast automatic updates shrink the window between a flaw becoming known and users having the fix."
+  - "Fast is safe only with release owners, staged rollouts, crash-rate monitoring and a rehearsed same-day emergency path."
+  - "Assume bugs will keep arriving: sandboxes limit a renderer bug, and Site Isolation keeps one site data away from another."
+  - "Defense-in-depth projects overrun and show no visible result, so leadership must plan, track and thank for them."
+  - "Be transparent: publish fixed vulnerabilities, reject silent fixes and credit outside researchers."
 ---
 
 ## Principle: speed matters

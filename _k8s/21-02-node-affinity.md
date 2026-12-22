@@ -4,6 +4,12 @@ order: 2
 level: scheduling
 summary: "Steering a Pod to nodes by their labels: node labels, nodeSelector, required and preferred node affinity, operators, weights, nodeName and the topology labels a Pod inherits."
 topics: ["nodeSelector", "nodeAffinity", "node labels", "nodeName"]
+takeaways:
+  - "`nodeSelector` needs every label; node affinity adds `In`, `NotIn`, `Exists`, `Gt`, `Lt` and soft rules weighted 1 to 100."
+  - "Several `nodeSelectorTerms` are ORed while expressions inside one term are ANDed; mixing them up is the classic affinity bug."
+  - "`IgnoredDuringExecution` means the rule is checked only at scheduling time; relabelling a node later moves nothing."
+  - "For isolation use label keys under `node-restriction.kubernetes.io/`, which a compromised kubelet cannot set on itself."
+  - "`nodeName` skips the scheduler and its resource check, so a full node fails the Pod with `OutOfcpu` or `OutOfmemory`."
 ---
 
 ## Node labels

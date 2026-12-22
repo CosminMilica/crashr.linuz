@@ -4,6 +4,12 @@ order: 5
 level: architecture
 summary: "The Lease object as a cheap shared lock: node heartbeats, leader election for control plane components, API server identity, coordinated leader election and Leases for your own software."
 topics: ["Lease", "leader election", "heartbeat", "LeaseCandidate"]
+takeaways:
+  - "A Lease holds `holderIdentity`, `renewTime` and `leaseDurationSeconds`; what expired or leader means is up to the reader."
+  - "A node heartbeat is an update of the `renewTime` of a Lease named after the node in `kube-node-lease`."
+  - "Replicas race to update one Lease; optimistic concurrency via `resourceVersion` lets only one win and become leader."
+  - "The leader renews before expiry; if it stops, the Lease expires and a standby takes over."
+  - "Each API server publishes a Lease named `apiserver-` plus a hash of its hostname, so give each a unique hostname."
 ---
 
 ## A lock with a timer

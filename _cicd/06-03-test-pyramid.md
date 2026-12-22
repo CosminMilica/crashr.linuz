@@ -4,6 +4,12 @@ order: 3
 level: testing
 summary: "How to balance test sizes: many small tests, fewer medium, few large. Why the pyramid works and the shapes that signal trouble."
 topics: ["test pyramid", "test balance", "ice-cream cone", "CI stages"]
+takeaways:
+  - "A healthy suite is a pyramid: a wide base of small tests, some medium, and a narrow top of large ones."
+  - "Rule of thumb is about 80% small, 15% medium, 5% large; the direction matters more than the exact numbers."
+  - "Cheap tests give fast feedback and pinpoint failures; broad tests break whenever anything in the system changes."
+  - "Ice-cream cone, hourglass and a top that grows with each bug are the shapes that signal trouble."
+  - "When a bug is found at the top, add the narrowest test that would have caught it, and run layers cheapest first in CI."
 ---
 
 ## The shape of a healthy suite

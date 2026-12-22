@@ -4,6 +4,12 @@ order: 2
 level: processes
 summary: "The process descriptor: what it holds, where it is allocated, how current finds it, and how PIDs are handed out."
 topics: ["task_struct", "current", "thread_info", "pid_max"]
+takeaways:
+  - "Each task is one `struct task_struct` from a slab cache; `thread_info` is its first member and the 16 KiB stack is separate."
+  - "`getpid()` returns `tgid`; the `pid` field is really the thread ID."
+  - "All processes sit on one circular list from `init_task`, but only group leaders; `for_each_process_thread()` visits every task."
+  - "`current` is one load: a per-CPU variable via `%gs` on x86-64, the `sp_el0` register on arm64."
+  - "PIDs are handed out cyclically up to `pid_max`, wrapping to 300; `struct pid` can carry a different number per PID namespace."
 ---
 
 ## The process descriptor

@@ -4,6 +4,11 @@ order: 5
 level: persistent-storage
 summary: "What happens to the data when a claim is deleted: Retain and Delete, handing a retained volume to a new claim, and the finalizers that stop in-use storage from being removed."
 topics: ["reclaim policy", "Retain", "Delete", "finalizers"]
+takeaways:
+  - "`Delete` removes the storage with the claim and is the default for dynamic volumes; set `Retain` on anything you cannot recreate."
+  - "Before deleting its claim, patch an existing PV so `persistentVolumeReclaimPolicy` is `Retain`."
+  - "A `Released` volume keeps its old `claimRef`; clear it to make it `Available`, or delete the PV and clean the storage."
+  - "A claim stuck `Terminating` is still used by a Pod; stop the Pod instead of removing the `pvc-protection` finalizer."
 ---
 
 ## The reclaim policy

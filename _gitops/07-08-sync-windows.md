@@ -4,6 +4,12 @@ order: 8
 level: argo-cd
 summary: "Allow or deny syncs on a schedule with AppProject sync windows."
 topics: ["sync windows", "AppProject", "cron", "manualSync"]
+takeaways:
+  - "Sync windows are allow or deny time rules on an AppProject, with a cron `schedule` and a `duration`."
+  - "With no matching window syncs are always allowed; if allow and deny are both active, deny wins."
+  - "`manualSync: true` keeps a human break-glass path during a deny window."
+  - "`syncOverrun: true` lets a sync that started in time finish after the window closes."
+  - "Windows block syncs, not Git changes or `kubectl`, and the app just turns OutOfSync."
 ---
 
 Auto sync is great until a deploy lands at 17:55 on a Friday. **Sync windows** are time rules on an **AppProject** that allow or block syncs, whether manual or automatic.

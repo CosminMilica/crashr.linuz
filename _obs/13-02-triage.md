@@ -4,6 +4,12 @@ order: 2
 level: troubleshooting
 summary: "Turn an alert or a complaint into a usable report, size the impact, and stop the damage before you look for the cause."
 topics: ["triage", "mitigation", "problem report", "evidence"]
+takeaways:
+  - "A usable report says what was expected, what happened and how to reproduce it; an alert adds dashboard and runbook links."
+  - "Size the impact first: how many users, which ones, since when, and whether the burn is getting worse."
+  - "Mitigate before you understand: roll back, flip a feature flag, move traffic or shed load."
+  - "Add capacity only when the saturation metrics show the resource is full."
+  - "Save evidence before mitigating, and log every triage action with its time."
 ---
 
 ## A good report says three things

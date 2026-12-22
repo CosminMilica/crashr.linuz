@@ -4,6 +4,12 @@ order: 3
 level: understandability
 summary: "Inherent versus unmanaged complexity, splitting a system into parts you can reason about, and putting cross-cutting rules in one place."
 topics: ["complexity", "decomposition", "centralized checks"]
+takeaways:
+  - "Contain inherent complexity by compartmentalizing it, and remove or hide the unmanaged kind."
+  - "Build from components you can reason about alone, and give the interfaces and trust relationships as much care as the parts."
+  - "Put cross-cutting rules like authentication, authorization, audit and deadlines in one shared layer with policy declared once."
+  - "A central layer is a single point of failure for correctness, so give it your strongest review, tests and staged rollouts."
+  - "Assume nothing about callers; if an assumption is unavoidable, encode it in types or enforce it in the environment, not a comment."
 ---
 
 ## The enemy is unmanaged complexity

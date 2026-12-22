@@ -4,6 +4,12 @@ order: 3
 level: writing-code
 summary: "Make injection impossible by construction: a query type built only from literals, HTML types per context, and Trusted Types in the browser."
 topics: ["SQL injection", "XSS", "safe types", "Trusted Types"]
+takeaways:
+  - "Injection is untrusted text landing where text is treated as code; bound parameters keep values from becoming syntax."
+  - "Do not rely on a rule to always use parameters; make a query type whose text can only be a string literal."
+  - "Keep a loudly named escape hatch like `unsafequery` with per-use security review; repeated asks mean build a safe feature."
+  - "HTML needs escaping matched to context, so use an auto-escaping template engine and avoid `|safe` and `v-html`."
+  - "Trusted Types make the browser throw when a plain string reaches `innerHTML`; only your policy creates trusted values."
 ---
 
 ## Injection is mixing code and data

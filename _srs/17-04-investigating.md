@@ -4,6 +4,12 @@ order: 4
 level: crisis-management
 summary: "How a compromise investigation runs: evidence types, the timeline, pivot points, three parallel tracks, and how to decide it is time to stop learning and start cleaning."
 topics: ["forensics", "pivot points", "IOC", "hunting"]
+takeaways:
+  - "Investigation rebuilds the attack backwards from what you noticed, using disk and memory images, logs and malware analysis."
+  - "In the cloud, snapshot the volume read-only and rely on sign-in, audit and network logs."
+  - "Build one forensic timeline in UTC and note clock skew, since the relations between events tell the story."
+  - "Each answer opens new questions (pivot points), and each affected system gets the same set."
+  - "Forensics, reversing and hunting feed each other; stop when new leads dry up and you can evict the attacker completely."
 ---
 
 ## Walk the attack backwards

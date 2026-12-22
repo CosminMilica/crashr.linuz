@@ -4,6 +4,12 @@ order: 6
 level: file-systems
 summary: "What makes ext4, XFS, ZFS and Btrfs fast or slow, where they came from, and how volumes and storage pools spread I/O over disks."
 topics: ["ext4", "XFS", "ZFS", "Btrfs"]
+takeaways:
+  - "ext4 and XFS are journaled extent file systems that use the page cache and LVM for volumes."
+  - "XFS splits the disk into allocation groups so threads can allocate in parallel; ext4 uses delayed allocation."
+  - "ZFS and Btrfs are copy-on-write, pool their disks and checksum data; ZFS adds its own RAM cache, the ARC."
+  - "The ARC counts as `used` in `free`, so a ZFS server looks short of memory; check `arcstat`."
+  - "Copy-on-write fragments databases and VM images; turn it off per directory with `chattr +C`."
 ---
 
 ## Where they came from

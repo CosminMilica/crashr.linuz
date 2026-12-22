@@ -4,6 +4,11 @@ order: 1
 level: protocols
 summary: "What a security protocol is, how to read protocol notation, and why a code that never changes can simply be recorded and replayed."
 topics: ["protocols", "notation", "replay", "remote key entry"]
+takeaways:
+  - "A protocol is only as good as its threat model: password login assumed you type into the right machine, which fails on the web."
+  - "Upgrades can make things worse: keyless entry brought car theft back, and chip cards first raised fraud."
+  - "A fixed code is a password anyone in radio range can record and replay; making it longer (32 bits) did not help."
+  - "Separate lock and unlock codes failed too, because the thief records the unlock code in the morning."
 ---
 
 ## What a protocol is

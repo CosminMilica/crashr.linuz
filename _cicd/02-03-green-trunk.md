@@ -4,6 +4,12 @@ order: 3
 level: version-control
 summary: "Protect the main branch with required checks, merge queues and signed history so that what reaches trunk has been tested."
 topics: ["branch protection", "merge queue", "signed commits"]
+takeaways:
+  - "Trunk stays releasable because the platform enforces it: pull requests, required checks, approvals, no force push, admins too."
+  - "A required check that never runs counts as missing, so the pull request waits forever."
+  - "Two green branches can break trunk together; a merge queue tests each on trunk plus those ahead, and needs `merge_group`."
+  - "Deploy and publish builds run only from the default branch and protected tags; fork builds get tests, never secrets."
+  - "A signature proves who made a commit, not whether the change is good."
 ---
 
 ## Trunk is a promise

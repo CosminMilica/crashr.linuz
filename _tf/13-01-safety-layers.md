@@ -4,6 +4,12 @@ order: 1
 level: testing
 summary: "The checks Terraform gives you, from formatting and validate to conditions, checks and tests: when each one runs and what it can catch."
 topics: ["validate", "fmt", "order of validation", "linters"]
+takeaways:
+  - "Put each check at the earliest moment that can see the problem: `fmt` and `validate`, then conditions, then checks."
+  - "`validate` needs `init -backend=false` but no credentials, and cannot see variable values or API limits."
+  - "Variable `validation` and `precondition` stop the run; `postcondition` fails after the object exists; `check` only warns."
+  - "`terraform test` proves a module's logic still holds after a change."
+  - "TFLint, Trivy, Checkov and OPA cover what Terraform cannot know, such as company policy."
 ---
 
 ## Catch mistakes early

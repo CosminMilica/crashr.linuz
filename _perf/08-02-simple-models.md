@@ -4,6 +4,11 @@ order: 2
 level: file-systems
 summary: "Three pictures of a file system: a box with operations going in, a memory cache in front of the disk, and a second cache on flash."
 topics: ["interfaces", "cache hit", "cache miss", "L2ARC"]
+takeaways:
+  - "Treat the file system as a black box you time from outside: how long does each operation take?"
+  - "A cache hit is served from RAM in microseconds; a miss goes to disk and then stays in the cache."
+  - "Writes can land in the cache and reach the disk later (flushing)."
+  - "A second-level cache on flash (L2ARC, bcache, dm-cache) helps random reads on slow disks, not all-flash servers."
 ---
 
 ## The file system as a box

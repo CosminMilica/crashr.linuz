@@ -4,6 +4,12 @@ order: 3
 level: inference-control
 summary: "Rich medical records stay identifiable without names: linkage on postcode and birth date, pseudonyms unlocked by one public fact, and the UK's care.data saga."
 topics: ["linkage attack", "quasi-identifiers", "HIPAA", "pseudonymisation"]
+takeaways:
+  - "Linking episodes across a lifetime, which researchers want, makes a detailed portrait of one person."
+  - "Sweeney matched postcode, birth date and sex in hospital data to the voter roll and found the governor's record."
+  - "About 87% of Americans are unique on ZIP code, birth date and sex; in the UK postcode plus birth date singles out about 98%."
+  - "HIPAA offers Safe Harbor (remove 18 identifier types) or Expert Determination, and side information still survives."
+  - "With a stable pseudonym, one public episode unlocks a person's whole history, so control where and by whom data is used."
 ---
 
 ## Why medical data is hard

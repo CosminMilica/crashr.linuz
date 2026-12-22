@@ -4,6 +4,12 @@ order: 8
 level: startup
 summary: "Repairing a broken system from a live image, or by booting into rescue or emergency mode."
 topics: ["live image", "rescue.target", "emergency.target", "single-user"]
+takeaways:
+  - "When a system will not boot, a live image on a USB stick lets you mount and repair its disks from outside."
+  - "`rescue.target` gives the base system and a root shell, like runlevel 1; `emergency.target` gives almost nothing, root read-only."
+  - "In GRUB press `e`, add `systemd.unit=rescue.target` (or `emergency.target`) to the `linux` line, and boot with `Ctrl-X`."
+  - "`init=/bin/bash` is a last resort: root is read-only, so run `mount -o remount,rw /` first and `sync` before rebooting."
+  - "If the root account is locked, rescue mode may refuse the shell, so use a live image or `init=/bin/bash`."
 ---
 
 ## Live images first

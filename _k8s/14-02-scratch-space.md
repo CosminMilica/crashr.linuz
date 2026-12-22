@@ -4,6 +4,12 @@ order: 2
 level: volumes
 summary: "emptyDir in depth: when it is created and destroyed, disk or memory backing, size limits, and what each choice costs."
 topics: ["emptyDir", "medium: Memory", "sizeLimit", "tmpfs"]
+takeaways:
+  - "An `emptyDir` starts empty, lives as long as the Pod stays on the node, and survives container restarts but not Pod removal."
+  - "By default it sits on the node disk and counts as the Pod local ephemeral storage."
+  - "`medium: Memory` makes a tmpfs whose bytes count as container memory, so an overrun means an OOM kill."
+  - "Always set `sizeLimit` on volumes that receive data you do not control, or a writer can fill the node."
+  - "For guaranteed size or a special disk, use an `ephemeral` volume; for data that must outlive the Pod, use a claim."
 ---
 
 ## What emptyDir is

@@ -4,6 +4,12 @@ order: 5
 level: investigating
 summary: "Attackers erase their tracks first. Ship logs off the host at once, store them write-only and immutable, make tampering detectable, and treat a silent log as an alarm."
 topics: ["immutable logs", "WORM", "hash chain", "log shipping"]
+takeaways:
+  - "Intruders erase logs early, so a log the attacked machine can rewrite is evidence the attacker controls."
+  - "Ship logs off the host at once to a collector in a separate trust domain with its own admins."
+  - "Use write-only credentials and WORM storage such as S3 object lock in COMPLIANCE mode that even root cannot shorten."
+  - "Hash chains or signed digests make edits detectable, since changing any line breaks every later one."
+  - "Alarm on silence: missing heartbeats, sequence gaps, volume drops and changes to logging config."
 ---
 
 ## The first thing an intruder touches

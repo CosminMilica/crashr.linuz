@@ -4,6 +4,12 @@ order: 2
 level: case-study
 summary: "Statistics show the VM is CPU-saturated and the container host mostly idle; configuration shows different CPUs with different cache sizes."
 topics: ["uptime", "mpstat", "PSI", "lscpu"]
+takeaways:
+  - "Load 86 on 48 CPUs is saturated; 18 on 64 is not, so read load against the CPU count and trend."
+  - "`/proc/pressure/cpu` (PSI) shows direct CPU wait, unlike load averages, which also count disk-blocked threads."
+  - "`mpstat`, `vmstat`, `iostat` and `sar` ruled out disk and network: the VM's CPUs were the saturated resource."
+  - "Run-queue waiting explains only about 1.8x, short of the 3 to 4x gap, so keep looking."
+  - "`lscpu` showed a 45 MiB L3 per socket on the host vs 33 MiB; `cpu.max` of `max` means no quota and no throttling."
 ---
 
 ## Load averages

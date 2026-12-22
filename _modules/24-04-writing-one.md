@@ -4,6 +4,12 @@ order: 4
 level: interrupts
 summary: "A real small handler from drivers/rtc/, then your own simplified version: shared lines, the status register check, dev_id, and what a handler must not do."
 topics: ["shared IRQ", "dev_id", "rtc-pl031", "status register"]
+takeaways:
+  - "Nearly every handler has one shape: read status, return `IRQ_NONE` if not yours, acknowledge the device, do the minimum, return."
+  - "Forgetting to clear the device's interrupt makes a level-triggered line fire again the instant you return."
+  - "In the handler use `spin_lock()`; code outside that takes the same lock needs `spin_lock_irqsave()` or the handler can deadlock."
+  - "Register the handler after its state is ready and enable device interrupts last, because the handler may run at once."
+  - "A handler can't call `mutex_lock()` or `kmalloc(GFP_KERNEL)`; use `GFP_ATOMIC`, or a threaded handler for slow buses like I2C."
 ---
 
 ## A real one

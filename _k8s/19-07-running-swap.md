@@ -4,6 +4,12 @@ order: 7
 level: node-resources
 summary: "The risks of swap on a node and the practices that contain them: eviction thresholds, a dedicated fast disk, encryption, taints, protecting system daemons and the metrics that show swap use."
 topics: ["eviction", "vm.min_free_kbytes", "kubectl top --show-swap", "swap taint"]
+takeaways:
+  - "Swap makes a node less predictable, and the scheduler cannot see it, so taint and label swap nodes."
+  - "Use a fast, dedicated, encrypted disk, and keep the control plane without swap."
+  - "Protect system daemons with `io.latency` on the system slice or `memory.swap.max=0`."
+  - "Put eviction thresholds slightly below `vm.min_free_kbytes`, read from `/proc/sys/vm/min_free_kbytes`."
+  - "Watch swap with `kubectl top nodes --show-swap` and the `node_swap_usage_bytes` and `container_swap_usage_bytes` metrics."
 ---
 
 ## What you give up

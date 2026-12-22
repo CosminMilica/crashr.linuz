@@ -4,6 +4,12 @@ order: 2
 level: supply-chain
 summary: "Build provenance as a signed record of what was built, where and from what; the SLSA build levels in plain words; and reproducible builds as an independent check."
 topics: ["SLSA", "provenance", "reproducible builds", "builder"]
+takeaways:
+  - "A signature says who published a digest; provenance says which builder, source commit and parameters produced it."
+  - "SLSA Build L1 means provenance exists, L2 a hosted platform signs it, and L3 a hardened platform that a build cannot forge."
+  - "Verify the provenance subject digest, the `builder.id`, the source repo and ref, and that the signer is the builder."
+  - "Provenance shows where an artifact came from, not that the source had no backdoor."
+  - "Reproducible builds let anyone rebuild and compare digests; pin inputs, fix timestamps and use `-trimpath` in Go."
 ---
 
 ## What provenance says

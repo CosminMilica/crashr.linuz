@@ -4,6 +4,12 @@ order: 4
 level: network-services
 summary: "inetd and xinetd listened on ports for other programs. Today systemd socket units do that job."
 topics: ["inetd", "xinetd", "socket units", "Accept=yes"]
+takeaways:
+  - "A superserver listens for many services and starts the right program only when a connection arrives."
+  - "`inetd` read `/etc/inetd.conf` and `xinetd` improved it; systemd socket units are the replacement today."
+  - "A socket unit with `Accept=yes` starts one `echo@.service` copy per connection, with the connection as standard input."
+  - "With `Accept=no`, the default, systemd hands the listening socket to one long-running service, as `ssh.socket` does on Ubuntu."
+  - "TCP wrappers (`hosts.allow`, `hosts.deny`) are obsolete; use a firewall."
 ---
 
 ## One listener for many services

@@ -4,6 +4,12 @@ order: 3
 level: container-basics
 summary: "The classic container threats (kernel exploits, DoS, breakouts, poisoned images, leaked secrets), what is not namespaced, and the two principles that answer them."
 topics: ["breakout", "defense in depth", "least privilege", "threats"]
+takeaways:
+  - "Five classic threats: kernel exploit, denial of service, container breakout, poisoned image, leaked secrets."
+  - "Control-plane access is root: whoever reaches the Docker socket or Kubernetes API can start containers on the host."
+  - "By default UID 0 in a container is UID 0 on the host; kernel, modules, wall clock and devices are not namespaced."
+  - "Root without `CAP_SYS_TIME` cannot even run `date -s`; root in a container is weaker than host root."
+  - "Stack independent layers and give each piece least privilege; put workloads of different sensitivity on different hosts."
 ---
 
 ## Five classic threats

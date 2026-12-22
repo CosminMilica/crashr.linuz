@@ -4,6 +4,12 @@ order: 7
 level: supply-chain
 summary: "How the SolarWinds compromise worked, which control would have broken each step, and what it means for the privileged agents you run in a cluster."
 topics: ["SUNBURST", "build tampering", "trusted agents", "lessons"]
+takeaways:
+  - "SUNBURST was swapped in on the build servers and shipped as a genuine, signed update to about 18,000 customers."
+  - "A valid signature from a compromised build is still valid, so isolate builders and make them ephemeral."
+  - "A reproducible rebuild from the same commit would have produced a different binary and exposed the swap."
+  - "Default-deny egress would have blocked the backdoor from phoning home."
+  - "In a cluster, node agents, operators, webhooks, GitOps and sidecars are Orion-like: check who publishes them and what they reach."
 ---
 
 ## What happened

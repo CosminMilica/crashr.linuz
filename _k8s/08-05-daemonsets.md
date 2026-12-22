@@ -4,6 +4,12 @@ order: 5
 level: stateful-daemon
 summary: "The DaemonSet kind: one Pod per node for agents and node-level services, a minimal manifest, the fields that matter, rolling updates with maxUnavailable and maxSurge, and deleting without stopping the Pods."
 topics: ["DaemonSet", "updateStrategy", "maxSurge", "cascade=orphan"]
+takeaways:
+  - "A DaemonSet has no `replicas`: it runs one Pod on every matching node, including nodes that join later."
+  - "Typical uses are log collectors, node monitoring agents, storage daemons and networking agents."
+  - "`maxUnavailable` (default 1) and `maxSurge` (default 0) tune the rolling update, and they cannot both be 0."
+  - "With `maxSurge` above 0 a node briefly runs two copies, which a daemon bound to a host port may not tolerate."
+  - "Set requests and limits: the cost repeats on every node, and `--cascade=orphan` lets you rebuild a DaemonSet without a gap."
 ---
 
 ## One Pod on every node

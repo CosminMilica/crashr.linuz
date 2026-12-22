@@ -4,6 +4,12 @@ order: 3
 level: user-environment
 summary: "What goes in a shell startup file: the command path, the prompt, aliases and the umask."
 topics: ["PATH", "PS1", "alias", "umask"]
+takeaways:
+  - "Order `PATH` with your own directory first, then `/usr/local/bin` and `/usr/bin`; never put `.` in it."
+  - "Don't set `MANPATH`: `man` derives it from `PATH` and its own config, and setting it replaces all that."
+  - "`PS1` builds the prompt from codes like `\\u`, `\\h`, `\\w` and `\\$`; keep it short and avoid special characters, especially `>`."
+  - "Aliases only append arguments and are invisible to scripts, so don't reuse a real command name; use a shell function for logic."
+  - "`umask 077` hides new files from others, `022` lets them read; it is set once for everything you run."
 ---
 
 ## The command path

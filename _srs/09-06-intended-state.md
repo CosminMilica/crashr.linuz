@@ -4,6 +4,12 @@ order: 6
 level: recovery
 summary: "Recovery means returning to a known good state, so write that state down: files, settings, firmware, whole services, and a way to compare it with reality."
 topics: ["intended state", "drift", "IaC", "GitOps"]
+takeaways:
+  - "You can only return to a state you wrote down; state includes code version, port, boot behaviour and config."
+  - "One generic check, comparing file digests with the intended set, catches bit flips, bad rollouts and hand edits alike."
+  - "Track firmware too, including inactive images like the fallback BIOS or second boot disk that go live during recovery."
+  - "For global services, be able to run a second instance and describe it in code, as with Terraform or manifests."
+  - "Test the cold start from empty to find quota limits and circular dependencies, like a secret store needing its own cluster."
 ---
 
 ## You cannot return to what you never wrote down

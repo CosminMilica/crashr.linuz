@@ -4,6 +4,12 @@ order: 7
 level: least-privilege
 summary: "Prove that roles can do their job and nothing more, test with the same discipline, and tell a denied caller just enough to move forward."
 topics: ["policy tests", "access denied", "test environments", "scenarios"]
+takeaways:
+  - "Test access like code: describe each role, write allow and deny scenarios, and run them before every policy change."
+  - "Policy simulators and troubleshooters evaluate a principal against a policy without performing the action."
+  - "Give tests a separate environment with their own credentials, or they will test in production and bypass your controls."
+  - "A 403 can mean the system worked, extra approval is possible, or the caller was wrongly denied."
+  - "A denial token lets support find the rule that fired without the caller learning the policy; early on, return only tokens."
 ---
 
 ## Test that roles have enough and not more

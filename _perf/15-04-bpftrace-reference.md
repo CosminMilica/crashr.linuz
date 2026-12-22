@@ -4,6 +4,12 @@ order: 4
 level: bpf
 summary: "bpftrace on one page: probe types and their arguments, flow control, operators, built-in variables, functions, map functions, and where the docs live."
 topics: ["probe types", "builtins", "lhist()", "bpftrace -lv"]
+takeaways:
+  - "Pick the stablest probe that answers the question: tracepoint, then `fentry`, then `kprobe`."
+  - "Check a probe's arguments with `bpftrace -lv`; tracepoints and `fentry` use `args.name`, kprobes use `arg0`, `arg1`."
+  - "Measure an event's rate for one second first with `interval:s:1 { exit(); }` before tracing it."
+  - "`count()`, `sum()`, `avg()`, `stats()`, `hist()` and `lhist(n, min, max, step)` summarize in the kernel."
+  - "`system()`, `signal()` and `override()` need `--unsafe`; `override()` can break the kernel."
 ---
 
 ## Probe types

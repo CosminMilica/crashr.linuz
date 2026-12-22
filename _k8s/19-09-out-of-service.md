@@ -4,6 +4,12 @@ order: 9
 level: node-resources
 summary: "What happens when a node dies without the kubelet noticing: stuck StatefulSet Pods and volumes, the out-of-service taint, and the 6-minute forced storage detach."
 topics: ["out-of-service taint", "non-graceful shutdown", "VolumeAttachment", "force detach"]
+takeaways:
+  - "After a non-graceful shutdown, StatefulSet Pods stay `Terminating` and their volumes stay attached to the dead node."
+  - "Taint the node `node.kubernetes.io/out-of-service` (`NoExecute` or `NoSchedule`) to force-delete its Pods and detach volumes."
+  - "First verify the node is really off, not rebooting; a live node keeps writing while another mounts the volume."
+  - "Nothing removes the taint for you; take it off with `kubectl taint ... out-of-service:NoExecute-` once Pods run elsewhere."
+  - "A second path force-detaches volumes after 6 minutes of failed deletion on an unhealthy node, and risks corruption too."
 ---
 
 ## When nobody says goodbye

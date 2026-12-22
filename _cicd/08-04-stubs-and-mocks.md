@@ -4,6 +4,12 @@ order: 4
 level: test-doubles
 summary: "Stubbing to force a value or an error, interaction checks for side effects, and why state testing beats call testing."
 topics: ["stub", "mock", "interaction testing", "unittest.mock"]
+takeaways:
+  - "Stubs force the cases a real dependency cannot give on demand, such as errors and timeouts; stub few functions per test."
+  - "A stub has no memory, so it cannot test save then read back; use a fake for that."
+  - "Use `create_autospec` so a wrong method or argument count raises instead of silently passing."
+  - "Check only state-changing calls such as `send_email` or `save`, and only the arguments that matter for this behaviour."
+  - "Overusing call checks makes change-detector tests that fail on every code change and protect nothing."
 ---
 
 ## Stubbing: scripted answers

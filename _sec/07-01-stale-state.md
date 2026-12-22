@@ -4,6 +4,12 @@ order: 1
 level: distributed-systems
 summary: "Why concurrency is a security problem: races on old data, the cost of spreading revocations, locking and callbacks, and the order of updates."
 topics: ["TOCTTOU", "revocation", "callback", "ordering"]
+takeaways:
+  - "Concurrency, fault tolerance and naming turn into security problems once a service runs on many machines."
+  - "Most distributed security bugs decide on old state; limit-overrun races let parallel requests redeem one coupon many times."
+  - "Fix races by making check and use one atomic step: row lock, conditional UPDATE, unique constraint or idempotency key."
+  - "Pushing revocation everywhere is costly, so bound staleness instead, as short-lived certificates expire without a network."
+  - "Centralising trust (a CA) is cheap but a compromise of the centre hits everyone, as with DigiNotar."
 ---
 
 ## Many machines, one truth

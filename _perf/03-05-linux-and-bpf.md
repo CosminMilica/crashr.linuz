@@ -4,6 +4,12 @@ order: 5
 level: os-internals
 summary: "The Linux features that changed performance, boot time with systemd-analyze, the cost of Meltdown fixes, and extended BPF."
 topics: ["systemd-analyze", "KPTI", "eBPF", "io_uring"]
+takeaways:
+  - "Know your kernel version: it decides which tools and tunings exist, for example EEVDF in 6.6 and sched_ext in 6.12."
+  - "`systemd-analyze critical-chain` shows only the units the boot actually waited on."
+  - "Meltdown fix KPTI makes every syscall and interrupt switch page tables; PCID removes most of the cost."
+  - "Check `/sys/devices/system/cpu/vulnerabilities/`; `mitigations=off` is only for machines that never run untrusted code."
+  - "BPF summarizes in the kernel into maps, so tracing is cheap enough for production."
 ---
 
 ## Milestones

@@ -4,6 +4,12 @@ order: 2
 level: data-structures
 summary: "The kernel's ring-buffer queue: free-running in and out counters, power-of-two size, and why one reader plus one writer need no lock."
 topics: ["kfifo", "ring buffer", "lock-free"]
+takeaways:
+  - "A kfifo is a ring buffer in one array, allocated once, so it is safe to fill inside an interrupt handler."
+  - "`in` and `out` only increase and may overflow; length is `in - out` and the slot is `counter & mask`."
+  - "The size must be a power of two so `& mask` replaces `%`; `kfifo_alloc()` rounds up."
+  - "One producer and one consumer need no lock, because each side writes only its own counter."
+  - "With several writers use the `_spinlocked` variants, and check the count `kfifo_in()` and `kfifo_out()` return."
 ---
 
 ## A queue in a fixed array

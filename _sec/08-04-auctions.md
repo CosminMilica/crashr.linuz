@@ -4,6 +4,12 @@ order: 4
 level: economics
 summary: "Five kinds of auction, why second-price auctions reward honesty, how auctions get gamed, and how online ad auctions push platforms towards clickbait and extremes."
 topics: ["Vickrey auction", "bidding rings", "ad auctions", "virality"]
+takeaways:
+  - "English and Dutch, first-price and second-price auctions differ mainly in how you should bid."
+  - "In a second-price (Vickrey) auction your bid only decides whether you win, so bid your true value."
+  - "Bidding rings, signalling, shill bids and entry deterrence are attacks on an auction; design is security engineering."
+  - "Ad rank is bid times quality score, so an ad five times as clickable can win with a fifth of the bid."
+  - "Rewarding clicks makes clickbait and outrage cheaper to promote; treat any bidding or scoring system as an attack surface."
 ---
 
 ## Why auctions matter

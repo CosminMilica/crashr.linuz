@@ -4,6 +4,12 @@ order: 7
 level: cli-workflow
 summary: "How Terraform turns references into a dependency graph, runs independent work in parallel, and how to draw the graph and read cycle errors."
 topics: ["dependency graph", "-parallelism", "terraform graph", "cycle"]
+takeaways:
+  - "References between expressions build the dependency graph; you never set order by file position."
+  - "Independent nodes run in parallel, 10 at a time by default; `-parallelism=1` makes logs read in order."
+  - "Destroy runs in reverse of create order, because the graph is walked backwards."
+  - "A cycle is an error even in `validate`; break it with a local, a split resource or separate rule resources."
+  - "`depends_on` is only for dependencies no reference shows; using it everywhere makes runs needlessly serial."
 ---
 
 ## Order comes from references

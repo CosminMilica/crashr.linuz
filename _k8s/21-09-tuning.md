@@ -4,6 +4,12 @@ order: 9
 level: scheduling
 summary: "Cluster-level scheduler settings: how many nodes to score, spreading or packing by resource use, bin packing of extended resources, batching of equal Pods and the retry timers."
 topics: ["percentageOfNodesToScore", "MostAllocated", "RequestedToCapacityRatio", "OpportunisticBatching"]
+takeaways:
+  - "`percentageOfNodesToScore` stops the search early, trading placement quality for speed; leave it alone below a few hundred nodes."
+  - "`LeastAllocated` (default) spreads load, while `MostAllocated` packs Pods so a node autoscaler can empty and remove nodes."
+  - "`RequestedToCapacityRatio` scores resources by a shape curve; rising scores pack, swapped scores spread."
+  - "Packing puts more Pods in one failure domain, so pair it with spread constraints for workloads that must not share nodes."
+  - "Opportunistic batching reuses scoring for identical back-to-back Pods, but not with affinity or spread constraints."
 ---
 
 These settings belong to whoever runs the scheduler. They go in the scheduler's `KubeSchedulerConfiguration` file (see the Framework module) and change how all Pods are placed. On a managed cluster you may not be able to set them.

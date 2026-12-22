@@ -4,6 +4,12 @@ order: 1
 level: least-privilege
 summary: "Why people and tools should hold only the access a task needs: the bad-day thought exercise, ambient authority, zero trust and zero touch."
 topics: ["least privilege", "ambient authority", "zero trust", "zero touch"]
+takeaways:
+  - "Ambient authority is power you hold just by being logged in; every typo uses it, so scope power to one requested action."
+  - "Cap what any single credential can do so the worst case is small; hope is not a strategy."
+  - "Zero trust: being on the corporate network proves nothing; judge the user, the device and the request itself."
+  - "Services should prove identity with short-lived certificates or tokens, not an address in a firewall rule."
+  - "Zero touch: humans change production via code or config and a narrow pipeline, so each manual step replaced removes power."
 ---
 
 ## The bad-day exercise

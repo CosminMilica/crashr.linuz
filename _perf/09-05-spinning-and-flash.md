@@ -4,6 +4,12 @@ order: 5
 level: disks
 summary: "How HDDs and SSDs work inside and where each gets slow: seek and rotation, the flash translation layer, write amplification, wear, and persistent memory."
 topics: ["HDD", "SSD", "FTL", "TRIM"]
+takeaways:
+  - "A random HDD read pays seek, rotation and transfer; average rotation is 4.2 ms at 7,200 rpm."
+  - "NCQ lets an HDD reorder queued I/O, so one distant I/O can wait long and become a latency outlier."
+  - "SSD flash is written in pages but erased in whole blocks, so the FTL copies data around: write amplification."
+  - "`fstrim` (TRIM) and free space keep SSDs fast; slow spells come from garbage collection, a full SLC buffer or throttling."
+  - "More bits per cell means less endurance: SLC 50,000-100,000 P/E cycles, QLC around 1,000."
 ---
 
 ## Rotating disks (HDD)

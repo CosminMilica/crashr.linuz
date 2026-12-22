@@ -4,6 +4,12 @@ order: 1
 level: design-tradeoffs
 summary: "Why a feature has a code path and a test, while reliability and security have neither: they emerge from how the whole system and its workflow are designed."
 topics: ["requirements", "emergent properties", "nonfunctional"]
+takeaways:
+  - "Feature requirements say what users can do; nonfunctional ones say how the system behaves while doing it."
+  - "A feature has a code path and a test; reliability and security have neither, and there is no high-reliability flag."
+  - "Reliability emerges from how the service is split, how it depends on others, how it is tested and whether you can detect failure."
+  - "Security emerges from how parts are cut and trusted, the platforms you build on, reviews in the workflow and audit logs."
+  - "Decomposition, testing and monitoring feed both lists, and a tangled design needs redesign, not more testing."
 ---
 
 ## Two kinds of requirements

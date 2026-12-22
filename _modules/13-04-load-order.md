@@ -4,6 +4,12 @@ order: 4
 level: user-environment
 summary: "Which files bash reads for login, non-login and script shells, and a .bashrc that works for all of them."
 topics: [".bashrc", ".bash_profile", "/etc/profile", "login shell"]
+takeaways:
+  - "Two questions decide what bash reads: is the shell interactive, and is it a login shell (`shopt login_shell` tells you)."
+  - "Login shells read `/etc/profile` and the first of `.bash_profile`, `.bash_login`, `.profile`; non-login ones read `.bashrc`."
+  - "Terminal windows are non-login but SSH and the console are login, so keep settings in `.bashrc` and source it from the login file."
+  - "On Debian and Ubuntu, creating `~/.bash_profile` makes bash stop reading `~/.profile`."
+  - "Guard the interactive part with `case $- in *i*) ;; *) return ;; esac`."
 ---
 
 ## Kinds of shells

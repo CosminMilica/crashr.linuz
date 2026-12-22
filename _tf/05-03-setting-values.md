@@ -4,6 +4,12 @@ order: 3
 level: values
 summary: "Five ways to give a root variable a value, which one wins when several are present, and what happens to values with no matching variable."
 topics: ["tfvars", "-var", "TF_VAR_", "precedence"]
+takeaways:
+  - "A root variable gets values from `default`, `TF_VAR_x`, `.tfvars` files, `-var-file` and `-var`; the more explicit source wins."
+  - "`-var` beats everything, and repeated `-var` and `-var-file` options apply left to right, so the last wins."
+  - "`.auto.tfvars` files load alphabetically, later overriding earlier; `production.tfvars` loads only through `-var-file`."
+  - "Put lists and objects in a `.tfvars` file to avoid shell quoting, and keep one committed file per environment."
+  - "An unknown name is ignored from `TF_VAR_`, warned about in a file, and an error with `-var`."
 ---
 
 ## Five sources

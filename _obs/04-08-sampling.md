@@ -4,6 +4,12 @@ order: 8
 level: otel-concepts
 summary: "Keep a representative share of traces: head sampling in the SDK, tail sampling in the Collector, and what sampling does to metrics and exemplars."
 topics: ["sampling", "head sampling", "tail sampling", "ParentBased"]
+takeaways:
+  - "Head sampling decides at the root from the trace ID: cheap but blind to errors; use a ParentBased sampler so traces stay whole."
+  - "Tail sampling sees the whole trace and can keep all errors and slow traces, but needs memory and a stateful Collector tier."
+  - "A tail sampler keeps a trace if any policy matches, for example errors, over 1000 ms, or a 5% baseline."
+  - "SDK metrics are not affected by sampling, but `spanmetrics` computed after the sampler undercounts."
+  - "Read rates and error counts from metrics, never from a sampled trace store."
 ---
 
 ## Why sample

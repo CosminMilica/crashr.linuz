@@ -4,6 +4,12 @@ order: 3
 level: protocols
 summary: "Password generators and two-factor codes, the MIG-in-the-middle relay, real-time phishing and its FIDO2 fix, and reflection attacks."
 topics: ["two-factor", "middleperson", "real-time phishing", "reflection"]
+takeaways:
+  - "Real-time phishing relays SMS codes, app codes and push approvals, and push fatigue wears down the victim."
+  - "A relay or reflection needs no key, only an honest principal who answers anything, like the MIGs relaying IFF challenges."
+  - "Origin binding puts the real site origin into what is signed, so FIDO2 and passkeys fail against a look-alike site."
+  - "Bind every response to who is answering: a reflect-proof reply carries the responder name."
+  - "A correct answer in 20 ms only proves someone with the key is within about 3,000 km."
 ---
 
 ## Two-factor authentication

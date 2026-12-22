@@ -4,6 +4,12 @@ order: 2
 level: isolation
 summary: "cgroup v2 limits as a denial-of-service defence: memory, CPU, PIDs, ulimits and restart policies, with the Docker flags and the files they set."
 topics: ["cgroup v2", "memory.max", "pids.max", "ulimit"]
+takeaways:
+  - "Containers have no limits by default; one leak or fork bomb can starve the host and trigger a random OOM kill."
+  - "Set `--memory` with `--memory-swap` equal to it, `--pids-limit` on everything, and `--cpus` for untrusted code."
+  - "Memory kills (exit 137), PIDs refuse to fork, CPU only throttles; exit 137 in a restart loop means limit too small or a leak."
+  - "`--cpu-shares` and `--memory-reservation` only matter under contention, so they never stop a runaway on an idle host."
+  - "Prefer `--restart=on-failure:5` over `always`; cgroups do not cap disk space or network bandwidth."
 ---
 
 ## Why limits are a security control

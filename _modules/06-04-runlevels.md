@@ -4,6 +4,12 @@ order: 4
 level: startup
 summary: "System V's numbered machine states, and the systemd targets that replaced them."
 topics: ["runlevel", "who -r", "targets", "isolate"]
+takeaways:
+  - "A System V runlevel is a number from 0 to 6, each with its own set of running services."
+  - "0 is halt, 1 is single-user, 3 is text multi-user, 5 is graphical, and 6 is reboot."
+  - "systemd replaces runlevels with targets: `multi-user.target` is the old 3 and `graphical.target` the old 5."
+  - "`systemctl isolate multi-user.target` replaces `telinit 3`, and `systemctl set-default` replaces `/etc/inittab`."
+  - "Newer systemd removed `runlevel`, `telinit` and the `runlevelN.target` aliases, so use real target names."
 ---
 
 ## A number for the machine's state

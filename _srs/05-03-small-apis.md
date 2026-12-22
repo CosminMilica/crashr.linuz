@@ -4,6 +4,12 @@ order: 3
 level: least-privilege
 summary: "Make each endpoint do one thing so you can grant exactly that permission: why a shell is the widest API, and how to shrink administrative access."
 topics: ["small APIs", "administrative API", "forced command", "session auditing"]
+takeaways:
+  - "You can only grant or audit permission at the granularity the API offers; a shell offers \"run anything\"."
+  - "Administrative APIs for setup, teardown and emergencies are as dangerous as user-facing ones, and attackers go there first."
+  - "Shell history, session recording and shell wrappers keep honest people honest but a motivated insider bypasses them."
+  - "Shrink with a `sudo` rule per command, capabilities, SSH `ForceCommand`, `git-shell` style programs or scoped cloud roles."
+  - "Better, decompose each recurring admin job into its own small endpoint so callers get one action and logs say what happened."
 ---
 
 ## Every system has an API

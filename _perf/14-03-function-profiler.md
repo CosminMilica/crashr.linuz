@@ -4,6 +4,12 @@ order: 3
 level: ftrace
 summary: "The Ftrace function profiler: call counts and average times for kernel functions, at low cost, as the first step before tracing."
 topics: ["function_profile_enabled", "set_ftrace_filter", "trace_stat", "__fentry__"]
+takeaways:
+  - "Every kernel function starts with a `nop` that Ftrace patches into a call, so unused hooks cost nothing."
+  - "The profiler counts calls and time per function; set `set_ftrace_filter` first, as an empty filter hooks everything."
+  - "Run it with `echo 1 > function_profile_enabled` and read `trace_stat/function*`, one file per CPU."
+  - "Time is wall time including children and sleeping, so a function like `tcp_recvmsg` can look slow while it just waits."
+  - "Filters take globs (`tcp*`), `:mod:ext4`, `>>` to add and `!name` to remove."
 ---
 
 ## How every function can be hooked

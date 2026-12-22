@@ -4,6 +4,12 @@ order: 5
 level: isolation
 summary: "Mandatory access control for containers: Docker's default AppArmor profile, SELinux container types and per-container categories, the volume label flags, and what these layers stop that capabilities and seccomp do not."
 topics: ["AppArmor", "SELinux", "MCS labels", "LSM"]
+takeaways:
+  - "MAC modules say no after the normal checks, so they limit what root in a container can touch even on exposed host files."
+  - "AppArmor confines by path with the `docker-default` profile; SELinux uses labels, with type `container_t`."
+  - "SELinux gives each container a unique category pair, which is what separates containers from each other."
+  - "Use `:z` for a shared volume and `:Z` for a private one, never on `/`, `/home` or `/etc`; never `label=disable`."
+  - "None of seccomp, capabilities or MAC stops a kernel bug in an allowed call; check `docker info` that a MAC layer exists."
 ---
 
 ## A second, independent no

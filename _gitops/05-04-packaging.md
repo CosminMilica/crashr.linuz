@@ -4,6 +4,12 @@ order: 4
 level: helm
 summary: "Turn a chart into a versioned archive, sign it, and push it to an OCI registry."
 topics: ["helm package", "helm push", "OCI", "provenance"]
+takeaways:
+  - "`helm package` makes `name-version.tgz`, and each published version needs a new number."
+  - "`helm push` takes `oci://HOST/PATH` without the chart name; the chart `version` becomes the tag."
+  - "Log in with the host only (`ghcr.io`), never a scheme or path, as Helm 4 requires."
+  - "Install by digest in production, because a version tag can be re-pushed."
+  - "`--sign` writes a `.prov` file and `helm verify` checks it."
 ---
 
 ## From folder to artifact

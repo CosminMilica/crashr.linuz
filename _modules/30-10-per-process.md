@@ -4,6 +4,12 @@ order: 10
 level: vfs
 summary: "How a task finds its files, its root and its mounts: files_struct and the fd table, fs_struct, the mount namespace, and which of them threads share."
 topics: ["files_struct", "fdtable", "fs_struct", "nsproxy"]
+takeaways:
+  - "A task reaches the VFS through three pointers: `files` (descriptors), `fs` (root, cwd, umask) and `nsproxy` (mount namespace)."
+  - "A file descriptor is just an index into `fd[]`; the lowest free slot is found with bitmaps."
+  - "`chroot()` changes only where this process's walk starts for `/`; it unmounts nothing."
+  - "`CLONE_FILES`, `CLONE_FS` and `CLONE_NEWNS` decide whether each is shared or copied: thread versus process."
+  - "A forked child copies the fd table but shares the `struct file`s, so offsets are shared; later `open()` and `close()` are not."
 ---
 
 ## Three pointers in task_struct

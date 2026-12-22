@@ -4,6 +4,12 @@ order: 5
 level: methods
 summary: "Analyze from the resources up or from the workload down: who does each, and which metrics each one uses."
 topics: ["resource analysis", "workload analysis", "top-down", "bottom-up"]
+takeaways:
+  - "Resource analysis goes bottom-up: utilization and saturation of CPUs, memory, disks and network."
+  - "Workload analysis goes top-down: request rate, latency and errors."
+  - "Network utilization is throughput divided by link speed; `%ifutil` in `sar -n DEV` does the math."
+  - "A request can finish fast with an error and be retried, so look at completion, not only latency."
+  - "Even when latency is fine, study the requests: work you do not do is the fastest work."
 ---
 
 ## Top-down or bottom-up

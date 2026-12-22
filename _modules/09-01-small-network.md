@@ -4,6 +4,11 @@ order: 1
 level: networking
 summary: "Hosts, routers, the LAN and the uplink: the simple network this section is built on."
 topics: ["host", "router", "LAN", "WAN"]
+takeaways:
+  - "Every part of a network helps answer either where the data goes (lower layers) or what the receiver got (upper layers)."
+  - "A host is any connected machine; a router is a host that moves data between networks."
+  - "A LAN is a group of nearby hosts; the uplink or WAN is the router's link to a bigger network such as the internet."
+  - "Hosts reach each other on the LAN directly and everything else through the router."
 ---
 
 ## Two questions

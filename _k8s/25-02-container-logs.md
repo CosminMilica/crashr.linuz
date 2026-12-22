@@ -4,6 +4,12 @@ order: 2
 level: observability
 summary: "What happens to a container's stdout and stderr, reading them with kubectl logs, what survives a restart or an eviction, and how the kubelet rotates log files."
 topics: ["kubectl logs", "CRI logging", "log rotation", "containerLogMaxSize"]
+takeaways:
+  - "Write only to stdout and stderr; the runtime stores them on the node and `kubectl logs` reads that file through the kubelet."
+  - "`kubectl logs --previous` reads the last terminated run, which is the first step for a `CrashLoopBackOff`."
+  - "Logs vanish with the Pod or the node, so anything you need after a failure must be shipped off the node."
+  - "The kubelet rotates at `containerLogMaxSize` (10Mi) and `kubectl logs` shows only the newest file."
+  - "Log one event per line, never write log files inside the container, and keep secrets out of logs."
 ---
 
 ## From stdout to kubectl logs

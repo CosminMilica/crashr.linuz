@@ -4,6 +4,12 @@ order: 10
 level: banking
 summary: "Online banking under attack: phishing and money mules, CAP readers, man-in-the-browser malware, and phones as second factors from SMS to bank apps."
 topics: ["money mules", "CAP", "man-in-the-browser", "SIM swap"]
+takeaways:
+  - "An allow-list of payees set up through a separate channel is still one of the strongest controls in online banking."
+  - "Attackers beat every link in turn, so strengthen detection and recovery too: quick takedown, and chasing mules and cash-out."
+  - "Man-in-the-browser malware means you must confirm payee and amount on a separate device, which PSD2 dynamic linking requires."
+  - "SMS codes fall to SIM swap, SS7 and real-time phishing; app approvals and passkeys resist more."
+  - "Two factors need independent channels: malware on a phone can control both a banking app and its approval app."
 ---
 
 ## Allow-listed payees

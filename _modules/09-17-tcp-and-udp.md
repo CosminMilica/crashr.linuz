@@ -4,6 +4,12 @@ order: 17
 level: networking
 summary: "The transport layer: ports, connections, ss, /etc/services, and how TCP and UDP differ."
 topics: ["ports", "ss", "/etc/services", "TCP vs UDP"]
+takeaways:
+  - "A port number picks the program on a host; a TCP connection is identified by the addresses and ports on both ends."
+  - "Clients use random ephemeral ports (32768 to 60999 by default) while servers listen on well-known ones like 22 and 443."
+  - "`ss -tln` shows what is listening; `0.0.0.0:80` is open to anyone, `127.0.0.53%lo:53` only to loopback."
+  - "Only root or `CAP_NET_BIND_SERVICE` may listen on ports 1 to 1023."
+  - "TCP is a reliable ordered stream (a phone call); UDP is single unguaranteed messages (a postcard) used by DNS, NTP and QUIC."
 ---
 
 ## Ports

@@ -4,6 +4,12 @@ order: 3
 level: info-warfare
 summary: "Protecting radio links against direction finding and jamming: cables and narrow beams, frequency hopping, direct-sequence spread spectrum, burst transmission, how they trade off, and how civil and military uses of the spectrum (GPS above all) became entangled."
 topics: ["frequency hopping", "DSSS", "LPI", "GNSS jamming"]
+takeaways:
+  - "Encryption does nothing against jamming or direction finding; redundant cables, narrow beams and fibre are the simplest fixes."
+  - "Spread spectrum smears a signal over a wide band by a secret pattern, so a jammer must spread power over the whole band."
+  - "Frequency hopping is cheap anti-jam but easy to detect; direct sequence can hide below the noise; burst hides in time."
+  - "Hiding needs low power and beating a jammer needs high power, so real systems stay quiet until detected, then power up."
+  - "GNSS signals are faint and easy to jam or spoof, so keep a ground-based backup for anything safety-critical."
 ---
 
 ## What encryption can't do

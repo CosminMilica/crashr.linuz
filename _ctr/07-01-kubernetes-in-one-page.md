@@ -4,6 +4,12 @@ order: 1
 level: k8s-threats
 summary: "The parts of a cluster (API server, etcd, scheduler, controllers, kubelet, runtime, kube-proxy or CNI) on one diagram with four trust boundaries marked, and why the API server is the centre of every attack."
 topics: ["control plane", "kubelet", "trust boundary", "API server"]
+takeaways:
+  - "A cluster stores desired state in a database; whoever can write to it can run code on the machines."
+  - "Four boundaries: outside to API server, API server to etcd, control plane to node, and container to node."
+  - "Only the API server talks to etcd; scheduler and controllers are ordinary API clients with their own identities."
+  - "The kubelet's credentials read every Secret on its node, and its API can run commands in containers."
+  - "Most compromises are \"get a credential the API server accepts\", so every policy lives at the API server."
 ---
 
 ## A cluster is an API plus machines

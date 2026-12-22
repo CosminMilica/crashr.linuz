@@ -4,6 +4,11 @@ order: 1
 level: building-software
 summary: "Why you might build from source, the four steps every build follows, and the build systems you will meet."
 topics: ["source code", "autotools", "CMake", "Meson"]
+takeaways:
+  - "Build from source only for a reason: options, location, version or learning; your distribution builds and patches the rest."
+  - "Every build is the same four steps: unpack, configure, build, install."
+  - "Autotools use `./configure` then `make`, CMake uses `cmake -B build`, and Meson uses `meson setup build`."
+  - "Install a compiler and `make` first: `build-essential` on Debian and Ubuntu."
 ---
 
 ## Why build from source

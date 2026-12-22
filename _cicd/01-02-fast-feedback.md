@@ -4,6 +4,12 @@ order: 2
 level: ci-basics
 summary: "Why a bug costs more the later you find it, what makes feedback useful, and how to measure whether your CI helps."
 topics: ["feedback loop", "cost of late bugs", "DORA", "version skew"]
+takeaways:
+  - "A mistake costs more with every step it survives, so CI pushes discovery toward your own laptop."
+  - "Weeks of separate work meet at the merge, where edits that compile alone can fail together."
+  - "Feedback loops run from seconds on your machine to days in full production; hit the slow ones least."
+  - "A red result must be visible, actionable, findable later and trusted; print the command to reproduce a failure locally."
+  - "DORA four keys: deploy frequency, lead time, change failure rate, time to restore; good teams are strong on speed and stability."
 ---
 
 ## The later, the dearer

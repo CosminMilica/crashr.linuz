@@ -4,6 +4,12 @@ order: 3
 level: volumes
 summary: "Fine control over a mount: subPath and subPathExpr, read-only and recursive read-only, mount propagation, bind mount options, and who owns the files."
 topics: ["subPath", "readOnly", "mountPropagation", "fsGroup"]
+takeaways:
+  - "`subPath` mounts one directory of a volume, and `subPathExpr: $(POD_NAME)` gives each Pod a folder; the two cannot combine."
+  - "A `subPath` mount of a `configMap`, `secret`, `downwardAPI` or `projected` volume never receives updates."
+  - "`readOnly: true` is not recursive by default; `recursiveReadOnly: Enabled` covers inner mounts or fails the Pod."
+  - "`mountPropagation` and `bindMountOptions` are low-level node features that ordinary apps never need."
+  - "Use `fsGroup`, `defaultMode` and `defaultUser` so a non-root process can read the files."
 ---
 
 ## subPath: one volume, several directories

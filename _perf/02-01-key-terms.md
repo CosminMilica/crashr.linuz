@@ -4,6 +4,11 @@ order: 1
 level: methods
 summary: "The words every performance discussion uses: IOPS, throughput, latency, utilization, saturation, bottleneck."
 topics: ["IOPS", "throughput", "latency", "utilization"]
+takeaways:
+  - "Rates (IOPS, throughput) say how much, times (response time, latency) say how long."
+  - "Utilization is how busy a resource is; saturation is work queued because it cannot take more yet."
+  - "Latency is the wait before service, response time is the whole operation, so always name what a latency measures."
+  - "A high rate is not a problem by itself: 50,000 IOPS at low latency is healthy, 500 IOPS at 200 ms is not."
 ---
 
 ## The vocabulary

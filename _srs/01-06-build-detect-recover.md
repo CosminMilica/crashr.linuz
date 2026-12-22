@@ -4,6 +4,12 @@ order: 6
 level: intersection
 summary: "From code to production, logs and crisis response to recovery: the habits that make security and reliability one lifecycle."
 topics: ["canary", "logging", "incident response", "patch speed"]
+takeaways:
+  - "Security and reliability share one loop: prevent, detect, respond, recover, learn."
+  - "Review, shared libraries, tests, canaries and reviewed-only deploys help both goals before production."
+  - "Assume prevention fails: detection needs logs, but logs cost money, can break a service and must never hold secrets."
+  - "Rehearse incidents with a chain of command, playbooks and game days; the 2014 code-hosting company lost its backups and closed."
+  - "A fast patch path is both defence and hazard, so add staged pushes and a backstop against rolling back to a vulnerable version."
 ---
 
 ## One lifecycle

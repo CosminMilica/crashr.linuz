@@ -4,6 +4,11 @@ order: 1
 level: introduction
 summary: "What security engineering is, why an opponent changes everything, and what is at stake when it fails."
 topics: ["security engineering", "adversarial thinking", "dependability"]
+takeaways:
+  - "Security engineering aims at dependability against malice, error and mischance, not just random faults."
+  - "An opponent is not random: they hunt the one weak spot and change tactics when you block them."
+  - "Software engineering makes things happen; security must make sure certain things never happen, which is far harder."
+  - "Most failures protect the wrong things, or the right things in the wrong way."
 ---
 
 ## What it is

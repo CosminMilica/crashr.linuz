@@ -4,6 +4,12 @@ order: 4
 level: introduction
 summary: "The GitOps loop (deploy, monitor, detect drift, act) and the usual layout: app repo, CI, registry, manifests repo, agent."
 topics: ["reconcile loop", "repositories", "multicluster"]
+takeaways:
+  - "The agent loops forever: deploy, monitor, detect drift, take action."
+  - "A rollback is just applying an older commit."
+  - "Agents re-check on an interval of minutes; a webhook can wake them sooner."
+  - "Keep application code and deployment config in separate repos so a code commit is not a deploy."
+  - "Adding a cluster means adding a folder or an object in the manifests repo."
 ---
 
 ## Four steps, forever

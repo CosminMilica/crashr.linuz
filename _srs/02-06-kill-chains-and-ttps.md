@@ -4,6 +4,12 @@ order: 6
 level: adversaries
 summary: "Break an attack into stages to place defences at each one, then use MITRE ATT&CK to name the exact tactics, techniques and procedures."
 topics: ["kill chain", "MITRE ATT&CK", "TTPs", "defence in depth"]
+takeaways:
+  - "Every stage of a kill chain is another place to catch an attacker, who must win at all of them."
+  - "Read the chain backward from the goal to see which controls still protect you if earlier ones fail."
+  - "TTPs are tactics (goal), techniques (way) and procedures (exact steps); MITRE ATT&CK names and numbers them."
+  - "Map your detections to techniques; the blanks are your blind spots, and red-team replays show what you miss."
+  - "Start with the techniques that show up in your peers' incidents, not all hundreds."
 ---
 
 ## The attack as a chain

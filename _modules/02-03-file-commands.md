@@ -4,6 +4,11 @@ order: 3
 level: shell-basics
 summary: "ls, cp, mv, touch, rm and echo: the commands you will type every day."
 topics: ["ls", "cp", "mv", "rm"]
+takeaways:
+  - "`ls`, `cp`, `mv`, `touch`, `rm` and `echo` cover most daily file work."
+  - "`mv` both renames and moves, and `touch` creates an empty file or updates a timestamp."
+  - "There is no recycle bin: a file removed with `rm` is gone unless you have a backup."
+  - "Read `ls -l` left to right: mode, link count, owner, group, size, date, name."
 ---
 
 ## The six basics

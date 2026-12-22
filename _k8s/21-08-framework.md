@@ -4,6 +4,12 @@ order: 8
 level: scheduling
 summary: "How the scheduler is built from plugins at extension points, the scheduling and binding cycles, queueing hints, profiles, running several schedulers and hardening the scheduler."
 topics: ["scheduling framework", "profiles", "schedulerName", "KubeSchedulerConfiguration"]
+takeaways:
+  - "The scheduling cycle picks a node one Pod at a time; the binding cycle writes it and may run in parallel."
+  - "Filter, score, `Reserve`, `Permit` and `Bind` are plugin extension points, and preemption lives in `PostFilter`."
+  - "`Permit` can approve, deny or wait with a timeout, and a timed-out wait becomes a deny."
+  - "One scheduler process can hold several profiles chosen by `spec.schedulerName`; empty means `default-scheduler`."
+  - "A Pod stuck `Pending` with no `FailedScheduling` event usually names a `schedulerName` that does not exist."
 ---
 
 ## Everything is a plugin

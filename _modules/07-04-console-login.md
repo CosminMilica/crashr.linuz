@@ -4,6 +4,11 @@ order: 4
 level: system-config
 summary: "How getty and login turn a text console into a shell, and why you rarely meet them."
 topics: ["getty", "login", "tty"]
+takeaways:
+  - "`agetty` shows the prompt on a console (`Ctrl-Alt-F3`), then runs `login` with the name you typed."
+  - "`login` asks for the password, lets PAM check it, and runs your shell from `/etc/passwd`."
+  - "Each step `exec()`s the next, so the process ID stays the same from prompt to shell."
+  - "Graphical logins (GDM, SDDM) and `sshd` skip getty and login but still ask PAM, so the same rules apply."
 ---
 
 ## getty

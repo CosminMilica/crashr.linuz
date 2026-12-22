@@ -4,6 +4,12 @@ order: 4
 level: eviction
 summary: "Soft and hard eviction thresholds in the KubeletConfiguration, their grace periods, the defaults and the merge trap, minimum reclaim, and how to leave room for the system."
 topics: ["evictionHard", "evictionSoft", "evictionMinimumReclaim", "KubeletConfiguration"]
+takeaways:
+  - "A threshold is written as signal, `<`, quantity, such as `memory.available<1Gi`; use a literal or a percentage, not both."
+  - "Soft thresholds wait for a grace period and shut Pods down gracefully; hard thresholds evict at once with no grace."
+  - "Soft thresholds need a grace period or the kubelet will not start, and `evictionMaxPodGracePeriod` caps the Pod's own grace."
+  - "Listing any hard signal in `evictionHard` zeroes the ones you leave out; list all or set `mergeDefaultEvictionSettings: true`."
+  - "Reserve memory with `systemReserved` plus the threshold so Pod requests cannot fill the node to the eviction line."
 ---
 
 ## Threshold syntax

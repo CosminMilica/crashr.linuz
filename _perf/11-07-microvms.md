@@ -4,6 +4,12 @@ order: 7
 level: cloud
 summary: "Lightweight VMs such as Firecracker and Kata Containers: a kernel per tenant with container-like start times, and what that means for overhead, limits and observability."
 topics: ["Firecracker", "Kata Containers", "gVisor", "RuntimeClass"]
+takeaways:
+  - "A microVM is a KVM guest with a tiny VMM and minimal guest kernel: its own kernel, boot in about 125 ms, a few MiB of overhead."
+  - "Firecracker powers AWS Lambda and Fargate; Kata runs each Pod in a lightweight VM, chosen per Pod with `runtimeClassName`."
+  - "gVisor is not a VM but a user-space kernel, so syscall-heavy and I/O-heavy workloads pay the most."
+  - "Firecracker has no device passthrough, so all I/O goes through virtio emulation, but it has built-in token-bucket rate limiters."
+  - "Observability matches a VM: the host sees one process per microVM, while the guest sees its own kernel in full."
 ---
 
 ## The best of both

@@ -4,6 +4,12 @@ order: 3
 level: safe-proxies
 summary: "What a safe proxy costs: single point of failure, policy mistakes, a juicy target, and people walking around it. Plus breakglass."
 topics: ["single point of failure", "breakglass", "bypass", "transparency"]
+takeaways:
+  - "One door is also a single point of failure: run several instances in separate zones and give every dependency an owner."
+  - "Enforce the door on the target: no direct SSH for humans, and a cloud policy that denies actions outside the proxy role."
+  - "Speak the target's own protocol so tools and habits keep working; a transparent proxy is cheaper to adopt."
+  - "Audit side doors like old keys, a second bastion and console access as carefully as the main path."
+  - "Breakglass must be hard to get by accident, loud, reviewed after every use and tested on a schedule."
 ---
 
 ## The price of one door

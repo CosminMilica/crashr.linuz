@@ -4,6 +4,12 @@ order: 9
 level: prometheus
 summary: "Add metrics to your code: client libraries, naming rules, label cardinality and what to measure per service type."
 topics: ["client libraries", "naming", "base units", "cardinality"]
+takeaways:
+  - "Name metrics with a prefix, base units last (`_seconds`, `_bytes`) and `_total` on counters."
+  - "A dimension belongs in a label, not in the name: use a `route` label, not `requests_by_route_total`."
+  - "Never use user ids, emails, session ids or raw URLs as label values; multiply all dimensions before adding one."
+  - "Create known label values at startup with value 0, so `rate()` sees the first event."
+  - "Services: requests by result, latency, in-flight; batch jobs: last success timestamp and duration."
 ---
 
 Exporters cover other people's software. For your own code you **instrument** it with a client library (official ones exist for Go, Java, Python, Ruby, Rust and more).

@@ -4,6 +4,12 @@ order: 3
 level: cli-workflow
 summary: "The two-step workflow: terraform plan -out, inspect the file with show, apply exactly that plan, and what makes a saved plan stale."
 topics: ["-out", "terraform show", "apply planfile", "-auto-approve"]
+takeaways:
+  - "`plan -out=tfplan` then `apply tfplan` applies exactly what was reviewed, with no prompt and no planning flags."
+  - "If the state changed after planning, apply fails with `Saved plan is stale`; plan and review again."
+  - "A plan file can hold secrets in clear text, so treat it as a sensitive artifact."
+  - "The apply job needs the same code, Terraform version and provider versions as the plan job."
+  - "Use `-auto-approve` only after a plan someone or something has already approved."
 ---
 
 ## Two ways to apply

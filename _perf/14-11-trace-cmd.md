@@ -4,6 +4,12 @@ order: 11
 level: ftrace
 summary: "The main Ftrace front end: record to trace.dat, report later, one-liners for functions and events, and KernelShark to see it on a timeline."
 topics: ["trace-cmd", "trace.dat", "KernelShark"]
+takeaways:
+  - "`trace-cmd record` sets up tracefs, saves `trace.dat` and cleans up; `trace-cmd report` prints it."
+  - "In `trace-cmd record -p function -l do_nanosleep sleep 10`, `sleep 10` only sets the duration."
+  - "`-e` enables events, `-T` adds kernel stacks, `-F` limits to a command, `-P` to a PID, and `stream` goes live."
+  - "Use perf for PMCs and sampling; use `trace-cmd` for function tracing, hist triggers and remote tracing."
+  - "KernelShark shows `trace.dat` as a per-CPU timeline, good for seeing who ran while your thread waited."
 ---
 
 ## Ftrace without the echo

@@ -4,6 +4,11 @@ order: 3
 level: disaster-planning
 summary: "How to staff an incident response team, which roles to fill, how to write its charter, and how severity and priority scales set the tempo."
 topics: ["incident response team", "charter", "severity", "priority"]
+takeaways:
+  - "Dedicated, part-time and outsourced staffing each have a weak spot; mix them and sign outside contracts before the crisis."
+  - "Plan for roles, not people: name deputies for every key role, in every time zone, plus a champion who can commit money and people."
+  - "A short charter (mission, scope, success, workload) keeps the team from becoming a general help desk."
+  - "Severity asks how bad the impact is and stays mostly fixed; priority asks how fast to act and falls as the fix lands."
 ---
 
 ## Three ways to staff it

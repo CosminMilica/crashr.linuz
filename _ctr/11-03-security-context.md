@@ -4,6 +4,12 @@ order: 3
 level: pod-security
 summary: "A hardened pod spec field by field: non-root, no privilege escalation, dropped capabilities, seccomp, AppArmor, read-only root, and which fields go at pod level or container level."
 topics: ["securityContext", "runAsNonRoot", "seccomp", "readOnlyRootFilesystem"]
+takeaways:
+  - "Start from the hardened baseline and loosen one field at a time only when something breaks."
+  - "Run as a numeric non-root user with `runAsNonRoot: true`, and set `allowPrivilegeEscalation: false` to block setuid tricks."
+  - "Use `capabilities.drop: [\"ALL\"]` and a read-only root with an `emptyDir` at the path the app writes to."
+  - "Set `seccompProfile` and `appArmorProfile` to `RuntimeDefault`; without the field, seccomp is Unconfined."
+  - "Capabilities, privilege escalation and read-only root exist only per container, so check every container."
 ---
 
 ## From field to kernel feature

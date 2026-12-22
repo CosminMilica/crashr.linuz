@@ -4,6 +4,12 @@ order: 4
 level: intersection
 summary: "Reliability and security are emergent, easy to cut when things are quiet, and measured differently. Simplicity helps with both."
 topics: ["emergent properties", "error budget", "adversarial testing", "simplicity"]
+takeaways:
+  - "Reliability and security belong to the whole system, so think about them from the first design and keep re-checking every release."
+  - "When they work nothing happens, which is why they get deferred until after launch."
+  - "Reliability has SLOs and error budgets; security has no budget number and relies on design review and adversarial testing."
+  - "Reliability asks how often it fails; security asks what the attacker can reach and whether you would notice."
+  - "A smaller design has fewer entry points and fits in a responder's head at 3 a.m."
 ---
 
 ## Emergent and hard to bolt on

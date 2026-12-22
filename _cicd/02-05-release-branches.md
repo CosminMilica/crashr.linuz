@@ -4,6 +4,12 @@ order: 5
 level: version-control
 summary: "When a release needs its own branch, how fixes flow from trunk by cherry-pick, and how tags name what you shipped."
 topics: ["release branch", "cherry-pick", "tags"]
+takeaways:
+  - "You need a release branch only when more than one version is alive at the same time."
+  - "Cut late, fix on trunk first, then `git cherry-pick -x` the fix onto the release branch."
+  - "Never merge a release branch back into trunk; it would bring old code with it."
+  - "If a release needs ten cherry-picks you are developing on the branch; ship a new release instead."
+  - "Releases are tags: annotated, protected, and the artifact is built once from the tag."
 ---
 
 ## Dev branches versus release branches

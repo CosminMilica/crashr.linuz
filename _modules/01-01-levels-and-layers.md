@@ -4,6 +4,11 @@ order: 1
 level: introduction
 summary: "Linux as a stack of layers: hardware, kernel and user space, and why the split matters."
 topics: ["abstraction", "kernel mode", "user mode"]
+takeaways:
+  - "Abstraction means ignoring a part's inner details and caring only what it does and how you use it."
+  - "To debug, check layer by layer, like car, driving, road, then dig deeper only into the layer at fault."
+  - "A Linux system has three levels: hardware at the bottom, the kernel in the middle, user space on top."
+  - "Kernel mode reaches everything, so a kernel bug can crash the system; a user-mode crash kills only that process."
 ---
 
 ## 1. Why think in layers

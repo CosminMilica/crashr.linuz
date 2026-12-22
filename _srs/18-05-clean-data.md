@@ -4,6 +4,12 @@ order: 5
 level: recovery-aftermath
 summary: "Proving that code, images, configuration and backups are untampered before you rebuild from them, and picking a restore point that is older than the attacker."
 topics: ["data sanitization", "known-good copies", "backups", "restore point"]
+takeaways:
+  - "Prove every source clean before rebuilding from it, and treat the build and release systems as in scope too."
+  - "An attacker with repository write access can rewrite history, so keep an independent mirror and compare tips."
+  - "Signed build provenance turns what did the compromised builder produce into a database query."
+  - "Restore from a backup older than the compromise; find the start with the timeline and an inflection point in monitoring."
+  - "Keep one immutable backup copy that production credentials cannot delete, and do not change restore tool defaults mid-incident."
 ---
 
 ## Trust nothing you did not check

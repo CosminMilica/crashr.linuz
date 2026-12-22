@@ -4,6 +4,11 @@ order: 2
 level: configuration
 summary: "Four ways a workload reads a ConfigMap: command arguments, environment variables, files on a volume and the API. When to pick which."
 topics: ["configMapKeyRef", "envFrom", "configMap volume", "items"]
+takeaways:
+  - "A Pod reads a ConfigMap as env vars, as args, as files on a volume, or through an API call."
+  - "`env` with `configMapKeyRef` copies one key; `envFrom` copies all keys, with an optional `prefix`; `env` wins over `envFrom`."
+  - "A `configMap` volume makes one file per key, and `items` selects keys or renames files."
+  - "A missing ConfigMap or key stops the container from starting unless you set `optional: true`."
 ---
 
 ## Four doors into the container

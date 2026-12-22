@@ -4,6 +4,12 @@ order: 1
 level: extending
 summary: "Configuration versus extensions, the three extension patterns (controller, webhook, binary plugin) and the seven places where a cluster can be extended."
 topics: ["extension points", "webhook", "controller", "plugin"]
+takeaways:
+  - "Try policy APIs and configuration first; policy APIs like RBAC and NetworkPolicy also work on hosted clusters."
+  - "Extensions come in three shapes: a controller calling the API, a webhook Kubernetes calls, or a binary plugin the kubelet runs."
+  - "Seven extension points run from clients and the request path through scheduling and controllers to the network and node."
+  - "A new custom resource always creates a new API group; you cannot change a built-in group like `apps`."
+  - "To change how built-in objects are treated, use admission hooks, not a new kind."
 ---
 
 ## Change settings, or add software

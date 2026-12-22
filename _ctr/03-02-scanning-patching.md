@@ -4,6 +4,12 @@ order: 2
 level: images
 summary: "Find known vulnerabilities in images with Trivy and Grype, gate builds on the result, and fix by rebuilding and redeploying, never by patching a running container."
 topics: ["Trivy", "Grype", "SBOM", "rebuild don't patch"]
+takeaways:
+  - "An image rots as new CVEs appear, so scan at build, in the registry on a schedule, at deploy and while running."
+  - "A scanner is a gate only with an exit code: `trivy --exit-code 1` or `grype --fail-on high`."
+  - "Triage by fixed or not, reachability (VEX), and exploitation signals (CISA KEV, EPSS); severity alone is not risk."
+  - "Fix by rebuilding with `docker build --pull --no-cache` and redeploying, never `apt-get upgrade` inside a running container."
+  - "Automate with Renovate or Dependabot and scheduled rebuilds; an SBOM is only a list until something reads it."
 ---
 
 ## Why images need scanning

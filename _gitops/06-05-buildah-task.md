@@ -4,6 +4,12 @@ order: 5
 level: cloud-native-cicd
 summary: "Build an image from the workspace with Buildah, push it with registry credentials, and return its digest."
 topics: ["Buildah", "registry Secret", "results", "rootless"]
+takeaways:
+  - "The build Task takes source from a workspace and registry login from the ServiceAccount."
+  - "A `kubernetes.io/dockerconfigjson` Secret needs no Tekton annotation; Tekton writes `~/.docker/config.json`."
+  - "Return the pushed digest as a result and deploy by it, because a tag can move."
+  - "The `vfs` driver works without special kernel features but is slow and uses a lot of disk."
+  - "Image builds in a pod need relaxed privileges, so isolate them in their own namespace and ServiceAccount."
 ---
 
 ## From jar to image

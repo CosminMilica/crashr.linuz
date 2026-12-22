@@ -4,6 +4,12 @@ order: 1
 level: intersection
 summary: "A reliability bug and a pile of security measures combine into an outage that ends with a drill: the case that shows why the two goals cannot be designed apart."
 topics: ["cascading failure", "recovery dependencies", "break-glass"]
+takeaways:
+  - "A backup with the same weakness as the primary fails the same way, so load shedding matters more than a second copy."
+  - "\"It has never failed\" is not \"it is easy to recover\"; recovery steps are part of the design and need testing."
+  - "Emergency access must not depend on the system it recovers; the safe code lived in the dead service."
+  - "Under stress an ambiguous signal, like a green light on a card reader, can cost hours."
+  - "Write down how you would start each critical system from nothing with chat, VPN and password manager all down."
 ---
 
 ## One announcement, one drill

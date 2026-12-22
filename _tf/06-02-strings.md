@@ -4,6 +4,12 @@ order: 2
 level: expressions
 summary: "Quoted strings and escapes, heredocs, interpolation, template directives with if and for, strip markers, and when to use jsonencode instead."
 topics: ["heredoc", "interpolation", "template directive", "jsonencode"]
+takeaways:
+  - "Interpolation inserts a value and `%{if}` or `%{for}` directives choose or repeat text; doubling the opening symbol is literal."
+  - "A string that is only one interpolation of `var.port` is just `var.port` with noise, and it turns a number into a string."
+  - "Heredocs hold multi-line text; `<<-` strips the common leading spaces so it fits in an indented block."
+  - "A `~` next to the braces strips whitespace and line breaks on its side, removing blank lines around `for` directives."
+  - "Never hand-write JSON or YAML in strings; use `jsonencode` or `yamlencode`, and `templatefile` for long text."
 ---
 
 ## Quoted strings and escapes

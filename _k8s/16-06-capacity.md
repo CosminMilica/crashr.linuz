@@ -4,6 +4,11 @@ order: 6
 level: storage-ops
 summary: "How the scheduler avoids nodes that cannot create a volume: CSIStorageCapacity objects, the CSIDriver storageCapacity flag, WaitForFirstConsumer, and what still goes wrong."
 topics: ["CSIStorageCapacity", "CSIDriver", "WaitForFirstConsumer", "scheduling"]
+takeaways:
+  - "Capacity tracking lets the scheduler skip nodes where the driver cannot create the volume, so Pods are not placed and dropped."
+  - "The driver publishes `CSIStorageCapacity` objects per class, and its `CSIDriver` must set `storageCapacity: true`."
+  - "It applies only to a not-yet-created volume of a CSI class with `WaitForFirstConsumer`, not to `Immediate` or inline volumes."
+  - "Numbers can be stale, so a first-try placement is likelier but not guaranteed; a Pod with several new volumes can stick."
 ---
 
 ## The problem: a node that cannot provide the volume

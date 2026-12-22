@@ -4,6 +4,12 @@ order: 2
 level: investigating
 summary: "What to do when a bug resists: make the system easier to see, clean up, delete, fail closed, tighten access, take a break, and practise debugging together."
 topics: ["observability", "tracing", "fail closed", "collaborative debugging"]
+takeaways:
+  - "When stuck, change the process instead of repeating the same steps."
+  - "Improve observability, clean up code, or delete the unmaintained system that is both a bug source and an attack surface."
+  - "Fail closed when cause and effect are far apart, and tighten access so you can trace who wrote a corrupt row."
+  - "Use OpenTelemetry, and put the trace ID into every log line to jump between traces and logs."
+  - "Debug in groups with one driver, one note taker, and everyone else proposing actions aloud."
 ---
 
 ## Change the problem

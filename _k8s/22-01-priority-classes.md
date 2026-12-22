@@ -4,6 +4,12 @@ order: 1
 level: eviction
 summary: "How a PriorityClass gives a Pod an integer priority, the built-in system classes, the global default, and how priority orders the scheduling queue."
 topics: ["PriorityClass", "priorityClassName", "globalDefault", "system-node-critical"]
+takeaways:
+  - "A PriorityClass maps a name to an integer; the Pod names the class and admission copies the number into `spec.priority`."
+  - "Your classes may go up to 1,000,000,000; the two `system-` classes sit above, so never borrow them for applications."
+  - "Without `globalDefault` a Pod gets priority `0`, and changing or deleting classes never rewrites existing Pods."
+  - "Priority orders the scheduling queue and is independent of QoS: a BestEffort Pod can have a very high priority."
+  - "Limit who may use high priorities with a ResourceQuota scoped to a PriorityClass, and keep to three or four classes."
 ---
 
 ## Why Pods need a rank

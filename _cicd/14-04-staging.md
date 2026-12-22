@@ -4,6 +4,12 @@ order: 4
 level: pipeline
 summary: "A reusable deploy workflow, a database migration that runs first, and the checks that decide whether staging is healthy."
 topics: ["reusable workflow", "migrations", "OIDC", "smoke test"]
+takeaways:
+  - "Staging runs the same `deploy.yml` code as production, so a broken deploy shows up there first."
+  - "`environment:` selects that environment's vars, secrets and protection rules; `id-token: write` enables OIDC."
+  - "A per-environment `concurrency` group keeps two deploys to one environment from overlapping."
+  - "The migration Job runs before new Pods, so it must work with old and new code: expand, then contract."
+  - "The smoke test only reads, so the same step is safe against production."
 ---
 
 ## Staging is production's rehearsal

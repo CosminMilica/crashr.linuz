@@ -4,6 +4,12 @@ order: 5
 level: code-review
 summary: "Who must approve what: CODEOWNERS, required reviews and branch protection turn review from a habit into a gate."
 topics: ["CODEOWNERS", "branch protection", "required reviews", "merge queue"]
+takeaways:
+  - "A gate beats a habit: branch protection makes the host refuse the merge until the rules are met."
+  - "`CODEOWNERS`: the last matching line wins, so put broad rules first and own teams, not single people."
+  - "Listing owners only requests them; the require-code-owner-review setting makes it a gate."
+  - "Dismiss stale approvals on new pushes, and own `.github/workflows/` and the `CODEOWNERS` file itself."
+  - "Scale strictness to risk and keep a logged break-glass path for incidents."
 ---
 
 ## Habit versus gate

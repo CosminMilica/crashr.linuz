@@ -4,6 +4,12 @@ order: 5
 level: collector
 summary: "The OpenTelemetry Transformation Language and the transform processor: statements, contexts and the recipes you use most (redact, rename, drop)."
 topics: ["OTTL", "transform", "redaction"]
+takeaways:
+  - "OTTL is one small language used by `transform`, `filter`, `routing`, `count` and `tail_sampling`: a function plus a `where`."
+  - "Start paths with a context prefix: `span`, `spanevent`, `metric`, `datapoint`, `log`, `resource` or `scope`."
+  - "`error_mode: ignore` logs a failing statement and carries on, while `propagate` drops the whole payload."
+  - "`transform` rewrites (`delete_key`, `replace_pattern`, `SHA256`), and `filter` drops when its condition is true."
+  - "Run cheap `filter` rules before `transform` and keep statements narrow with `where`; redaction here is a safety net, not the plan."
 ---
 
 ## One language, many components

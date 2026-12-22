@@ -4,6 +4,12 @@ order: 2
 level: disks
 summary: "Filesystem types, mkfs, mount and UUIDs, /etc/fstab, df and du, fsck, and the special filesystems like /proc."
 topics: ["mkfs", "mount", "/etc/fstab", "fsck"]
+takeaways:
+  - "`mkfs -t ext4 /dev/sdf2` creates a filesystem once, and it destroys any data already on that partition."
+  - "`mount` attaches a device to an existing directory, and `umount` detaches it after writing out pending data."
+  - "Device names can change, so use the UUID from `blkid`, which never changes; `/etc/fstab` uses them to mount at boot."
+  - "`fsck` repairs only unmounted filesystems; `fsck -n` checks without changing anything and `fsck -b` uses a backup superblock."
+  - "`df -h` shows free space per filesystem, `du` shows usage per directory, and about 5% is reserved for root."
 ---
 
 ## What a filesystem is

@@ -4,6 +4,12 @@ order: 1
 level: testing-code
 summary: "Unit tests as a security and reliability tool: test the hostile and extreme inputs, pin every bug with a regression test, make code testable, and check the tests with mutants."
 topics: ["unit tests", "regression tests", "test vectors", "testability"]
+takeaways:
+  - "Happy-path tests prove the feature works; write the hostile cases too: zero, max, empty, wrong user, dependency timeout."
+  - "`used+req > limit` wraps on huge values; write it as `req > limit-used` and test the overflow case."
+  - "For access control, test every rule and every denial; letting the right person in says nothing about keeping the wrong one out."
+  - "Every bug report gets a failing test first, then the fix, so the bug cannot return in a later refactor."
+  - "Check that tests can fail: flip a condition to `true` or run mutation testing, and borrow expert suites like Wycheproof."
 ---
 
 ## Why tests belong in a security course

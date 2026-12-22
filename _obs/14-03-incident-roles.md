@@ -4,6 +4,12 @@ order: 3
 level: incidents
 summary: "Who does what in a long reliability incident: commander, operations, communications and planning, how roles split as the incident grows, and how to hand one over."
 topics: ["incident commander", "roles", "live document", "handoff"]
+takeaways:
+  - "Give each job to one named person: commander, operations lead, communications lead, scribe."
+  - "The IC decides and delegates but does not type commands; only the operations lead changes the system."
+  - "When work grows, split it so the new lead reports to the same parent, and keep an IC under about five direct reports."
+  - "Use one channel and one pinned live document; write times in UTC and share dashboards with an absolute time range."
+  - "Hand a role over by stating the current state, then the new person says aloud that they are the IC."
 ---
 
 ## One job per person

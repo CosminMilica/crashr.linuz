@@ -4,6 +4,12 @@ order: 9
 level: memory
 summary: "One fixed-size stack per task, built from vmalloc pages with guard pages around it, plus separate stacks for interrupts and exceptions. How to stay within it and how to see overflows."
 topics: ["THREAD_SIZE", "VMAP_STACK", "guard pages", "CONFIG_FRAME_WARN"]
+takeaways:
+  - "A kernel stack is small and fixed, 16 KiB on x86-64 and arm64, and it never grows."
+  - "With `CONFIG_VMAP_STACK` the stack is vmalloc memory with unmapped guard pages, so an overflow faults at once with an oops."
+  - "Because of that, never give a stack buffer to DMA or `virt_to_page()`; use `kmalloc()` for anything a device touches."
+  - "Interrupts run on their own per-CPU IRQ stack, so a deep task call chain and a handler never add up."
+  - "Avoid big local arrays, VLAs and deep recursion; `-Wframe-larger-than` (`CONFIG_FRAME_WARN`) warns at build time."
 ---
 
 ## One stack per task, fixed size

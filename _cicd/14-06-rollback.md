@@ -4,6 +4,12 @@ order: 6
 level: pipeline
 summary: "A manual workflow that redeploys a known good digest, automatic undo for failed rollouts, and when to roll forward instead."
 topics: ["rollback", "roll forward", "workflow_dispatch"]
+takeaways:
+  - "Rollback is the same deploy code with an older digest; recording digests makes \"the version before\" exact."
+  - "Three levels of undo: remove a failed canary, `rollout undo` a stuck promote, manual `rollback.yml`."
+  - "`rollback.yml` reuses `promote` and still needs production approval; validate the typed image as `ghcr.io/...@sha256:<64 hex>`."
+  - "Rolling back swaps code, not data: after a destructive migration, fix forward or turn the flag off."
+  - "Run the rollback against staging on a calm day and time it."
 ---
 
 ## Going back is a deploy

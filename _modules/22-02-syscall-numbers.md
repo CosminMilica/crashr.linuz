@@ -4,6 +4,12 @@ order: 2
 level: system-calls
 summary: "Each system call is a number in a per-architecture table: why numbers are never reused, what sys_ni_syscall plugs, and why x86-64 and arm64 disagree."
 topics: ["syscall_64.tbl", "scripts/syscall.tbl", "sys_ni_syscall", "ENOSYS"]
+takeaways:
+  - "A call is identified only by its number (`read` is 0 and `openat` is 257 on x86-64), and that number is ABI."
+  - "Numbers never change and are never reused: a removed call keeps its slot and returns `-ENOSYS` via `sys_ni_syscall()`."
+  - "Each architecture has its own table with different numbers; arm64 and riscv share `scripts/syscall.tbl`, with no `open` or `fork`."
+  - "Since `pidfd_send_signal` (424), new calls get the same number on every architecture."
+  - "Use `SYS_*` or `__NR_*` constants, never literal numbers, in code that makes raw calls."
 ---
 
 ## Calls are numbers

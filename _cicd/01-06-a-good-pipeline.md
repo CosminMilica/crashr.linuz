@@ -4,6 +4,12 @@ order: 6
 level: ci-basics
 summary: "Fast, reliable, complete: the design rules for a pipeline, the order of its stages, and a first working workflow."
 topics: ["pipeline", "build once", "ephemeral", "pipeline as code"]
+takeaways:
+  - "A good pipeline is fast, reliable and complete: minutes to feedback, same input gives same result, commit to production modelled."
+  - "Run cheap, fundamental tests first and in parallel, and fail fast so the slow ones never start."
+  - "Build once and promote the artifact; cache by lockfile and run only what changed."
+  - "Use clean short-lived machines and keep the pipeline as code in the repository."
+  - "Copy three details: `timeout-minutes`, `concurrency` to cancel superseded runs, and top-level `permissions: contents: read`."
 ---
 
 ## Three qualities

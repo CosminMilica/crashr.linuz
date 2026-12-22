@@ -4,6 +4,12 @@ order: 3
 level: data-structures
 summary: "Handing out small integer IDs and mapping them back to pointers: the book's idr, and the XArray and IDA that replaced it."
 topics: ["idr", "XArray", "ida_alloc()", "radix tree"]
+takeaways:
+  - "To turn small integers into pointers, use an XArray: `xa_alloc()`, `xa_load()` and `xa_erase()`."
+  - "`idr` is now a thin wrapper over the XArray and deprecated for new code; `xa_alloc()` takes a `gfp_t`, so no `idr_pre_get()`."
+  - "The XArray is a sparse tree of 64-slot nodes, so memory follows what you store; `xa_load()` is safe locklessly under RCU."
+  - "A stored `NULL` looks like an empty slot and pointers must be 4-byte aligned; use `xa_mk_value()` for small integers."
+  - "If you only need numbers, use an IDA: `ida_alloc()` gives the lowest free ID, or `-ENOSPC`."
 ---
 
 ## The problem

@@ -4,6 +4,12 @@ order: 5
 level: deployments
 summary: "Revision history kept in old ReplicaSets, kubectl rollout history and undo, change-cause notes, how many revisions to keep, and pausing a Deployment to batch several edits."
 topics: ["rollout undo", "revisionHistoryLimit", "change-cause", "rollout pause"]
+takeaways:
+  - "Each revision is an old ReplicaSet kept at 0 Pods with its Pod template, so a rollback scales one back up."
+  - "`kubectl rollout undo` goes back one revision, `--to-revision=N` a named one; it restores the template, not `replicas`."
+  - "Set the `kubernetes.io/change-cause` annotation before changing the template to get a readable `CHANGE-CAUSE` in the history."
+  - "`revisionHistoryLimit` defaults to 10, and 0 deletes every old ReplicaSet so no rollback is possible."
+  - "Pause with `kubectl rollout pause`, make several edits, then resume to get one rollout; a paused Deployment cannot be rolled back."
 ---
 
 ## History lives in ReplicaSets

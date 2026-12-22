@@ -4,6 +4,12 @@ order: 4
 level: pod-lifecycle
 summary: "Startup, liveness and readiness probes side by side: what each one decides, the four check mechanisms, the timing fields and the three possible results."
 topics: ["livenessProbe", "readinessProbe", "startupProbe", "httpGet"]
+takeaways:
+  - "Startup asks if the app has started, liveness asks if it must be restarted, readiness asks if it should get traffic."
+  - "Failed liveness or startup kills the container; failed readiness only removes the Pod from Service endpoints, with no restart."
+  - "Each probe uses one mechanism: `httpGet` (200 to 399), `tcpSocket`, `grpc` or `exec` (exit 0)."
+  - "A probe fails only after `failureThreshold` consecutive misses; the defaults (period 10s, threshold 3) detect in about 30 seconds."
+  - "Liveness and readiness do not run until the startup probe succeeds."
 ---
 
 ## Three questions, three probes

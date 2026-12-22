@@ -4,6 +4,12 @@ order: 3
 level: unit-tests
 summary: "Check what the system looks like afterwards, not which calls it made. Why mock-heavy interaction tests lie in both directions, shown with a before and after."
 topics: ["state testing", "interaction testing", "mocks"]
+takeaways:
+  - "Default to state: check what the system looks like afterwards, not which calls it made."
+  - "A mock call check can pass on broken code and fail on a correct refactoring, so it has the wrong sign."
+  - "Replace the mock with a small in-memory fake and assert that the user can be fetched."
+  - "Interaction checks are right only when the call is the requirement, such as send exactly one email."
+  - "More `when(...).thenReturn(...)` lines than branches means you are describing the implementation."
 ---
 
 ## Two ways to check a result

@@ -4,6 +4,12 @@ order: 3
 level: cpus
 summary: "Clock rate, how an instruction runs, pipelines, width, SMT, and IPC: the number that says whether a busy CPU is doing real work."
 topics: ["clock rate", "pipeline", "SMT", "IPC"]
+takeaways:
+  - "A faster clock does not help when cycles are mostly stalls waiting for memory."
+  - "Reaching main memory costs hundreds of cycles, which is why CPU caches matter."
+  - "Pipelines, out-of-order execution and branch prediction keep the CPU busy; a mispredict throws the work away."
+  - "A busy SMT sibling typically adds 10 to 30% throughput, not 100%."
+  - "Low IPC (under about 0.2 to 0.5) means memory stalls, so fix locality; high IPC (over about 1) means do less work."
 ---
 
 ## Clock rate

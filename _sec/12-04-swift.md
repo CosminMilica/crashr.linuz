@@ -4,6 +4,12 @@ order: 4
 level: banking
 summary: "How banks send money to each other, from telegraph test keys to SWIFT, why criminals attack the business process around it, and the 2016 Bangladesh Bank heist."
 topics: ["SWIFT", "MAC", "wire fraud", "Bangladesh Bank"]
+takeaways:
+  - "SWIFT works as authenticated email between banks, with a MAC key per bank pair that SWIFT never sees."
+  - "Non-repudiation comes from logs kept at the sender, SWIFT and the receiver, run by different firms in different countries."
+  - "Three people handle each payment: one enters, one checks, one authorises; daily reconciliation catches fakes."
+  - "Criminals attack the business process and endpoints, not the crypto, as in Rifkin's overheard code and forged guarantees."
+  - "Bangladesh Bank was hit through its own SWIFT gateway; checks by other parties downstream saved most of the money."
 ---
 
 ## Electronic commerce is old

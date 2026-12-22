@@ -4,6 +4,12 @@ order: 8
 level: what-is-terraform
 summary: "What the Terraform 1.x compatibility promise covers and what it does not: language, protected commands, machine-readable output, upgrades, providers and modules."
 topics: ["v1 promise", "required_version", "-json", "exit codes"]
+takeaways:
+  - "Within Terraform 1.x the language, the protected commands, `-json` output and exit codes are stable."
+  - "Providers, external modules, human-readable output and downgrades are not covered; pin module versions."
+  - "`terraform plan -detailed-exitcode` returns `0` for no changes, `1` for an error and `2` for changes."
+  - "Scripts read `terraform output -json` or `-raw NAME`, never the plan text."
+  - "Pin with `required_version`, provider constraints and one version per project; after an upgrade, `plan` should say no changes."
 ---
 
 ## What 1.0 promised

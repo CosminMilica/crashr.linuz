@@ -4,6 +4,12 @@ order: 2
 level: network
 summary: "How the NetworkPolicy object works: isolation by selection, additive allow rules, a default-deny per namespace, DNS egress and the selector mistakes that open too much."
 topics: ["NetworkPolicy", "default deny", "namespaceSelector", "DNS egress"]
+takeaways:
+  - "A Pod that no policy selects is wide open; once any policy selects it, only traffic some policy allows gets through."
+  - "Policies only add allows, with no deny rule and no order; the allowed set is the union of all policies."
+  - "Start every namespace with a default-deny policy (`podSelector: {}`), then allow DNS or lookups fail."
+  - "Each real edge needs two allows: caller egress and callee ingress."
+  - "One list item with both selectors is AND; two separate `-` items are OR, and that single indent can allow a whole namespace."
 ---
 
 ## The rules of the game

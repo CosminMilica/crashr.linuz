@@ -4,6 +4,12 @@ order: 6
 level: troubleshooting
 summary: "Build the evidence in before the outage: shared ids, the same names everywhere, version and change markers, linked runbooks."
 topics: ["correlation", "trace id", "conventions", "runbooks"]
+takeaways:
+  - "One id that follows a request across logs, metrics and traces saves more time than any dashboard."
+  - "Put `trace_id` and `span_id` on every log line, propagate `traceparent` across every boundary, and show the id to users."
+  - "Agree on names once (`service.name`, `service.version`, `deployment.environment.name`) and enforce them in the Collector."
+  - "Standardise the service board first row, deploy annotations, and alert links to a dashboard and runbook."
+  - "Add debug-on-demand: a log-level switch with expiry, tail sampling for errors, profiles and synthetic probes."
 ---
 
 ## Prepare the path

@@ -4,6 +4,12 @@ order: 3
 level: roles
 summary: "When to start a security program, why availability counts as security, and how to spread the cost of security by letting product teams propose changes through automation."
 topics: ["triggers", "cost", "automation", "stakeholders"]
+takeaways:
+  - "Start before a trigger forces you: sensitive data, regulation, a customer contract, or a breach at you or a peer."
+  - "Vet a payments provider before the feature, and build the controls before the contract, since fixes are cheaper before the event."
+  - "Availability is part of security, so pick controls that fit what the business needs to operate and earn."
+  - "A central team editing all 120 firewall rule sets is a bottleneck; a pipeline that validates team proposals scales."
+  - "Today this pattern is policy as code: security writes the validators, product teams open pull requests."
 ---
 
 ## Triggers

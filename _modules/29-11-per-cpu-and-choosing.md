@@ -4,6 +4,12 @@ order: 11
 level: memory
 summary: "Dynamic per-CPU memory with alloc_percpu(), and a decision ladder and table for picking between every kernel allocator."
 topics: ["alloc_percpu()", "per_cpu_ptr()", "kvmalloc()", "mempool"]
+takeaways:
+  - "`alloc_percpu()` gives one zeroed copy per CPU; update with `this_cpu_inc()`, read all copies with `per_cpu_ptr()` in a loop."
+  - "It costs memory times CPUs, and a sum over CPUs is approximate; use `percpu_counter` for exact counts."
+  - "A `__percpu` pointer is an offset, not an address: never dereference it directly."
+  - "`kmalloc()` unless you have a reason; `kvmalloc()` when the size may be big; a slab cache for many equal objects."
+  - "A `mempool` keeps a reserve of objects for paths that must make progress when RAM is short."
 ---
 
 ## Dynamic per-CPU memory

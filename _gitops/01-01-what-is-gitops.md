@@ -4,6 +4,11 @@ order: 1
 level: introduction
 summary: "GitOps in one page: Git as the source of truth, the four OpenGitOps principles, and an agent that pulls and reconciles."
 topics: ["GitOps", "OpenGitOps", "pull model"]
+takeaways:
+  - "GitOps means Git holds the desired state and an agent keeps the real system equal to it."
+  - "Declarative, versioned and immutable, pulled automatically, continuously reconciled: those are the four principles."
+  - "If a person or pipeline still runs `kubectl apply`, you have version control, not GitOps."
+  - "Argo CD and Flux are the two graduated CNCF tools; both need plain YAML, Kustomize or Helm to render."
 ---
 
 ## The idea

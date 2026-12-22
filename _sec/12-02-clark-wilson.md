@@ -4,6 +4,12 @@ order: 2
 level: banking
 summary: "The Clark-Wilson integrity model, and how to design internal controls: dual control, functional separation, and prevent, detect, recover."
 topics: ["Clark-Wilson", "separation of duties", "dual control", "audit"]
+takeaways:
+  - "Clark-Wilson protects integrity: constrained data may only be changed by trusted transformation procedures."
+  - "Access is granted as triples (user, procedure, data item), and every procedure writes to an append-only log."
+  - "It guarantees invariants like balanced books, not correctness: it will not stop a payment to the wrong account."
+  - "Dual control has two people approve one action; functional separation gives them complementary steps."
+  - "Use prevent, detect and recover as the three legs of controls, and keep the short list of people who must be trusted anyway."
 ---
 
 ## An integrity policy model

@@ -4,6 +4,12 @@ order: 7
 level: flux-in-practice
 summary: "A side-by-side table of Flux and Argo CD, and a short list for choosing between them."
 topics: ["Flux", "Argo CD", "comparison"]
+takeaways:
+  - "Both tools run in the cluster and pull from Git; the differences are in shape, not idea."
+  - "Flux runs real Helm releases with remediation; Argo CD only uses `helm template`."
+  - "Flux has built-in image automation and SOPS; Argo CD uses Image Updater and an operator for secrets."
+  - "Flux tenancy is Kubernetes RBAC; Argo CD uses `AppProject`, its own RBAC and SSO."
+  - "Pick Flux for composable controllers, Argo CD for the UI and central multi-cluster control; never run both on the same objects."
 ---
 
 Both tools run **inside** the cluster and **pull** from Git (or an OCI registry), compare, and apply. Neither needs a CI job with cluster credentials. The differences are in shape, not in the idea. Part II covers Argo CD from [your first Application]({{ site.baseurl }}{% link _gitops/07-01-first-application.md %}); the Flux basics start at [Flux architecture]({{ site.baseurl }}{% link _gitops/09-01-flux-architecture.md %}).

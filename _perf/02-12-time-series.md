@@ -4,6 +4,12 @@ order: 12
 level: methods
 summary: "Record metrics over time to see cycles, growth and peaks, and what to check when nobody recorded anything."
 topics: ["monitoring", "patterns", "agents", "sar"]
+takeaways:
+  - "A single reading means little; record time series to compare with the same hour yesterday."
+  - "Cycles come from cron jobs, working hours, weekends and seasons, plus irregular launches and outages."
+  - "Zooming out averages over longer intervals, so the same burst looks smaller on a 30-day chart."
+  - "Agents or exporters collect, a store keeps, and a UI draws graphs and alerts."
+  - "With no history, the first `vmstat` line and the first `iostat` report are averages since boot."
 ---
 
 ## Why record history

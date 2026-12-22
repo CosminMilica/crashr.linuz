@@ -4,6 +4,12 @@ order: 4
 level: dra
 summary: "How a claim says what it needs: selectors in CEL, counts, constraints between devices, fallbacks, driver config and admin access."
 topics: ["CEL", "constraints", "firstAvailable", "adminAccess"]
+takeaways:
+  - "Each request in `spec.devices.requests` is `exactly` (class, CEL selectors, count) or `firstAvailable` (ranked fallbacks)."
+  - "A CEL selector must return true or false; reading a missing attribute is an error that aborts allocation, so guard with `has()`."
+  - "Compare capacities with `compareTo(quantity(\"40Gi\"))`, not `>=` against a number."
+  - "A constraint such as `matchAttribute` keeps devices together, for example a GPU and NIC on the same PCIe root."
+  - "`adminAccess: true` works only in namespaces labelled `resource.kubernetes.io/admin-access: \"true\"`."
 ---
 
 ## Anatomy of a claim

@@ -4,6 +4,12 @@ order: 5
 level: opponents
 summary: "How cybercrime became an industry with specialised roles: botnets, malware, stolen accounts, cashout and ransomware."
 topics: ["botnets", "ransomware", "credential stuffing", "malware-as-a-service"]
+takeaways:
+  - "Cybercrime is a supply chain of specialists who sell to each other: botnets, malware, account cracking, pay-per-install, cashout."
+  - "Credential stuffing tries logins leaked from one site on all others; unique passwords and MFA stop it."
+  - "Botnet command and control evolved from a fixed server to P2P, domain generation algorithms and IoT scanning (Mirai)."
+  - "Double extortion steals the data before encrypting, so backups beat encryption but not the threat to leak."
+  - "Keep offline or immutable backups that you have actually restored from."
 ---
 
 ## Crime went online

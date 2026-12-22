@@ -4,6 +4,12 @@ order: 5
 level: pod-security
 summary: "Where admission control sits in an API request, and the three ways to write your own rules: ValidatingAdmissionPolicy with CEL, Kyverno and OPA Gatekeeper. Plus the risks of mutating and validating webhooks."
 topics: ["admission control", "ValidatingAdmissionPolicy", "Kyverno", "Gatekeeper"]
+takeaways:
+  - "Admission is the last gate before etcd and only sees create, update and delete, not `exec` or existing objects."
+  - "ValidatingAdmissionPolicy runs inside the API server with CEL, so it has no webhook to go down; it validates only."
+  - "Kyverno adds mutation, generation and image verification; Gatekeeper uses Rego and `ConstraintTemplate`s."
+  - "Start policies with `Warn` and `Audit`, then move to `Deny` once clean."
+  - "A webhook with `failurePolicy: Ignore` fails open; one with `Fail` must exclude its own namespace or it can deadlock the cluster."
 ---
 
 ## Where admission sits

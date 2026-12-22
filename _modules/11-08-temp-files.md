@@ -4,6 +4,11 @@ order: 8
 level: shell-scripts
 summary: "Create safe temporary files with mktemp and remove them with trap, even when the script is interrupted."
 topics: ["mktemp", "trap", "/tmp"]
+takeaways:
+  - "Make scratch files with `mktemp` (or `mktemp -d` for a directory) instead of guessable names built from `$$`."
+  - "`mktemp` prints the new name, so catch it with `before=$(mktemp)` and use the variable everywhere."
+  - "`Ctrl-C` skips a final `rm`; `trap 'rm -f \"$a\"' EXIT` runs the cleanup whenever the script ends."
+  - "Add `trap 'exit 1' INT TERM` so signals become a normal exit and cleanup runs in every shell."
 ---
 
 ## Unique names with mktemp

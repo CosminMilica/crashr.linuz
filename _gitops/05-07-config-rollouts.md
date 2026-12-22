@@ -4,6 +4,11 @@ order: 7
 level: helm
 summary: "Make pods restart when a ConfigMap changes by putting a checksum of it in a pod annotation."
 topics: ["ConfigMap", "sha256sum", "checksum annotation", "rolling update"]
+takeaways:
+  - "Changing a ConfigMap leaves the Deployment identical, so pods keep the old value."
+  - "Put `checksum/config` with a `sha256sum` of the rendered ConfigMap in the pod template annotations."
+  - "The annotation must be on `spec.template`; one on the Deployment itself restarts nothing."
+  - "Compare `helm template` output before and after; a config change that keeps the hash is a chart bug."
 ---
 
 ## The problem

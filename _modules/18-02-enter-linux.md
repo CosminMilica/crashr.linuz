@@ -4,6 +4,12 @@ order: 2
 level: meet-the-kernel
 summary: "How a student's kernel became the most widely shared code base: architectures, the GPLv2, the people, the size."
 topics: ["GPLv2", "arch/", "MAINTAINERS", "taint"]
+takeaways:
+  - "Linux is Unix-like, not Unix: it implements the POSIX interface but contains no Unix source code."
+  - "Strictly, Linux is only the kernel; C library, toolchain, utilities and the distribution are separate projects."
+  - "The kernel is GPLv2 only; the `Linux-syscall-note` means programs that only make system calls can use any license."
+  - "A proprietary module taints the kernel (flag `P`) and developers usually won't debug it; see `/proc/sys/kernel/tainted`."
+  - "Around 38 million lines of C, mostly hardware support; the core in `kernel/` and `mm/` is about 2%."
 ---
 
 ## 1991

@@ -4,6 +4,12 @@ order: 3
 level: locks-and-alarms
 summary: "How pin-tumbler locks work, the classes of attack on them (picking, bumping, bypass, copying, master-key derivation), and why revoking metal keys is so hard."
 topics: ["pin tumbler", "bumping", "master keys", "revocation"]
+takeaways:
+  - "A pin-tumbler key lifts every pin stack to the shear line; picking and bumping exploit manufacturing tolerances."
+  - "Bypass attacks go around the cylinder to the cam, tailpiece or bolt, so evaluate the lock as installed."
+  - "A key's cuts are visible, so a photo is enough to file or 3D-print a copy."
+  - "Master keying lets each pin position be tested alone, so one ordinary key and blanks can reveal the master in about a dozen tries."
+  - "Metal keys are nearly impossible to revoke, so treat locks as delay and deterrence, never proof nobody got in."
 ---
 
 ## How a pin-tumbler lock works

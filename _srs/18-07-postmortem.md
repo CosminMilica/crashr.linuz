@@ -4,6 +4,12 @@ order: 7
 level: recovery-aftermath
 summary: "Closing the incident properly: a blameless review with security-specific questions, action items sorted into quick wins and long-term bets, and the quiet period before the next incident."
 topics: ["postmortem", "action items", "short vs long term", "lessons learned"]
+takeaways:
+  - "The end of recovery is only half the incident: write the review while details are fresh."
+  - "Keep it blameless and add security questions about causes, prevention, detection, shortcuts and debt."
+  - "Cover both halves: the technical flaw the attacker used and how you handled the incident."
+  - "Every action item has an owner, a size and a date, split into quick wins and long-term items in the normal tracker."
+  - "Use the quiet period to update playbooks, rehearse what went badly and fix the failed tooling."
 ---
 
 ## Why the end of the recovery is not the end

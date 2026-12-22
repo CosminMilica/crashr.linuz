@@ -4,6 +4,12 @@ order: 6
 level: pods
 summary: "Changing the container list of a running Pod: ephemeral containers for debugging with kubectl debug, and the alpha dynamic subresource for adding and removing app containers."
 topics: ["ephemeral containers", "kubectl debug", "pods/dynamic", "DynamicContainers"]
+takeaways:
+  - "A Pod container list is fixed at creation; two subresources add containers to a running Pod."
+  - "An ephemeral container (stable) is for troubleshooting: `kubectl debug -it web --image=busybox:1.37 --target=nginx`."
+  - "Ephemeral containers cannot have ports, probes or resources, are never restarted, and cannot be removed once added."
+  - "`pods/ephemeralcontainers` is not in the default `admin` and `edit` roles; an administrator must grant it."
+  - "Dynamic containers (alpha, off by default) add and remove real app containers through the `dynamic` subresource."
 ---
 
 ## The container list is fixed

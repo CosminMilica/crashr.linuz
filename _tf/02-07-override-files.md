@@ -4,6 +4,12 @@ order: 7
 level: configuration
 summary: "Files named override.tf or *_override.tf that patch objects defined elsewhere: the merge order and rules, the special cases per block type, and why to use them rarely."
 topics: ["override.tf", "_override.tf", "merge", "lexical order"]
+takeaways:
+  - "`override.tf` and `*_override.tf` files patch objects defined elsewhere instead of causing a duplicate error."
+  - "An override argument replaces the same-named one; a nested block type replaces all blocks of that type in the original."
+  - "Files apply in alphabetical order and the last wins; an override can only change existing objects, never add new ones."
+  - "An override with any `provisioner` discards the original provisioners, and `depends_on` is not allowed in one."
+  - "Use overrides rarely, for generated or local-only tweaks; for per-environment values use variables and `.tfvars`."
 ---
 
 ## A patch on top of the configuration

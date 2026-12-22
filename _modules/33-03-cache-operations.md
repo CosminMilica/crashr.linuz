@@ -4,6 +4,12 @@ order: 3
 level: page-cache
 summary: "The address_space_operations table as it is today, which book methods are gone, and the read path from read() through filemap_read() and readahead to the block layer."
 topics: ["address_space_operations", "readahead", "filemap_read()", "read_folio"]
+takeaways:
+  - "The cache is generic; the filesystem fills disk gaps through `a_ops`: `read_folio`, `readahead`, `writepages`, `dirty_folio`."
+  - "`read()` becomes `filemap_read()`: serve cached folios, start readahead on a miss, call `read_folio` only to fill gaps."
+  - "Readahead doubles its window up to `read_ahead_kb` (128 KiB default) and fetches the next window early, asynchronously."
+  - "A buffered `write()` goes `write_begin`, copy, `write_end`, `dirty_folio`, and returns with no disk I/O yet."
+  - "`O_DIRECT` skips the cache by talking to the block layer, flushing and invalidating the range."
 ---
 
 ## The method table

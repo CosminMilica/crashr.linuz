@@ -4,6 +4,12 @@ order: 6
 level: investigating
 summary: "Logs hold personal data. Collect what investigations need, scrub what they do not, pseudonymise identities, encrypt sensitive fields and control who can read the logs."
 topics: ["data minimisation", "pseudonymisation", "redaction", "crypto-shredding"]
+takeaways:
+  - "Logs are personal data under the same laws and breach duties as your database, so agree the policy with privacy and legal first."
+  - "The safest data is data you never log; redact secrets at the source and test redaction on real samples."
+  - "Pseudonymise with a keyed HMAC so you can follow one user without reading their email; keep the key apart."
+  - "Public-key encrypt with a new key pair per day so readers need a specific key, and destroy it to crypto-shred."
+  - "Metadata like who contacted which clinic is sensitive too, and read access to logs should itself be logged."
 ---
 
 ## Logs are a data store

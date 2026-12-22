@@ -4,6 +4,12 @@ order: 5
 level: distributed-systems
 summary: "Why names are hard in secure systems, how names get resolved (and attacked) on the way, and Needham's ten naming principles updated for today."
 topics: ["naming", "DNS", "SIM swap", "Needham principles"]
+takeaways:
+  - "Names only mean something in a context, and more names mean more complexity."
+  - "DNS is a rendezvous chain that can be poisoned or hijacked: DNSSEC proves authenticity, DoH hides queries locally, nothing more."
+  - "Needham rules: link names only where data is really shared, and make incorrect names obvious (check digits)."
+  - "Today identifier becomes tomorrow password: SSNs and ID numbers got abused once used as secrets."
+  - "SIM swap works because the bank depends on a phone company with little to lose; passkeys remove the number from login."
 ---
 
 ## Why names are a security problem

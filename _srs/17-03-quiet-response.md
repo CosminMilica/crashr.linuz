@@ -4,6 +4,12 @@ order: 3
 level: crisis-management
 summary: "Operational security during an incident: keep the attacker from seeing your response, move to clean channels, avoid the classic mistakes, and know when to break silence."
 topics: ["OpSec", "out-of-band", "defanging", "imminent risk"]
+takeaways:
+  - "If the attacker learns you have noticed, they may go quiet, keep a foothold, or destroy things on the way out."
+  - "Assume SSO, mail, chat and enrolled laptops are watched, and move the response to a clean room prepared in advance."
+  - "Never log in to a compromised host as admin or touch attacker infrastructure, and do not reset passwords before you finish."
+  - "Chat clients fetch links for previews, so defang indicators (`hxxp`, `[dot]`) every time."
+  - "Break silence only for an imminent, clear risk, and make that call on purpose, usually at leadership level."
 ---
 
 ## What the attacker can see

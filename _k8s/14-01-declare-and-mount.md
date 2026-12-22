@@ -4,6 +4,12 @@ order: 1
 level: volumes
 summary: "What a volume is, the two-step spec.volumes plus volumeMounts pattern, how long each family of volumes lives, and which kinds exist."
 topics: ["volumes", "volumeMounts", "lifetime", "CSI"]
+takeaways:
+  - "A volume takes two entries: declare it once in `spec.volumes`, then mount it per container in `volumeMounts` by the same `name`."
+  - "A mount hides whatever the image had at that path, and each container picks its own `mountPath`."
+  - "Data survives a container restart, but types like `emptyDir`, `configMap` and `secret` vanish with the Pod."
+  - "`configMap`, `secret` and `downwardAPI` volumes are always read-only."
+  - "Cloud disk types are now CSI drivers; old built-in names work only if you installed the matching driver."
 ---
 
 ## Why containers need volumes

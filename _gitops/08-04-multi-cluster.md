@@ -4,6 +4,12 @@ order: 4
 level: argo-advanced
 summary: "Register clusters in Argo CD and stamp out one Application per cluster or folder with an ApplicationSet."
 topics: ["ApplicationSet", "generators", "multi-cluster"]
+takeaways:
+  - "Register clusters as Secrets labelled `argocd.argoproj.io/secret-type: cluster`; your own labels become selectors."
+  - "An `ApplicationSet` renders one Application per row its generators produce."
+  - "Use `goTemplate: true`; the older double-brace `cluster` style is legacy mode."
+  - "`matrix` combines generators, so two folders on three clusters give six Applications."
+  - "Deleting an ApplicationSet deletes the Applications it generated."
 ---
 
 ## Two steps

@@ -4,6 +4,12 @@ order: 7
 level: tg-in-practice
 summary: "Where things go in a Terragrunt repository: live and catalog, one directory level per account, region and environment, shared files read from above, and the files around the code."
 topics: ["live", "catalog", "account.hcl", "find_in_parent_folders"]
+takeaways:
+  - "Keep `catalog` (what can be deployed) apart from `live` (what is deployed); with two repos, promote by editing a `?ref=` version."
+  - "Use one directory level per question (account, region, environment), each with a small file that `root.hcl` reads from above."
+  - "The path is the state key and the permission boundary, so renaming a directory is a state migration; choose names early."
+  - "Exclude the catalog with `!./catalog/**` in `.terragrunt-filters`, since templates only work once generated."
+  - "Pin `terragrunt` and `tofu` in `mise.toml` so laptops and the pipeline agree."
 ---
 
 ## Two kinds of code

@@ -4,6 +4,12 @@ order: 6
 level: architecture
 summary: "Who talks to whom: every call ends at the API server, how nodes and Pods reach it, how it reaches the kubelet and the Pods, and the different proxies you will meet."
 topics: ["API server", "kubelet", "Konnectivity", "proxy"]
+takeaways:
+  - "The API server is the hub: kubelets, Pods, the scheduler and controllers all call it, and only it talks to etcd."
+  - "A Pod reaches the API server through the `kubernetes` Service in the `default` namespace, using its service account token."
+  - "By default the API server does not verify the kubelet serving certificate; set `--kubelet-certificate-authority`."
+  - "API server proxying to nodes, Pods and Services is plain HTTP by default; Konnectivity replaces deprecated SSH tunnels."
+  - "\"Proxy\" means five things: `kubectl proxy`, the API server proxy, `kube-proxy`, an API load balancer and a cloud load balancer."
 ---
 
 ## Everything goes through the API server

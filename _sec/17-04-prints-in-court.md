@@ -4,6 +4,12 @@ order: 4
 level: biometrics
 summary: "Crime-scene fingerprints: the myth of zero error, the McKie and Mayfield cases, how context biases examiners, why big databases make false matches certain, and the reforms since."
 topics: ["forensics", "McKie case", "cognitive bias", "infallibility"]
+takeaways:
+  - "A latent print is small, smudged and judged by a person, so examiner skill and expectations matter more than admitted."
+  - "McKie, Cowans and Mayfield were matched with confidence and all wrong; context bias made examiners reverse their own matches."
+  - "Scale breaks small error rates: one in ten billion looks safe by hand but not across 10 billion comparisons a year."
+  - "Belief in infallibility breeds carelessness, and denied failures explode: four examiners were themselves tried for perjury."
+  - "Reforms: report error rates, hide irrelevant case facts, document the latent first, and never claim 100% certainty."
 ---
 
 ## How forensic matching works

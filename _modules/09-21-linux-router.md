@@ -4,6 +4,12 @@ order: 21
 level: networking
 summary: "Join two subnets with a Linux machine: interfaces on each network, the routing table, and IP forwarding."
 topics: ["ip_forward", "sysctl", "ip route"]
+takeaways:
+  - "A router is any computer with interfaces on several networks that passes packets between them."
+  - "The kernel adds a route for each directly attached subnet once the interface addresses are set."
+  - "By default the kernel drops packets not meant for itself; turn on routing with `sysctl -w net.ipv4.ip_forward=1`."
+  - "Persist it in a file under `/etc/sysctl.d/` and load it with `sysctl --system`; IPv6 uses `net.ipv6.conf.all.forwarding`."
+  - "Private addresses cannot get replies from the internet, so the router must also translate addresses."
 ---
 
 ## A router is just a computer

@@ -4,6 +4,12 @@ order: 1
 level: promql
 summary: "Instant and range vectors, label matchers, offset and @, and how staleness decides which samples a query sees."
 topics: ["selectors", "range vectors", "offset", "staleness"]
+takeaways:
+  - "The four value types are instant vector, range vector, scalar and string; a range vector must go through a function like `rate()`."
+  - "Regex matchers are fully anchored, so `handler=~\"/api\"` never matches `/api/v1`."
+  - "A selector needs one matcher that cannot match empty, and a missing label equals the empty string."
+  - "`offset` and `@` go right after the selector: `rate(x[5m] offset 1h)`, not after the call."
+  - "An instant query takes the newest sample within the 5m lookback, but stale markers remove a vanished series at once."
 ---
 
 Every PromQL query starts from a **selector**: a metric name plus label matchers. Learn the four value types first, because every error message talks about them.

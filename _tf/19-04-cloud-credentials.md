@@ -4,6 +4,12 @@ order: 4
 level: tg-state-auth
 summary: "How Terragrunt gets credentials for AWS, Azure and GCP: assuming a role per unit, OIDC in CI, and the permissions the state backend needs."
 topics: ["iam_role", "assume role", "OIDC", "permissions"]
+takeaways:
+  - "Let Terragrunt assume the role, so your code and backend block carry no role settings and credentials refresh automatically."
+  - "Set the role by `--iam-assume-role`, `TG_IAM_ASSUME_ROLE` or `iam_role`; the flag beats the environment, which beats the file."
+  - "In CI add `TG_IAM_ASSUME_ROLE_WEB_IDENTITY_TOKEN` and it uses OIDC instead of a long-lived key."
+  - "State access needs little: list and get on the bucket, get, put, delete on objects; widen only when an error names an action."
+  - "Never put secrets in `remote_state.config`; OpenTofu copies it into `.terraform/` and saved plans."
 ---
 
 ## Who calls assume-role?

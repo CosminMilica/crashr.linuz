@@ -4,6 +4,12 @@ order: 3
 level: monitoring
 summary: "strace and ltrace: watch every system call or library call a program makes."
 topics: ["strace", "ltrace", "system calls", "ENOENT"]
+takeaways:
+  - "Tracers run the program for you, so you can debug one that dies right after it starts."
+  - "`strace` prints every system call with arguments and result; skip the library loading and read the last calls."
+  - "A call returning `-1` with an error name, such as a missing file, usually explains the failure."
+  - "Use `-o file` to keep the trace apart from program errors, `-f` for children, `-p pid` to attach, `-c` to count calls."
+  - "`ltrace` traces shared library calls but is less maintained and often shows little, so reach for `strace`."
 ---
 
 ## When to trace

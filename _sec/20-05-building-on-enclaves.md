@@ -4,6 +4,12 @@ order: 5
 level: crypto-engineering
 summary: "What it takes to ship a product on TrustZone, SGX or a confidential VM: attestation and its keys, side channels, slow switches, trusted malware, and private cloud AI."
 topics: ["enclaves", "remote attestation", "SGX", "confidential computing"]
+takeaways:
+  - "An enclave is a small attestable place to compute on another party's machine, but you inherit its vendor's keys and side channels."
+  - "TrustZone failed for banks: every phone maker had to sign code and nobody could check claims, so developers could not reach it."
+  - "Remote attestation proves unmodified code runs on genuine hardware; one leaked chip key fakes enclaves for its whole group."
+  - "Enclave code must be written like constant-time crypto, and its interface can still be abused as an oracle."
+  - "Confidential VMs and private cloud AI add transparency logs so a phone only talks to nodes running published images."
 ---
 
 ## A small HSM inside the CPU

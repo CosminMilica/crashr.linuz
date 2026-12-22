@@ -4,6 +4,12 @@ order: 7
 level: promql
 summary: "Run an instant expression over a past range with [range:step], know what it costs, and see which tool to use instead."
 topics: ["subqueries", "offset", "anchored", "smoothed"]
+takeaways:
+  - "`expr[range:step]` evaluates an instant expression at many past points so range functions can use the result."
+  - "Example: `max_over_time(sum(rate(x[1m]))[5m:30s])` gives the peak rate over 5 minutes."
+  - "Cost grows with range divided by step, and every inner series sits in memory."
+  - "`anchored` and `smoothed` apply to plain selectors only, but a subquery can contain a selector that uses them."
+  - "If you need a subquery often, record the inner expression and use a plain range selector on the recorded series."
 ---
 
 A range selector only works on a stored series. What if you need "the highest rate seen in the last hour"? The rate is not stored, it is computed. A **subquery** evaluates any instant expression repeatedly over a range, then hands the result to a range function.

@@ -4,6 +4,12 @@ order: 2
 level: opponents
 summary: "What the Snowden leaks showed about state capability: bulk collection, implants, supply chains and weakened crypto."
 topics: ["bulk collection", "implants", "supply chain", "crypto subversion"]
+takeaways:
+  - "A well-funded state collects almost everything, searches it with selectors to find targets, then focuses expensive tools on them."
+  - "Metadata is data, providers can be compelled, and every unencrypted internal link is a tap point (Muscular)."
+  - "Crypto is rarely broken head on: attackers go through supply chains, weak standards, short keys, stolen keys and endpoints."
+  - "In the Belgacom hack the entry ticket was a compromised key technician, so defend your admins, not just your servers."
+  - "Stuxnet crossed an air gap, spun the centrifuges and showed operators that all was normal."
 ---
 
 ## Spies, and why you should care

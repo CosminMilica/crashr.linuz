@@ -4,6 +4,12 @@ order: 2
 level: assurance
 summary: "Safety regulation in two industries: medical devices (Therac-25, infusion pumps, post-market surveillance, the EU MDR, FDA cybersecurity rules) and aviation (type ratings, the 737 MAX, the 2024 door-plug blowout)."
 topics: ["medical devices", "infusion pumps", "737 MAX", "regulatory capture"]
+takeaways:
+  - "Therac-25 and infusion pumps show software bugs surfacing as usability failures that kill patients."
+  - "Pre-market testing is not enough; watch devices after sale, as EU post-market rules and FDA 524B (with an SBOM) now require."
+  - "Aviation has strong incentives, yet the 737 MAX shows a captured regulator and MCAS trusting a single angle-of-attack sensor."
+  - "The 2024 door-plug blowout was a process failure: bolts missing after unrecorded work."
+  - "Regulators get captured and checks become compliance exercises, so you need engineers who understand the whole system."
 ---
 
 ## Medical devices

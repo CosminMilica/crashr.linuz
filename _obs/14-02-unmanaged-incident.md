@@ -4,6 +4,12 @@ order: 2
 level: incidents
 summary: "What an incident looks like when nobody runs it: tunnel vision, freelancing and silence, and how overlapping changes make your own telemetry unreadable."
 topics: ["incidents", "coordination", "annotations", "freelancing"]
+takeaways:
+  - "An unmanaged incident usually fails on coordination, communication or control, not skill: managing it is a job nobody was given."
+  - "Typical failures are tunnel vision, freelancing, silence, and no owner of the end."
+  - "Three people changing three things in one minute breaks the experiment; announce before you change in one incident channel."
+  - "Put each change on the graph with a Grafana annotation made the moment you act."
+  - "Break the spiral aloud: declare the incident, name the commander, one channel, and a time for the next update."
 ---
 
 ## A problem that gets worse by itself

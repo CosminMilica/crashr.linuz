@@ -4,6 +4,12 @@ order: 2
 level: dependencies
 summary: "Semantic versioning as a risk estimate: ranges, what a resolver picks, Minimum Version Selection, and where version numbers lie."
 topics: ["SemVer", "version ranges", "MVS", "Hyrum's Law"]
+takeaways:
+  - "SemVer is a promise: a caret range such as `^1.2.3` allows `>=1.2.3 <2.0.0`, but `^0.2.3` stops at `<0.3.0`."
+  - "A version bump is a human guess at risk, and Hyrum's Law says any observable behaviour gets depended on."
+  - "SemVer tells you where to look; only your own tests tell you whether it works."
+  - "Most resolvers pick the newest match, so the result changes whenever a release appears."
+  - "Go's minimum version selection builds with the highest minimum, needs no lockfile and never moves you unasked."
 ---
 
 ## A version number is a promise

@@ -4,6 +4,12 @@ order: 1
 level: pipeline-threats
 summary: "Why attackers go after the pipeline, the OWASP Top 10 CI/CD risks as one map, and the question that finds most of them: who can run code here?"
 topics: ["OWASP CI/CD Top 10", "threat model", "attack surface"]
+takeaways:
+  - "A pipeline holds powers and runs other people's code, so code that runs in a job inherits its powers."
+  - "Codecov and tj-actions show that a tool or tag you trust can change under you."
+  - "OWASP names ten CI/CD risks; SEC-1 to SEC-5 are flow control, identity, dependencies, poisoned execution and access."
+  - "Ask who can change what the job runs, what it can reach, and who can get past the gates."
+  - "Write a table of entry point, who controls it, and what it can reach; outsider control plus wide reach is a finding."
 ---
 
 ## Why the pipeline

@@ -4,6 +4,12 @@ order: 1
 level: containers-in-ci
 summary: "What containers buy a delivery pipeline (the same environment on a laptop, in CI and in production) and a realistic order in which to adopt them."
 topics: ["Docker", "Compose", "CI environment", "adoption"]
+takeaways:
+  - "An image packages the program with everything it loads, so what you tested is what you ship."
+  - "An image gives the same software, not the same data or load; staging without real data finds fewer bugs."
+  - "Compose describes the app once; `depends_on` with a health condition makes it safe in CI."
+  - "Three ideas: the job runs in a container, starts service containers, or builds images."
+  - "Adopt in steps: Dockerfile, Compose, e2e tests in CI, auto-deploy to staging, then production."
 ---
 
 ## One environment, three places

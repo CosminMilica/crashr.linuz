@@ -4,6 +4,12 @@ order: 5
 level: build-systems
 summary: "How to cut a codebase into build targets: small modules, the 1:1:1 rule, visibility, strict dependencies and one version of everything."
 topics: ["fine-grained targets", "visibility", "one-version rule", "monorepo"]
+takeaways:
+  - "Small targets mean fewer rebuilds, more parallelism and only the affected tests, at the cost of more BUILD maintenance."
+  - "Rule of thumb: one directory, one package, one target."
+  - "Keep visibility as narrow as possible, so you know exactly who uses a target before you refactor it."
+  - "Strict deps: a target uses only what it lists in its own `deps`, and a tool such as Gazelle can maintain them."
+  - "Pin external versions and keep one version of each library; watch for a `common` target everything depends on."
 ---
 
 ## How big should a target be?

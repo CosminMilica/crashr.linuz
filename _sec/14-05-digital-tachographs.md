@@ -4,6 +4,12 @@ order: 5
 level: metering
 summary: "Europe's smartcard tachographs: why going digital didn't stop fraud, powerful workshop cards, the encrypted sensor that a gearbox simulator still fools, and the smart tachograph."
 topics: ["digital tachograph", "sensor defeat", "resurrecting duckling", "smart tachograph"]
+takeaways:
+  - "Going digital did nothing about procedural fraud, so fraud moved rather than ended."
+  - "Enforcement that worked was legal and organisational: cross-checks, audits, extraterritoriality and roadside fines."
+  - "Digital signatures reached courts as hex strings, so police fell back on chain of custody."
+  - "The resurrecting duckling lets a vehicle unit imprint on one sensor, and a workshop card resets it with a log entry."
+  - "Encrypting the sensor wire does not stop a gearbox simulator's authenticated lie; add an independent motion signal."
 ---
 
 ## Enforcement differs by country

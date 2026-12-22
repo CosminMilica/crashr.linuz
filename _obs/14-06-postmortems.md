@@ -4,6 +4,12 @@ order: 6
 level: incidents
 summary: "When to write a postmortem, what goes in it for a reliability incident (impact from your SLI, a timeline from your graphs) and how to write action items that get done."
 topics: ["postmortem", "action items", "impact", "timeline"]
+takeaways:
+  - "Agree on triggers in advance (SEV-1 or SEV-2, data loss, manual intervention, found by customers), or the postmortem gets skipped."
+  - "Make impact a number from your SLI, such as the share of the error budget spent, and save the graph, since raw metrics expire."
+  - "Keep apart the trigger, the conditions that made it dangerous, and the mitigation; \"human error\" ends the thinking too early."
+  - "Type each action as detect, mitigate or prevent, with one owner, one ticket and a due date."
+  - "Prefer few actions that remove a class of problem, and reward closing them, not just writing the report."
 ---
 
 ## Why write it down

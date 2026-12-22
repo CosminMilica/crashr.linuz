@@ -4,6 +4,12 @@ order: 6
 level: biometrics
 summary: "How biometric systems fail: blunders, changed assumptions, fake and injected samples, unequal error rates, collusion and coercion, misread statistics, templates that leak faces, and humans who defer to machines."
 topics: ["presentation attacks", "injection attacks", "birthday paradox", "templates"]
+takeaways:
+  - "Biometrics break when assumptions shift: attended to unattended, small to national databases, 1:1 verification to 1:N search."
+  - "Defend with freshness (random phrases, flashing selfie video), and against injected video with device and camera checks."
+  - "Collusion and coercion are real: Alice can degrade her own enrolment, and a finger can be pressed to a phone by force."
+  - "At a one-in-a-million false match rate a false pair appears among 1,177 people; requiring both biometrics trades the errors."
+  - "Templates are not hashes: hill-climbing on match scores rebuilds a face, so never return scores to untrusted callers."
 ---
 
 ## The usual crop

@@ -4,6 +4,12 @@ order: 5
 level: sensitive-data
 summary: "Arguments that a provider receives but Terraform never stores: the _wo suffix, the version argument that triggers updates, and the generate, store, read pattern."
 topics: ["write-only", "_wo_version", "ephemeral", "password_wo"]
+takeaways:
+  - "A write-only argument (usually named `_wo`) is sent to the provider and then discarded: not in state, not in the plan."
+  - "Terraform cannot see a changed write-only value, so raise the paired `_wo_version` to make the provider use the new one."
+  - "A version bump depends on the provider: `tls_self_signed_cert` is replaced, `aws_db_instance` updates in place."
+  - "Pattern: generate ephemerally, store once with a write-only argument, read it back ephemerally, hand it to the consumer."
+  - "Where a provider has no write-only argument yet, the secret lands in state, so protect the state."
 ---
 
 ## Send, then forget

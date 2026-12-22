@@ -4,6 +4,12 @@ order: 3
 level: containers-in-ci
 summary: "Ways to build an image on a CI runner without a privileged Docker daemon, and how to name the result so that every deploy points at exactly one build."
 topics: ["BuildKit", "buildah", "kaniko", "tags", "digests"]
+takeaways:
+  - "Docker in Docker needs a privileged container; on shared CI prefer rootless BuildKit or Buildah."
+  - "kaniko was archived in June 2025; do not start a new pipeline on it."
+  - "Build for the platform you deploy to, or you get `exec format error`."
+  - "Tag by commit SHA for people, deploy by digest for machines; never use `latest` in a pipeline."
+  - "Promote by adding a release tag to the tested image (`crane tag`) instead of rebuilding it."
 ---
 
 ## Where the build runs

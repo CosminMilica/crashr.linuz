@@ -4,6 +4,12 @@ order: 1
 level: resources
 summary: "The block that describes one infrastructure object: type, label, address, arguments, meta-arguments, and what an apply does with it."
 topics: ["resource", "address", "meta-arguments", "timeouts"]
+takeaways:
+  - "The provider decides the type and arguments; the label is yours and only Terraform sees it, never the real object."
+  - "The address (`local_file.motd`) is the key in state, so renaming a label looks like delete plus create."
+  - "Each resource ends up as create `+`, update in place `~`, replace `-/+` or destroy `-`."
+  - "The plan marks the culprit with `# forces replacement`; a replaced database is a deleted database, so read `-/+` and `-` lines."
+  - "`timeouts` is defined per provider, not a meta-argument; `random_pet` and `tls_private_key` only keep a value in state."
 ---
 
 ## One block, one object

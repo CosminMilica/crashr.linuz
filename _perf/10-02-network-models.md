@@ -4,6 +4,11 @@ order: 2
 level: network
 summary: "Three simple pictures: the interface, the network controller behind it, and the stack of protocols a message passes through."
 topics: ["NIC", "controller", "OSI", "TCP/IP"]
+takeaways:
+  - "A NIC holds ports and a controller; the ports, the controller and the bus slot can each become the limit."
+  - "Data goes down the protocol stack on the sender and up on the receiver, gaining one header per layer."
+  - "Messages have layer names: segment or datagram at transport, packet at network, frame at data link."
+  - "Encryption (IPsec, WireGuard) and tunnels (VXLAN, Geneve) add headers and CPU work, leaving less room for data."
 ---
 
 ## Interface and controller

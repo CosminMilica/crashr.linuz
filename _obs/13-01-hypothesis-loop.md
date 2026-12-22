@@ -4,6 +4,12 @@ order: 1
 level: troubleshooting
 summary: "Troubleshooting as a loop of report, triage, examine, diagnose, test and fix, and the four mistakes that waste the most time."
 topics: ["troubleshooting", "hypotheses", "method"]
+takeaways:
+  - "Troubleshooting is a loop: report, triage, examine, diagnose, test and treat, fix."
+  - "You need both a generic method and knowledge of how this system works; either alone is slow or biased."
+  - "Four pitfalls: misreading a signal, unsafe tests, anchoring on the last outage, and spurious correlation."
+  - "List at least two hypotheses and write what would refute each; a hypothesis no result can refute is a story."
+  - "Prefer read-only checks, change one thing at a time with a way back, and keep the hypotheses in the incident ticket."
 ---
 
 ## The loop

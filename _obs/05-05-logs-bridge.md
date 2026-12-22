@@ -4,6 +4,12 @@ order: 5
 level: instrumentation
 summary: "Keep your logging library and bridge it to OpenTelemetry: trace IDs on every record, OTLP or stdout, with Python logging and Java Logback."
 topics: ["logs bridge", "correlation", "logging handler", "logback"]
+takeaways:
+  - "There is no OpenTelemetry logger for app code: keep your logging library and bridge it so records get the trace and span ID."
+  - "In Python, export records over OTLP with the `LoggingHandler` from `opentelemetry-instrumentation-logging`."
+  - "If a shipper collects stdout, the IDs must be in the line itself; `LoggingInstrumentor` adds `otelTraceID` and `otelSpanID`."
+  - "The Java agent bridges Logback and Log4j automatically; without it, use the Logback appender and `OpenTelemetryAppender.install`."
+  - "OTLP from the app is lost if the process dies; stdout plus a node agent survives most crashes."
 ---
 
 ## You do not write logs with OpenTelemetry

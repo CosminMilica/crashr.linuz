@@ -4,6 +4,12 @@ order: 6
 level: processes
 summary: "Threads are tasks made with the right clone flags; kernel threads are tasks with no user memory, all born from kthreadd."
 topics: ["CLONE_THREAD", "tgid", "kthread_run()", "kthreadd"]
+takeaways:
+  - "A Linux thread is a normal task made with `CLONE_VM`, `CLONE_FILES`, `CLONE_SIGHAND` and `CLONE_THREAD`; `fork()` shares nothing."
+  - "`CLONE_THREAD` needs `CLONE_SIGHAND`, which needs `CLONE_VM`; only `clone3()` fits flags above bit 31."
+  - "User-space PID is kernel `tgid` (`getpid()`) and user-space TID is kernel `pid` (`gettid()`)."
+  - "`exit_group()` ends every thread while plain `exit` ends one, and `execve()` in one thread kills all the others."
+  - "A kernel thread has `mm` NULL and `PF_KTHREAD`, is always forked by `kthreadd`, and loops on `kthread_should_stop()`."
 ---
 
 ## A thread is a sharing task

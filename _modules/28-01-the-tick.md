@@ -4,6 +4,12 @@ order: 1
 level: timers
 summary: "The kernel's heartbeat: what HZ means, why 1000 is not always better, and how tickless kernels stop the tick on idle CPUs."
 topics: ["HZ", "tick", "NO_HZ_IDLE", "NO_HZ_FULL"]
+takeaways:
+  - "The tick fires `HZ` times per second per CPU; one tick is one jiffy, `1/HZ` seconds."
+  - "A higher `HZ` gives finer scheduling and timeouts but more interrupt overhead; a lower one saves power."
+  - "`CONFIG_NO_HZ_IDLE` is the default: an idle CPU stops its tick and wakes at the next timer."
+  - "`nohz_full=` on the boot line lets chosen CPUs running one task drop the tick, but at least one housekeeping CPU keeps it."
+  - "Tickless means no periodic timer interrupts, not no timer interrupts at all."
 ---
 
 ## A heartbeat for the kernel

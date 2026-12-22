@@ -4,6 +4,12 @@ order: 6
 level: extending
 summary: "Extension points on the request path and around it: authentication, authorization and admission webhooks, kubectl and credential plugins, and scheduler extensions."
 topics: ["admission webhook", "authorization webhook", "kubectl plugin", "scheduler extender"]
+takeaways:
+  - "Each request stage has a hook: a token webhook or proxy for authentication, an authorization webhook, and admission webhooks."
+  - "Authorization sees whole resources and verbs, not object fields; \"no `hostNetwork`\" is an admission job."
+  - "A webhook backend sits on the request path, so keep it redundant and fast or guarded requests fail or stall."
+  - "kubectl and credential plugins live on one machine, so they help but cannot enforce a site rule."
+  - "A scheduler extender webhook can only filter and prioritize nodes; reach for profiles and plugins before a second scheduler."
 ---
 
 ## Hooks along the request path

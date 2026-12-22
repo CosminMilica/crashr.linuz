@@ -4,6 +4,12 @@ order: 8
 level: pod-security
 summary: "The security checklists for cluster operators and for application developers, condensed: what to check on the cluster, which admission controllers to turn on, and what every workload manifest should carry."
 topics: ["security checklist", "admission controllers", "ServiceAccount", "image digests"]
+takeaways:
+  - "A checklist finds gaps, not a posture: order is not priority, so decide each item for your own cluster."
+  - "Operators cover identity, default-deny networking, an enforced Pod Security level, encrypted Secrets and node separation."
+  - "Admission plugins `NodeRestriction` and `DenyServiceExternalIPs` are recommended but off by default."
+  - "Developers use a ServiceAccount per workload, `runAsNonRoot`, no escalation, a read-only root filesystem and `drop: [\"ALL\"]`."
+  - "Use image digests, not tags, so the image cannot change under the same name."
 ---
 
 ## How to use a checklist

@@ -4,6 +4,12 @@ order: 2
 level: least-privilege
 summary: "Not everything needs the same protection: classify data and actions by impact, then decide who gets read, write and infrastructure access to each class."
 topics: ["classification", "risk", "read vs write", "inventory"]
+takeaways:
+  - "Sort data, actions and systems by impact if misused, so the strictest controls go where the cost is highest."
+  - "Three classes are often enough: public, sensitive and highly sensitive, with read, write and infrastructure access set separately."
+  - "Infrastructure access is high risk in every class, because an admin can undo the protections around the data."
+  - "Read is not harmless: a support tool that reads every customer record is one leaked session from a mass breach."
+  - "Keep few, clear, enforced labels, and ask both what a user can reach and who can reach a resource."
 ---
 
 ## Protect by impact, not equally

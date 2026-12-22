@@ -4,6 +4,12 @@ order: 2
 level: inference-control
 summary: "When classical controls work, why two safe releases can be unsafe together, and how inserting a record of your own unmasks a pseudonym."
 topics: ["threat model", "composition", "active attack", "pseudonym"]
+takeaways:
+  - "A control can work for a narrow, stable application: publish shares not counts, drop doctors at random, shift timing."
+  - "A holiday in week 3 unmasked \"doctor B\"; ask what outside facts line up with your published data."
+  - "Privacy mechanisms do not compose: someone seeing two noisy releases of the same data can cancel the noise."
+  - "Active attacks: insert a record under a stable pseudonym and watch where it appears."
+  - "Iceland's family trees made patients identifiable by structure alone, and its Supreme Court ended the national database in 2003."
 ---
 
 ## Judge it in context

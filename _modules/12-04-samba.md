@@ -4,6 +4,12 @@ order: 4
 level: file-sharing
 summary: "Share directories and printers with Windows and macOS over SMB, and reach Windows shares from Linux with smbclient and mount -t cifs."
 topics: ["smb.conf", "smbpasswd", "smbclient", "mount -t cifs"]
+takeaways:
+  - "Samba is the Linux implementation of SMB; `smbd` serves files and printers, `nmbd` answers old NetBIOS name lookups."
+  - "Settings live in `/etc/samba/smb.conf`: `[global]` is server-wide, every other section is a share; run `testparm` after each edit."
+  - "Samba keeps its own password database: `smbpasswd -a alice` needs `alice` to exist already as a Linux user."
+  - "Linux permissions still apply on top of the share settings, since Samba acts as the logged-in user."
+  - "`smbclient -L //server` lists shares, and `mount -t cifs //server/share /mnt/x -o username=alice` mounts one."
 ---
 
 ## How Samba works

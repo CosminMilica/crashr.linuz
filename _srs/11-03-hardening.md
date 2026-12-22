@@ -4,6 +4,12 @@ order: 3
 level: trusted-ca
 summary: "Containing third-party code, testing good and bad cases continuously, and finding bugs with sanitizers and fuzzing."
 topics: ["third-party code", "sandboxing", "negative tests", "fuzzing"]
+takeaways:
+  - "You own your dependencies bugs: review the library, patch upstream, isolate it and treat its output as untrusted."
+  - "Run libraries in a sandbox such as `nsjail`, gVisor, a micro-VM or a seccomp profile."
+  - "Send good and deliberately bad requests through production every few minutes and compare with the expected result."
+  - "Negative tests also prove the alarm works: an unauthorized issuance must raise the right alert."
+  - "Fuzz parsers; newer libraries have had less scrutiny, and a parser crash in a CA blocks issuance."
 ---
 
 ## You own your dependencies' bugs

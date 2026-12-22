@@ -4,6 +4,12 @@ order: 4
 level: kernel-source
 summary: "A throwaway VM where you build kernels and boot them in seconds with virtme-ng, plus a first module as a smoke test."
 topics: ["lab VM", "virtme-ng", "QEMU", "insmod"]
+takeaways:
+  - "Never test kernel code on a machine you need: build in a disposable lab VM and snapshot it once the tools are installed."
+  - "A QEMU guest inside the lab VM boots each new kernel, so a crash kills only the guest and you keep your shell."
+  - "`vng --build` makes a small VM config and builds; `vng` boots it in seconds, using the lab VM's own files with writes thrown away."
+  - "Use `vng --user root` when you need `insmod`; plain QEMU with a busybox initramfs is the fallback."
+  - "A hello module built with `make -C ~/linux M=$PWD` and loaded in the guest proves the whole chain works."
 ---
 
 ## Why a lab

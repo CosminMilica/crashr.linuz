@@ -4,6 +4,12 @@ order: 2
 level: metering
 summary: "Pay in one place, spend in another: why tokens must not be forgeable at scale, and how the STS electricity meter ties each token to one meter and one use."
 topics: ["prepayment", "STS", "key diversification", "ghost vendors"]
+takeaways:
+  - "The goal is to stop forgery at scale, not every cheat; most people cheat only once someone industrialises it."
+  - "Offline checks with one master key everywhere mean one stolen terminal lets tokens be sold forever."
+  - "STS ties a token to one meter with a key derived from its ID, and to one use with a token identifier."
+  - "A 20-digit token holds about 66 bits, so the meter instruction must be tiny and mostly encrypted."
+  - "Ghost vendors were beaten by moving to central vending, because any key left in a field device can walk away."
 ---
 
 ## Pay here, use there

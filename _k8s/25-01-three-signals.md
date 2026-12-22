@@ -4,6 +4,12 @@ order: 1
 level: observability
 summary: "Logs, metrics and traces answer different questions. What a cluster emits, what it leaves for you to collect, and where to look first."
 topics: ["logs", "metrics", "traces", "observability"]
+takeaways:
+  - "Logs say what happened, metrics say how much and when, traces say where one request spent its time."
+  - "Kubernetes emits all three but stores none, so you build the collect, store and query pipeline yourself."
+  - "Start with `kubectl logs --previous` for restarts, metrics for trends, a trace for one slow request across services."
+  - "Kubelet and runtime problems live in node system logs, because those components do not run as Pods."
+  - "Alert on metrics and parsed fields, since Kubernetes does not guarantee the text of its log lines or span names."
 ---
 
 ## Looking inside a cluster

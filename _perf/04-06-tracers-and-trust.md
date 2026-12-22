@@ -4,6 +4,12 @@ order: 6
 level: observability
 summary: "The main Linux tracers and what each is best at, what observing costs, and why you should double-check what tools tell you."
 topics: ["perf", "Ftrace", "bpftrace", "overhead"]
+takeaways:
+  - "Use `perf` for CPU work, Ftrace for kernel code paths, and BCC or bpftrace for the rest."
+  - "Overhead is cost times event rate: negligible under 10,000 events/s, real over 100,000."
+  - "`ptrace` tools can slow the target 10 to 100 times; a uretprobe can cost more than a fast function."
+  - "Cross-check a metric with a second tool or a known load before you trust it."
+  - "Missing metrics are the hardest to notice, so start from your questions, not from the metrics you have."
 ---
 
 ## The tracers

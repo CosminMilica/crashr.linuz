@@ -4,6 +4,12 @@ order: 3
 level: services
 summary: "The objects that list the Pods behind a Service: conditions, topology, who manages them, Services without a selector and the deprecated Endpoints API."
 topics: ["EndpointSlice", "conditions", "selectorless Service", "Endpoints"]
+takeaways:
+  - "Proxies route from EndpointSlices, not from selectors; the control plane keeps one slice list per selector Service."
+  - "Each endpoint has `serving`, `terminating` and `ready` conditions; if all terminate, proxies may still use the serving ones."
+  - "A slice holds at most 100 endpoints by default and is not rebalanced, so clients must read all slices and remove duplicates."
+  - "A Service without a selector gets no slices: you write them, linked by the label `kubernetes.io/service-name`."
+  - "The Endpoints API is deprecated since v1.33; write EndpointSlices directly."
 ---
 
 ## The list behind the name

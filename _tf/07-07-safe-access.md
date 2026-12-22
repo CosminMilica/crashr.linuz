@@ -4,6 +4,12 @@ order: 7
 level: functions
 summary: "Handle missing values and bad input: try, can, coalesce, lookup and one, plus sensitive and ephemeral markers."
 topics: ["try", "can", "coalesce", "one"]
+takeaways:
+  - "Reading a missing attribute is an error; `try`, `can`, `coalesce`, `lookup` and `one` turn it into a decision."
+  - "`try(a, b)` returns the first expression that works but cannot catch typos seen before running; keep it in one `locals` block."
+  - "`can(regex(...))` turns an error into a bool, which is what validation conditions need."
+  - "`coalesce` skips `null` and empty strings and errors if all are empty, so end with a real default."
+  - "`one(res[*].attr)` reads an optional resource as a value or `null` and errors if the list holds two items."
 ---
 
 ## Values that may not be there

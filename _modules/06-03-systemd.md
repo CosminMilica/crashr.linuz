@@ -4,6 +4,12 @@ order: 3
 level: startup
 summary: "Units and targets, unit files, systemctl, dependencies, enabling, and starting services on demand."
 topics: ["systemctl", "unit files", "WantedBy", "targets"]
+takeaways:
+  - "systemd activates units and dependencies in parallel; boot means activating `default.target`, like `graphical.target`."
+  - "Put your own units in `/etc/systemd/system`, which wins over `/usr/lib`, and use `systemctl edit` drop-ins instead of copying."
+  - "After editing a unit file run `systemctl daemon-reload`, then restart; `enable` alone does not start it, `enable --now` does."
+  - "`Wants=` is the gentle dependency to prefer, and it sets no order, so pair it with `After=`."
+  - "`Type=` tells systemd when a service counts as started, and a socket unit starts the service only when someone connects."
 ---
 
 ## Goals, not scripts

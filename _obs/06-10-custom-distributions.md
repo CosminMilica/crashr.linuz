@@ -4,6 +4,12 @@ order: 10
 level: collector
 summary: "Build your own Collector distribution with ocb: a manifest of only the components you use, and when that is worth doing."
 topics: ["ocb", "distribution", "supply chain"]
+takeaways:
+  - "A custom build gives a smaller binary and attack surface and a fixed list of components, but you own the build and upgrades."
+  - "`ocb` reads a manifest with a `dist` section and one `gomod` list per component kind."
+  - "Stable components use `v1.x` and the rest `v0.167.0`, so copy versions from `otelcol-contrib components`."
+  - "`ocb --skip-compilation` generates the sources to check the manifest without compiling."
+  - "Pin one Collector version for all entries, rebuild on a schedule, and run `validate` and `components` on the built binary in CI."
 ---
 
 ## Why build your own

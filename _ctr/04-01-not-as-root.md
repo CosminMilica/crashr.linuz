@@ -4,6 +4,12 @@ order: 1
 level: running-containers
 summary: "Why a container process should not be UID 0: USER and numeric IDs, what root inside still reaches, the gid 0 surprise, and the flags that cut it down."
 topics: ["USER", "UID 0", "no-new-privileges", "least privilege"]
+takeaways:
+  - "Most images run as UID 0; a non-root process needs the fence to fail and an escalation, root only needs the fence to fail."
+  - "Set a numeric `USER 10001:10001` in the image; Kubernetes `runAsNonRoot` cannot check a name."
+  - "`--user 1000` alone means group 0; always give both numbers, like `--user 1000:1000`."
+  - "Add `no-new-privileges` so `execve` can never gain rights through setuid or file capabilities."
+  - "Fixes for \"needs root\": low ports work non-root on Docker, build packages in, chown at build time, or use rootless."
 ---
 
 ## Root is the default, and it hurts

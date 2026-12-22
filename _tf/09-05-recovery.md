@@ -4,6 +4,12 @@ order: 5
 level: state
 summary: "When state goes wrong: backups, state pull and push with their serial and lineage checks, tainted objects and apply -replace."
 topics: ["state push", "serial", "lineage", "-replace"]
+takeaways:
+  - "Damaged record: restore with `state pull` and `state push`; damaged object: `apply -replace`."
+  - "`state push` refuses an older serial or an unrelated lineage; `-force` overrides, so read the next plan carefully."
+  - "A restored state can miss new objects and list destroyed ones; bring missing ones back with `import` blocks."
+  - "A half-failed create leaves the object tainted and the next plan replaces it; `untaint` clears the mark."
+  - "Turn on versioning for remote state before you need it; it is the backup that survives a lost runner."
 ---
 
 ## Two kinds of trouble

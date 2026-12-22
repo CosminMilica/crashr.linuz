@@ -4,6 +4,12 @@ order: 4
 level: static-analysis
 summary: "A working .pre-commit-config.yaml: fast checks on the staged files before a commit exists. What belongs in the hook, what does not, and why CI must repeat it."
 topics: ["pre-commit", "git hooks", "autoupdate", "--no-verify"]
+takeaways:
+  - "`.pre-commit-config.yaml` lives in the repo; run `pre-commit install` once per clone to activate it."
+  - "Pin every `rev`: a hook is third-party code running on each developer machine."
+  - "A hook that modifies files fails the first run on purpose; review the diff, `git add`, commit again."
+  - "Keep commit hooks to seconds: format, fast lint, staged secret scan; put type checks on `pre-push`."
+  - "A hook is client-side and skippable (`--no-verify`), so CI runs `pre-commit run --all-files` as the real rule."
 ---
 
 ## Why a hook

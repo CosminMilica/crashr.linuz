@@ -4,6 +4,12 @@ order: 5
 level: design-tradeoffs
 summary: "Skipping security and reliability early buys a fast first demo and a slow everything else. What to invest in at the start, and why it stays cheap."
 topics: ["velocity", "technical debt", "retrofit", "CI/CD"]
+takeaways:
+  - "Initial velocity is shipping version one; sustained velocity is changing it safely later, and shortcuts trade one for the other."
+  - "Late security and reliability changes are made in a hurry on live systems, and late tests lock in today's buggy behaviour."
+  - "The internet shows it: IP and TCP never checked senders, and HTTPS took a generation to become the norm."
+  - "Agile only works on top of tests and continuous integration, which need up-front investment."
+  - "Set up early: tests that need no manual qualification, a reliable pipeline, staged rollouts, feature flags and a safe framework."
 ---
 
 ## "We'll add it after we have customers"

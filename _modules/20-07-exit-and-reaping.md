@@ -4,6 +4,12 @@ order: 7
 level: processes
 summary: "What do_exit() tears down, why zombies exist, how wait4() and release_task() finish the job, and pidfds as a safe handle on a process."
 topics: ["do_exit()", "zombie", "release_task()", "pidfd"]
+takeaways:
+  - "Every exit path ends in `do_exit()`, which frees the address space, files and namespaces, re-parents children and leaves a zombie."
+  - "A zombie keeps only `task_struct`, `signal_struct` and the PID; it can't be killed, so fix the parent that doesn't call `wait()`."
+  - "`wait4()` and `waitid()` read the status and call `release_task()`, which frees the rest after an RCU grace period."
+  - "A parent that sets `SIGCHLD` to `SIG_IGN` gets no zombies, and non-leader threads are reaped automatically."
+  - "PIDs get reused, so hold a process with a pidfd: `pidfd_open()` or `CLONE_PIDFD`, then signal, `poll()` or reap it."
 ---
 
 ## How a process ends

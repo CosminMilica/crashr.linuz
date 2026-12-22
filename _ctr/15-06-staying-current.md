@@ -4,6 +4,12 @@ order: 6
 level: k8s-ops
 summary: "Kubernetes releases about three times a year and supports each minor version for roughly 14 months. Version skew rules, upgrade order, managed upgrades and how to hear about security fixes."
 topics: ["release cadence", "version skew", "upgrades", "CVE feed"]
+takeaways:
+  - "Fixes ship only for the newest three minor versions, about 14 months each, so an idle cluster falls out of support."
+  - "Read the release notes and find removed APIs first, using the deprecation metric or tools like pluto and kubent."
+  - "You cannot skip a minor on the control plane; upgrade it first, then nodes within version skew."
+  - "Add-ons and webhooks have their own version matrices, and a broken fail-closed webhook can block every deploy."
+  - "On managed clusters the provider upgrades the control plane, but node pools, add-ons and images stay yours."
 ---
 
 ## Why upgrades are a security control

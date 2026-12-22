@@ -4,6 +4,12 @@ order: 2
 level: shell-basics
 summary: "The prompt, commands and arguments, cat, and the standard input and output streams."
 topics: ["prompt", "cat", "stdin", "stdout"]
+takeaways:
+  - "In this course, commands start with `$` (type what follows); a `#` means run it as root, with `sudo`."
+  - "A command is a program plus arguments, and arguments starting with a dash are usually options."
+  - "`cat` prints files one after another, and with no file argument it reads standard input."
+  - "`Ctrl-D` on an empty line ends input (EOF), while `Ctrl-C` stops the program."
+  - "Every process gets stdin and stdout from the kernel, by default your terminal, and the shell can connect them elsewhere."
 ---
 
 ## The prompt

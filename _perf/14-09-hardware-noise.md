@@ -4,6 +4,12 @@ order: 9
 level: ftrace
 summary: "The hwlat tracer: catch the CPU being stolen by firmware or the hypervisor, time the kernel can't otherwise see."
 topics: ["hwlat", "SMI", "tracing_thresh", "rtla"]
+takeaways:
+  - "Time stolen by SMIs or a noisy neighbor on the host is invisible to kernel counters."
+  - "`hwlat` spins on a CPU with interrupts off and logs any clock gap above the threshold (10 µs by default)."
+  - "In `inner/outer(us)` output, a gap like 1311 µs on a VM points at the host; on bare metal, at firmware."
+  - "With defaults it busies one CPU half of every second, so run it on a spare machine, not as a monitor."
+  - "`osnoise` and `timerlat` (5.14+) and the `rtla` tool extend the idea to OS noise and timer delay."
 ---
 
 ## Time the kernel can't see

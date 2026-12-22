@@ -4,6 +4,12 @@ order: 5
 level: containers-in-ci
 summary: "How a Kubernetes Deployment turns a new image into running pods: declarative state, ReplicaSets, readiness probes, rolling-update limits and rollback."
 topics: ["Deployment", "ReplicaSet", "readiness probe", "rollback"]
+takeaways:
+  - "Be declarative: the YAML in Git is the wanted state and `kubectl apply` is idempotent."
+  - "Only a change in `spec.template` starts a rollout; changing `replicas` just scales."
+  - "`maxSurge` adds pods above `replicas`; `maxUnavailable` lets some be missing; `1` and `0` is slowest and safest."
+  - "Two versions run together during an update, and without a readiness probe a pod is ready at process start."
+  - "Follow `kubectl apply` with `rollout status`; `rollout undo` is fast, but Git still names the bad version."
 ---
 
 ## Declare, do not command

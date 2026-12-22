@@ -4,6 +4,12 @@ order: 3
 level: flux-in-practice
 summary: "Send Flux events out with Provider and Alert, and let Git or registry webhooks trigger reconciliation with Receiver."
 topics: ["Provider", "Alert", "Receiver", "webhooks"]
+takeaways:
+  - "A `Provider` says where to send and an `Alert` says which events; `eventSeverity: error` limits it to failures."
+  - "Git-host provider types set the commit status and accept only a `Kustomization` as event source."
+  - "A `Receiver` turns a webhook into an immediate reconcile; read `status.webhookPath` and expose the `webhook-receiver` Service."
+  - "Point a Receiver at a source (`GitRepository`, `OCIRepository`, `ImageRepository`), not at a `Kustomization`."
+  - "Keep the polling `interval` as the safety net."
 ---
 
 Flux is pull based, so it needs two extra pieces to feel instant and to talk to people. **Alerts** push events out. **Receivers** let the outside world say "something changed, look now". The Argo CD side is in [Argo CD webhooks]({{ site.baseurl }}{% link _gitops/08-03-webhooks.md %}). All of this is notification-controller, part of the default install.

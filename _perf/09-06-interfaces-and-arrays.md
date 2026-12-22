@@ -4,6 +4,12 @@ order: 6
 level: disks
 summary: "The links disks use (SATA, SAS, NVMe, Fibre Channel) and the ways storage reaches a server: plain disks, RAID, storage arrays and network storage."
 topics: ["NVMe", "SAS", "RAID", "NAS"]
+takeaways:
+  - "SATA has one 32-command queue; NVMe has up to 64K queues of 64K commands, one per CPU, with no shared lock."
+  - "`lsblk -d -o NAME,TRAN,ROTA,SIZE` shows which interface each disk uses."
+  - "Hardware RAID shows the OS only the virtual disk; JBOD and software RAID show every member disk."
+  - "A small RAID-5 write is read-modify-write: read old data and parity, compute, write both, four I/O for one write."
+  - "Rebuilds, patrol reads and consistency checks compete with your workload for the disks."
 ---
 
 ## Interfaces

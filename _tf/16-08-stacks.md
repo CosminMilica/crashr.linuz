@@ -4,6 +4,12 @@ order: 8
 level: automation
 summary: "Terraform Stacks in HCP Terraform: components, deployments, providers and OIDC at stack level, auto-approve rules, passing data between stacks, and when a workspace is still the better tool."
 topics: ["Stacks", "component", "deployment", "tfdeploy.hcl"]
+takeaways:
+  - "Stacks separate what to build (components wrapping modules) from how many copies to deploy (deployments), each with its own state."
+  - "Stacks run only in HCP Terraform; they are not in the open-source CLI or OpenTofu."
+  - "Providers are declared once at stack level and passed to components; modules inside cannot declare their own."
+  - "References between components build a graph, and unknown values are deferred to a later step of the same run."
+  - "Use separate stacks for things with different lifecycles, linked by `publish_output` and `upstream_input`."
 ---
 
 ## The problem Stacks solve

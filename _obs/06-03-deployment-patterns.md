@@ -4,6 +4,12 @@ order: 3
 level: collector
 summary: "Where to run Collectors: no Collector, agent (DaemonSet or sidecar), gateway, and the two-tier layout with the load balancing exporter."
 topics: ["agent", "gateway", "load balancing"]
+takeaways:
+  - "Start production with agents (per node or sidecar) that add Kubernetes metadata, forwarding to a gateway that applies policy."
+  - "gRPC keeps one long connection, so put an L7 balancer in front of the gateway or use HTTP on 4318."
+  - "Tail sampling and span metrics need all spans of a trace on one instance, so add a second tier."
+  - "Tier 1 uses the `load_balancing` exporter with `routing_key: traceID` and a `dns` resolver on a headless Service."
+  - "When the pod list changes some keys move, so traces in flight may be split once; run at least two tier 1 replicas."
 ---
 
 ## Four ways to place it

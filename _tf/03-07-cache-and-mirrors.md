@@ -4,6 +4,12 @@ order: 7
 level: providers
 summary: "The CLI config file, the plugin cache, provider_installation methods, filesystem and network mirrors and an offline workflow with providers mirror."
 topics: ["plugin_cache_dir", "provider_installation", "providers mirror", "air-gapped"]
+takeaways:
+  - "Without a cache every directory downloads its own copy; set `plugin_cache_dir` in `~/.terraformrc` to download once and link."
+  - "The cache is used only for packages matching the lock file, Terraform never cleans it, and it is not safe for parallel `init`."
+  - "`provider_installation` combines `direct`, `filesystem_mirror` and `network_mirror`; exclusions win over includes."
+  - "`terraform providers mirror -platform=... DIR` builds a mirror; mirror every platform you use."
+  - "Installing from a mirror gives an incomplete lock entry; fix it with `providers lock` against the registry."
 ---
 
 ## Where plugins land

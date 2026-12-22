@@ -4,6 +4,12 @@ order: 4
 level: extending
 summary: "The second way to add an API: register an APIService and let your own extension API server answer for it. How the aggregation layer works and how to choose between a CRD and an aggregated API."
 topics: ["APIService", "aggregation layer", "extension API server", "metrics API"]
+takeaways:
+  - "The aggregation layer proxies a claimed `/apis/` path to your own extension server, registered with an `APIService`."
+  - "Clients still talk only to the main API server, which authenticates and passes the caller's identity along."
+  - "The metrics server behind `kubectl top` is the aggregated API you meet most often."
+  - "A broken extension server shows as unavailable in `kubectl get apiservices`, and discovery must answer within five seconds."
+  - "Choose a CRD unless you need custom storage, non-CRUD operations, or full control over versions."
 ---
 
 ## When a CRD is not enough

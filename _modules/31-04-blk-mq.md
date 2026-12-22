@@ -4,6 +4,12 @@ order: 4
 level: block-io
 summary: "The multi-queue block layer: from submit_bio() through per-CPU software queues and hardware queues to the driver's queue_rq(), with tags, plugging and polling."
 topics: ["blk-mq", "struct request", "tags", "NVMe"]
+takeaways:
+  - "The old one-queue-one-lock block layer broke on NVMe; blk-mq replaced it and is the only path today."
+  - "Each CPU has a software staging queue (`blk_mq_ctx`) mapped onto the device's hardware queues (`blk_mq_hw_ctx`)."
+  - "A SATA disk has one hardware queue; an NVMe drive can have one per CPU."
+  - "Each `struct request` gets a tag from a per-queue pool; no free tag means the caller sleeps, bounded by `nr_requests`."
+  - "Dispatch ends in the driver's `queue_rq()`; fast devices can use polling instead of interrupts."
 ---
 
 ## The whole stack

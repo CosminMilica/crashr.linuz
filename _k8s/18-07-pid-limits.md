@@ -4,6 +4,11 @@ order: 7
 level: resources
 summary: "Process IDs as a node resource: the kubelet's per-Pod limit, PIDs reserved for the system, the alpha per-Pod limit in v1.38, and why eviction is not enough."
 topics: ["podPidsLimit", "pid reservation", "limits.pids", "fork bomb"]
+takeaways:
+  - "PIDs are a node resource of their own; a fork bomb can exhaust them with almost no memory used."
+  - "Set `podPidsLimit` in the kubelet config to cap every Pod on the node, and reserve PIDs with `pid=N` in the reserved options."
+  - "`limits.pids` in Pod-level `spec.resources` is alpha (`PerPodPIDLimit`) and can only tighten the node limit."
+  - "At the cap the next fork fails, while `pid.available` eviction is only a sampled safety net."
 ---
 
 ## A resource nobody requests

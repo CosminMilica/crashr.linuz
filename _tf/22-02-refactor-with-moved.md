@@ -4,6 +4,12 @@ order: 2
 level: tg-in-practice
 summary: "Steps 2 and 3: split the one root into modules and add a second environment, using moved blocks so that no refactor ever destroys infrastructure."
 topics: ["moved", "modules", "catalog", "refactoring"]
+takeaways:
+  - "Terraform keys state by address, so moving code into a module looks like destroy plus create: the scary plan."
+  - "A `moved` block maps the old address to the new one, and the state is rewritten with nothing touched in the cloud."
+  - "After every refactor, plan first and read for the word \"destroyed\"."
+  - "Keep `moved` blocks until everyone with an older state has applied them."
+  - "Two environments in one state share their fate: a destroy plan showed 8, not 4."
 ---
 
 ## Why refactor at all

@@ -4,6 +4,12 @@ order: 3
 level: denial-of-service
 summary: "Design the service so each request costs little: caching, fewer requests, small responses, and limits on the expensive endpoints."
 topics: ["caching", "rate limiting", "request cost", "egress"]
+takeaways:
+  - "Lower cost per request and an attacker must buy far more traffic, so fast and cheap also means hard to knock over."
+  - "Even a home page cached for a few seconds turns a flood of identical requests into one backend call per interval."
+  - "Attackers can fill your outbound bandwidth too, so shrink responses and limit big downloads."
+  - "Rate limit by logged-in user or API token where you can; an IP address may be a whole office or a botnet."
+  - "Do the cheap check before the costly work, cap page, export and batch sizes, and limit fan-out."
 ---
 
 ## Cost per request is a security property

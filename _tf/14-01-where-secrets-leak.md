@@ -4,6 +4,12 @@ order: 1
 level: sensitive-data
 summary: "Why a secret in a Terraform configuration ends up in the state, in plan files, on screen and in Git, and which tool closes which hole."
 topics: ["state", "plan file", "secrets", "tfvars"]
+takeaways:
+  - "A secret can land in four places: the state, a saved plan, the screen and logs, and Git."
+  - "The `sensitive` flag hides a value on screen only; the state still holds it and `terraform output -raw` prints it."
+  - "`terraform show -json` on a saved plan prints every variable value, sensitive ones included."
+  - "Pass secrets as `TF_VAR_name` from a secrets store, never as a `default`, a literal or `-var` on the command line."
+  - "Ignore state, plans and `*.auto.tfvars` in Git, but commit `.terraform.lock.hcl`."
 ---
 
 ## A secret goes through many hands

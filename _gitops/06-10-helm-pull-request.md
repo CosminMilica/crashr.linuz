@@ -4,6 +4,12 @@ order: 10
 level: cloud-native-cicd
 summary: "Two ways to ship a Helm chart from a pipeline: run helm upgrade directly, or change values in Git and open a pull request."
 topics: ["helm upgrade", "values.yaml", "pull request", "review gate"]
+takeaways:
+  - "Running `helm upgrade` in CI makes the pipeline the deployer and puts cluster credentials in CI."
+  - "The PR pattern edits the values file and opens a pull request; no cluster credentials are needed."
+  - "Helm 4 uses `--rollback-on-failure` where Helm 3 had `--atomic`."
+  - "The CI token may write branches and open PRs but never merge; protect `main` with reviews and checks."
+  - "Use one branch per tag, and auto-merge only for dev."
 ---
 
 ## Two ways to deploy a chart from CI

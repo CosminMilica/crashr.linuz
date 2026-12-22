@@ -4,6 +4,12 @@ order: 1
 level: authz
 summary: "How the API server decides yes or no: the authorizer chain, Node, RBAC and Webhook modes, why ABAC and AlwaysAllow are out, and why unbounded admin access is the first risk."
 topics: ["authorizer chain", "Node", "RBAC", "webhook"]
+takeaways:
+  - "Authorization asks whether this identity may do this verb on this resource, and the default answer is no."
+  - "Authorizers run in order; the first allow or deny ends the chain, and if all have no opinion you get 403."
+  - "Use `Node,RBAC` and optionally a webhook after RBAC; ABAC is legacy and AlwaysAllow is never for real clusters."
+  - "A webhook with `failurePolicy: Deny` can lock you out when the external service is down, so test the failure case."
+  - "Unbounded admin is the first risk: one over-broad permission is a cluster-wide problem, so grant least privilege."
 ---
 
 ## Who may do what

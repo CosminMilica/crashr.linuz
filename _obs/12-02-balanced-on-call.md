@@ -4,6 +4,12 @@ order: 2
 level: on-call
 summary: "Balance on-call on three axes: how much time, how many incidents per shift, and how it is paid or compensated."
 topics: ["pager load", "shift length", "staffing", "compensation"]
+takeaways:
+  - "Balance on-call three ways: time on the rotation, incidents per shift, and compensation."
+  - "Keep real project time, and avoid 24/7 rotations with too few people; the Workbook gives 8 on one site, 5 per site on several."
+  - "The target is at most two incidents per 12-hour shift, counted as incidents, not alerts."
+  - "Run a new alert as a ticket for about a week before it may page."
+  - "Out-of-hours work must be paid or compensated."
 ---
 
 On-call is sustainable only when it is balanced. There are three things to measure and one to pay for.

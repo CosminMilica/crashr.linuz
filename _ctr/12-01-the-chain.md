@@ -4,6 +4,12 @@ order: 1
 level: supply-chain
 summary: "The path from a developer's keyboard to a running Pod as a map with attack points, who the attackers are, and one attack walked through step by step."
 topics: ["supply chain", "attack points", "trust", "threat model"]
+takeaways:
+  - "You trust whatever you consume, so whoever can change a dependency, build step or base image can run code in your cluster."
+  - "The chain runs source, dependencies, build, registry, admission and add-ons, and each stage has its own typical attack."
+  - "One compromised library or build system reaches thousands of victims, who install it themselves, signed and on schedule."
+  - "In the example attack, dependency confusion leads to stolen CI secrets and an overwritten base image, with no Kubernetes bug."
+  - "Hardening the cluster does not help against code you invited in, so check evidence before anything runs."
 ---
 
 ## What the chain is

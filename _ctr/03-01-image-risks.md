@@ -4,6 +4,12 @@ order: 1
 level: images
 summary: "What can be wrong inside a container image: old components, bad configuration, malware, secrets baked into layers and images nobody vetted."
 topics: ["image layers", "secrets in layers", "untrusted images", "NIST 800-190"]
+takeaways:
+  - "NIST names five image risks: vulnerable components, configuration defects, embedded malware, clear-text secrets, untrusted images."
+  - "An image never changes after build, so every flaw in it ships to every container started from it."
+  - "Layers are append-only: a later `rm` adds a whiteout, and the secret stays in the earlier layer."
+  - "`ARG`/`ENV` secrets show in `docker history`, and `COPY . .` without `.dockerignore` carries `.env` and `.git` along."
+  - "Public images are strangers' code: watch typosquatting and abandoned images, and run unvetted ones only in a throw-away setup."
 ---
 
 ## What an image is

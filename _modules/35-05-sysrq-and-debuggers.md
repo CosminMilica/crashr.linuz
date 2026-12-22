@@ -4,6 +4,12 @@ order: 5
 level: debugging
 summary: "Magic SysRq for a stuck machine, then real debuggers: kgdb and kdb, gdb against QEMU with the kernel's helper scripts, and drgn."
 topics: ["SysRq", "kgdb", "gdb", "drgn"]
+takeaways:
+  - "Magic SysRq works even when user space is dead; on a server write the letter to `/proc/sysrq-trigger` instead."
+  - "For a hang, `w` shows tasks stuck in `D` sleep and `l` shows what every CPU is doing; read the output with `dmesg`."
+  - "The classic recovery for a stuck but live machine is `s`, `u`, `b`: sync, remount read-only, reboot."
+  - "In the lab, QEMU's gdb server plus `vmlinux` gives you `lx-dmesg` and `lx-ps`; boot with `nokaslr` so addresses match."
+  - "drgn reads live kernel memory from `/proc/kcore` or a kdump file without stopping anything."
 ---
 
 ## Magic SysRq

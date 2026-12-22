@@ -4,6 +4,11 @@ order: 12
 level: psychology
 summary: "CAPTCHAs: puzzles meant to tell people from programs, how machine learning and human farms broke them, and the invisible checks that replaced them."
 topics: ["CAPTCHA", "reCAPTCHA", "CAPTCHA farms", "bot detection"]
+takeaways:
+  - "A CAPTCHA bets on a gap between human and machine perception, and machine learning and cheap human labour closed it."
+  - "Most real breaks hit the implementation, relayed puzzles to humans, or used CAPTCHA farms at about a dollar per thousand solves."
+  - "Modern checks hide behind scoring: reCAPTCHA v3 gives a 0 to 1 score, and the site decides to allow, ask a second factor or block."
+  - "A CAPTCHA only prices each attempt, so use it with rate limits and strong authentication, and mind accessibility and privacy."
 ---
 
 ## Using a human strength

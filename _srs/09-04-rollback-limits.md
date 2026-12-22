@@ -4,6 +4,12 @@ order: 4
 level: recovery
 summary: "Going back is the first reliability fix and a security risk. Deny lists, minimum security versions, key rotation and the limits of hardware fuses."
 topics: ["rollback", "deny list", "MASVN", "key rotation"]
+takeaways:
+  - "Reliability wants rollback to the last good version; security forbids rolling back to a known vulnerable one."
+  - "A deny list blocks bad versions in minutes, but it grows forever and an attacker can unzip back past it."
+  - "A minimum security version (MASVN) is a floor that only ratchets up, stored in the component, not the deploy tool."
+  - "Raise the floor in a later release, once the patch has run and proven stable, so a buggy patch is still reversible."
+  - "Rotate signing keys with overlap and on a schedule; a key rotation never practised will not work on the day you need it."
 ---
 
 ## The rollback dilemma

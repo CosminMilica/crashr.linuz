@@ -4,6 +4,12 @@ order: 7
 level: banking
 summary: "How a card payment flows, how card fraud moved from forged stripes to card-not-present, chargebacks and PCI DSS, 3-D Secure, and fraud engines."
 topics: ["card-not-present", "chargebacks", "3-D Secure", "fraud engines"]
+takeaways:
+  - "Card fraud moves to wherever checks are weakest: forged stripes, then skimming, then card-not-present."
+  - "The issuer decides yes or no, the acquirer pays the merchant, and the scheme routes the messages between them."
+  - "A chargeback takes the money back from the merchant, which brakes crooked sites but invites friendly fraud."
+  - "3-D Secure and PSD2 strong customer authentication bind the code to amount and payee and move liability to the issuer."
+  - "In a fraud engine, curated signals matter more than the model, and false positives cost real sales."
 ---
 
 ## How a card payment flows

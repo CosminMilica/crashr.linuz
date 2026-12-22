@@ -4,6 +4,12 @@ order: 4
 level: troubleshooting
 summary: "Narrow the cause with a reproducible test, divide the request path, ask what, where and why, and check what changed last."
 topics: ["diagnose", "bisection", "changes", "dependencies"]
+takeaways:
+  - "Shrink the problem with a known request: one fixed input with a known good answer, replayed against staging or a single pod."
+  - "Bisect the request path with per-hop client metrics, testing the middle first."
+  - "If the caller sees 5 s and the callee 200 ms, the time is lost between them: DNS, pools, proxies, retries or timeouts."
+  - "Ask what it is doing, where the time goes, and why, until you reach a line of code or config."
+  - "Always list what changed last (release, flag, dependency, traffic, platform) and draw it as annotations on the board."
 ---
 
 ## Simplify and reduce

@@ -4,6 +4,12 @@ order: 5
 level: memory
 summary: "How Linux frees memory when it runs low: free lists and the buddy allocator, page cache reclaim, kswapd and watermarks, direct reclaim, shrinkers and the OOM killer."
 topics: ["kswapd", "direct reclaim", "OOM killer", "swappiness"]
+takeaways:
+  - "Free pages sit on buddy-allocator lists by order; `/proc/buddyinfo` with few large blocks means fragmentation."
+  - "Under pressure the kernel drops page cache, swaps anonymous pages, shrinks kernel caches, and last of all kills."
+  - "`vm.swappiness` balances file against anonymous reclaim: 0 avoids swapping, 60 is the default."
+  - "kswapd reclaims in the background below the low watermark; at min, your thread does direct reclaim and waits."
+  - "The OOM killer favors the biggest memory user, adjusted by `oom_score_adj`; the kernel log records each kill."
 ---
 
 ## The layers

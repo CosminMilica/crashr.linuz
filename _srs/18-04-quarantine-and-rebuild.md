@@ -4,6 +4,12 @@ order: 4
 level: recovery-aftermath
 summary: "Isolating compromised assets without losing them, why rebuilding beats cleaning, and how immutable, code-defined infrastructure turns a rebuild into routine work."
 topics: ["quarantine", "network isolation", "rebuild vs clean", "immutable infrastructure"]
+takeaways:
+  - "Quarantine isolates a compromised asset while keeping its evidence, at the level of file, host, network, cloud or cluster."
+  - "A rule allowing only established replies does not cut an open reverse shell; also flush conntrack with `conntrack -F`."
+  - "Quarantined assets left online are debt at its worst: tag them, list their IDs and alert if one reappears in production."
+  - "Rebuild from a known-good image rather than cleaning, since you will not know every implant."
+  - "Machines you can replace, everything in version control and clean golden images make rebuilding routine."
 ---
 
 ## Quarantine

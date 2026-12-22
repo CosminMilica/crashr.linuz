@@ -4,6 +4,12 @@ order: 6
 level: otel-concepts
 summary: "Resources say who produced telemetry, scopes say which library, semantic conventions say what to name things; schema URLs and stability levels keep names from drifting."
 topics: ["resource", "service.name", "semantic conventions", "schema URL"]
+takeaways:
+  - "A resource describes the emitting process and is fixed at start-up; set `service.name`, or it becomes `unknown_service`."
+  - "`OTEL_SERVICE_NAME` beats `service.name` in `OTEL_RESOURCE_ATTRIBUTES`; detectors fill in host, container and Kubernetes details."
+  - "The scope names the library that produced the telemetry, so you can find a bad library version or switch it off."
+  - "Semantic conventions fix names and units; HTTP and database client are stable, messaging is still in development."
+  - "Know old and stable names (`http.method` vs `http.request.method`); name your own attributes in your namespace."
 ---
 
 ## Three layers of context

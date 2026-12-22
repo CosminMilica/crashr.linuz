@@ -4,6 +4,12 @@ order: 7
 level: ftrace
 summary: "Creating uprobe events through tracefs: probe a function in a user-space binary by file offset, read its arguments and return value, and count hits."
 topics: ["uprobe_events", "readelf", "uprobe_profile", "file offset"]
+takeaways:
+  - "A uprobe is addressed by binary path plus file offset, not by function name: `p:bashread /bin/bash:0xd4f30`."
+  - "Find the address with `readelf -s`; it equals the file offset only if the code segment loads at the same offset."
+  - "A wrong offset inside an instruction corrupts the code and can crash every process using that file."
+  - "Each hit is a trap of about 1 to 2 µs, fine for `readline()` but not for `malloc()` on a busy server."
+  - "`r:` probes with `+0($retval):string` print returned text; `uprobe_profile` counts hits."
 ---
 
 ## kprobes for user space

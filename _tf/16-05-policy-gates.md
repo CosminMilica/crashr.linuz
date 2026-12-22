@@ -4,6 +4,12 @@ order: 5
 level: automation
 summary: "Checking a plan against rules before it is applied: where checks live, static linters against plan-based policy, advisory, soft and hard enforcement, and a small policy written with jq."
 topics: ["policy as code", "Sentinel", "OPA", "enforcement levels"]
+takeaways:
+  - "Policy as code runs the same rules on every change; check the plan, which holds final values and the action per resource."
+  - "Use all four check points: static, in the language, on the plan JSON, and after apply; each catches what the others miss."
+  - "A policy shape that works: select resources, test an attribute, print a reason per violation, fail if any exist."
+  - "Roll rules out advisory first, then soft mandatory, then hard mandatory; keep exceptions as reviewed data with an end date."
+  - "A plan gate cannot see resources created by hand or by other tools."
 ---
 
 ## Why rules need a machine

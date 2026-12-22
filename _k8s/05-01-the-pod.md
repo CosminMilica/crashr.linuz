@@ -4,6 +4,12 @@ order: 1
 level: pods
 summary: "The Pod as the smallest unit Kubernetes runs: what its containers share, how you write one, why you rarely create it by hand and which fields can change after creation."
 topics: ["Pod", "pod template", "subresources", "metadata.generation"]
+takeaways:
+  - "A Pod is a small group of containers placed on one node together, sharing a network namespace and volumes; it is not a container."
+  - "One container per Pod is the norm; run more Pods, not more containers, to get more copies."
+  - "Pods are disposable: nothing moves a lost Pod, so a workload resource creates and replaces them from a pod template."
+  - "Changing a template does not patch running Pods; new ones are created and old ones removed."
+  - "Only a few fields change on a live Pod (images, added tolerations, deadlines); for the rest, replace the Pod."
 ---
 
 ## One logical host

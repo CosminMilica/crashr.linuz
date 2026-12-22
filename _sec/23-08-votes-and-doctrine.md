@@ -4,6 +4,12 @@ order: 8
 level: info-warfare
 summary: "Influence operations borrow e-war's jamming, chaff and decoys; elections can be attacked before, during and after the vote; and the doctrine and law of cyber conflict, from the Tallinn Manual to 'defend forward'."
 topics: ["influence operations", "election security", "deepfakes", "Tallinn Manual"]
+takeaways:
+  - "Influence operations reuse the electronic warfare playbook on minds: jamming is junk floods, chaff is many contradictory stories."
+  - "An election can be beaten before the vote, at the count, or after it by destroying confidence in the result."
+  - "The loser is an election's real customer, so a side that will not accept defeat needs only a pretext."
+  - "Deepfakes timed to leave no time to rebut work, and the liar's dividend lets real recordings be dismissed as fake."
+  - "Doctrine moved on: attribution is usually possible, and cyber weapons are one part of hybrid warfare, not a bloodless alternative."
 ---
 
 ## From infrastructure to politics

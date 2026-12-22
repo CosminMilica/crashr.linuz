@@ -4,6 +4,12 @@ order: 2
 level: argo-advanced
 summary: "Keep only a reference in Git and let the External Secrets Operator copy the value from Vault or a cloud store."
 topics: ["External Secrets", "Vault", "ESO"]
+takeaways:
+  - "With External Secrets Git holds only an `ExternalSecret` that says which key to fetch from which store."
+  - "The platform team owns the `SecretStore`; the app team commits the `ExternalSecret` next to the app."
+  - "Use `apiVersion: external-secrets.io/v1`; the book's `v1beta1` is old."
+  - "With ESO you rotate in the store and it refreshes; with Sealed Secrets you re-seal and commit."
+  - "Do not inject secrets while Argo CD renders manifests, since the output is cached in plain text in Redis."
 ---
 
 ## Reference instead of ciphertext

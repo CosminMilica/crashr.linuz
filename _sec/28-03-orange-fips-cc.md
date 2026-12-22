@@ -4,6 +4,12 @@ order: 3
 level: assurance
 summary: "From the Orange Book to ITSEC, FIPS 140 and the Common Criteria: how the evaluation chain works, its jargon (TOE, PP, ST, EAL), what goes wrong, and why collaborative protection profiles became a marketing tool."
 topics: ["Common Criteria", "protection profile", "EAL", "FIPS 140"]
+takeaways:
+  - "The Orange Book was slow and obsolete by listing; ITSEC let the vendor pay the lab, so vendors shopped for the easiest one."
+  - "FIPS 140 tests the module hardware, not the applications on it, which is where weak algorithms and APIs hid."
+  - "The Common Criteria evaluates a product (TOE) against a protection profile and security target at EAL1 to EAL7."
+  - "Read the security target and profile before trusting an EAL number, since sponsors write profiles to cover what they do easily."
+  - "The book rates a CC certificate a rubber crutch: it wins sympathy but cannot carry real weight."
 ---
 
 ## The Orange Book and the ITSEC twist

@@ -4,6 +4,12 @@ order: 11
 level: cloud-native-cicd
 summary: "Container-native CI with Drone: a server, a runner, and a .drone.yml where every step is a container. Plus where Drone stands in 2026."
 topics: ["Drone", ".drone.yml", "runner", "Harness"]
+takeaways:
+  - "In Drone every step is a container and the pipeline is one `.drone.yml`."
+  - "The server takes webhooks and holds secrets; a runner pulls jobs and starts the step containers."
+  - "A plugin reads `settings:` as environment variables; `from_secret` reads a Drone secret."
+  - "Tag with the short commit SHA, never `latest`, for anything a GitOps tool deploys."
+  - "`harness/drone` now redirects to Harness Open Source; check its status before starting something new."
 ---
 
 ## How Drone works

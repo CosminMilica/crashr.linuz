@@ -4,6 +4,12 @@ order: 2
 level: roles
 summary: "What security and reliability specialists do at each stage, the doctor analogy, generalists versus specialists, and how to read certifications and degrees."
 topics: ["design review", "generalist", "certifications", "hiring"]
+takeaways:
+  - "Build specialist input into the lifecycle: design review first, audits during, independent testing before, a risk call at launch."
+  - "An SRE and a security engineer can turn not ready into options: ship with mitigations, ship to 5% first, or wait."
+  - "Do not roll your own crypto; use vetted libraries and managed services, and leave custom auth and audit systems to experts."
+  - "A small org can use a generalist; a growing one specializes in areas like application security, fraud, privacy and identity."
+  - "Weigh certifications, degrees and practical records together rather than relying on any one."
 ---
 
 ## Where specialists plug in

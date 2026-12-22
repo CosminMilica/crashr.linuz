@@ -4,6 +4,12 @@ order: 5
 level: cryptography
 summary: "Which hash functions are still safe, HMAC and length extension, commitments, Merkle trees, hash-based signatures and key updating."
 topics: ["SHA-2", "HMAC", "Merkle trees", "forward secrecy"]
+takeaways:
+  - "Use SHA-2, SHA-3 or BLAKE; MD5 and SHA-1 have practical collisions, and chosen-prefix ones can forge certificates."
+  - "h(key, message) breaks by length extension; use HMAC, and compare tags in constant time."
+  - "A hash commits you to a value without revealing it; add a long random nonce if the value is guessable."
+  - "A Merkle tree gives one root over many items, so you can check one piece quickly."
+  - "Hashing the key forward gives forward secrecy; hash-based signatures resist quantum but each key signs once."
 ---
 
 ## Hashes from block ciphers

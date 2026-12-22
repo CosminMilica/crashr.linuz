@@ -4,6 +4,12 @@ order: 4
 level: host-and-ops
 summary: "What to log on a container host, how to find rogue containers and drift, and how eBPF tools such as Falco and Tetragon watch syscalls from the kernel and alert or block."
 topics: ["audit", "rogue containers", "Falco", "Tetragon"]
+takeaways:
+  - "Audit compares what runs with what was planned; detection watches live behaviour; both must log off the host."
+  - "`docker diff NAME` lists added, changed and deleted files against the image; with a read-only root it should print nothing."
+  - "Log SSH, `sudo`, engine activity and `auditd` writes to Docker files; `docker events` streams the container lifecycle."
+  - "Rogue containers are found by tying every creation to an owner, using admission control, and diffing reality against the pipeline."
+  - "eBPF tools see syscalls from the kernel: Falco detects, Tetragon can also block; alert first and tune before enforcing."
 ---
 
 ## Two jobs: audit and detect

@@ -4,6 +4,12 @@ order: 3
 level: surveillance
 summary: "Matching bulk datasets and why data-mining for terrorists drowns in false positives, how the control point for interception moved from ISPs to cloud providers, and how the Five Eyes built a global system of systems with its attack-versus-defence dilemma."
 topics: ["data mining", "base rate", "CSP", "equities issue"]
+takeaways:
+  - "Terrorists are a tiny fraction of any population, so even an accurate test drowns in false positives."
+  - "Interception moved from ISPs to providers (Prism, CLOUD Act), which puts firms in conflict with other countries' laws."
+  - "Scanning on the device is exceptional access by another route, and Apple dropped its plan after objections."
+  - "An agency that attacks and defends faces the equities problem: EternalBlue leaked and caused NotPetya damage."
+  - "Bandwidth grew from 11 to 704 Tbit/s, which pushes collection to providers and edge systems."
 ---
 
 ## Algorithmic processing

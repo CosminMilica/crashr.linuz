@@ -4,6 +4,12 @@ order: 7
 level: copyright-drm
 summary: "Hiding data in data: copyright marks, fingerprints and steganography, copy generation management, embedding techniques, the attacks that broke them, why recognition replaced marking, and AI watermarks today."
 topics: ["watermark", "steganography", "fingerprint", "Content ID"]
+takeaways:
+  - "A fingerprint is a different hidden serial number in each copy; a watermark is a copyright mark that must survive attack."
+  - "Stego wants low probability of detection; a copyright mark wants to survive an attacker who knows it is there."
+  - "Least-significant-bit hiding is trivial to detect and wipe; robust marks spread a keyed sequence across the content."
+  - "Averaging, collusion, StirMark distortion and a public detector used as an oracle broke most schemes."
+  - "Recognition (Content ID) and signed provenance (C2PA) proved more practical than invisible ink; a missing mark proves nothing."
 ---
 
 ## What information hiding is for

@@ -4,6 +4,12 @@ order: 3
 level: argo-advanced
 summary: "Cut the three-minute polling delay: let Git tell Argo CD about a push."
 topics: ["webhooks", "refresh", "polling"]
+takeaways:
+  - "By default Argo CD polls each repo about every three minutes; a webhook triggers a refresh at once."
+  - "A webhook only refreshes; whether it syncs depends on the sync policy."
+  - "The endpoint is `/api/webhook`, with content type `application/json` and a secret in `argocd-secret`."
+  - "Set a secret on an internet-facing endpoint, and lower `webhook.maxPayloadSizeMB` since there is no rate limit."
+  - "The ApplicationSet controller has its own webhook server and needs its own ingress rule."
 ---
 
 ## Polling versus pushing

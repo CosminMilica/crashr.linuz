@@ -4,6 +4,12 @@ order: 8
 level: recovery-aftermath
 summary: "Three worked examples: a scanned-and-exploited cloud fleet, a phished workforce and a month-long deep intrusion, showing how the checklist, trade-offs and long-term fixes differ."
 topics: ["worked examples", "phishing recovery", "parallel recovery", "ejection trade-offs"]
+takeaways:
+  - "The method is constant: scope, order the steps, name the trade-off and record the long-term lesson."
+  - "For a known shallow flaw, patch the image, quarantine, redeploy fresh instances, rotate credentials and hunt variants."
+  - "In mass phishing the order matters: cutting off email first may send the attacker to the VPN or cloud with reused passwords."
+  - "A deep intrusion needs parallel teams (email, source, keys, data, money), each with a checklist and tied to the investigators."
+  - "When the cause is unknown, recovery is a fight and the investigation is your most valuable partner."
 ---
 
 The same method fits very different incidents. In each case: scope, order the steps, name the trade-off, and record the long-term lesson.

@@ -4,6 +4,12 @@ order: 2
 level: runtimes
 summary: "How code inside a container reaches the host: kernel bugs, runtime bugs and, most often, configuration. Real cases (runc 2019 and 2024, Dirty Pipe) and the defences."
 topics: ["breakout", "runc CVEs", "privileged", "patching"]
+takeaways:
+  - "Escapes come three ways: the shared kernel, the root-owned runtime, and misconfiguration, which is by far the most common."
+  - "Kernel bugs (Dirty COW, Dirty Pipe) hit the host; Docker applies a seccomp profile by default, Kubernetes only if asked."
+  - "Runtime bugs like runc CVE-2019-5736 and CVE-2024-21626 can be triggered by a malicious image, so patch every node."
+  - "Misconfiguration needs no exploit: `--privileged`, a mounted `docker.sock`, host paths or `SYS_ADMIN` give the host away."
+  - "`grep CapEff /proc/self/status` shows your exposure: default is `00000000a80425fb`, privileged is a run of `f` digits."
 ---
 
 ## What an escape is

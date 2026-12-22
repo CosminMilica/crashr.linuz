@@ -4,6 +4,12 @@ order: 1
 level: autoscaling
 summary: "Horizontal, vertical and node scaling, manual versus automatic, and how the three layers work together when load changes."
 topics: ["horizontal", "vertical", "kubectl scale", "Metrics Server"]
+takeaways:
+  - "Horizontal scaling changes Pod count (HPA), vertical changes Pod size (VPA), and node scaling changes the machines."
+  - "An autoscaler never creates Pods; it changes the object that manages them, such as a Deployment."
+  - "Node autoscalers look only at Pod requests, never at real usage."
+  - "HPA and VPA need Metrics Server for `metrics.k8s.io`; check it with `kubectl top pods`."
+  - "Utilization is measured against requests, so a Pod without a CPU request cannot be scaled on CPU utilization."
 ---
 
 ## Three things you can scale

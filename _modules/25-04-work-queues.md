@@ -4,6 +4,12 @@ order: 4
 level: deferred-work
 summary: "Concurrency-managed workqueues: work items, worker pools, kworker threads, the alloc_workqueue flags and the sysfs knobs."
 topics: ["workqueue", "kworker", "cmwq", "worker pool"]
+takeaways:
+  - "A work item runs later in a `kworker` thread in process context, so it may take mutexes, use `GFP_KERNEL` and sleep."
+  - "Work queues are only labels with flags; the threads come from shared worker pools (two bound pools per CPU, plus unbound ones)."
+  - "The API is `INIT_WORK()`, `schedule_work()` and `cancel_work_sync()` at teardown, with `container_of()` to find your struct."
+  - "Items may run on a different CPU than the one that queued them, so lock your data; `schedule_delayed_work()` adds a delay."
+  - "Create your own queue only for flags: `WQ_UNBOUND` for heavy work, `WQ_MEM_RECLAIM` if the work is needed to free memory."
 ---
 
 ## Deferred work in a thread

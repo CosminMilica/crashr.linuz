@@ -4,6 +4,12 @@ order: 4
 level: secure-development
 summary: "Why protection goals trade off against reward, what the numbers on safety spending show, and how waterfall, V model, spiral and agile development each manage complexity."
 topics: ["risk and reward", "waterfall", "agile", "regression testing"]
+takeaways:
+  - "Do not only count security risk: if relaxing a control doubles sales, profit can rise more than from cutting theft."
+  - "Match reliability to need: if users' internet is 99% available, 99.99% is wasted money; spend the error budget."
+  - "Incidental complexity needs better tools, such as memory-safe languages; intrinsic complexity needs methodology."
+  - "Waterfall suits fixed requirements or one-shot projects; most products iterate, since 70 to 80% of cost comes after release."
+  - "Solve the worst problem first, and run automated regression tests at least daily."
 ---
 
 ## Prioritising protection goals

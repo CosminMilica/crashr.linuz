@@ -4,6 +4,12 @@ order: 4
 level: terragrunt
 summary: "Put an empty terragrunt.hcl next to a Terraform root module and run it: automatic init, prefixed logs, the cache directory and where files really land."
 topics: ["terragrunt apply", "auto-init", ".terragrunt-cache", "--log-format"]
+takeaways:
+  - "An empty `terragrunt.hcl` next to a working module is enough to make the directory a unit."
+  - "Terragrunt runs `init` for you (auto-init) before plan or apply."
+  - "The work happens in `.terragrunt-cache`, so `path.module` points there; only the lock file is copied back."
+  - "`--log-format bare` gives plain output, and unknown arguments like `-var` are forwarded to `tofu`."
+  - "Adoption is reversible: remove `terragrunt.hcl` and plain `tofu apply` behaves the same."
 ---
 
 ## The smallest adoption

@@ -4,6 +4,12 @@ order: 8
 level: scheduling
 summary: "The system calls behind nice, renice, chrt and taskset, what they change in the task, why sched_yield() is a trap, and sched_ext in one paragraph."
 topics: ["sched_setattr()", "sched_setaffinity()", "sched_yield()", "sched_ext"]
+takeaways:
+  - "`setpriority()`, `sched_setscheduler()`, `sched_setattr()` and `sched_setaffinity()` are what `renice`, `chrt` and `taskset` call."
+  - "`sched_setattr()` takes a versioned `struct sched_attr` and is the only way to set `SCHED_DEADLINE` or a custom fair slice."
+  - "Without `CAP_SYS_NICE` you can only be nicer, or go lower and real-time within `RLIMIT_NICE` and `RLIMIT_RTPRIO`; never deadline."
+  - "Hard affinity is the `cpus_mask` that `taskset` sets and `fork()` inherits; soft affinity is the scheduler keeping caches warm."
+  - "To wait, use a futex, `poll()` or a wait queue, not `sched_yield()`; sched_ext swaps in a BPF scheduler and unloads it on error."
 ---
 
 ## From tool to task

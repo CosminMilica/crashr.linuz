@@ -4,6 +4,11 @@ order: 4
 level: persistent-storage
 summary: "ReadWriteOnce, ReadOnlyMany, ReadWriteMany and ReadWriteOncePod, what they limit and what they do not, plus filesystem and raw block volume modes."
 topics: ["accessModes", "ReadWriteOncePod", "volumeMode", "Block"]
+takeaways:
+  - "RWO means one node, not one Pod: two Pods on that node can both write; use `ReadWriteOncePod` for exactly one Pod."
+  - "`ReadOnlyMany` and `ReadWriteMany` allow many nodes; what the storage supports decides, so block disks are usually RWO only."
+  - "Modes are for matching, not enforcement; only `ReadWriteOncePod` really limits the volume to one Pod."
+  - "`volumeMode: Block` hands the Pod a raw device through `volumeDevices`, and PV and PVC must agree on the mode to bind."
 ---
 
 ## Four modes

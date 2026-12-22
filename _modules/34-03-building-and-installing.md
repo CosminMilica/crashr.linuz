@@ -4,6 +4,12 @@ order: 3
 level: devices-and-modules
 summary: "Two ways to build a module: in the tree with Kconfig and obj-m, or out of tree against a kernel build directory. Then modules_install, depmod, signing and compression."
 topics: ["Kbuild", "Kconfig", "modules_install", "depmod"]
+takeaways:
+  - "One line, `obj-$(CONFIG_X) += x.o`, decides whether a file is built in (`y`) or a module (`m`); `tristate` allows both."
+  - "Out of tree, build with `make -C KDIR M=$PWD` and a one-line `obj-m := x.o` Makefile."
+  - "A module only loads into the kernel it was built for: `vermagic` in `.modinfo` must match."
+  - "`modules_install` copies the `.ko` (external ones to `updates/`) and runs `depmod`; run `sudo depmod -a` after a manual copy."
+  - "`CONFIG_MODULE_SIG_FORCE` refuses unsigned modules, while plain `CONFIG_MODULE_SIG` only taints them with `E`."
 ---
 
 ## Two ways to build

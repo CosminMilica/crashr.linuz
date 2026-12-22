@@ -4,6 +4,11 @@ order: 2
 level: risk-budgets
 summary: "Why 100% is the wrong target: what each extra nine allows in downtime, what it costs, and how reliability trades against speed."
 topics: ["availability", "nines", "downtime", "trade-offs"]
+takeaways:
+  - "Allowed downtime is `(1 - target) x period`; 99.9% over 30 days is 43.2 minutes."
+  - "Each extra nine cuts allowed downtime tenfold and costs far more: zones, then regions, then no manual recovery steps."
+  - "Never aim for 100%: users cannot tell, it stops releases, and your dependencies cannot reach it."
+  - "Two zones do not multiply nines if they share a deploy pipeline, DNS provider or control plane."
 ---
 
 ## What a target allows

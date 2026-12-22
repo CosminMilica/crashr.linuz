@@ -4,6 +4,12 @@ order: 12
 level: network
 summary: "Measure first, then tune: socket buffers, backlogs, congestion control and BBR, TCP options, qdiscs, socket options, MTU, ring buffers, interrupt coalescing and offloads."
 topics: ["sysctl", "tcp_rmem", "BBR", "ethtool -C"]
+takeaways:
+  - "Linux defaults are good: tune only what a measurement shows, one change at a time, and never copy sysctl lists from blogs."
+  - "To fill a long path the buffer maximum must reach the bandwidth-delay product; raise the third value of `tcp_rmem` and `tcp_wmem`."
+  - "Check queues before raising them: `ss -ltn`, `nstat -az TcpExtListenOverflows` and `/proc/net/softnet_stat` drops."
+  - "BBR (with `fq`) often wins on long or lossy paths but can take more than its share against CUBIC flows."
+  - "Setting `SO_RCVBUF` or `SO_SNDBUF` turns off autotuning; NIC ring size, coalescing and queues trade drops and CPU against latency."
 ---
 
 ## Measure first

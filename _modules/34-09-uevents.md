@@ -4,6 +4,12 @@ order: 9
 level: devices-and-modules
 summary: "How the kernel tells user space that something changed: kobject_uevent(), the variables an event carries, the netlink path to udev, and how to replay events by hand."
 topics: ["kobject_uevent()", "netlink", "udev", "MODALIAS"]
+takeaways:
+  - "The kernel only announces; a uevent is a text message of `KEY=VALUE` lines, and user space (udev) decides what to do."
+  - "`device_add()` sends `add`, `device_del()` sends `remove`, and `kobject_uevent_env()` adds your own variables to a `change`."
+  - "`MODALIAS` encodes a device's IDs, so `modprobe $MODALIAS` loads the right module for new hardware."
+  - "Events travel over a netlink socket that wakes `udevd`; `SEQNUM` lets a listener spot a lost event."
+  - "`echo add > .../uevent` replays a synthetic event, which is what `udevadm trigger` does at boot."
 ---
 
 ## The kernel talks first

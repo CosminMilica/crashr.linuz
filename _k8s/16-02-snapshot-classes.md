@@ -4,6 +4,11 @@ order: 2
 level: storage-ops
 summary: "VolumeSnapshotClass fields, the default class per driver, deletionPolicy Delete or Retain, and importing an existing backend snapshot as a pre-provisioned one."
 topics: ["VolumeSnapshotClass", "deletionPolicy", "pre-provisioned", "VolumeSnapshotContent"]
+takeaways:
+  - "A `VolumeSnapshotClass` names the CSI `driver` and a required `deletionPolicy`, and cannot be edited after creation."
+  - "With no class named, the default class of the PVC storage driver is used; keep exactly one default per driver or creation fails."
+  - "`Delete` suits rotating snapshots; `Retain` suits the one before a major upgrade, but someone must clean up the backend."
+  - "To import an existing backend snapshot, write a `VolumeSnapshotContent` with `snapshotHandle` and bind a `VolumeSnapshot` to it."
 ---
 
 ## The class

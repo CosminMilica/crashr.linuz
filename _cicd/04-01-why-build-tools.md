@@ -4,6 +4,12 @@ order: 1
 level: build-systems
 summary: "From a bare compiler to scripts to a real build system: what a build tool gives you and why CI depends on it."
 topics: ["build system", "incremental build", "one command"]
+takeaways:
+  - "A compiler builds one thing; real projects need order, rebuilds on change and recorded library versions."
+  - "Scripts rebuild everything, depend on your laptop and leave no record of what was downloaded."
+  - "A build tool should be fast (rebuild only what changed) and correct (same inputs, same output)."
+  - "A build is only as good as its declared dependencies: forget a header in a Makefile and you ship a stale build."
+  - "Give CI one entry point such as `make ci`, with tool versions pinned in the repo and no hidden state."
 ---
 
 ## A compiler is not enough

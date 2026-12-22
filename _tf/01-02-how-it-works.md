@@ -4,6 +4,12 @@ order: 2
 level: what-is-terraform
 summary: "The moving parts: configuration, Terraform core, providers, state and the dependency graph, and how a plan is computed from them."
 topics: ["core", "provider", "state", "graph"]
+takeaways:
+  - "Four parts take part: your configuration, Terraform core, provider plugins and the state."
+  - "A reference like `random_pet.server.id` creates a dependency; the graph sets the order, and independent resources run in parallel."
+  - "Block order and file layout do not matter; deletes run in reverse, dependents first."
+  - "State is the table linking `aws_instance.web` to the real `i-0abc...`; without it Terraform cannot tell update from create."
+  - "A plan is read config, read state, refresh, compare, emit; with drift the files win, so a plan can show more than your edit."
 ---
 
 ## The four parts

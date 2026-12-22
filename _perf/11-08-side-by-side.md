@@ -4,6 +4,12 @@ order: 8
 level: cloud
 summary: "Functions, SaaS and unikernels, then VMs, containers and microVMs compared on speed, memory, limits and who can observe what."
 topics: ["FaaS", "unikernels", "comparison"]
+takeaways:
+  - "The less of the stack you run (FaaS, SaaS, unikernels), the less of it you can observe."
+  - "Containers run at native speed with flexible sharing and operator visibility, but have the weakest isolation: one shared kernel."
+  - "VMs and microVMs cost some memory and I/O but give each tenant its own kernel, strong isolation and full tracing tools."
+  - "Do not choose by microbenchmark alone: the ability to see what the system is doing matters more than a few percent."
+  - "A cloud tenant sees most with VMs or microVMs; a container platform operator sees most with containers."
 ---
 
 ## Less to manage, less to see

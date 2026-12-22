@@ -4,6 +4,12 @@ order: 5
 level: address-space
 summary: "How areas are created, resized and removed: the path from mmap() through do_mmap() and mmap_region(), VMA merging and splitting, munmap, mprotect, brk and madvise."
 topics: ["mmap()", "do_mmap()", "VMA merge/split", "munmap()", "brk()"]
+takeaways:
+  - "`mmap()`, `munmap()`, `mprotect()`, `brk()`, `mremap()` and `madvise()` all change VMAs and take `mmap_lock` for writing."
+  - "`do_mmap()` picks a free range top-down, then `mmap_region()` merges or creates a VMA; no page is allocated until first touch."
+  - "`MAP_PRIVATE` is copy-on-write, `MAP_SHARED` reaches the file, `MAP_ANONYMOUS` gives zeroed memory."
+  - "Prefer `MAP_FIXED_NOREPLACE`: `MAP_FIXED` silently erases whatever was there."
+  - "`munmap()` or `mprotect()` in the middle of an area splits it, so `ENOMEM` with free RAM may mean `max_map_count`."
 ---
 
 ## Everything that changes the layout

@@ -4,6 +4,12 @@ order: 1
 level: designing-for-change
 summary: "Why security work is mostly change work, the five kinds of security change, and the six traits every change should have."
 topics: ["change management", "feature flags", "staged rollout"]
+takeaways:
+  - "Security is a moving target, so the only way to stay secure is to change the system often without breaking it."
+  - "Changes come as incident reaction, new vulnerability, feature, posture improvement or external deadline, at very different paces."
+  - "A good security change is incremental, documented, tested, isolated behind a flag, qualified and staged."
+  - "With the flag off, behaviour must be exactly as before."
+  - "\"Slow and steady\" is deliberate: a broken fix that causes an outage is worse than the problem it fixed."
 ---
 
 ## Security is a moving target

@@ -4,6 +4,12 @@ order: 1
 level: disks
 summary: "How a disk is split into partitions, MBR vs GPT, and how to view and change the table with parted and fdisk."
 topics: ["MBR", "GPT", "fdisk", "parted"]
+takeaways:
+  - "A disk holds a partition table, the table defines partitions, and each partition holds a filesystem or swap."
+  - "MBR allows 4 primary partitions (more via an extended one) and 2 TiB; GPT allows many partitions and far bigger disks."
+  - "`parted -l`, `fdisk -l` and `lsblk` show the table; `lsblk` is the quick way to find your device name."
+  - "`fdisk` writes nothing until you type `w`, while `parted` changes the disk immediately."
+  - "Back up and unmount everything on the disk first, because deleting a partition makes its filesystem very hard to recover."
 ---
 
 ## The layers of a disk

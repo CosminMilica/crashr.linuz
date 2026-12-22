@@ -4,6 +4,12 @@ order: 11
 level: banking
 summary: "Who carries the loss when online banking goes wrong, authorised push payment scams, Confirmation and Verification of Payee, and the UK's mandatory refunds."
 topics: ["liability", "APP fraud", "Confirmation of Payee", "reimbursement"]
+takeaways:
+  - "Under PSD2 your loss on an unauthorised payment is capped at €50 (£35 in the UK) unless you were grossly negligent."
+  - "Authorised push payment fraud tricks you into sending the money yourself, so the unauthorised-payment protections do not apply."
+  - "Instant, irrevocable payments plus scams like safe account and conveyancing made APP losses large."
+  - "UK fixes: Confirmation of Payee, and mandatory reimbursement up to £85,000 split 50/50 between sending and receiving firms."
+  - "Firms should verify a change of bank details by calling a number they already have, never one in the email."
 ---
 
 ## Liability for unauthorised payments

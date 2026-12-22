@@ -4,6 +4,12 @@ order: 4
 level: least-privilege
 summary: "A worked example: five ways to get a config file onto a fleet, how much power each gives the automation, and how signing and a rate limiter split the trust."
 topics: ["configuration", "forced command", "signing", "canary"]
+takeaways:
+  - "Safe config push: version control, review, canary hosts, health checks, then widen gradually."
+  - "Automation logged in over SSH as the service user can do anything, and its stolen credentials own every web server."
+  - "An SSH key with `restrict,command=` runs only the named program, whatever the client asks for; log a hash of the config."
+  - "Pull-based GitOps gives the agent only a read credential, so nobody writes into production from outside."
+  - "Split trust: a separate signer, a per-host rate-limit token and the binary pipeline, so one compromise cannot ship fleet-wide."
 ---
 
 ## The task

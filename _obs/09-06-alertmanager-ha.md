@@ -4,6 +4,12 @@ order: 6
 level: alerting
 summary: "Run three Alertmanagers in a gossip cluster, send every alert to all of them, and watch the pipeline itself with a Watchdog alert."
 topics: ["high availability", "gossip", "dedup", "watchdog"]
+takeaways:
+  - "Every Alertmanager instance gets every alert from Prometheus; only silences and the notification log are shared by gossip."
+  - "The design prefers a duplicate notification over a lost one, and open port 9094 for both TCP and UDP."
+  - "Never put a load balancer between Prometheus and Alertmanager; list every instance in `alerting.alertmanagers`."
+  - "The config is not replicated, so ship the same `alertmanager.yml` to every instance from Git."
+  - "A Watchdog that always fires, sent to an external dead man's switch, proves the whole alert path works."
 ---
 
 If Alertmanager dies, every alert dies with it. So you run several. Alertmanager's high availability is built in and on by default, but it works differently from most clustered software, and one wrong setting (a load balancer) breaks it.

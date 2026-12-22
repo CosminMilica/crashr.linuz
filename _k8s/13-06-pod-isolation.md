@@ -4,6 +4,12 @@ order: 6
 level: ingress-gateway
 summary: "How a NetworkPolicy isolates Pods: ingress and egress isolation, additive allow rules, the policy object, and the default-deny and allow-all patterns."
 topics: ["NetworkPolicy", "policyTypes", "isolation", "default deny"]
+takeaways:
+  - "Every Pod can reach every Pod until a NetworkPolicy selects it, and the CNI plugin must support NetworkPolicy or it has no effect."
+  - "Ingress and egress are isolated separately; once selected, a Pod allows only the union of what the selecting policies permit."
+  - "There are no deny rules and no order, and a connection needs the source egress and the destination ingress to agree."
+  - "Deny all ingress with `podSelector: {}`, `policyTypes: [Ingress]` and no rules."
+  - "A default-deny egress policy also blocks DNS, so add a rule that lets Pods reach the cluster DNS."
 ---
 
 ## Open by default

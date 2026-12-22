@@ -4,6 +4,12 @@ order: 7
 level: new-directions
 summary: "From open outcry to the secret ballot, then lever machines, punched cards and hanging chads, DRE touch screens and their failures, and optical scan with paper: how each wave of voting technology met a new attack."
 topics: ["voting machines", "DRE", "optical scan", "paper ballots"]
+takeaways:
+  - "Each voting technology fixed the last abuse and created a new one, from the secret ballot to lever machines to touch screens."
+  - "With a lever machine or DRE, the code or technician is the result; DREs with no audit trail failed review after review."
+  - "California's 2007 review found every DRE had exploitable flaws and withdrew certification."
+  - "Optical scan with a paper ballot lets you hand recount, which is why paper won."
+  - "A ballot-marking device must print the same thing in text and barcode that the voter checks, or a hacked machine can lie."
 ---
 
 ## Attack and defence, for centuries

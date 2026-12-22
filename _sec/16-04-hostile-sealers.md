@@ -4,6 +4,11 @@ order: 4
 level: printing-and-seals
 summary: "System-level seal failures: when the enemy applies the seal, contract overproduction, staff who skip their checks, anti-evidence seals, and why innocent breakage destroys evidential value."
 topics: ["overproduction", "insiders", "gundecking", "anti-evidence seals"]
+takeaways:
+  - "Seals face hostile customers and insiders: the applier or checker may be the enemy, and reuse looks like random failure."
+  - "When the enemy applies the seal, overproduction yields perfect fakes; use hidden suppliers and serials checked online or offline."
+  - "Gundecking means lazy checkers; an anti-evidence seal emits codes that inspectors record and stops if tampered with."
+  - "Innocent breakage gives every tamperer an excuse, so claiming a seal is unbreakable can convict the innocent."
 ---
 
 ## A wristband that teaches everything

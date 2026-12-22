@@ -4,6 +4,12 @@ order: 3
 level: windows
 summary: "What changes in a Pod spec on Windows: fields the API server rejects, fields that behave differently, stopping containers, paths, logs and kubelet flags."
 topics: ["spec.os", "securityContext", "terminationGracePeriodSeconds", "LogMonitor"]
+takeaways:
+  - "With `spec.os.name: windows` the API server rejects Linux-only fields such as `hostPID`, `capabilities`, `runAsUser`, `sysctls`."
+  - "Use `windowsOptions.runAsUserName` for identity; `runAsNonRoot` works and blocks `ContainerAdministrator`."
+  - "Windows has no signals, so the stop sequence differs, and the default 5 second wait is baked into the image."
+  - "Programs that log to the event log or ETW show nothing in `kubectl logs`; LogMonitor copies them to stdout."
+  - "Kubelet reserved and eviction flags only change allocatable on Windows; nothing is enforced, and there is no OOM eviction."
 ---
 
 ## Rejected, ignored or different

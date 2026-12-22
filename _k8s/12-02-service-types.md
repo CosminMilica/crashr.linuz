@@ -4,6 +4,12 @@ order: 2
 level: services
 summary: "ClusterIP, NodePort, LoadBalancer and ExternalName: what each adds, the node port range, the load balancer fields, and when to choose which."
 topics: ["ClusterIP", "NodePort", "LoadBalancer", "ExternalName"]
+takeaways:
+  - "`ClusterIP` (default) stays inside; `NodePort` adds a port on every node; `LoadBalancer` adds an external balancer on top."
+  - "The default NodePort range is 30000-32767; leave `nodePort` out and the control plane picks a free one."
+  - "A NodePort opens a port on every node, so use it for tests and prefer a LoadBalancer, Ingress or Gateway for real traffic."
+  - "`ExternalName` is only a DNS CNAME with no proxying, and it does not mix well with Host headers or TLS names."
+  - "`externalIPs` is deprecated since v1.36; use a load balancer controller or the Gateway API."
 ---
 
 ## Four types, three of them nested

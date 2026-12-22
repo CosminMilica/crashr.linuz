@@ -4,6 +4,10 @@ order: 4
 level: introduction
 summary: "Workload analysis starts from the requests, resource analysis starts from the hardware."
 topics: ["workload analysis", "resource analysis", "top-down", "bottom-up"]
+takeaways:
+  - "Workload analysis starts from the requests: rate, latency and errors."
+  - "Resource analysis starts from CPUs, memory, disks and network: utilization, saturation, errors."
+  - "Each direction finds what the other misses, so for hard problems work from both ends."
 ---
 
 ## Top-down or bottom-up

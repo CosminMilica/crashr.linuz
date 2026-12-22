@@ -4,6 +4,12 @@ order: 6
 level: objects
 summary: "Namespaces scope names inside one cluster: the four initial namespaces, namespaced and cluster-wide kinds, choosing one in kubectl, DNS, and what deleting one does."
 topics: ["namespace", "kubectl -n", "cluster-scoped", "DNS"]
+takeaways:
+  - "A namespace scopes names, quotas and permissions inside one cluster; namespaces cannot be nested."
+  - "Pods, Deployments, Services and Secrets are namespaced; Nodes and PersistentVolumes are cluster-wide."
+  - "Choose with `-n`, `-A` for all, or a saved context; check `kubectl config view --minify` before a `delete`."
+  - "Inside a namespace `api` resolves; across namespaces use `api.shop-prod`, so one manifest works in dev and prod."
+  - "`kubectl delete namespace` deletes everything inside it with no recycle bin; a stuck `Terminating` is usually a finalizer."
 ---
 
 ## A scope for names

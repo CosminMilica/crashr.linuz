@@ -4,6 +4,11 @@ order: 2
 level: what-is-kubernetes
 summary: "The parts of a cluster in one pass: the control plane, the node components and the add-ons, and what happens when you ask for a Deployment."
 topics: ["control plane", "kubelet", "kube-apiserver", "etcd"]
+takeaways:
+  - "Control plane decides and stores (API server, etcd, scheduler, controllers); it runs no app containers."
+  - "Every worker node runs a kubelet, a container runtime and usually kube-proxy."
+  - "A Pod is the smallest unit placed on a node: its containers always share that node."
+  - "Components never order each other around: each watches the API server and acts on what it sees."
 ---
 
 ## Two halves and some extras

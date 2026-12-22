@@ -4,6 +4,11 @@ order: 1
 level: shell-basics
 summary: "What a shell is, and why bash is the one you will use."
 topics: ["shell", "sh", "bash"]
+takeaways:
+  - "A shell is a program that runs commands, and shell scripts are text files holding a list of them."
+  - "Because you type the commands, you can see exactly what went wrong, fix it and run it again."
+  - "`sh` is the original Bourne shell, and `bash` is its improved version, the default on most Linux distributions."
+  - "Use bash for this course, and switch your account's shell with `chsh` if needed."
 ---
 
 ## What a shell does

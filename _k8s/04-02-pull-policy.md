@@ -4,6 +4,12 @@ order: 2
 level: containers
 summary: "When the kubelet downloads an image: imagePullPolicy and its defaults, forcing a pull, ImagePullBackOff, pre-pulled images and how many pulls run at once."
 topics: ["imagePullPolicy", "ImagePullBackOff", "serializeImagePulls", "pre-pulled images"]
+takeaways:
+  - "`imagePullPolicy` picks when the kubelet asks the runtime to pull: `IfNotPresent`, `Always` or `Never`."
+  - "The default is set once at creation: `latest` or no tag gives `Always`, any other tag or a digest gives `IfNotPresent`."
+  - "A moved tag with `IfNotPresent` leaves old nodes on the old build, so use unique tags or digests, or set `Always`."
+  - "A failed pull shows `ErrImagePull` then `ImagePullBackOff`, backing off up to 5 minutes; `kubectl describe pod` says why."
+  - "The kubelet pulls one image at a time by default; `serializeImagePulls: false` and `maxParallelImagePulls` allow more."
 ---
 
 ## Who pulls, and when

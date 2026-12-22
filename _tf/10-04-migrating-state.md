@@ -4,6 +4,12 @@ order: 4
 level: backends
 summary: "Move state between backends with init -migrate-state, choose -reconfigure when you only want to repoint, and back up first."
 topics: ["-migrate-state", "-reconfigure", "state pull", "backup"]
+takeaways:
+  - "After a backend change, init asks one question: is the old state the one you want in the new place?"
+  - "`-migrate-state` copies state to the new backend; `-reconfigure` copies nothing and an empty target plans to create everything."
+  - "Migration order: back up with `state pull`, edit the block, `init -migrate-state`, then plan and expect no changes."
+  - "`state push` refuses a different lineage or a lower serial; `-force` skips both, so pull a backup first."
+  - "An older Terraform cannot read state written by a newer one, so upgrade team and CI together."
 ---
 
 ## When the backend changes

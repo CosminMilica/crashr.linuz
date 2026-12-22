@@ -4,6 +4,12 @@ order: 1
 level: refactoring
 summary: "Why renaming a resource block destroys it, and the map of tools that change code without touching infrastructure: moved, removed, import, replace and state commands."
 topics: ["address", "moved", "removed", "import"]
+takeaways:
+  - "Terraform links code to state by address alone, so a pure rename plans a destroy and a create."
+  - "Moving into a module, adding `count` or `for_each`, or renaming a module call all change the address too."
+  - "Prefer blocks (`moved`, `removed`, `import`) over `state mv`, `state rm` and `import`, because blocks show in the plan and review."
+  - "After a refactor the plan must show no real creates, updates or destroys; only `has moved to`, `to import` and `to forget`."
+  - "Back up with `state pull` first, then apply from the normal pipeline, not a laptop."
 ---
 
 ## The address is the link

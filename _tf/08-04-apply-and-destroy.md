@@ -4,6 +4,12 @@ order: 4
 level: cli-workflow
 summary: "What happens during apply, why a failed apply leaves a half-built world and no rollback, and how destroy removes everything in reverse order."
 topics: ["apply", "partial failure", "destroy", "-destroy"]
+takeaways:
+  - "Apply writes each result to state as it goes and holds the state lock for the whole run."
+  - "Terraform never rolls back: after a failure, fix the cause and apply again to create what is missing."
+  - "Do not hard-kill a running apply or edit state by hand to help; it can leave a stale lock or a state behind reality."
+  - "`terraform destroy` is `apply -destroy`, and removes things in reverse dependency order."
+  - "Read the destroy plan: it removes only what is in this directory and workspace state."
 ---
 
 ## What apply does

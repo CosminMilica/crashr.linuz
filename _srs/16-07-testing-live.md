@@ -4,6 +4,12 @@ order: 7
 level: disaster-planning
 summary: "Tests that touch real systems: fault injection, missing-people drills, multi-component and whole-site failover, red teams and purple teams."
 topics: ["fault injection", "game day", "failover test", "red team"]
+takeaways:
+  - "Climb the ladder one step at a time: one fault, several faults, a whole-site failover, then red or purple teams."
+  - "Fault injection (delays, 503s) shows whether retries pile up and whether authorization calls fail closed."
+  - "After a failover, check that access rules still apply instead of the standby starting with open permissions."
+  - "Keep live tests safe: announce them, limit the blast radius, set an abort condition and have a stop switch."
+  - "A purple team is regression testing for detections: every fixed gap gets a repeatable test."
 ---
 
 ## When a table is not enough

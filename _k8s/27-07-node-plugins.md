@@ -4,6 +4,12 @@ order: 7
 level: extending
 summary: "Plugins that live on nodes: CNI network plugins and what they must provide (loopback, hostPort, bandwidth shaping), plus where CSI drivers and device plugins fit."
 topics: ["CNI", "portmap", "bandwidth", "CSI"]
+takeaways:
+  - "Kubernetes defines the contract for networking, volumes and hardware but ships no implementation; you install plugins per node."
+  - "A fresh cluster needs a CNI plugin before Pods have a working network, and the runtime runs the plugin binaries."
+  - "CNI plugins are chained: a main plugin first, then helpers like `portmap` for `hostPort` and `bandwidth` for shaping."
+  - "Config is read from `/etc/cni/net.d`, binaries from `/opt/cni/bin`; the CNI choice also decides if NetworkPolicy is enforced."
+  - "CSI drivers add volume types and replaced FlexVolume, while device plugins register GPUs and similar resources."
 ---
 
 ## Kubernetes does not ship these

@@ -4,6 +4,12 @@ order: 7
 level: access-control
 summary: "How the CPU itself enforces access control: memory protection, privilege rings and exception levels, Intel's and Arm's security extensions, and confidential computing."
 topics: ["protection rings", "TrustZone", "SGX", "confidential computing"]
+takeaways:
+  - "All software access control rests on the CPU: page permission bits (NX, user/supervisor, SMEP/SMAP) and privilege levels."
+  - "Crossing between levels is the hard part: the kernel must check and copy caller arguments, or the crossing becomes the bug."
+  - "Each new layer (hypervisor, SMM, TrustZone, enclave) adds protection and a privileged place for bugs; SGX fell to side channels."
+  - "Arm PAC signs pointers and MTE tags memory, and CHERI makes pointers hardware-checked capabilities."
+  - "Confidential computing (SEV-SNP, TDX, CCA) encrypts a whole VM from the host but moves trust to the CPU vendor."
 ---
 
 ## Two problems the hardware must solve

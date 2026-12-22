@@ -4,6 +4,12 @@ order: 4
 level: page-cache
 summary: "Why there is no separate buffer cache any more: block devices are files too, and their data lives in the same page cache. What Buffers in /proc/meminfo counts."
 topics: ["buffer cache", "block device", "Buffers", "page cache"]
+takeaways:
+  - "Linux has one cache, the page cache, with no separate buffer cache; a block is just a piece of a folio."
+  - "A block device has its own inode and `address_space`, so raw disk data and file data share the same cache."
+  - "`Buffers` in `/proc/meminfo` counts pages owned by block device inodes (metadata, `dd if=/dev/sda`); `Cached` is the rest."
+  - "Buffer heads are only labels on pieces of a folio, not a cache."
+  - "One cache means no double caching, one LRU and one writeback system, and `mmap()` and `read()` always agree."
 ---
 
 ## Two caches, then one

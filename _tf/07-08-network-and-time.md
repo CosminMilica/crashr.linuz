@@ -4,6 +4,12 @@ order: 8
 level: functions
 summary: "Carve address ranges with cidrsubnet and cidrsubnets, and handle timestamps with formatdate, timeadd and timecmp."
 topics: ["cidrsubnets", "cidrhost", "formatdate", "timeadd"]
+takeaways:
+  - "`cidrsubnet(\"10.0.0.0/16\", 8, 2)` adds 8 bits to the prefix and picks subnet number 2, giving `10.0.2.0/24`."
+  - "`cidrsubnets` allocates differently sized subnets back to back; never change a deployed argument, only append new ones."
+  - "`zipmap(names, cidrsubnets(...))` gives a map ready for `for_each`."
+  - "Times are RFC 3339 strings and durations have no day unit, so two days are `\"48h\"`."
+  - "`timestamp()` shows a diff on every plan; use `plantimestamp()` for checks or `time_static` for a fixed creation time."
 ---
 
 ## Carving a network

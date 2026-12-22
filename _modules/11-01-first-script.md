@@ -4,6 +4,11 @@ order: 1
 level: shell-scripts
 summary: "The shebang line, making a script executable, how the kernel runs it, and when to pick another language."
 topics: ["#!/bin/sh", "chmod +rx", "shebang"]
+takeaways:
+  - "A script is a text file of commands; the first line `#!/bin/sh` names the interpreter and must be the very first bytes."
+  - "Give it `r` and `x` bits (`chmod +rx`), then run it as `./myscript`, by full path, or by name if its directory is in `PATH`."
+  - "`/bin/sh` is not always bash (Debian and Ubuntu use `dash`), so use `#!/bin/bash` for `[[ ]]`, arrays or `source`."
+  - "Shell suits gluing commands together; when a script grows long, switch to Python, Perl or awk and lint with `shellcheck`."
 ---
 
 ## A file full of commands

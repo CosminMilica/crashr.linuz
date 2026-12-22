@@ -4,6 +4,12 @@ order: 1
 level: larger-tests
 summary: "What unit tests cannot see, why larger tests exist, what they cost and how to keep the mix healthy."
 topics: ["fidelity", "larger tests", "test portfolio"]
+takeaways:
+  - "Unit tests are blind to doubles that lie, config, load, unexpected input and emergent behaviour."
+  - "A mock holds the test author's belief about a dependency, and nobody is told when it changes."
+  - "Fidelity is how closely a test environment matches production, in both environment and data."
+  - "Larger tests cost speed, stability and ownership, so a test crossing five services needs a named owner."
+  - "Pick larger tests by risk, keep a few focused ones, and turn every bug found late into a low-level test."
 ---
 
 ## What unit tests cannot see

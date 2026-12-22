@@ -4,6 +4,12 @@ order: 4
 level: pod-security
 summary: "The Linux features a pod can switch on: non-root, capabilities, seccomp, AppArmor, SELinux. How to choose between them, what privileged mode switches off, and the seccomp options in v1.38."
 topics: ["seccomp", "AppArmor", "SELinux", "privileged"]
+takeaways:
+  - "The kernel is shared, so each Kubernetes setting is one more layer on top of the others, not an alternative."
+  - "Always run non-root, drop `ALL` capabilities, set `allowPrivilegeEscalation: false` and use the `RuntimeDefault` seccomp profile."
+  - "The kubelet's `seccompDefault: true` covers images and charts you cannot edit, but only restricted needs the field in the spec."
+  - "AppArmor and SELinux need a node OS that has them, so verify on a real node rather than trusting the setting."
+  - "`privileged: true` turns off capabilities, seccomp, AppArmor and SELinux in one line; use a specific capability instead."
 ---
 
 ## Layers, not alternatives

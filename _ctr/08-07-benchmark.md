@@ -4,6 +4,12 @@ order: 7
 level: cluster
 summary: "The CIS Kubernetes Benchmark, running it with kube-bench, reading the report, and where penetration testing and other scanners fit."
 topics: ["CIS Benchmark", "kube-bench", "drift", "kube-hunter"]
+takeaways:
+  - "Follow the CIS Kubernetes Benchmark for your version and run it again after every change."
+  - "Recommendations are Level 1 (practical) or Level 2 (stricter), automated or manual; start with Level 1."
+  - "`kube-bench run --targets node` runs on the node; for managed clusters use the matching benchmark and node targets only."
+  - "Triage by risk and fix the cause in the installer, Helm values or Terraform; record exceptions with name, date and reason."
+  - "A benchmark checks settings, not root Pods, over-privileged accounts or a public Dashboard; kube-hunter is no longer maintained."
 ---
 
 ## Why check

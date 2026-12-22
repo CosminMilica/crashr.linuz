@@ -4,6 +4,12 @@ order: 6
 level: backends
 summary: "The same idea on Google Cloud Storage and Azure Blob Storage, plus the pg and http backends and the HCP Terraform cloud block."
 topics: ["gcs", "azurerm", "pg", "cloud block"]
+takeaways:
+  - "Every object-storage backend needs the same three things: a container, a state name and a cloud identity."
+  - "`gcs` locks natively and uses `prefix`; turn on object versioning and prefer a Cloud KMS key over a supplied one."
+  - "`azurerm` stores a blob at `key`; prefer Entra ID auth with OIDC over access keys or SAS tokens."
+  - "`pg` locks with advisory locks, so `force-unlock` is not supported; `http` needs a service that speaks the protocol."
+  - "In new setups use a `cloud` block for HCP Terraform, not the older `remote` backend."
 ---
 
 ## One pattern, three clouds

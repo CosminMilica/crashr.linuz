@@ -4,6 +4,12 @@ order: 2
 level: argo-cd
 summary: "Let Argo CD apply every Git change by itself, and choose prune, self-heal and retry."
 topics: ["syncPolicy", "prune", "selfHeal", "ignoreDifferences"]
+takeaways:
+  - "`automated` applies new commits; `selfHeal` reverts manual edits and `prune` deletes what Git dropped."
+  - "`prune` is off by default because a wrong path or branch rename can look like everything was removed."
+  - "Protect single resources with `Prune=false` or `Delete=false` sync options."
+  - "`ignoreDifferences` skips fields other controllers own, such as autoscaled `/spec/replicas`; add `RespectIgnoreDifferences=true`."
+  - "A bad merge to `main` deploys within minutes, so protect the branch."
 ---
 
 By default Argo CD only **shows** drift and waits for a human to press Sync. The `automated` sync policy removes that human. Each part of it is a separate switch, because each one is a risk.

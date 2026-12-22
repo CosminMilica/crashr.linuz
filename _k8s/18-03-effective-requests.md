@@ -4,6 +4,12 @@ order: 3
 level: resources
 summary: "How Kubernetes adds up container numbers into one effective request and limit for a Pod, why init and sidecar containers change the sum, and Pod-level resources."
 topics: ["effective request", "init containers", "sidecar", "spec.resources"]
+takeaways:
+  - "The scheduler and quota use the Pod effective request, not the plain sum of its containers."
+  - "It is the larger of the init phase (one init container plus running sidecars) and the steady state (sidecars plus app containers)."
+  - "A heavy init container reserves its resources for the whole Pod life, so keep init requests small or use a Job."
+  - "Order matters: only sidecars listed before an init container run beside it."
+  - "Pod-level `spec.resources` gives all containers one shared budget in place of the per-container sum."
 ---
 
 ## The Pod is what gets placed

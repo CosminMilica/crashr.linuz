@@ -4,6 +4,12 @@ order: 6
 level: methods
 summary: "Methods to avoid, checklists, the problem statement, the scientific method, the diagnosis cycle and the tools method."
 topics: ["anti-methods", "problem statement", "scientific method", "checklists"]
+takeaways:
+  - "Always start a new issue with the problem statement: what, since when, what changed, who is affected."
+  - "Avoid streetlight (only the tools you know), random change and blaming someone else."
+  - "A checklist gives the most value in the least time but goes stale, so review it."
+  - "Scientific method: question, hypothesis, prediction, test, analysis; change one thing at a time and undo failed experiments."
+  - "A negative test hurts performance on purpose to see how the system reacts."
 ---
 
 ## A map of the methods

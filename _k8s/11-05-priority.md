@@ -4,6 +4,12 @@ order: 5
 level: workload-api
 summary: "Priority, preemption policy and disruption mode for a PodGroup, and how workload-aware preemption picks victims."
 topics: ["priorityClassName", "disruptionMode", "preemptionPolicy", "workload-aware preemption"]
+takeaways:
+  - "Name a `priorityClassName` on the PodGroup; every Pod must carry the same `priority` and `preemptionPolicy`, or `PodGroupError`."
+  - "`preemptionPolicy: Never` turns workload-aware preemption off for the group."
+  - "Disruption mode `single` (default) lets preemption take one Pod; `all` takes the whole group and needs a `gang` policy."
+  - "`disruptionMode` governs scheduler preemption only; eviction API calls still follow PodDisruptionBudgets."
+  - "Group-level preemption searches the whole cluster for victims, including whole groups, and keeps as many victims as possible."
 ---
 
 ## One priority for the whole group

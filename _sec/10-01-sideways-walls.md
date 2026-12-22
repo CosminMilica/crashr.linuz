@@ -4,6 +4,11 @@ order: 1
 level: boundaries
 summary: "Multilateral security: stopping information flowing across between peer groups, not just down a hierarchy, and why centralised data makes it harder."
 topics: ["multilateral security", "lateral flow", "aggregation", "need to know"]
+takeaways:
+  - "Multilevel security stops information flowing down; multilateral security stops it flowing across between peers."
+  - "Centralising sensitive data raises its value and the number of people who can reach it at the same time."
+  - "Ask of any lateral control: is it feasible, what does it cost to run, and will the organisation enforce it?"
+  - "Walls must cover side channels: the bare fact that patient X paid doctor Y hints at what X suffers from."
 ---
 
 ## Across, not down

@@ -4,6 +4,12 @@ order: 8
 level: pods
 summary: "Letting a container read facts about its own Pod and resources, through environment variables or files, without calling the Kubernetes API: fieldRef, resourceFieldRef and which fields work where."
 topics: ["downward API", "fieldRef", "resourceFieldRef", "downwardAPI volume"]
+takeaways:
+  - "The downward API gives a container its own Pod facts as env vars or `downwardAPI` volume files, with no API client or credentials."
+  - "`fieldRef` reads Pod fields like `metadata.name`; `resourceFieldRef` reads container requests and limits, with a `divisor`."
+  - "`spec.nodeName`, `status.podIP` and `spec.serviceAccountName` are env-only; all labels or annotations at once are volume-only."
+  - "Env vars are fixed at container start, while volume files stay up to date for labels, annotations and resized resources."
+  - "A missing CPU or memory limit is reported as the node allocatable amount, not unlimited."
 ---
 
 ## A container learning about itself

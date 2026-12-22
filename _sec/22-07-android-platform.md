@@ -4,6 +4,12 @@ order: 7
 level: phones
 summary: "Phone platforms as ecosystems: how Apple and Google took power from the operators, Android's three-party consent model, app markets and developers, poor vendor engineering and slow updates, and the long struggle with permissions."
 topics: ["app stores", "patch gap", "permissions", "Play Integrity"]
+takeaways:
+  - "Android uses three-party consent (user, developer, platform), and each app runs as its own Linux user ID."
+  - "Most Android devices ran known-vulnerable versions because a vendor earns nothing from a phone already sold."
+  - "Treble, Mainline, monthly bulletins and EU rules take updates out of vendors' hands step by step."
+  - "A factory reset on old flash could leave data behind; file-based encryption makes it crypto-erase by destroying the keys."
+  - "Users click Allow and developers copy forum code, so consent fails on both sides; APIs need safe defaults."
 ---
 
 ## From operators to platforms

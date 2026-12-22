@@ -4,6 +4,12 @@ order: 7
 level: refactoring
 summary: "Find unmanaged infrastructure with list blocks and terraform query, generate import and resource blocks for the results, and import them in bulk."
 topics: ["terraform query", "list block", ".tfquery.hcl", "bulk import"]
+takeaways:
+  - "`list` blocks in a `*.tfquery.hcl` file describe what to search for; `terraform query` runs them."
+  - "A result is only an identity by default; `include_resource = true` returns full attributes."
+  - "`terraform query -generate-config-out=generated.tf` yields `resource` and `import` blocks for every result."
+  - "Narrow the filters first, drop what you do not want to manage, then plan until only imports remain."
+  - "`terraform query` and `list` blocks are Terraform-only, and need a provider that supports listing."
 ---
 
 ## Finding what you do not know about

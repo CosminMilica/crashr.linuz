@@ -4,6 +4,12 @@ order: 6
 level: units
 summary: "Write files such as provider.tf into the working directory before every run: the generate block, its if_exists modes and the signature line."
 topics: ["generate", "if_exists", "provider.tf", "signature"]
+takeaways:
+  - "`generate` writes a file such as `provider.tf` into the working directory so shared or registry modules stay untouched."
+  - "`path`, `contents` and `if_exists` are required; `overwrite_terragrunt` replaces only files Terragrunt signed and fails otherwise."
+  - "Use `overwrite` only when you really mean to replace a file the module ships."
+  - "For JSON or other comment-less formats, set `disable_signature = true` with `if_exists = \"overwrite\"`."
+  - "Generated files exist only in `.terragrunt-cache`; edit the block, not the output."
 ---
 
 ## Why generate files

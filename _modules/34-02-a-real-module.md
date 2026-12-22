@@ -4,6 +4,12 @@ order: 2
 level: devices-and-modules
 summary: "A module with a misc character device: the init and exit pair, __init and __exit, pr_fmt, MODULE_* tags, what a license taints, and the taint flags."
 topics: ["module_init()", "MODULE_LICENSE", "pr_fmt", "taint"]
+takeaways:
+  - "`module_init` runs at load and a negative errno aborts it; `module_exit` runs at `rmmod`, and without it you can never unload."
+  - "`__init` code is freed after it runs, so never call an `__init` function from code that can run later."
+  - "`.owner = THIS_MODULE` pins the module while the file is open, so `rmmod` fails with \"in use\" instead of unmapping running code."
+  - "A non-GPL or missing `MODULE_LICENSE` sets the `P` taint, and a taint stays until reboot."
+  - "`/proc/sys/kernel/tainted` holds the taint mask; an out-of-tree module like `greet` sets `O` (4096)."
 ---
 
 ## Beyond hello

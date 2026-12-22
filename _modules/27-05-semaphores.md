@@ -4,6 +4,12 @@ order: 5
 level: locking
 summary: "Sleeping locks: counting and binary semaphores, the down/up API, why new code avoids them, and rw_semaphore with mmap_lock as its famous user."
 topics: ["struct semaphore", "down_interruptible()", "rw_semaphore", "mmap_lock"]
+takeaways:
+  - "A semaphore is a sleeping lock: waiters sleep and free the CPU, so use it only in process context, never in an interrupt."
+  - "Count 1 gives a binary lock; count N lets N holders in, which is rare in the kernel."
+  - "`down_trylock()` returns 0 on success, the opposite of spin trylocks."
+  - "Prefer `down_interruptible()` or `down_killable()`; plain `down()` can leave a task stuck in `D` state."
+  - "`rw_semaphore` allows many readers or one writer, and `mmap_lock` (read by every page fault) is its best-known use."
 ---
 
 ## A lock that sleeps

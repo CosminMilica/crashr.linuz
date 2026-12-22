@@ -4,6 +4,12 @@ order: 1
 level: cloud
 summary: "Instance types, scaling out instead of up, auto scaling, cloud storage, noisy neighbors and Kubernetes."
 topics: ["instance types", "auto scaling", "multitenancy", "Kubernetes"]
+takeaways:
+  - "An instance type is a tunable: switch family or size with a redeploy and measure; `t` types are burstable, capped by credits."
+  - "A vCPU on x86 is one hardware thread, so 2 vCPUs share a core; on Graviton each vCPU is a whole core."
+  - "The cloud scales out with many small instances; a one-primary database needs shards or a distributed database."
+  - "Auto scaling can pay for the wrong reason, so watch per-request cost, since a DoS or slower code also looks like demand."
+  - "A noisy neighbor shares your CPU caches, memory bandwidth, disks and network; defend with resource controls and observability."
 ---
 
 ## The words

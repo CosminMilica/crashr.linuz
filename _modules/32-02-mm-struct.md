@@ -4,6 +4,12 @@ order: 2
 level: address-space
 summary: "The one structure that stands for a whole address space: its fields, how fork and CLONE_VM create or share it, two reference counts, and why kernel threads borrow one."
 topics: ["mm_struct", "mm_users", "active_mm", "mmput()"]
+takeaways:
+  - "`mm_struct` is the address space: page tables (`pgd`), the VMA maple tree `mm_mt`, `mmap_lock` and counters."
+  - "Threads share one `mm_struct` through `CLONE_VM`; `fork()` makes a copy with `dup_mm()` and pages stay copy-on-write."
+  - "`mm_users` counts tasks using the memory (at 0, unmap everything); `mm_count` keeps the struct itself alive."
+  - "`VmSize` is `total_vm` (mapped), while `VmRSS` sums pages really present."
+  - "Kernel threads have `mm` NULL and borrow the previous task's tables through `active_mm`."
 ---
 
 ## One struct per address space

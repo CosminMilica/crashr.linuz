@@ -4,6 +4,12 @@ order: 6
 level: refactoring
 summary: "Let Terraform write the resource block for you: plan -generate-config-out, reviewing and trimming the result, and where generation falls short."
 topics: ["-generate-config-out", "import", "review"]
+takeaways:
+  - "`terraform plan -generate-config-out=generated.tf` writes a draft `resource` block for each import with none."
+  - "The output path must not already exist, and the feature is marked experimental."
+  - "The draft lists every returned argument, so remove nulls, defaults and read-only attributes."
+  - "Replace hardcoded names and IDs with variables or references, and move the code into your real files."
+  - "Re-plan until the only change is the import, then commit the resources and delete `generated.tf`."
 ---
 
 ## When writing the block is the hard part

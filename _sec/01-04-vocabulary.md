@@ -4,6 +4,12 @@ order: 4
 level: introduction
 summary: "System, principal, identity, trusted vs trustworthy, privacy vs confidentiality, integrity vs authenticity, and the path from vulnerability to failure."
 topics: ["principal", "trust", "privacy", "vulnerability"]
+takeaways:
+  - "A principal is anything that takes part in security: a person, role, phone, card or key; identity links two names for one."
+  - "Trusted means it can break the policy if it fails; trustworthy means it will not; keep the trusted computing base small."
+  - "Secrecy is a mechanism, confidentiality a duty, privacy a right; metadata leaks even when content is encrypted."
+  - "A vulnerability becomes a security failure only when a threat attacks it with an exploit."
+  - "A hack is something the rules allow but the designers did not expect or want."
 ---
 
 Many security words sound obvious but are used loosely, and the confusion causes real bugs. This module pins down the ones the rest of the course relies on.

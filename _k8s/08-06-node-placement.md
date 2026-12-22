@@ -4,6 +4,12 @@ order: 6
 level: stateful-daemon
 summary: "How daemon Pods reach their nodes: node selection, the node-affinity trick of the DaemonSet controller, the automatic tolerations, priority, ways to reach a daemon, and when not to use a DaemonSet."
 topics: ["nodeSelector", "tolerations", "priorityClassName", "hostPort"]
+takeaways:
+  - "Without extra fields a DaemonSet runs on every node; use `nodeSelector` or node affinity in the template to narrow it."
+  - "The controller creates each Pod pinned to its node by affinity, and the normal scheduler places it."
+  - "Set a high `priorityClassName` for important daemons, or they may stay pending on a full node."
+  - "Tolerations for not-ready, unreachable, pressure and cordoned taints are added, so a network agent can start on a not-ready node."
+  - "To reach daemons, push data out, use a `hostPort`, a headless Service or a normal Service."
 ---
 
 ## Which nodes

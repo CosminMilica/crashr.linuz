@@ -4,6 +4,12 @@ order: 3
 level: resources
 summary: "Making several identical instances of a resource, switching a resource on or off, and the index-shift trap when the list changes."
 topics: ["count", "count.index", "splat", "conditional resource"]
+takeaways:
+  - "`count` makes N instances addressed `name[0]`, `name[1]`; `count.index` is the number, and the value must be known at plan time."
+  - "`local_file.worker[*].filename` collects one attribute from every instance."
+  - "`count = var.debug ? 1 : 0` is the on/off switch; read the optional resource with `one(res[*].attr)`."
+  - "Instances are identified by position, so removing an item from the middle shifts and rebuilds everything after it."
+  - "Use `count` for identical interchangeable copies; when each copy has its own name, use `for_each`."
 ---
 
 ## N copies of one block

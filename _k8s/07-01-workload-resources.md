@@ -4,6 +4,11 @@ order: 1
 level: deployments
 summary: "Why you run Pods through a workload resource, which built-in kind fits which job, and where Deployment and ReplicaSet sit among them."
 topics: ["workload", "Deployment", "ReplicaSet", "controller"]
+takeaways:
+  - "A bare Pod is never repaired if its node fails; a workload resource has a controller that creates and replaces Pods."
+  - "Pick by question: Deployment for stateless apps, StatefulSet for stable identity, DaemonSet per node, Job once, CronJob scheduled."
+  - "A Deployment creates a ReplicaSet, and the ReplicaSet creates the Pods."
+  - "ReplicationController is the old form of ReplicaSet; write ReplicaSets and Deployments in new work."
 ---
 
 ## Why not run Pods yourself

@@ -4,6 +4,12 @@ order: 1
 level: what-is-terraform
 summary: "Why infrastructure moves from consoles and scripts into files, what declarative means, and where Terraform fits in."
 topics: ["IaC", "declarative", "provider", "HCL"]
+takeaways:
+  - "Console clicks leave no history and scripts say how, not what; IaC files are the definition of your infrastructure."
+  - "Declarative means you state how many there should be (`count = 5`), and Terraform adds or deletes the difference."
+  - "Running a declaration twice is safe; this property is called idempotence."
+  - "Providers are plugins that each know one API; resources are the things you declare, from a VM to a DNS record."
+  - "A console click becomes drift, and a mistake in code can delete real things at machine speed."
 ---
 
 ## Three ways to build infrastructure

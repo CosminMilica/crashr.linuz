@@ -4,6 +4,12 @@ order: 6
 level: risk-budgets
 summary: "A budget only works if a written policy says what happens when it runs low: graded actions, owners, exceptions and who decides."
 topics: ["policy", "release freeze", "escalation", "postmortem"]
+takeaways:
+  - "The budget policy is the signed agreement of product, dev and SRE on what happens when the budget runs out."
+  - "If the three parties cannot agree on the policy, the SLO is wrong; iterate until all sign."
+  - "Use graded steps (normal, extra review, canary only, freeze) instead of a single freeze at 100%."
+  - "State exceptions up front: a freeze is for your own failures, not for a provider outage or counted load tests."
+  - "The number declares the budget spent, not opinion; the first steps should raise a ticket, not a page."
 ---
 
 ## Why write it down

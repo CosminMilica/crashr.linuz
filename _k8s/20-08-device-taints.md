@@ -4,6 +4,12 @@ order: 8
 level: dra
 summary: "Keep Pods away from a faulty or reserved device, or evict the ones already using it, with taints, tolerations and DeviceTaintRules."
 topics: ["DeviceTaintRule", "NoExecute", "tolerations", "dry run"]
+takeaways:
+  - "Device taints work like node taints: `NoSchedule` skips the device, `NoExecute` also deletes Pods using it, `None` only informs."
+  - "A request accepts a taint with `tolerations`, and `tolerationSeconds` gives a Pod time to save state after a `NoExecute` taint."
+  - "Drivers taint devices on faults; admins use a cluster-scoped `DeviceTaintRule` with `driver`, `pool`, `device` or `all: true`."
+  - "A rule with no selector taints nothing, and `deviceSelector: {}` matches everything with a warning."
+  - "Rehearse with `effect: None` to see how many Pods would be evicted, then switch to `NoExecute`."
 ---
 
 ## Taints, but for devices

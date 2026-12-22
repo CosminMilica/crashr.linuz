@@ -4,6 +4,12 @@ order: 10
 level: file-systems
 summary: "Test file system performance with dd and fio, know whether you are hitting the cache or the disk, and start from a cold cache with drop_caches."
 topics: ["fio", "dd", "drop_caches", "WSS"]
+takeaways:
+  - "Run `iostat -xz 1` beside every file system benchmark to see whether the test reaches the disks at all."
+  - "Working set size against RAM decides what you measure: 8 GB on a 64 GB server tests the cache, 1 TB tests the disk."
+  - "Plain `dd` mostly measures memory; add `conv=fdatasync` or `oflag=direct` to involve the disk."
+  - "`fio` is the standard tool: set `--rw`, `--bs`, `--size`, `--direct` and `--ioengine`, and read the latency percentiles."
+  - "`sync; echo 3 > /proc/sys/vm/drop_caches` gives a cold start, but never run it on production to free memory."
 ---
 
 ## Watch the disks while you test

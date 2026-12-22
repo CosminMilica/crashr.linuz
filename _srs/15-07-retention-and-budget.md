@@ -4,6 +4,12 @@ order: 7
 level: investigating
 summary: "How long to keep which logs and what it costs: signal over volume, hot, warm and cold tiers, summaries that outlive raw data, and degrading gracefully."
 topics: ["retention", "log budget", "tiering", "summarisation"]
+takeaways:
+  - "More logs cost storage, indexing and investigator time, but too little means a late-found intrusion cannot be investigated."
+  - "Plan retention from your own detection speed with margin, and treat legal minimums as a floor."
+  - "Keep identity and audit records long and cheap, and bulky detail like packet captures for days."
+  - "Compress, tier storage, summarise at write time, filter noise and give logging its own budget line."
+  - "Design logging to degrade gracefully, reserving about a tenth of storage for summaries, instead of halting at capacity."
 ---
 
 ## More is not always better

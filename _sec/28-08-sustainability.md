@@ -4,6 +4,12 @@ order: 8
 level: assurance
 summary: "Why patching must outlive the sale: durable goods, planned obsolescence, the EU Sale of Goods Directive and the support-period laws that followed, plus the research problems of long-lived software."
 topics: ["sustainability", "support period", "Sale of Goods", "right to repair"]
+takeaways:
+  - "Products are now a moving target: a car needs security testing and a way to take updates, not only safety testing."
+  - "The EU Sale of Goods Directive (applied from January 2022) makes security updates part of conformity for digital goods."
+  - "Newer rules set support periods: CRA at least five years, ecodesign OS updates for phones, PSTI in the UK."
+  - "Long-life problems include expiring roots, shortening certificate lifetimes, and compilers optimising away constant-time code."
+  - "Aim for a learning system: a fix after one crash should stop it happening again."
 ---
 
 ## The moving target

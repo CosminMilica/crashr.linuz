@@ -4,6 +4,12 @@ order: 6
 level: containers-in-ci
 summary: "How labels and selectors connect Services to pods, and how that one mechanism gives you blue/green and canary releases on plain Kubernetes."
 topics: ["labels", "Service", "blue/green", "canary"]
+takeaways:
+  - "Services, ReplicaSets and Deployments find pods by label selector, not by pointer."
+  - "Use specific labels like `app.kubernetes.io/name`; a broad selector can route to another team's pods."
+  - "A Deployment's `selector` is immutable; put changing values like version or commit in other labels."
+  - "Rolling update is the default; blue/green flips the Service selector at once and rolls back instantly."
+  - "A plain Kubernetes canary is set by pod count (5% needs 20 pods); exact weights need ingress, mesh or Argo Rollouts."
 ---
 
 ## Labels connect things

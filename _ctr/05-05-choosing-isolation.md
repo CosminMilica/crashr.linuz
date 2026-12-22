@@ -4,6 +4,12 @@ order: 5
 level: runtimes
 summary: "What a sandbox costs and breaks, the new risks it adds, and how a Kubernetes RuntimeClass maps a Pod to a runtime handler on the node."
 topics: ["RuntimeClass", "trade-offs", "runtime handler", "node pools"]
+takeaways:
+  - "Stronger isolation costs startup time, memory per Pod and packing density; measure with your own workload."
+  - "In sandboxes `privileged`, `hostPath`, `hostPID` and host eBPF agents change or fail, so test the real app first."
+  - "A sandbox adds its own bugs and does nothing for stolen tokens, wide RBAC or open egress."
+  - "A RuntimeClass names a node runtime handler; add `overhead` and `scheduling` so Pods land on nodes that have it."
+  - "RuntimeClass chooses but does not enforce; admission policy must make it mandatory."
 ---
 
 ## What you pay

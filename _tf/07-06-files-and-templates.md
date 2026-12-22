@@ -4,6 +4,12 @@ order: 6
 level: functions
 summary: "Read files, list them with fileset, and render text with templatefile, including loops and conditions."
 topics: ["file", "fileset", "templatefile", "path.module"]
+takeaways:
+  - "Build file paths from `path.module`; a bare relative path resolves against where you ran Terraform."
+  - "`file` and `templatefile` run while validating, so the file must exist before the run starts."
+  - "`for_each = fileset(dir, \"*.json\")` makes one instance per file, keyed by file name."
+  - "`templatefile(path, vars)` fills a `.tftpl` file; a `~` inside a directive strips the blank lines it would leave."
+  - "For JSON or YAML output put one `jsonencode` call in the template, and use `templatestring` for a template held in a value."
 ---
 
 ## Reading files

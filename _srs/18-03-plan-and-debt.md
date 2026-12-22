@@ -4,6 +4,12 @@ order: 3
 level: recovery-aftermath
 summary: "Turning the scope into recovery checklists people can claim, and handling the short-term shortcuts you take to eject an attacker so they do not become permanent."
 topics: ["recovery checklist", "technical debt", "temporary mitigation", "rollback plan"]
+takeaways:
+  - "A recovery checklist line is specific, claimable by one person, marks dependencies and parallel work, and includes the undo."
+  - "Use tested routines and share the checklist live where the attacker cannot read it."
+  - "A manual shortcut leaves a gap with the source of truth: the next push may undo it, or it may stay forever."
+  - "Before accepting a shortcut, ask who owns it, how soon it will be replaced and how to prove it is safe to remove."
+  - "Label temporary changes with the incident, and put the reminder to switch automation back on in the same ticket."
 ---
 
 ## The recovery checklist

@@ -4,6 +4,11 @@ order: 7
 level: boot
 summary: "Boot another operating system by having GRUB hand over to that system's own boot loader."
 topics: ["chainloader", "dual boot", "menuentry"]
+takeaways:
+  - "Chainloading means GRUB runs another operating system's boot loader instead of loading a kernel."
+  - "On BIOS/MBR you need it because there is only one MBR; on UEFI loaders usually sit side by side and the firmware menu picks one."
+  - "A Windows entry needs `insmod chain`, `insmod ntfs`, `set root=(hd0,3)` and `chainloader +1`."
+  - "`chainloader +1` loads the first sector of the GRUB root partition and runs it."
 ---
 
 ## Handing over to another loader

@@ -4,6 +4,12 @@ order: 6
 level: cryptography
 summary: "Public-key crypto built on factoring and discrete logs: RSA and why it needs padding, Diffie-Hellman and the middleperson, ElGamal and DSA signatures."
 topics: ["RSA", "Diffie-Hellman", "forward secrecy", "DSA"]
+takeaways:
+  - "RSA rests on factoring and Diffie-Hellman on the discrete log; use at least 2048-bit RSA keys."
+  - "Textbook RSA is multiplicative and deterministic, so pad it: OAEP for encryption, PSS for signatures."
+  - "Error messages and timing are part of your crypto output: a bad padding versus bad MAC answer is an oracle (Bleichenbacher)."
+  - "Ephemeral Diffie-Hellman gives forward secrecy, but unauthenticated it gives you a key with no idea who is at the other end."
+  - "A reused or predictable signature nonce leaks the private key, as with the PlayStation 3 and Android Bitcoin wallets."
 ---
 
 ## Locks made of hard problems

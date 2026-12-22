@@ -4,6 +4,12 @@ order: 1
 level: culture
 summary: "Treat culture as something you design: make security and reliability the default from the first design doc, and make review a habit nobody is exempt from."
 topics: ["secure by default", "review culture", "lightweight review", "culture"]
+takeaways:
+  - "A healthy culture makes it safe to report an intruder at once, even if a deal slips, and fixes the process, not the culprit."
+  - "Raise security in the design doc and put the safe path in the tools, so good defaults add no steps for developers."
+  - "Review access, code and configuration changes alike, with the rules written down and no exemptions for seniority."
+  - "Teach reviewers and give them the right to decline, since context-free approval is worse than none."
+  - "Keep review light for trivial changes; it only works when it is mandatory."
 ---
 
 ## Culture is designed too

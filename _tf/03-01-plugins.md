@@ -4,6 +4,12 @@ order: 1
 level: providers
 summary: "What a provider is, what it adds to the language, where providers come from and why they have their own versions."
 topics: ["provider", "plugin", "registry", "terraform_data"]
+takeaways:
+  - "Core only reads files, builds the graph and plans; providers are separate plugins that know the real systems."
+  - "A provider adds resource types, data sources, functions and its own `provider` block settings."
+  - "Only one provider is built in, behind `terraform_data` and `terraform_remote_state`; never require the old `hashicorp/terraform`."
+  - "Providers have their own release schedule, so upgrading Terraform does not upgrade them and behaviour can differ."
+  - "Read the documentation page for the provider version you actually use."
 ---
 
 ## Core knows nothing about clouds

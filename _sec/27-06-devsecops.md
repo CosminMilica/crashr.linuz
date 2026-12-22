@@ -4,6 +4,12 @@ order: 6
 level: secure-development
 summary: "Moving security into the delivery pipeline: the Azure and Google styles of DevSecOps, supply-chain security after SolarWinds, and building a process that learns."
 topics: ["shift left", "supply chain", "SBOM", "blameless postmortem"]
+takeaways:
+  - "Shift left: put checks as early as possible so a flaw fails fast, then watch production to close the loop."
+  - "Keep humans away from production with tool proxies and a tested break-glass path, and split services to limit blast radius."
+  - "SolarWinds showed a signature proves who built a file, not that the build was honest."
+  - "An SBOM is an inventory, not a defence; SLSA provenance and Sigstore signing help verify where software came from."
+  - "Run blameless postmortems, and do not manage to the metrics."
 ---
 
 ## Security in the pipeline

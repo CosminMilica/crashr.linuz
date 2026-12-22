@@ -4,6 +4,12 @@ order: 8
 level: file-systems
 summary: "Mounts, cache sizes and kernel caches with findmnt, free, vmstat, sar and slabtop; per-call latency with strace; file events with fatrace."
 topics: ["free", "slabtop", "strace", "fatrace"]
+takeaways:
+  - "Classic tools read kernel counters; none measures file system latency cheaply, which needs tracing tools."
+  - "In `free`, watch `available`, not `free`; `cache` includes reclaimable dentry and inode slabs."
+  - "`findmnt` shows mount options that change performance: `relatime`, `noatime`, `sync`, `discard`, `data=`."
+  - "`strace -ttT -y` times each syscall and names the file behind each descriptor, but slows a busy process many times over."
+  - "`fatrace` shows which process touches which files, useful for workload characterization; filter it on a busy system."
 ---
 
 ## What each tool reads

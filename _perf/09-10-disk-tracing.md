@@ -4,6 +4,12 @@ order: 10
 level: disks
 summary: "perf block tracepoints, biolatency, biosnoop, biotop, biostacks, blktrace and bpftrace per I/O; smartctl, nvme and storcli below the OS."
 topics: ["biolatency", "biosnoop", "blktrace", "smartctl"]
+takeaways:
+  - "Counters say a disk is slow; tracing says which I/O, from whom and why."
+  - "`biolatency` shows the latency shape (use `-F` to split by flags), `biosnoop` lists each I/O, and `biotop` ranks processes."
+  - "Process names on block tracing are best effort, since a kernel thread often issues the I/O later."
+  - "`biostacks.bt` prints the kernel stack that started each I/O, explaining disk I/O no application seems to cause."
+  - "`blktrace` with `btt` splits time into stages: Q2C total, D2C device, I2D OS queue."
 ---
 
 ## Where each tool looks

@@ -4,6 +4,12 @@ order: 5
 level: containers
 summary: "Running code when a container starts or just before it stops: postStart and preStop, the exec, httpGet and sleep handlers, the grace period budget, at-least-once delivery and custom stop signals."
 topics: ["postStart", "preStop", "sleep", "stopSignal"]
+takeaways:
+  - "`postStart` runs beside your process, not before it, and a failing hook kills the container; use an init container for ordering."
+  - "`preStop` runs before the stop signal and shares one `terminationGracePeriodSeconds` with shutdown, so raise it for a long hook."
+  - "`sleep` is the simplest `preStop`: it needs no shell or tools in the image."
+  - "`preStop` is not called when the container crashes, and hooks run at least once, so make them idempotent."
+  - "Hook failures show as `FailedPostStartHook` or `FailedPreStopHook` events in `kubectl describe pod`, not in logs."
 ---
 
 ## Two hooks

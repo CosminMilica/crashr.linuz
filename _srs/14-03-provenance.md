@@ -4,6 +4,12 @@ order: 3
 level: deploying-code
 summary: "A signed record of what went into a build and what came out: the fields worth recording, why a bare signature is weak, and the standard formats used today."
 topics: ["provenance", "code signing", "in-toto", "SLSA"]
+takeaways:
+  - "Binary provenance is a signed record of how an artifact was made, answering which source a deployed binary came from."
+  - "Record the signature, the output hash, the source (repository plus commit hash) and the dependencies."
+  - "The more the builder validates, like compiler flags, the less the verifier must check later."
+  - "Use shared formats: in-toto attestations, SLSA provenance, Sigstore keyless signing, or hosted attestations."
+  - "Do not accept any valid signature; list the signers you accept and lock down or avoid long-lived signing keys."
 ---
 
 ## The question it answers

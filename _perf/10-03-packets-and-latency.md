@@ -4,6 +4,12 @@ order: 3
 level: network
 summary: "Routing between networks, what headers cost, MTU and jumbo frames, and the six kinds of network latency, from DNS to connection life span."
 topics: ["MTU", "jumbo frames", "RTT", "TTFB"]
+takeaways:
+  - "Headers cost bytes, so a bigger MTU (1500 normal, about 9000 jumbo) means fewer packets, but only if the whole path agrees."
+  - "If large transfers hang while ping works, suspect a PMTU black hole; test with `ping -M do -s 8972 host`."
+  - "\"Network latency\" is six measures: name resolution, ping, connection, first byte, round-trip time and connection life span."
+  - "A dropped SYN is resent after 1 second, so one lost packet turns 1 ms into 1 s."
+  - "`curl -w` with `time_namelookup`, `time_connect` and `time_starttransfer` splits a slow request into its parts."
 ---
 
 ## Networks and routing

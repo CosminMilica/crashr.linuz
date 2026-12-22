@@ -4,6 +4,11 @@ order: 1
 level: disaster-planning
 summary: "What counts as a disaster for a system, why it rarely announces itself, the four phases of a response and why you set exit criteria early."
 topics: ["disaster", "response phases", "exit criteria"]
+takeaways:
+  - "Disasters rarely arrive as a flash; the first sign is a small, ambiguous signal like an odd alert or ticket."
+  - "Split every response into four phases: immediate response, short-term recovery, long-term recovery, resumption."
+  - "Write the exit criteria early, or incidents drag on for weeks or end by tiredness instead of evidence."
+  - "A critical, actively exploited vulnerability is a disaster: give it an owner, a deadline and a way to verify every fix."
 ---
 
 ## Plan for the failure you will have

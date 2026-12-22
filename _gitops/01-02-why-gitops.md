@@ -4,6 +4,11 @@ order: 2
 level: introduction
 summary: "What you gain from GitOps (audit, review, drift control, many clusters) and what you pay for it."
 topics: ["drift", "audit", "benefits"]
+takeaways:
+  - "Every change is a reviewed commit, so `git log` is your audit trail and `git revert` is your rollback."
+  - "Drift is any gap between Git and the cluster; the agent can undo it or only report it."
+  - "People need write access to Git, not to the cluster API, so less access is handed out."
+  - "The costs: every change needs a merge, secrets cannot sit in plain text, and repo write access equals cluster write access."
 ---
 
 ## What you gain

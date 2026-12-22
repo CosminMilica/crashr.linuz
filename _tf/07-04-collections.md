@@ -4,6 +4,12 @@ order: 4
 level: functions
 summary: "List, set and map functions, and the recipes that feed for_each: flatten, merge, setproduct and zipmap."
 topics: ["flatten", "merge", "setproduct", "lookup"]
+takeaways:
+  - "`element` wraps around past the end, but plain indexing like `zones[4]` is an error."
+  - "`merge` combines maps with later arguments winning, so put defaults first and overrides last; a `null` argument is skipped."
+  - "`lookup(map, key, default)` covers a missing key, and `zipmap(keys, values)` builds a map from two lists."
+  - "`setsubtract(all, excluded)` excludes items, and `setproduct` gives every combination for a `for_each` map."
+  - "To feed `for_each` from nested data, `flatten` nested `for` expressions and build keys from names, never list positions."
 ---
 
 ## Lists

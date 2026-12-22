@@ -4,6 +4,12 @@ order: 7
 level: units
 summary: "Add flags and environment variables to every tofu call with extra_arguments, and run your own commands before, after or on error with hooks."
 topics: ["extra_arguments", "before_hook", "after_hook", "error_hook"]
+takeaways:
+  - "`extra_arguments` puts shared flags like `-lock-timeout=5m` or var files on every matching command, so all machines behave alike."
+  - "`required_var_files` fails when missing; `optional_var_files` skips a missing file, handy for `dev.tfvars`."
+  - "`before_hook`, `after_hook` and `error_hook` run programs around tofu; `execute` is a list with no shell."
+  - "A failing `before_hook` stops the run before tofu starts, and any hook failure makes the whole command fail."
+  - "After hooks run on failure only with `run_on_error = true`; hooks use your credentials, so review them like pipeline code."
 ---
 
 ## extra_arguments

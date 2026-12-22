@@ -4,6 +4,12 @@ order: 5
 level: host-and-ops
 summary: "When a container is compromised: decide whether the host is in play, cut it off without killing it, preserve evidence with docker diff, export and checkpoint, then replace it with a clean redeploy."
 topics: ["forensics", "docker diff", "CRIU", "evidence"]
+takeaways:
+  - "Keep the evidence before you kill the container; short lives make memory, files and processes vanish."
+  - "First ask whether it got out: privileged, `docker.sock`, host mounts or unpatched CVEs mean treat the node as compromised."
+  - "Isolate without destroying: `docker network disconnect`, `docker pause`, relabel the pod and `kubectl cordon` the node."
+  - "Capture most volatile first: processes, network, `docker diff`, `docker export`, logs, volumes, then a CRIU checkpoint."
+  - "Examine from outside, then replace with a clean container and fix the cause; never return a compromised container to service."
 ---
 
 ## The container twist

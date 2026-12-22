@@ -4,6 +4,12 @@ order: 4
 level: file-systems
 summary: "Async I/O and io_uring, mmap, metadata, why disk I/O doesn't match application I/O, and what atime and a full disk cost."
 topics: ["io_uring", "mmap", "metadata", "atime"]
+takeaways:
+  - "`O_NONBLOCK` does nothing for regular files; use io_uring for real async file I/O."
+  - "`mmap` saves syscalls and copies, but costs page faults, TLB shootdowns and `SIGBUS` on I/O errors; measure first."
+  - "Disk I/O can be unrelated, indirect, implicit, deflated or inflated compared with what the application asked."
+  - "Latency spans 1-2 µs for a cached read to 3-10 ms for a spinning-disk miss, so operation counts alone say little."
+  - "`relatime` is the default; keep 10-20% free space, since a nearly full file system fragments and slows."
 ---
 
 ## Not waiting: non-blocking and async I/O

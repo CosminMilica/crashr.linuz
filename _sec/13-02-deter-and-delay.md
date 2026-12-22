@@ -4,6 +4,12 @@ order: 2
 level: locks-and-alarms
 summary: "Deter, detect, alarm, delay, respond: designing crime out of places, deciding what to protect, and the timing rule that makes barriers worth their cost."
 topics: ["deterrence", "CPTED", "barriers", "delay vs response"]
+takeaways:
+  - "Physical protection runs on one policy: deter, detect, alarm, delay, respond; a weak step wastes money spent on the rest."
+  - "Be dull and hard to find; hidden protection that gets criminals caught, like LoJack, protects your neighbours too."
+  - "Design crime out of places: even lighting, overlooked fronts and single exits beat floodlights and barbed wire."
+  - "Barriers buy time, not safety: a vault rated 10 minutes fell to a fire crew's angle grinder in about 2."
+  - "Delay is worth something only after detection and must outlast the response time, or the alarm just tells you what you lost."
 ---
 
 ## Five steps, one system

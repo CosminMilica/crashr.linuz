@@ -4,6 +4,11 @@ order: 7
 level: storage-ops
 summary: "How many volumes a node can attach, where the limit comes from, how a driver updates it at runtime, and how to keep Pods off nodes that have no CSI driver."
 topics: ["CSINode", "allocatable count", "CSIDriver", "attach limit"]
+takeaways:
+  - "Each node can attach only so many volumes, and the scheduler keeps a Pod off a node where its volumes would exceed the limit."
+  - "The CSI driver reports the limit in `CSINode` `allocatable.count`; check it with `kubectl get csinode`."
+  - "`nodeAllocatableUpdatePeriodSeconds` refreshes the count, and a `ResourceExhausted` attach error refreshes it at once."
+  - "`preventPodSchedulingIfMissing: true` keeps Pods off nodes lacking the driver, but defaults to `false` for the autoscaler."
 ---
 
 ## A node can only hold so many volumes

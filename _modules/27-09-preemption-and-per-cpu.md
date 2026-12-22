@@ -4,6 +4,12 @@ order: 9
 level: locking
 summary: "Data that needs no lock because only one CPU touches it: per-CPU variables, the preemption rules they need, and local_lock_t for PREEMPT_RT."
 topics: ["preempt_disable", "per-CPU", "this_cpu_inc", "local_lock"]
+takeaways:
+  - "A per-CPU variable gives each CPU its own copy, so it needs no lock, no atomic and no cache line bouncing."
+  - "`this_cpu_inc()` works on this CPU's copy in one step; `per_cpu(var, cpu)` reads another CPU's copy."
+  - "Multi-step access needs the task to stay on its CPU: `preempt_disable()`, `get_cpu()`, nested and paired."
+  - "Never sleep with preemption off, and remember an interrupt can still touch the data."
+  - "`local_lock_t` names what `preempt_disable()` protects, so the same code works on PREEMPT_RT."
 ---
 
 ## The best lock is no lock

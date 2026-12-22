@@ -4,6 +4,11 @@ order: 6
 level: boot
 summary: "Why UEFI firmware may refuse your boot loader, and how distributions get past it with a signed shim."
 topics: ["secure boot", "shim", "UEFI"]
+takeaways:
+  - "With secure boot on, UEFI firmware runs a boot loader only if it is signed by a key the firmware trusts."
+  - "The chain is firmware, then a signed shim, then signed GRUB, and sometimes a signed kernel."
+  - "Major distributions ship signed shim and GRUB, so they boot fine with secure boot on."
+  - "Your own boot loader or kernel is unsigned, so secure boot refuses it; suspect it when a custom loader does nothing at power-on."
 ---
 
 ## A chain of signatures

@@ -4,6 +4,12 @@ order: 2
 level: deployments
 summary: "What a ReplicaSet does: keep N Pods alive from a template, find them by selector and owner reference, adopt strays, and choose which Pod to remove when it scales down."
 topics: ["ReplicaSet", "selector", "ownerReferences", "pod-deletion-cost"]
+takeaways:
+  - "A ReplicaSet counts Pods matching its selector and creates from the template or deletes until the count equals `replicas`."
+  - "It adopts any matching Pod that has no controller, so keep selectors disjoint and never create a stray Pod with an app label."
+  - "Scale-down deletes Pending Pods first, then lower `pod-deletion-cost`, then Pods on busier nodes, then newer Pods."
+  - "Changing a Pod label pulls it out of the set: a replacement starts and the old Pod keeps running for inspection."
+  - "A ReplicaSet never updates existing Pods, which is the gap a Deployment fills; `--cascade=orphan` keeps Pods on delete."
 ---
 
 ## One job: N identical Pods

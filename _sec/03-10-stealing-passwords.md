@@ -4,6 +4,12 @@ order: 10
 level: psychology
 summary: "Attacks on password entry and storage, how to store passwords properly with salt and a slow hash, and the hard limits of guessing maths."
 topics: ["trusted path", "salted hashing", "credential stuffing", "Argon2id"]
+takeaways:
+  - "Attackers hit passwords where they are typed, stored and checked: fake login screens, skimmers, timing leaks and retry counters."
+  - "Compare in constant time and update the retry counter before checking the guess."
+  - "Store only a salted, slow, memory-hard hash such as Argon2id, never a plain fast hash like MD5 or SHA-256."
+  - "Credential stuffing works because of reuse; password spraying needs global limits, not just per-account ones."
+  - "Never log secrets: users type passwords into the username field, so failed-login logs fill with them."
 ---
 
 ## Attacks at the keypad

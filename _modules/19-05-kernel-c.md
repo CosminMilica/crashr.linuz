@@ -4,6 +4,12 @@ order: 5
 level: kernel-source
 summary: "Kernel code has no C library, is written in GNU C, and has no one to catch its bad pointers: printk, likely(), oopses."
 topics: ["printk", "GNU C", "likely()", "oops"]
+takeaways:
+  - "The kernel has no C library: use `printk()`, `kmalloc()`, `strscpy()` and `WARN_ON()` instead of libc's versions."
+  - "`pr_err()` and friends add the log level for you, and `pr_debug()` costs nothing unless debugging is enabled."
+  - "The kernel is GNU C (`-std=gnu11`): prefer `static inline` to macros, use `likely()` only for one-sided checks."
+  - "There is no memory protection: a bad kernel pointer is an oops that taints the kernel, not a `SIGSEGV` for one process."
+  - "Prefer `WARN_ON()` to `BUG_ON()`, and touch user memory only through `copy_from_user()` and `copy_to_user()`."
 ---
 
 ## Different rules

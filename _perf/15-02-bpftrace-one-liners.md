@@ -4,6 +4,12 @@ order: 2
 level: bpf
 summary: "What bpftrace is, how to install it, its ready-made tools, and one-liners for CPUs, memory, file systems, disks, networking and the kernel."
 topics: ["bpftrace", "one-liners", ".bt tools", "fexit"]
+takeaways:
+  - "bpftrace is awk for events: a probe, an optional `/filter/`, and an action block."
+  - "Maps (`@name`) print themselves on `Ctrl-C`; `hist()` gives power-of-two buckets."
+  - "Run `bpftrace --version` and check `/sys/kernel/btf/vmlinux`; current syntax is `args.field` and `fentry`/`fexit`."
+  - "The package ships about 40 ready `.bt` tools, many short versions of BCC tools."
+  - "Do not trust `retval` in `kretprobe` for `int` errors: `-11` can look like a huge positive number."
 ---
 
 ## awk for events

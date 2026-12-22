@@ -4,6 +4,12 @@ order: 4
 level: investigating
 summary: "Decide what to log before the incident: the five questions every record should answer, and the sources worth collecting from hosts, apps, cloud and network."
 topics: ["structured logs", "audit logs", "log sources", "EDR"]
+takeaways:
+  - "Log before you need it: every action that touches data or grants access will one day be audited."
+  - "Use structured lines with the same field names everywhere, UTC time and a request or trace ID in each."
+  - "Never log secrets, and escape newlines in logged input so attackers cannot forge lines or exploit the logger."
+  - "Log denied and failed attempts too; the first sign of an attack is often a pattern of failures."
+  - "Gather records from OS, host agents, applications, cloud control plane and network, and check your blind spots."
 ---
 
 ## Logs are your memory

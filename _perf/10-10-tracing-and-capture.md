@@ -4,6 +4,12 @@ order: 10
 level: network
 summary: "BPF tools for TCP sessions, throughput and retransmits, bpftrace one-liners for the network stack, and packet capture with tcpdump and Wireshark."
 topics: ["tcplife", "tcpretrans", "bpftrace", "tcpdump"]
+takeaways:
+  - "Trace rare events (`tcplife`, `tcpretrans`) all day; capture packets last, since connections send millions of packets."
+  - "`tcplife` prints one line per closed session; many short sessions to one database point to a missing connection pool."
+  - "`tcpretrans` states tell the cause: `ESTABLISHED` suggests path loss, `SYN_SENT` an overloaded or filtered server."
+  - "Prefer tracepoints to kprobes, and never attach to every `k:tcp_*` function on a hot path."
+  - "`tcpdump -w` with `-s 128`, `-c` and a tight filter keeps captures short; they hold payload, so treat them as sensitive."
 ---
 
 ## Events or packets

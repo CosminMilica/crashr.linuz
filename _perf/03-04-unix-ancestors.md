@@ -4,6 +4,11 @@ order: 4
 level: os-internals
 summary: "The performance ideas Linux inherited from Unix, BSD and Solaris, and where they live today."
 topics: ["Unix", "BSD", "Solaris", "syscalls"]
+takeaways:
+  - "Most kernel speed features came from Unix, BSD and Solaris before Linux."
+  - "BSD brought paged virtual memory, demand paging and the sockets API; jails became containers."
+  - "Solaris brought VFS, the slab allocator and DTrace, the ancestor of BPF tracing."
+  - "Unix Version 7 had about 50 system calls; Linux has several hundred, each one more to learn and debug."
 ---
 
 ## What differs between kernels

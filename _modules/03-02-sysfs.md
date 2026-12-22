@@ -4,6 +4,12 @@ order: 2
 level: devices
 summary: "The /sys/devices tree: where the kernel describes each device by how it is attached."
 topics: ["/sys", "sysfs", "udevadm info"]
+takeaways:
+  - "Names in `/dev` follow the order the kernel finds devices, so the same disk can get a different name after a reboot."
+  - "sysfs, mounted on `/sys`, describes each device by its real hardware position under `/sys/devices`."
+  - "The `dev` file in a sysfs device directory holds the major and minor numbers, like `8:0`."
+  - "`ls -l /sys/block` shows the real path behind each block device link."
+  - "`udevadm info --query=all --name=/dev/sda` is the easiest way from a `/dev` name to its sysfs path."
 ---
 
 ## Why /dev is not enough

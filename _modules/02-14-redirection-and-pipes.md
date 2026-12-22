@@ -4,6 +4,12 @@ order: 14
 level: shell-basics
 summary: "Send output to files and other commands, and keep errors apart."
 topics: [">", ">>", "|", "2>&1"]
+takeaways:
+  - "Every process has three streams: 0 is input, 1 is output, 2 is errors."
+  - "`>` overwrites, `>>` appends, and `set -C` in bash makes `>` refuse to overwrite existing files."
+  - "`cmd > f 2>&1` sends both stdout and stderr to `f`; read `&1` as wherever stream 1 is going."
+  - "Redirecting stdout leaves error messages on the terminal, because they travel on stderr."
+  - "A pipe `|` feeds one command's stdout into the next one's stdin, and you can chain as many as you like."
 ---
 
 ## Three streams

@@ -4,6 +4,12 @@ order: 6
 level: providers
 summary: "How .terraform.lock.hcl pins provider versions and checksums, what init does with it, how to upgrade and how to prepare it for several platforms."
 topics: [".terraform.lock.hcl", "init -upgrade", "providers lock", "checksums"]
+takeaways:
+  - "`.terraform.lock.hcl` records the one exact provider version `init` chose, plus checksums; commit it."
+  - "`init` refuses a locked version that no longer fits the constraint; upgrade with `init -upgrade` and commit the new lock."
+  - "Trust on first use: a package that differs from the recorded checksums is an error."
+  - "`zh:` hashes the registry zip; `h1:` hashes the files inside, which is why a lock file can gain lines."
+  - "Run `terraform providers lock -platform=...` for every platform your team and CI use; modules are not locked."
 ---
 
 ## Ranges are not a choice

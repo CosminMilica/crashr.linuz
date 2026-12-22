@@ -4,6 +4,12 @@ order: 9
 level: dra
 summary: "Where to see device state, who may write which status, how to keep the drivers healthy and which metrics tell you the control plane is struggling."
 topics: ["device health", "ResourcePoolStatusRequest", "RBAC", "metrics"]
+takeaways:
+  - "Device state is spread out: PodResources shows who holds what, claim `status.devices` has driver data, Pods show health."
+  - "A `ResourcePoolStatusRequest` (alpha) answers how many devices a pool has, allocated, available or unavailable."
+  - "Claim status writes need RBAC on `resourceclaims/binding` (scheduler) or `resourceclaims/driver` (drivers, by driver name)."
+  - "Use the driver gRPC health socket as the liveness probe and drain the driver last, or devices cannot be unprepared."
+  - "Watch the claim controller queue (`name=\"resource_claim\"`) and the kubelet `dra_operations_duration_seconds`."
 ---
 
 ## Where to look

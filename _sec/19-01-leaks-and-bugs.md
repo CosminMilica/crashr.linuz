@@ -4,6 +4,12 @@ order: 1
 level: side-channels
 summary: "Side channels versus covert channels, the five families of leak, a century of emission security, and the planted bugs and sweeps that still beat most clever attacks."
 topics: ["side channel", "covert channel", "emission security", "TSCM"]
+takeaways:
+  - "A side channel leaks by accident through a medium never meant for data; a covert channel is the same leak used on purpose."
+  - "Five families: electromagnetic, between tasks on a device, CPU microarchitecture, shared physical environment and social context."
+  - "Engineers underestimated some side channels while overspending on others, like NATO shielding nobody was listening to."
+  - "The commonest attack plants a microphone or spyware where the secret is first spoken or typed, so look there first."
+  - "Anything with a microphone and a radio is a bug someone else installed; sweeps help only if the inside is clean."
 ---
 
 ## Leaks nobody designed

@@ -4,6 +4,12 @@ order: 1
 level: ingress-gateway
 summary: "What an Ingress is, why it needs a controller, a minimal manifest, and the fact that the API is frozen while Gateway API is the recommended successor."
 topics: ["Ingress", "ingress controller", "HTTP routing", "frozen API"]
+takeaways:
+  - "One Ingress shares a single address across many HTTP(S) apps, routing by host name and path to Services."
+  - "An Ingress only describes rules; with no Ingress controller installed, the object is stored and nothing happens."
+  - "It handles HTTP and HTTPS only; other protocols still need a `NodePort` or `LoadBalancer` Service."
+  - "The Ingress API is frozen: not removed, but no new fields, so extras live in non-portable controller annotations."
+  - "The project recommends Gateway API for new clusters."
 ---
 
 ## One front door for many Services

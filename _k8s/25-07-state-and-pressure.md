@@ -4,6 +4,12 @@ order: 7
 level: observability
 summary: "Two metric sources beyond the components: kube-state-metrics turns object state into series you can alert on, and pressure stall information shows when a container is waiting for CPU, memory or I/O."
 topics: ["kube-state-metrics", "PromQL", "PSI", "KubeletPSI"]
+takeaways:
+  - "kube-state-metrics turns object status, such as ready replicas, into series; component metrics cannot say that."
+  - "`kube_pod_status_ready{condition=\"false\"}` with a `for:` clause gives a not-ready alert without paging on one failed check."
+  - "State metrics say what the API declares, not what a container uses, so pair them with usage and latency metrics."
+  - "Pressure stall information measures time spent waiting for CPU, memory or I/O, even when usage looks fine."
+  - "`some` means one task stalled, `full` means all did; high `avg10`, `avg60` and `avg300` together means sustained contention."
 ---
 
 ## Three questions, three sources

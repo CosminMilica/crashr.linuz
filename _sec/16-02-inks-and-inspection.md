@@ -4,6 +4,11 @@ order: 2
 level: printing-and-seals
 summary: "The arms race between security printers and forgers: who forges, the three levels of inspection, the printer's toolbox, designing features people actually check, and why alteration beats forgery."
 topics: ["security printing", "counterfeiting", "inspection levels", "alteration"]
+takeaways:
+  - "The Titanic effect is trusting the latest trick: the UK window thread was faked and tens of millions of fakes passed."
+  - "Fooling primary inspection is easy and fooling tertiary is nearly impossible, so the real fight is at the secondary level."
+  - "Layer features based on different physics, and make them obvious to the cashier, like the denomination in shifting ink."
+  - "Features have a life cycle from secret to known to replaced; for documents, expect alteration more than forgery."
 ---
 
 ## An arms race

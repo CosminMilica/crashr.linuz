@@ -4,6 +4,12 @@ order: 8
 level: memory
 summary: "A cache for your own struct, then the three ways to watch caches live: /proc/slabinfo, slabtop and /sys/kernel/slab. How to debug slab bugs with slab_debug and KASAN."
 topics: ["/proc/slabinfo", "slabtop", "slab_debug", "KASAN"]
+takeaways:
+  - "Create your private cache once at init and destroy it at exit, only after every object is freed."
+  - "`/proc/slabinfo` (root), `slabtop` and `/sys/kernel/slab/NAME/` are the three windows on the caches."
+  - "The gap between `active_objs` and `num_objs` is spare room, not a leak; a growing `SUnreclaim` is the leak warning."
+  - "`slab_debug=FZPU,name` turns on checks for one cache: sanity, redzones, poisoning, user tracking."
+  - "KASAN catches overflows and use-after-free but is for test kernels; `slab_debug` changes object layout."
 ---
 
 ## A cache for your own struct

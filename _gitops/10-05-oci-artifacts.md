@@ -4,6 +4,12 @@ order: 5
 level: flux-in-practice
 summary: "Package manifests as OCI artifacts, push them to a registry, pull them with OCIRepository and verify signatures with cosign."
 topics: ["flux push artifact", "OCIRepository", "cosign", "verify"]
+takeaways:
+  - "CI runs `flux push artifact` to publish rendered manifests; the cluster pulls them with an `OCIRepository`."
+  - "An `OCIRepository` works like a `GitRepository` for Kustomizations, alerts and receivers."
+  - "`ref` takes `tag`, `semver` or `digest`; prefer semver or digest in production, since tags can move."
+  - "`spec.verify` with cosign or notation keeps unsigned artifacts from being applied."
+  - "On success the object shows `SourceVerified: True`; keyless verification is still experimental."
 ---
 
 Git is not the only source of truth Flux can read. A container registry can hold your **rendered manifests** next to your images. CI publishes, the cluster pulls. This is useful when Git holds templates or generators (CUE, Jsonnet) and the cluster should only see final YAML.

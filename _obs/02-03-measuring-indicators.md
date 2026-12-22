@@ -4,6 +4,11 @@ order: 3
 level: slos
 summary: "Where to count: one SLI specification can have several implementations, each trading accuracy, coverage and cost."
 topics: ["SLI specification", "implementation", "client side", "probes"]
+takeaways:
+  - "Write the SLI specification in user terms first, then pick an implementation by quality, coverage and cost."
+  - "Load balancer metrics see requests that never reach the app; a blackbox probe is the only way to see an outage with no traffic."
+  - "Prefer the request-based form for request-driven SLOs and use the probe as a cross-check; name one official source of truth."
+  - "A `200` with an error page in the body is a failure; measure where the user request enters, because retries hide failures."
 ---
 
 ## Specification first, implementation second

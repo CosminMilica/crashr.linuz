@@ -4,6 +4,12 @@ order: 6
 level: timers
 summary: "Run a function later: struct timer_list and the timer wheel, the timer_delete_sync() rules, and hrtimers when you need precision."
 topics: ["timer_list", "mod_timer()", "timer_delete_sync()", "hrtimer"]
+takeaways:
+  - "A `timer_list` counts in jiffies, is cheap to arm and cancel, and suits timeouts that are usually cancelled."
+  - "An `hrtimer` counts in nanoseconds and programs the clock device for that exact moment."
+  - "Timer callbacks run in softirq: no sleeping and no mutexes."
+  - "Cancel with `timer_delete_sync()` before freeing the object; use `timer_shutdown_sync()` at teardown so no re-arm sneaks in."
+  - "Never call the `_sync` cancel while holding a lock the callback also takes: it deadlocks."
 ---
 
 ## Do this, but later

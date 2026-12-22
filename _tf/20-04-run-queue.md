@@ -4,6 +4,12 @@ order: 4
 level: tg-stacks
 summary: "How Terragrunt turns the dependency graph into an ordered, parallel queue, and the flags that change its order, its error handling and its pace."
 topics: ["run queue", "DAG", "--parallelism", "--fail-fast"]
+takeaways:
+  - "The run queue is the dependency graph in order: dependencies first on apply, reversed for destroy, parallel where independent."
+  - "`terragrunt list --as plan -l` or `--as destroy -l` previews the order as a free dry run."
+  - "`run --all apply` and `destroy` pass `-auto-approve` to each unit, so plan and review first if you want a human gate."
+  - "`--parallelism N` caps concurrency and `--fail-fast` stops at the first failure."
+  - "`--queue-ignore-errors` and `--queue-ignore-dag-order` are for plan and validate only; on apply or destroy they are dangerous."
 ---
 
 ## From graph to queue

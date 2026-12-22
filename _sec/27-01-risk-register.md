@@ -4,6 +4,12 @@ order: 1
 level: secure-development
 summary: "Why there is no secret sauce, how a risk register and annual loss expectancy rank what to protect, where the numbers are guesswork, and how insurance, regulation and fashion bend the result."
 topics: ["risk register", "ALE", "cyber insurance", "NIS2"]
+takeaways:
+  - "There is no silver bullet: secure development is thousands of small things, and fashions pass."
+  - "A risk register scores seriousness times probability (1 to 25) and gives every risk a named senior owner."
+  - "Annual loss expectancy is loss per incident times incidents per year; the boring frequent loss often outweighs the rare huge one."
+  - "Mark which numbers come from data, which from guesses and which from office politics."
+  - "NIS2, DORA and NIST CSF 2.0 make you have a risk method and show it; none of them gives you one."
 ---
 
 ## No silver bullet

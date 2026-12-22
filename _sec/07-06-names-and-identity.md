@@ -4,6 +4,12 @@ order: 6
 level: distributed-systems
 summary: "Zooko's triangle, why a name is not an identity, cultural and legal traps in names, uniqueness and stability, and the many kinds of principal, up to workload identities in the cloud."
 topics: ["Zooko's triangle", "identity fraud", "pseudonyms", "workload identity"]
+takeaways:
+  - "Zooko triangle: a naming system cannot be globally unique, decentralized and human-meaningful all at once."
+  - "Identity is the claim that two names are one principal; a passport check makes a chain of claims, each a target."
+  - "A service ID is not a legal identity; names vary by culture and change over a lifetime."
+  - "Names fail through changed meaning, duplicate numbers and reused names (expired domains); pseudonyms per context are healthy."
+  - "Give programs their own short-lived, verifiable workload identity (SPIFFE) instead of long-lived API keys."
 ---
 
 ## Pick two

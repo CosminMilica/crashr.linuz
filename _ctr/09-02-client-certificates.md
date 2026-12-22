@@ -4,6 +4,12 @@ order: 2
 level: authn
 summary: "X.509 client certificates: how CN and O become a username and groups, why they cannot be revoked, the kubeadm admin kubeconfig problem, the CSR API and short-lived certificates."
 topics: ["x509", "no revocation", "admin.conf", "CSR API"]
+takeaways:
+  - "A client certificate carries a name and groups, and whoever holds the CA key can be anyone, including `system:masters`."
+  - "Kubernetes does not check revocation, so a leaked certificate is valid until `notAfter`."
+  - "Never issue long-lived human certificates; ask for short ones with `expirationSeconds` in a CertificateSigningRequest."
+  - "Keep `admin.conf` and `super-admin.conf` as offline break-glass credentials, not on laptops or CI."
+  - "Monitor certificate expiry with `kubeadm certs check-expiration`; an expired API-server certificate stops the cluster."
 ---
 
 ## Name and groups from a certificate

@@ -4,6 +4,12 @@ order: 1
 level: tg-stacks
 summary: "A directory tree of units is already a stack: how run --all, --graph and the discovery commands treat it, and how folders set the blast radius."
 topics: ["implicit stack", "run --all", "run --graph", "list"]
+takeaways:
+  - "A directory of units is already an implicit stack, and every directory level is a stack of everything below it."
+  - "Your working directory is the largest thing `run --all` may touch, so `cd` to the narrowest directory covering your change."
+  - "`terragrunt list`, `find` and `dag graph` show what will run without running anything."
+  - "`terragrunt run --graph` from a unit runs it plus its dependents, not its dependencies."
+  - "Start implicit; move to explicit stacks when you copy the same set of units for every environment."
 ---
 
 ## A folder of units is a stack

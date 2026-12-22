@@ -4,6 +4,12 @@ order: 5
 level: what-is-kubernetes
 summary: "The idea behind everything in Kubernetes: you declare a desired state, controllers run a watch-compare-act loop, and the cluster keeps correcting drift."
 topics: ["desired state", "controller", "reconciliation", "declarative"]
+takeaways:
+  - "You declare a spec; controllers compare it with status and act on the difference, forever."
+  - "Loops compare states, not events: a controller that was down just fixes the gap when it returns."
+  - "Imperative commands are for experiments; files applied with `kubectl apply` are for anything that lasts."
+  - "Hand edits drift: the next apply of the file puts `replicas` back to what the file says."
+  - "`apply` returns when the object is stored; wait with `kubectl rollout status` or `kubectl wait`."
 ---
 
 ## Declare, then converge

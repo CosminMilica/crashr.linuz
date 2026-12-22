@@ -4,6 +4,12 @@ order: 8
 level: network-attack
 summary: "Crypto at the network's ragged edges: SSH and its unmanaged keys, Wi-Fi from WEP to WPA3, Bluetooth pairing, HomePlug, IPsec and WireGuard, and why VPN boxes became a favourite way in."
 topics: ["SSH", "WPA3", "Bluetooth", "VPN"]
+takeaways:
+  - "Crypto at the network edge is only as strong as its key management and patching."
+  - "SSH fails through unmanaged keys: passphrase-less server keys allow lateral movement, so use short-lived certificates."
+  - "Treat any Wi-Fi as untrusted and protect what matters end to end; unpatched devices keep Bluetooth and Wi-Fi flaws forever."
+  - "Bluetooth \"Just Works\" pairing does not stop a middleperson; numeric comparison and passkey entry do."
+  - "VPN appliances are the new front door: patch them first, watch their logs from outside and prefer per-application access."
 ---
 
 ## The ragged boundary

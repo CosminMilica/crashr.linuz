@@ -4,6 +4,11 @@ order: 3
 level: containers
 summary: "Build OCI images without a daemon, either step by step with commands or from a Dockerfile, rootless if you want."
 topics: ["Buildah", "daemonless", "rootless", "Podman"]
+takeaways:
+  - "Buildah builds images with no daemon and can run rootless, even inside a pod without the Docker socket."
+  - "Buildah builds, Podman runs, Skopeo copies images between registries."
+  - "Build by commands (`buildah from`, `run`, `copy`, `commit`) for scripted images, or `buildah build` for an existing Dockerfile."
+  - "Reach for Buildah when the build runs in CI or Kubernetes and no Docker socket is available."
 ---
 
 ## Daemonless and rootless

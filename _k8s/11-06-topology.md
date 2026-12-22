@@ -4,6 +4,12 @@ order: 6
 level: workload-api
 summary: "Keeping a whole group in one rack or zone: scheduling constraints, the placement algorithm and its scoring plugins."
 topics: ["schedulingConstraints", "placement", "TopologyPlacementGenerator", "percentageOfPlacementsToScore"]
+takeaways:
+  - "Topology-aware scheduling puts every Pod of a group on nodes sharing one value of a node label, such as a rack."
+  - "In v1.38 a group may carry one topology constraint, it is immutable, and nodes without the label are never used."
+  - "If the gate is off on the API server, the field is silently dropped, so check that it is on the PodGroup."
+  - "The scheduler generates one placement per label value, scores them and prefers tight packing and the most Pods."
+  - "Pair topology with `gang`; late replacements are forced into the domain where the group already runs, even if it is full."
 ---
 
 ## Together, and also close

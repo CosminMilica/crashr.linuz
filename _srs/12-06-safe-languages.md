@@ -4,6 +4,12 @@ order: 6
 level: writing-code
 summary: "Language choice as a security control: memory-safe languages remove a whole bug class, what they still leave to you, and how to harden C and C++ you must keep."
 topics: ["memory safety", "Rust", "Go", "hardening flags"]
+takeaways:
+  - "The language can remove a whole bug class: manual memory in C and C++ caused around 70% of security bugs in some large codebases."
+  - "Pick a memory-safe language for new code and anything parsing untrusted input."
+  - "Memory safety is not security; injection, access control and logic errors are still possible in Rust or Go."
+  - "Keep `unsafe` in a few small, greppable modules behind a safe API."
+  - "For C or C++ that must stay, harden the build with FORTIFY, stack protector and PIE, then sanitize, fuzz and sandbox it."
 ---
 
 ## The language decides a bug class

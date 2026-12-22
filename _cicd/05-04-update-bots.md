@@ -4,6 +4,12 @@ order: 4
 level: dependencies
 summary: "Renovate and Dependabot as the routine that keeps lockfiles moving: pull requests per update, grouping, schedules, auto-merge rules and the role of CI."
 topics: ["Renovate", "Dependabot", "auto-merge", "update PRs"]
+takeaways:
+  - "An update bot turns a twice-a-year chore into a trickle of small pull requests, judged by your own CI."
+  - "Dependabot is built into GitHub and zero setup; Renovate is more configurable and covers more file types."
+  - "Group minor and patch updates, set a schedule, and use `cooldown` or `minimumReleaseAge` to let bad releases get pulled."
+  - "Cap the queue and give failing bot PRs an owner; send security updates through without the schedule or cooldown."
+  - "Auto-merge is a bet on your tests: required checks and one low-risk group first."
 ---
 
 ## Updates as pull requests

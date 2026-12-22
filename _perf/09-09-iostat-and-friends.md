@@ -4,6 +4,12 @@ order: 9
 level: disks
 summary: "Read every column of iostat -x that matters, then sar -d for history, PSI for stalls and pidstat -d for the process."
 topics: ["iostat", "sar -d", "/proc/pressure/io", "pidstat -d"]
+takeaways:
+  - "Check `/proc/pressure/io` (PSI) first, then `iostat -xz 1` to find the disk, then `pidstat -d` to find the process."
+  - "In `iostat -x`, `r_await` is OS queue plus device time, and `aqu-sz` (about IOPS times await) shows saturation."
+  - "`%util` means not idle, not full: NVMe at 78% may have headroom, while a hard disk at 98% with `aqu-sz` near 2 is saturated."
+  - "`pidstat -d` `iodelay` measures pain, but since kernel 5.14 it needs `kernel.task_delayacct=1`."
+  - "`sar -d` keeps the same counters so you can look at a disk problem after it happened."
 ---
 
 ## Four counters, four questions

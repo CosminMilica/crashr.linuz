@@ -4,6 +4,12 @@ order: 2
 level: shell-scripts
 summary: "Why the shell changes your arguments, and how single quotes, double quotes and backslashes stop it."
 topics: ["'...'", "\"...\"", "\\", "literals"]
+takeaways:
+  - "The shell expands variables and globs before the program runs, so `echo $100` prints `00`: it saw `$1` followed by `00`."
+  - "Single quotes stop everything, double quotes still expand `$var` and `$(cmd)`, and a backslash protects only the next character."
+  - "Everything inside one pair of quotes is a single argument, spaces included."
+  - "Nothing can be escaped inside single quotes, so to get a literal `'` close the quotes, write `\\'`, and reopen them."
+  - "Write `\"$var\"` by default; unquoted, `rm $file` on `my notes.txt` tries to remove two files."
 ---
 
 ## The shell rewrites your command first

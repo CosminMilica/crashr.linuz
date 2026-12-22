@@ -4,6 +4,12 @@ order: 5
 level: adversaries
 summary: "Reports, indicators and malware analysis: what threat intelligence is, how to use it, and why behaviour beats indicators."
 topics: ["threat intelligence", "IOC", "STIX", "pyramid of pain"]
+takeaways:
+  - "Threat intelligence is evidence of how real attackers work: reports, indicators of compromise (IOCs) and malware analysis."
+  - "STIX describes IOC data, TAXII exchanges it, YARA matches malware content and Sigma matches log patterns."
+  - "Patch the CISA Known Exploited Vulnerabilities list first, and treat your own logs as the best source."
+  - "IOCs are cheap for attackers to change and age in days, so write detections on behaviour."
+  - "A feed is not a programme: decide what each is for (block, alert, hunt), who reads it and when stale items retire."
 ---
 
 ## What the attackers did last week

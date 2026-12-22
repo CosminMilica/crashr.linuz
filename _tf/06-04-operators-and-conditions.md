@@ -4,6 +4,12 @@ order: 4
 level: expressions
 summary: "Arithmetic, comparison and logic operators with their precedence, the condition ? a : b expression, optional resources with count 0 or 1, and calling functions."
 topics: ["operators", "conditional", "count = 0", "function call"]
+takeaways:
+  - "Precedence runs `!`, `* / %`, `+ -`, comparisons, `==`, `&&`, then the or operator; use parentheses anyway."
+  - "There is no XOR; for two bools `a != b` is it, and exponents are the `pow` function."
+  - "`cond ? a : b` needs branches of a common type, so `var.flag ? 12 : \"hello\"` is always a string; use `tostring` to be explicit."
+  - "`count = var.x ? 1 : 0` makes a resource optional; read it with `one(res[*].attr)`, since `res[0]` fails when empty."
+  - "For an optional argument use `null` as the false branch; spread a list into arguments with `...`."
 ---
 
 ## Operators

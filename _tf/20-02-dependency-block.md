@@ -4,6 +4,12 @@ order: 2
 level: tg-stacks
 summary: "Read another unit's outputs with a dependency block, order units with dependencies, and know how Terragrunt fetches outputs."
 topics: ["dependency", "dependencies", "outputs", "skip_outputs"]
+takeaways:
+  - "Units have separate states, so `dependency` reads another unit's outputs through `config_path` and passes them into `inputs`."
+  - "`dependency.NAME.outputs.X` needs the other unit to be applied already, or it has no outputs."
+  - "`dependencies { paths = [...] }` only orders the run and reads nothing; add an edge only when it is real."
+  - "`enabled = false` ignores a dependency; `skip_outputs = true` keeps the wait but does not read outputs."
+  - "If a dependency fails, units that depend on it are never started."
 ---
 
 ## Outputs as inputs

@@ -4,6 +4,12 @@ order: 5
 level: tg-stacks
 summary: "Read the run summary, write a CSV or JSON run report for machines, and save per-unit plans with --out-dir so apply uses exactly what you reviewed."
 topics: ["run summary", "--report-file", "--out-dir", "early exit"]
+takeaways:
+  - "The summary counts `Succeeded`, `Failed`, `Early Exits` and `Excluded`; `--summary-per-unit` shows which units are slow."
+  - "`--report-file report.json` (or `.csv`) gives scripts a result, reason and cause per unit."
+  - "For an early exit the cause names the failed unit, so CI can print only `failed` units, the ones to fix."
+  - "`--out-dir` saves one plan per unit; apply with the same directory so each unit applies what was reviewed."
+  - "A saved plan made from mock outputs holds the mock values, so avoid mocks in plans you intend to apply."
 ---
 
 ## The run summary

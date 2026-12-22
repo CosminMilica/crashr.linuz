@@ -4,6 +4,12 @@ order: 2
 level: adversaries
 summary: "Hobbyists, vulnerability researchers, governments and activists: what each wants, how they relate to a system owner and what to do about them."
 topics: ["hobbyists", "researchers", "nation-state", "hacktivism"]
+takeaways:
+  - "Profiles are a thinking aid for asking which attackers could reach you, not a law."
+  - "Give researchers a safe route: a `security.txt`, a contact address and a no-prosecution policy for good-faith reports."
+  - "You may be a target through your data, your customers or your position, without knowing it."
+  - "You will not out-spend a state; make yourself costly, protect the key assets first and log well enough to notice."
+  - "Activists are loud: patch fast, harden DNS and third-party content paths, keep tested backups and plan for floods."
 ---
 
 ## Profiles, not boxes

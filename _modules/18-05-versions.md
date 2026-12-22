@@ -4,6 +4,12 @@ order: 5
 level: meet-the-kernel
 summary: "Time-based releases, the merge window and -rc weeks, mainline, stable and longterm trees, and how to read uname -r."
 topics: ["uname -r", "merge window", "stable", "longterm"]
+takeaways:
+  - "The even/odd rule is gone: the first number rises about every 20 releases and marks nothing special."
+  - "In `uname -r`, `7.4.0` is mainline, `-rc3` a release candidate, `7.4.2` a stable update, and a suffix is the builder's tag."
+  - "A release comes every 9 to 10 weeks: a two-week merge window, then weekly `-rc`s until the regressions are few."
+  - "Stable gets only fixes already in mainline; longterm releases get them for years, and linux-next previews the next merge window."
+  - "A distribution kernel number is only a starting point: RHEL 9 stays at 5.14 while backporting newer fixes."
 ---
 
 ## The book's scheme is gone

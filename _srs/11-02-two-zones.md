@@ -4,6 +4,12 @@ order: 2
 level: trusted-ca
 summary: "Splitting a CA into small layers and two trust zones, choosing a memory-safe language for parsers, and keeping the design small."
 topics: ["trust zones", "memory safety", "simplicity", "sandboxing"]
+takeaways:
+  - "Split the CA into small layers: request parsing, registration authority (RA), and signing with the CA key."
+  - "Keep untrusted input in one zone and critical operations in another, with narrow reviewed paths between them."
+  - "Parse hostile input in a memory-safe language and cross-check with a second implementation; a mismatch stops processing."
+  - "Support only a small profile of what the standards allow, so every allowed input and output can be written down."
+  - "Centralize access checks so a new endpoint without an ACL cannot ship, and drop boundaries that add no security."
 ---
 
 ## Layers and zones

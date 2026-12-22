@@ -4,6 +4,12 @@ order: 1
 level: denial-of-service
 summary: "A denial of service is an economic fight: demand above supply. How attackers pick the weakest link, and why defenders cannot just buy more capacity."
 topics: ["DoS", "DDoS", "threat model", "capacity"]
+takeaways:
+  - "A DoS is any event that leaves real users without capacity; an attacker just chooses where to push."
+  - "Attackers look for requests that cost you far more than the sender, like wide searches, exports or slow password hashes."
+  - "DoS is usually defended in the application; DDoS needs infrastructure defense at the edge or a large provider."
+  - "Autoscaling alone just turns a flood into a bigger bill; put hard limits on it and filter before you scale."
+  - "Rank links by how few machines an attacker needs to cause damage, and fix the weakest first."
 ---
 
 ## An outage with a will behind it

@@ -4,6 +4,12 @@ order: 1
 level: flux-in-practice
 summary: "Let Flux scan a registry, pick the newest tag by a policy and commit the new tag back to Git."
 topics: ["ImageRepository", "ImagePolicy", "ImageUpdateAutomation", "setters"]
+takeaways:
+  - "`ImageRepository` lists tags, `ImagePolicy` picks one, and `ImageUpdateAutomation` commits it to Git."
+  - "The image controllers are not installed by default; bootstrap with `--components-extra` and `--read-write-key`."
+  - "Policies are `semver.range`, `alphabetical.order` or `numerical.order`; `filterTags` narrows and extracts."
+  - "Mark the YAML field with a `$imagepolicy` comment, with suffix `:name`, `:tag` or `:digest` for partial fields."
+  - "For production set a different `push.branch` and merge it through a pull request."
 ---
 
 Image updates are the one place where the cluster writes to Git. Three objects do the job: one scans, one decides, one commits. The Argo CD version of this idea is in [Image Updater]({{ site.baseurl }}{% link _gitops/07-05-image-updater.md %}); here it is built into Flux.

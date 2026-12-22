@@ -4,6 +4,12 @@ order: 4
 level: tg-scale
 summary: "How the content addressable store (CAS) avoids downloading and copying the same module source again: probes, hard links, read-only files, mutable sources and offline runs."
 topics: ["CAS", "hard links", "--no-cas", "--cas-offline", "mutable"]
+takeaways:
+  - "The content addressable store (CAS) fetches each source once, filed by a fingerprint of its bytes, and is on by default."
+  - "A cheap probe (`git ls-remote`) decides hit or miss, and units get hard links instead of copies."
+  - "Store files are read-only because many units share them; set `mutable = true` for a unit that must edit its sources."
+  - "Pinned sources are trusted for 24 hours without a network call; branches and plain HTTP URLs are probed every run."
+  - "`--no-cas` is the escape hatch when you suspect the store; deleting the whole store is safe, part of it is not."
 ---
 
 ## The same source, again and again

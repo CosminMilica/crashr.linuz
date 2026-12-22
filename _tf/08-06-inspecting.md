@@ -4,6 +4,12 @@ order: 6
 level: cli-workflow
 summary: "Read state, plan files and outputs from the command line: show, output (-raw and -json), state list and state show."
 topics: ["show", "output", "state list", "-json"]
+takeaways:
+  - "`output`, `show` and `state list/show` only read what Terraform believes; only a plan checks the real world."
+  - "Use `terraform output -raw NAME` for shell variables and `-json` for tools."
+  - "Only root-module outputs are readable; expose a child value with an output in the root."
+  - "`sensitive = true` hides a value on screen only; `output -raw` and the state still show it."
+  - "`terraform state list` gives the exact address to use in `-replace` and `-target`."
 ---
 
 ## Look before you touch

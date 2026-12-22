@@ -4,6 +4,12 @@ order: 6
 level: containers
 summary: "Choosing how a Pod's containers are run: the RuntimeClass object, handlers, node selection with scheduling and the overhead of a sandbox."
 topics: ["RuntimeClass", "handler", "scheduling", "overhead"]
+takeaways:
+  - "A RuntimeClass is a cluster-wide name mapped to a `handler` in the node CRI runtime; Pods pick it with `runtimeClassName`."
+  - "Setup has two steps: configure the handler on the nodes, then create a RuntimeClass whose `handler` matches."
+  - "A missing class or a node without the handler sends the Pod to `Failed`; the reason is in its events."
+  - "`scheduling.nodeSelector` must match along with the Pod own selector, while its tolerations are merged in."
+  - "`overhead.podFixed` makes the scheduler count the sandbox cost on top of the Pod requests."
 ---
 
 ## One cluster, several ways to run a container

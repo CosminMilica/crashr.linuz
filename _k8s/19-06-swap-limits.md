@@ -4,6 +4,12 @@ order: 6
 level: node-resources
 summary: "The alpha WorkloadControlledSwap behavior: setting limits.swap on a container or a Pod, the precedence rules, in-place resize and what the Pod status reports."
 topics: ["WorkloadControlledSwap", "limits.swap", "swap resize", "SwapLimitNotEnforced"]
+takeaways:
+  - "`WorkloadControlledSwap` is alpha in v1.38: a workload sets `limits.swap` and the node uses that `swapBehavior`."
+  - "Only a limit exists (`requests.swap` is rejected), and it is separate from the memory limit, not an extension of it."
+  - "The first value found wins: container swap limit, then Pod swap limit, then the node default; `0` always means no swap."
+  - "The scheduler, LimitRange and ResourceQuota ignore swap, so steer with node labels or taints."
+  - "A swap limit on a node that cannot enforce it still starts the Pod, with a `SwapLimitNotEnforced` warning event."
 ---
 
 ## Let the workload ask

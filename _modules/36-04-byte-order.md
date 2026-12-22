@@ -4,6 +4,12 @@ order: 4
 level: portability
 summary: "Little and big endian, which architectures use which, the cpu_to_le32() family, __le32 and __be32 checked by sparse, and network byte order."
 topics: ["endianness", "cpu_to_le32()", "__be32", "sparse"]
+takeaways:
+  - "Little-endian stores the least significant byte first; x86 and arm64 are little, s390 is big, and some let you choose."
+  - "Data has a defined byte order and the CPU a native one: convert at the edge with `cpu_to_le32()` and `be32_to_cpu()`."
+  - "`cpu_to_le32(x)` is just `x` on a little-endian machine, so the correct call costs nothing where it is not needed."
+  - "Network byte order is big-endian; `get_unaligned_le32()` reads a field at any address and swaps as needed."
+  - "Declare fixed-order fields as `__le32` or `__be32`: sparse (`make C=1`) then flags a missing conversion."
 ---
 
 ## Two ways to store a number

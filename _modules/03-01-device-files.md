@@ -4,6 +4,12 @@ order: 1
 level: devices
 summary: "How the kernel shows devices as files in /dev, the four device types, and major and minor numbers."
 topics: ["/dev", "block", "character", "major/minor"]
+takeaways:
+  - "Most devices appear as files in `/dev`, and the kernel passes your reads and writes to the right driver."
+  - "`b` is a block device (random access, has a size), `c` is a character device (a byte stream)."
+  - "`p` is a named pipe with another process at the other end, and `s` is a socket."
+  - "The major number picks the driver and the minor number picks the device, like which disk or partition."
+  - "Not every device has a device file; network interfaces do not."
 ---
 
 ## Devices look like files

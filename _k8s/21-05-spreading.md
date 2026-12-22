@@ -4,6 +4,12 @@ order: 5
 level: scheduling
 summary: "Keeping replicas evenly spread over zones, nodes or any domain: topologySpreadConstraints, skew and maxSkew, DoNotSchedule and ScheduleAnyway, several constraints and when they conflict."
 topics: ["topologySpreadConstraints", "maxSkew", "whenUnsatisfiable", "topologyKey"]
+takeaways:
+  - "Spread constraints say \"as even as possible\" and keep going; required anti-affinity strands replicas beyond the domain count."
+  - "Skew is the target domain count after placement minus the smallest domain count; `DoNotSchedule` allows at most `maxSkew`."
+  - "`ScheduleAnyway` only scores nodes, so it is a strong hint and never leaves a Pod `Pending`."
+  - "The `labelSelector` must match the Pod's own labels, or the new Pod is never counted and the constraint does nothing."
+  - "Several constraints are ANDed, so two that cannot both be met leave the Pod `Pending`; loosen `maxSkew` or use `ScheduleAnyway`."
 ---
 
 ## Why spread

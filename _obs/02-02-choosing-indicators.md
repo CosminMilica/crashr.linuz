@@ -4,6 +4,11 @@ order: 2
 level: slos
 summary: "Start from what users do, then pick a few SLIs per journey. A menu of SLI types for serving, storage and pipeline systems."
 topics: ["SLI types", "user journey", "freshness", "correctness"]
+takeaways:
+  - "A good SLI describes something users notice, like \"my payment went through\"; CPU and queue depth are causes."
+  - "Start with one service, its users, their two or three key actions and the path each takes, then attach one or two SLIs."
+  - "Pick SLI types by system: availability and latency for APIs, freshness and coverage for pipelines, durability for storage."
+  - "Keep 1 to 3 SLIs per user journey; throughput measures load, not quality, so leave it out of SLOs."
 ---
 
 ## Start from the user, not from the metrics list

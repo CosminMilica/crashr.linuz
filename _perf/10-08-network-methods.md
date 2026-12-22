@@ -4,6 +4,12 @@ order: 8
 level: network
 summary: "How to analyze network performance: the tools method, USE per interface, workload characterization, latency analysis, monitoring, packet sniffing, TCP analysis, static tuning, resource controls and micro-benchmarks."
 topics: ["USE method", "latency", "retransmits", "TIME_WAIT"]
+takeaways:
+  - "Start with monitoring and the USE method per interface and per direction, against cloud limits too."
+  - "Check errors first, since they are quick and clear: `ip -s link`, bad checksums, carrier errors."
+  - "Characterize the load: throughput, packets per second and connection rate, in and out; dropping work beats tuning."
+  - "Break latency into DNS, connect, first byte, retransmits and lifespan; packet capture is the last resort."
+  - "Prove the network with `iperf3` before debugging the application, and use parallel streams for 25 or 100 Gbit/s links."
 ---
 
 ## Pick a method

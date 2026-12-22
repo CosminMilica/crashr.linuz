@@ -4,6 +4,11 @@ order: 7
 level: objects
 summary: "Three ways to manage objects with kubectl: imperative commands, imperative object configuration and declarative configuration, with their trade-offs and the one-technique rule."
 topics: ["kubectl apply", "kubectl create", "kubectl diff", "declarative"]
+takeaways:
+  - "Imperative commands are quick but leave no record; `--dry-run=client -o yaml` turns one into a starter manifest."
+  - "`kubectl replace` swaps the whole spec and throws away fields the cluster filled in, like a LoadBalancer address."
+  - "`kubectl apply` patches only what differs from the last applied file, leaving other writers alone; run `kubectl diff` first."
+  - "Manage each object with one technique; mixing `create`, `apply` and `edit` leaves an undefined result."
 ---
 
 ## Three techniques

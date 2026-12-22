@@ -4,6 +4,12 @@ order: 5
 level: otel-concepts
 summary: "How trace identity crosses service boundaries: W3C traceparent and tracestate, baggage, propagators, and what not to trust from outside."
 topics: ["traceparent", "tracestate", "baggage", "propagators"]
+takeaways:
+  - "Propagation is inject on the way out, extract on the way in; HTTP and gRPC libraries do both for you."
+  - "`traceparent` has four fields: version, trace-id, the caller's span id as parent-id, and flags where `01` means sampled."
+  - "Baggage carries your own data to every downstream call and never enters telemetry unless you copy it; keep secrets out."
+  - "Every service on the path must share a propagator (default `OTEL_PROPAGATORS=tracecontext,baggage`) or the trace breaks."
+  - "At the public edge, consider ignoring incoming context: a forged `sampled=01` can force you to record everything."
 ---
 
 ## Why a trace needs propagation

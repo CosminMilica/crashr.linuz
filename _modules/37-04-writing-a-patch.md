@@ -4,6 +4,12 @@ order: 4
 level: community
 summary: "One logical change per patch, the commit message that maintainers expect, the tags and what they mean, and the rules for AI coding assistants."
 topics: ["commit message", "Signed-off-by", "Fixes", "coding-assistants"]
+takeaways:
+  - "One logical change per patch, each building and booting on its own so `git bisect` stays useful; no drive-by cleanups."
+  - "Subject is `subsystem: summary`, imperative, about 70 characters; the body says the problem, then why, then your change."
+  - "`Signed-off-by:` certifies the Developer Certificate of Origin, and `git commit -s` adds it."
+  - "`Fixes:` with a 12-character hash and quoted subject names the bad commit; `Cc: stable@vger.kernel.org` asks for a backport."
+  - "An AI assistant must never add `Signed-off-by:` or send the patch; the human signs off, is responsible and discloses it."
 ---
 
 ## One change, one patch

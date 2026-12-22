@@ -4,6 +4,12 @@ order: 3
 level: recovery
 summary: "Why wall-clock time is hidden state that can break a recovery, and what to use instead: rates, epochs, version numbers and validity lists."
 topics: ["wall-clock time", "epochs", "NTP", "certificates"]
+takeaways:
+  - "The time of day is an outside input; every place that reads the clock is a place where recovery can go wrong."
+  - "Never switch off certificate validity checks to make a recovery proceed; that opens the door to every attacker."
+  - "Replace \"valid until Friday\" with an epoch number that only ratchets forward, moved by your policy."
+  - "Being able to freeze the epoch lets you debug without the world aging out under you."
+  - "Guard the ratchet with a 64-bit counter and a hard-coded backstop rate, such as one step per second."
 ---
 
 ## Time is state you do not control

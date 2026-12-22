@@ -4,6 +4,12 @@ order: 4
 level: ci-basics
 summary: "Which checks run before a change joins main, which run after, and how release candidates and production probes extend the same idea."
 topics: ["presubmit", "post-submit", "green head", "merge queue"]
+takeaways:
+  - "Presubmit checks run before a change enters main; post-submit checks run after, on the merged result."
+  - "Only fast, reliable checks block a merge; slower, more realistic ones run post-submit, on the release candidate and in production."
+  - "Two green pull requests can still break main together; a merge queue tests each on main plus the changes ahead of it."
+  - "Cut releases from green head, the newest commit that passed the full post-submit run, not from true head."
+  - "A release candidate bundles code plus configuration, is built once, and is retested before promotion."
 ---
 
 ## Two moments to check

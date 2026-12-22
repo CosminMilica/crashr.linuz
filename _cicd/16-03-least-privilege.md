@@ -4,6 +4,12 @@ order: 3
 level: securing-pipelines
 summary: "Give the workflow token nothing by default, grant per job, gate deploys with environments, and split untrusted pull request builds from privileged follow-up workflows."
 topics: ["permissions", "GITHUB_TOKEN", "environments", "pull_request_target"]
+takeaways:
+  - "Make the org default read-only and start each workflow at `permissions: {}`."
+  - "A job-level `permissions:` block replaces the workflow one, so list everything that job needs."
+  - "Add `persist-credentials: false` so the token does not stay in `.git/config`."
+  - "Untrusted code and secrets must never meet in one job; `pull_request_target` plus a PR checkout breaks that."
+  - "Prefer fine-grained tokens or a GitHub App over classic PATs, and read-only deploy keys."
 ---
 
 ## The token every job gets

@@ -4,6 +4,12 @@ order: 4
 level: k8s-threats
 summary: "A repeatable way to threat-model a cluster: pick a scope, draw a data flow diagram with trust boundaries, enumerate threats with STRIDE at each crossing, rank them and keep the model alive."
 topics: ["data flow diagram", "STRIDE", "scope", "trust boundaries"]
+takeaways:
+  - "A threat model answers four questions: what we build, what can go wrong, what we do about it, did we do well."
+  - "Scope a small target, then draw data flows and trust boundaries, using the architecture diagram as the start."
+  - "Walk each boundary crossing with STRIDE: spoofing, tampering, repudiation, disclosure, denial of service, elevation of privilege."
+  - "Prefer an exhaustive list of what is possible, then rank; each threat gets mitigate, accept, transfer or avoid, written down."
+  - "A model filed and forgotten is worse than none; put a review date and tie it to releases, incidents and audits."
 ---
 
 ## What a threat model is

@@ -4,6 +4,12 @@ order: 6
 level: configuration
 summary: "Good practice for Secrets from both sides: what cluster administrators set up, what developers do in their manifests and code, and alternatives that avoid long-lived Secrets."
 topics: ["least privilege", "encryption at rest", "external stores", "alternatives"]
+takeaways:
+  - "Secrets stay safe only if all three layers hold: careful manifests and code, tight RBAC, and encrypted storage."
+  - "Permission to create Pods in a namespace is permission to read every Secret there."
+  - "Grant `get` on named Secrets, not `list` or `watch`, since both return every value."
+  - "Once a Secret reaches the API it is an ordinary Secret; external stores move the master copy, not the in-cluster exposure."
+  - "Ask first whether a short-lived token or an outside secret service can replace a long-lived Secret."
 ---
 
 ## Three layers, three owners

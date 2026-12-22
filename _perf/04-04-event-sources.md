@@ -4,6 +4,12 @@ order: 4
 level: observability
 summary: "Where tracers hook in: tracepoints, kprobes, uprobes, USDT and hardware counters (PMCs), and what each one costs."
 topics: ["tracepoints", "kprobes", "uprobes", "PMCs"]
+takeaways:
+  - "Prefer static sources, tracepoints and USDT: their names stay stable across versions."
+  - "Use kprobes and uprobes only when no static point exists; functions get renamed or inlined."
+  - "A uprobe costs about ten times a kprobe, so keep it off hot functions like `malloc()` in production."
+  - "PMCs are the only window into CPU efficiency: IPC, cache misses, branch misses, stalls."
+  - "Counting mode says how much, sampling mode says which code."
 ---
 
 ## The map

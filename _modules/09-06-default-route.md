@@ -4,6 +4,11 @@ order: 6
 level: networking
 summary: "The catch-all route, the default gateway, and how the kernel picks the most specific matching route."
 topics: ["default gateway", "0.0.0.0/0", "longest prefix"]
+takeaways:
+  - "The `default` route is `0.0.0.0/0` (`::/0` for IPv6): a zero-length prefix that matches any address."
+  - "The default gateway is the router that rule points to, and without a default route the host reaches only its own subnet."
+  - "A LAN that works while the internet fails, with \"Network is unreachable\", points to a missing default route."
+  - "The kernel picks the longest matching prefix, ignoring line order, and uses the lower `metric` on ties."
 ---
 
 ## The catch-all

@@ -4,6 +4,12 @@ order: 3
 level: otel-concepts
 summary: "Meters and instruments, how measurements become aggregated points, cumulative versus delta temporality, views, cardinality limits and exemplars."
 topics: ["metrics", "instruments", "temporality", "exemplars"]
+takeaways:
+  - "Code records measurements on an instrument, the SDK aggregates them in memory, and a reader exports them each interval."
+  - "Counter for things that only grow, UpDownCounter for both ways, Histogram for distributions, async for values you read."
+  - "Send cumulative temporality to Prometheus-style backends; use delta only when the backend asks for it."
+  - "The SDK keeps 2000 attribute combinations per metric; extras fold into `otel.metric.overflow=true` and group-by undercounts."
+  - "Use `http.route`, not `url.path`, and never user or session IDs as metric attributes."
 ---
 
 ## From measurement to data point

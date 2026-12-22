@@ -4,6 +4,12 @@ order: 4
 level: cloud-native-cicd
 summary: "Give a Task credentials for a private repository with an annotated Secret attached to a ServiceAccount."
 topics: ["Secret", "ServiceAccount", "basic-auth", "ssh-auth"]
+takeaways:
+  - "Tekton reads annotated Secrets from the run's ServiceAccount and writes them into the pod home; they are not params."
+  - "Annotate the Secret with the host, for example `tekton.dev/git-0`, and list it in the ServiceAccount."
+  - "Add `known_hosts` to an SSH Secret, or Tekton accepts any server key."
+  - "Use one read-only token per host or repo, and never put credentials on the `default` ServiceAccount."
+  - "In a `v1` PipelineRun the field is `spec.taskRunTemplate.serviceAccountName`."
 ---
 
 ## How credentials reach a step

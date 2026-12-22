@@ -4,6 +4,12 @@ order: 1
 level: pod-security
 summary: "The Pod Security Standards: privileged, baseline and restricted, what each one forbids, and a pod that passes restricted."
 topics: ["Pod Security Standards", "baseline", "restricted", "securityContext"]
+takeaways:
+  - "RBAC cannot say \"create pods, but not privileged ones\"; the Pod Security Standards describe what a spec may contain."
+  - "The three cumulative levels: `privileged` (no limits), `baseline` (blocks known ways to reach the node), `restricted` (hardened)."
+  - "Baseline refuses `hostNetwork`, `privileged: true`, `hostPath` and extra capabilities such as `SYS_ADMIN`."
+  - "Restricted adds `runAsNonRoot`, `allowPrivilegeEscalation: false`, `drop: [\"ALL\"]` and a seccomp profile."
+  - "One failing container, init or ephemeral, fails the whole pod, and PodSecurityPolicy is gone since v1.25."
 ---
 
 ## Why pods need a rulebook

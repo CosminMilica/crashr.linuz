@@ -4,6 +4,12 @@ order: 4
 level: copyright-drm
 summary: "How hybrid pay-TV was attacked and defended: control-word sharing, blockers, cryptanalysis, leaked master keys, ECM code and revocation trees; then DVB, card sharing, DVD's CSS and DeCSS, and Blu-ray's AACS."
 topics: ["revocation tree", "card sharing", "CSS", "AACS"]
+takeaways:
+  - "Operators mostly send deny messages, because sending allow to five million subscribers would take over a week."
+  - "Attacks skipped the cipher: share control words, block the switch-off messages, leak master keys, clone the card."
+  - "Defences that worked: code in the ECM, tree revocation, hidden spare features, rapid response and the law."
+  - "Card sharing relays one genuine card's control words to many viewers; only watermarks and fast blocking help."
+  - "CSS shipped in a rush with a 40-bit key and a globally shared secret, which is the mistake not to repeat."
 ---
 
 This module describes attack classes and why they worked, not how to carry them out.

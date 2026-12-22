@@ -4,6 +4,12 @@ order: 5
 level: flux-basics
 summary: "HelmRelease declares a Helm release: where the chart comes from, values, drift detection and what to do when an upgrade fails."
 topics: ["HelmRelease", "chartRef", "remediation", "drift detection"]
+takeaways:
+  - "A `HelmRelease` is a real Helm release run by helm-controller, with Helm's release history, unlike Argo CD's `helm template`."
+  - "Name the chart with `chart.spec` or `chartRef`, never both; the docs recommend `OCIRepository` plus `chartRef` for production."
+  - "`values` is inline and `valuesFrom` merges ConfigMaps and Secrets, with inline values winning."
+  - "Failed actions are left alone unless you set remediation `retries` or `RetryOnFailure`."
+  - "`driftDetection` mode `enabled` re-applies edits and `warn` only reports; renaming `releaseName` uninstalls the old release first."
 ---
 
 ## A release as a Kubernetes object

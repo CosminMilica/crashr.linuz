@@ -4,6 +4,12 @@ order: 7
 level: alerting
 summary: "Page on how fast the error budget is being spent, using a long and a short window together, and open tickets for slower leaks."
 topics: ["burn rate", "multiwindow", "SLO alerts", "error budget"]
+takeaways:
+  - "Burn rate is observed error ratio divided by the allowed one (`1 - SLO`); a burn rate of 1 spends the whole budget in the window."
+  - "The long window shows the loss matters, the short one (about a twelfth) shows it is still going; require both."
+  - "Starter rows: page at 14.4 (1h and 5m), page at 6 (6h and 30m), ticket at 1 (3d and 6h)."
+  - "No `for:` is needed because the two windows already ignore blips."
+  - "At low traffic one failure is a huge ratio, so add synthetic probes or merge small services; test the rules with `promtool`."
 ---
 
 You have an SLO and an error budget ([control loop]({{ site.baseurl }}{% link _obs/02-07-slo-control-loop.md %})). The question now is the alert: *when* should the budget loss wake a person? This module follows the SRE Workbook chapter "Alerting on SLOs", the current reference, and turns it into Prometheus rules you can test.

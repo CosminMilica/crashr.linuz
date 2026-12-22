@@ -4,6 +4,12 @@ order: 1
 level: collector
 summary: "What the OpenTelemetry Collector is made of: receivers, processors, exporters, connectors and extensions, and which prebuilt distribution to run."
 topics: ["collector", "pipelines", "distributions"]
+takeaways:
+  - "The Collector is one binary that receives, changes and sends telemetry, so apps speak OTLP and it handles the rest."
+  - "The five kinds are receiver, processor, exporter, connector (exporter of one pipeline, receiver of another) and extension."
+  - "A pipeline handles one signal; each exporter gets its own copy, and a slow processor stalls pipelines sharing a receiver."
+  - "Component names are now `lower_snake_case`, such as `otlp_grpc` and `span_metrics`."
+  - "Use contrib to learn and your own `ocb` build in production; the `components` subcommand lists what a binary contains."
 ---
 
 ## What the Collector is

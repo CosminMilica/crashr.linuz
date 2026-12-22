@@ -4,6 +4,12 @@ order: 8
 level: tg-scale
 summary: "Upgrade Terragrunt without surprises: strict controls turn deprecation warnings into errors early, experiments are opt-in, and a migration table covers the old CLI, old flags and the removed skip and retryable_errors."
 topics: ["strict mode", "experiments", "run --all", "exclude", "errors"]
+takeaways:
+  - "Features are deprecated with a warning first and removed later; strict controls turn those warnings into errors."
+  - "Use `--strict-mode` or chosen `--strict-control` values in lower environments; `terragrunt info strict list` shows them."
+  - "Experiments are unstable and off by default; production should name only the single experiments it needs."
+  - "The CLI redesign: `run-all` became `run --all`, `--terragrunt-` flags lost their prefix, and `TERRAGRUNT_` became `TG_`."
+  - "`skip` became `exclude` and `retryable_errors` became an `errors` block; the old attributes now error."
 ---
 
 ## Deprecation first, removal later

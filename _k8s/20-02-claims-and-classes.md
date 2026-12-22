@@ -4,6 +4,12 @@ order: 2
 level: dra
 summary: "Dynamic resource allocation in one page: the four API kinds, who owns which, and a first Pod that claims a device."
 topics: ["ResourceClaim", "DeviceClass", "ResourceClaimTemplate", "resource.k8s.io"]
+takeaways:
+  - "DRA works like storage: DeviceClass is a StorageClass, ResourceClaim is a PVC, and a device in a ResourceSlice is a PV."
+  - "Drivers publish ResourceSlices, admins define DeviceClasses with CEL selectors, and workload operators create claims or templates."
+  - "A container uses a claim through `resources.claims[].name`, and the Pod lists it under `spec.resourceClaims`."
+  - "A ResourceClaim is shared by all Pods that name it; a ResourceClaimTemplate makes one claim per Pod, deleted with it."
+  - "Unlike plugins, DRA can filter by device attributes, share a device and carry per-workload settings."
 ---
 
 ## Claim a device like you claim storage

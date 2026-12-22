@@ -4,6 +4,12 @@ order: 4
 level: scheduling
 summary: "Nodes that repel Pods: taints, tolerations, the three effects, how several taints combine, tolerationSeconds, dedicated nodes, and the taints the cluster adds when a node is unhealthy."
 topics: ["taint", "toleration", "NoExecute", "tolerationSeconds"]
+takeaways:
+  - "A taint is `key=value:effect` on a node; a toleration on the Pod only allows it, and a trailing `-` in `kubectl taint` removes it."
+  - "`NoSchedule` blocks new Pods, `PreferNoSchedule` only lowers the score, and `NoExecute` also evicts Pods already running."
+  - "The scheduler drops the taints a Pod tolerates and judges the rest, so one untolerated `NoSchedule` taint filters the node out."
+  - "Dedicating nodes needs both halves: a taint with a toleration keeps others out, a label with a selector keeps yours in."
+  - "Every Pod gets `not-ready` and `unreachable` tolerations of 300 seconds, so a failing node keeps its Pods for five minutes."
 ---
 
 ## Repelling instead of attracting

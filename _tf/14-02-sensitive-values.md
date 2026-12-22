@@ -4,6 +4,12 @@ order: 2
 level: sensitive-data
 summary: "The sensitive flag on variables and outputs, how it spreads through expressions, and the sensitive, nonsensitive and issensitive functions."
 topics: ["sensitive", "nonsensitive", "issensitive", "redaction"]
+takeaways:
+  - "`sensitive` spreads: any expression, local or argument built from a sensitive value is sensitive, even its length."
+  - "Plan and apply print `(sensitive value)`, but state, saved plans and `output -raw` still hold the real value."
+  - "Use the `sensitive` argument on variables and outputs; `sensitive()` is for secrets born inside a module."
+  - "`nonsensitive()` is your promise that a result reveals nothing; use it on a username or a length, never on the whole secret."
+  - "Never put a secret in a resource name or tag; those are often not sensitive and show in the cloud console."
 ---
 
 ## A label that travels

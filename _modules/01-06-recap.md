@@ -4,6 +4,12 @@ order: 6
 level: introduction
 summary: "Modules 01–05 as a cheat sheet: the stack and every key term on one page."
 topics: ["cheat sheet", "stack"]
+takeaways:
+  - "The stack from bottom to top is hardware, kernel, then user space."
+  - "Kernel mode has full access; user mode is boxed in, so a crash stays local."
+  - "A process asks the kernel for things through system calls, and `fork()` plus `exec()` start every program except `init`."
+  - "User space splits loosely into applications, utility services and basic services."
+  - "A UID decides what a process may touch; root may touch everything but is still a user process."
 ---
 
 ## The stack

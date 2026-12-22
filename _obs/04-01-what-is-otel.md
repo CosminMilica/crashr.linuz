@@ -4,6 +4,11 @@ order: 1
 level: otel-concepts
 summary: "OpenTelemetry in one picture: API, SDK, Collector, OTLP and semantic conventions, what it is not, and which signals are stable."
 topics: ["OpenTelemetry", "OTLP", "signals", "vendor neutral"]
+takeaways:
+  - "OpenTelemetry standardizes producing and shipping telemetry; it has no database, dashboards or alerting of its own."
+  - "The API is safe for libraries to depend on because it does nothing without an SDK; the application owner configures the SDK."
+  - "Instrument once and change backends by configuration; the Collector and OTLP carry the data."
+  - "Signal status differs: traces are stable, metrics SDK is mixed, profiles are in development, and language SDKs can lag the spec."
 ---
 
 ## A standard for producing telemetry

@@ -4,6 +4,12 @@ order: 4
 level: node-resources
 summary: "Pod-level resource managers: pod and container scope, exclusive slices and the pod shared pool, CFS quota, restarts, metrics and the limits of this beta feature."
 topics: ["PodLevelResourceManagers", "spec.resources", "exclusive slice", "shared pool"]
+takeaways:
+  - "Without pod-level managers, every container in a Pod must be `Guaranteed` to get pinned CPUs."
+  - "`PodLevelResourceManagers` (beta since v1.37, off by default) carves exclusive slices from the Pod `spec.resources` budget."
+  - "Containers without a slice share a pod shared pool, walled off from the node, with CFS quota on; exclusive slices have none."
+  - "In pod scope, if exclusive slices use the whole budget and another container needs the pool, the Pod is rejected at admission."
+  - "Only the `static` CPU and `Static` Memory policies work, on Linux nodes only."
 ---
 
 ## The all-or-nothing problem

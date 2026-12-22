@@ -4,6 +4,12 @@ order: 4
 level: deployments
 summary: "How a template change becomes a rollout: the new ReplicaSet scaling up while the old one scales down, maxSurge and maxUnavailable, Recreate, minReadySeconds and overlapping updates."
 topics: ["rollout", "maxSurge", "maxUnavailable", "Recreate"]
+takeaways:
+  - "A rollout starts only when `spec.template` changes; changing `replicas` just scales."
+  - "`maxSurge` adds Pods above `replicas` and `maxUnavailable` lets some be down; both cannot be 0, and each defaults to 25%."
+  - "The rollout advances only when new Pods are available, so without a readiness probe it rolls through a broken version."
+  - "`Recreate` removes all old Pods first: downtime, but only one version runs, for when two versions cannot coexist."
+  - "`kubectl rollout restart` makes a harmless template change to roll the same version again."
 ---
 
 ## What starts a rollout

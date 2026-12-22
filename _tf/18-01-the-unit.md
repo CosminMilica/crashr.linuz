@@ -4,6 +4,11 @@ order: 1
 level: units
 summary: "What a Terragrunt unit is: one terragrunt.hcl that names a module and its inputs, and what Terragrunt does between your command and the tofu call."
 topics: ["unit", "terragrunt.hcl", "source", "inputs"]
+takeaways:
+  - "A unit is a directory with a `terragrunt.hcl` holding a module `source` and `inputs`; the live repository needs no `.tf` files."
+  - "A run fetches the source into `.terragrunt-cache`, copies your unit files on top, sets `TF_VAR_` inputs and runs tofu there."
+  - "With no backend configured, local state lands inside `.terragrunt-cache`, so deleting the cache would delete the state."
+  - "Only `terragrunt.hcl` and `terragrunt.stack.hcl` are special names; never start `root.hcl` or `env.hcl` with `terragrunt`."
 ---
 
 ## One directory, one deployment

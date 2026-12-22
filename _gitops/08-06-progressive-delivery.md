@@ -4,6 +4,12 @@ order: 6
 level: argo-advanced
 summary: "Replace Deployments with Argo Rollouts for canary and blue-green releases driven by steps and metrics."
 topics: ["Argo Rollouts", "canary", "blue-green", "analysis"]
+takeaways:
+  - "A `Rollout` has a Deployment's pod template but a strategy with steps, pauses and metric checks."
+  - "Canary steps (`setWeight`, `pause: {}`) wait for `kubectl argo rollouts promote`; weights are exact only with a traffic router."
+  - "Blue-green flips `activeService` after testing on `previewService`, and `scaleDownDelaySeconds` keeps rollback instant."
+  - "An `AnalysisTemplate` with a `successCondition` makes a failed canary abort on its own."
+  - "After an abort, revert the bad commit in Git rather than fighting the controller by hand."
 ---
 
 ## Why a Deployment is not enough

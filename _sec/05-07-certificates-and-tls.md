@@ -4,6 +4,12 @@ order: 7
 level: cryptography
 summary: "Elliptic curves and why they won, certification authorities and their failures, and how TLS evolved to the 1-RTT, forward-secret TLS 1.3."
 topics: ["elliptic curves", "certificates", "Certificate Transparency", "TLS 1.3"]
+takeaways:
+  - "Elliptic curves give the same strength with short keys; X25519 and Ed25519 are designed to be hard to misuse."
+  - "A certificate is a CA-signed binding of a name to a public key, but the weakest CA in the trust store sets the strength."
+  - "Certificate Transparency logs every certificate so you can spot a bad one, and shorter lifetimes make revocation matter less."
+  - "Old RSA key transport meant a later key theft decrypted all recorded sessions; TLS 1.3 allows only ephemeral (EC)DHE."
+  - "TLS 1.3 encrypts the certificate, keeps only AEAD ciphers, and 0-RTT data can be replayed."
 ---
 
 ## Elliptic curves

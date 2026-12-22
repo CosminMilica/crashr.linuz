@@ -4,6 +4,11 @@ order: 1
 level: devices-and-modules
 summary: "Block, character and network devices, the dev_t behind major and minor numbers, pseudo devices, and misc_register() as the easy way to get a character device."
 topics: ["dev_t", "major/minor", "misc_register()", "char devices"]
+takeaways:
+  - "Network devices have no `/dev` node; you find them with `ip link` or in `/sys/class/net`."
+  - "A `dev_t` packs major (picks the driver) and minor (picks the device); use `major()` and `minor()`, never shift by hand."
+  - "`/dev/null` reads end of file, `/dev/zero` reads zeros, and `/dev/full` always fails writes with \"No space left on device\"."
+  - "For a small driver, fill a `struct miscdevice` and call `misc_register()`: major 10, and the kernel picks a free minor."
 ---
 
 ## Three kinds, one rule

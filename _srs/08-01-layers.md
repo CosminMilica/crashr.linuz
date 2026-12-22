@@ -4,6 +4,12 @@ order: 1
 level: resilience
 summary: "Defense in depth: break an attack into stages, put a defense at every stage, and make each layer expect the one before it to fail."
 topics: ["defense in depth", "sandboxing", "attack stages"]
+takeaways:
+  - "Resilience keeps serving while several bad things happen at once; recovery is repairing afterwards."
+  - "Six habits: defense in depth, controlled degradation, blast radius control, failure domains, own redundancy, validation."
+  - "Split an attack into stages (reconnaissance, delivery, execution, compromise) and give each its own defense."
+  - "Layers must fail independently; two filters fed by the same vendor signatures are one layer."
+  - "Build each layer assuming the one before it leaks, so a hit on an inner layer is a strong alarm."
 ---
 
 ## Resilient means independent layers

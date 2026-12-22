@@ -4,6 +4,11 @@ order: 1
 level: introduction
 summary: "What systems performance covers: every layer a request touches, and the two goals of the work."
 topics: ["full stack", "data path", "latency", "cost"]
+takeaways:
+  - "Systems performance covers every piece of hardware and software a request passes through."
+  - "If something sits on the path of a request, it can slow it down, so it is in scope."
+  - "Draw the path first; the diagram stops you forgetting an area like the load balancer nobody owns."
+  - "There are two goals: lower latency for users, and lower cost by removing waste."
 ---
 
 ## The whole system

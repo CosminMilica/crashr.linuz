@@ -4,6 +4,11 @@ order: 6
 level: persistent-storage
 summary: "The StorageClass object: provisioner, parameters, reclaimPolicy and mount options, how a claim picks a class, and how the default class works."
 topics: ["StorageClass", "provisioner", "default class", "storageClassName"]
+takeaways:
+  - "A class names a `provisioner`, its `parameters` and the policies (`reclaimPolicy`, `volumeBindingMode`) of the volumes it creates."
+  - "`provisioner`, `parameters`, `reclaimPolicy` and `volumeBindingMode` cannot change after creation; make a new class instead."
+  - "`storageClassName: \"\"` means no class and nothing is provisioned; leaving the field out means the default class."
+  - "Mark the default with the `storageclass.kubernetes.io/is-default-class` annotation and keep a single default in steady state."
 ---
 
 ## A menu of storage

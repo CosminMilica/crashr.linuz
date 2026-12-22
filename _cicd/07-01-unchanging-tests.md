@@ -4,6 +4,12 @@ order: 1
 level: unit-tests
 summary: "A good unit test only changes when the behaviour changes: why brittle and unclear tests drain a team, and the four kinds of change a test must survive."
 topics: ["unit tests", "brittle tests", "maintainability"]
+takeaways:
+  - "Unit tests pay off only if they are easy to maintain; brittle and unclear tests lose the payoff."
+  - "A brittle test fails after a harmless change; a flaky test fails with no change at all."
+  - "Refactorings, new features and bug fixes should add tests and never rewrite old ones; only a behaviour change may."
+  - "Tests turn brittle by knowing internals, how the work was done, or distant shared setup."
+  - "Finish this sentence: this test fails only if a user of this code would notice."
 ---
 
 ## What a unit test is for

@@ -4,6 +4,12 @@ order: 1
 level: instrumentation
 summary: "Turn on traces and metrics with no source changes: the Python, Java, Node.js and .NET agents, what they capture and what they cannot know."
 topics: ["auto-instrumentation", "agents", "opentelemetry-instrument"]
+takeaways:
+  - "Zero-code means an agent or launcher patches popular libraries in-process, and `OTEL_*` variables say where the data goes."
+  - "In Python, `opentelemetry-bootstrap -a install` adds instrumentation for installed packages; rerun it after dependency changes."
+  - "Set `OTEL_SEMCONV_STABILITY_OPT_IN=http` or Python still emits the old experimental HTTP attribute names."
+  - "Java uses `-javaagent`, Node uses `--require`, and Go has no runtime to patch, so it needs eBPF."
+  - "An agent cannot know business meaning; exclude noise such as health checks, then add manual spans for business steps."
 ---
 
 ## What "zero-code" means

@@ -4,6 +4,12 @@ order: 2
 level: testing
 summary: "Preconditions and postconditions in lifecycle blocks and outputs: assumptions versus guarantees, when they run, what self is, and how failures behave."
 topics: ["precondition", "postcondition", "self", "error_message"]
+takeaways:
+  - "A `precondition` states what you assume before an object is built; a `postcondition` states what holds after, via `self`."
+  - "`self` exists only in a postcondition; conditions are evaluated per instance, so `each.key` works inside them."
+  - "A condition runs at plan time when its values are known; values assigned at apply are checked during apply."
+  - "A failed postcondition undoes nothing: resources already created stay, so fix the cause and run again."
+  - "Write `error_message` as a sentence naming the value and the fix, for example `prod needs at least 2 replicas, got 1`."
 ---
 
 ## Rules that live in the configuration

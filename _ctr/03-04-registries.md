@@ -4,6 +4,12 @@ order: 4
 level: images
 summary: "A registry is the source of everything you run: protect the connection, separate push from pull rights, clean out stale images and cache public images in your own registry."
 topics: ["registry", "TLS", "pull-through cache", "retention"]
+takeaways:
+  - "Whoever can write to the registry can run code on every node that pulls from it, so lock it down."
+  - "HTTPS only: use your own CA instead of `insecure-registries`, which lets a man-in-the-middle feed you images."
+  - "CI pushes, nodes only pull with read-only accounts, and short-lived OIDC tokens beat stored passwords."
+  - "Tags can be re-pushed, so use tag immutability and deploy by digest; always write the full image reference."
+  - "Run a private registry or pull-through cache, with retention and garbage collection so old vulnerable builds disappear."
 ---
 
 ## The registry is a trusted source

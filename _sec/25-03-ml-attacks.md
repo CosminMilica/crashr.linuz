@@ -4,6 +4,12 @@ order: 3
 level: new-directions
 summary: "Machine learning as a security tool and a target: poisoning, adversarial examples, model and data extraction, membership inference, prompt injection, jailbreaks and agent risks, with a table of attacks and defences."
 topics: ["adversarial examples", "poisoning", "prompt injection", "model extraction"]
+takeaways:
+  - "ML has three attack surfaces: what it learns from, what it reveals when queried, and what it is fed."
+  - "Poisoning, adversarial examples, model and data extraction and membership inference each hit a different pipeline stage."
+  - "Attacks transfer: a copy trained on similar data finds blind spots in the real model, so model secrecy is thin."
+  - "Prompt injection works because an LLM gets instructions and data in one stream; no complete fix exists."
+  - "Limit what a fooled model can do: least privilege, confirm side effects, drop one of data, untrusted input, outbound channel."
 ---
 
 ## From rules to learning

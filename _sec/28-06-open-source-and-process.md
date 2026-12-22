@@ -4,6 +4,12 @@ order: 6
 level: assurance
 summary: "Does opening the source help attackers or defenders, what the evidence says, how open-source security is funded today, and why process and team quality matter more than certificates."
 topics: ["open source", "many eyes", "process assurance", "senescence"]
+takeaways:
+  - "Security must rest on the key, not on secrecy of the method, which is Kerckhoffs' rule."
+  - "Open code helps attack and defence equally, so what counts is how much capable effort is spent checking and who funds it."
+  - "Many eyes only help if the eyes exist: Heartbleed and the xz backdoor show under-resourced projects."
+  - "Assurance moved from checking the product to checking the process and the team behind it."
+  - "ISO 9001 and ISO 27001 are mostly box-ticking, so measure whether a product improves or decays with age."
 ---
 
 ## Open design: an old argument

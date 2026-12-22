@@ -4,6 +4,11 @@ order: 3
 level: printing-and-seals
 summary: "What a seal is, unique materials that act as fingerprints, why the glue is usually the weak point, and the tamper-evident PIN mailer that protects almost nothing."
 topics: ["seals", "unclonable materials", "glue attacks", "PIN mailers"]
+takeaways:
+  - "A seal is a tamper-indicating device, not a lock: it records entry and is worth exactly as much as the inspection after it."
+  - "Random materials such as fibre-loaded paper or laser speckle are the ancestors of PUFs, but need a costly reader at both ends."
+  - "The join between tag and object usually fails: self-seal envelopes open with a knife, a hairdryer or a freezer."
+  - "Pull-tab PIN mailers were read with light, filtering, heat or solvents; the stolen-post threat made the tab nearly pointless."
 ---
 
 ## What a seal is

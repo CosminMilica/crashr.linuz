@@ -4,6 +4,12 @@ order: 2
 level: values
 summary: "The variable block: type, default, description, nullable, and what makes a variable required."
 topics: ["variable", "type", "default", "nullable"]
+takeaways:
+  - "A variable is a typed, documented parameter; in a child module the caller sets it in the `module` block."
+  - "No `default` means required; a `default` must be a literal, not a reference."
+  - "A `type` rejects wrong values before any change; an `object` needs every attribute unless marked `optional()`."
+  - "Passing `null` replaces a default with null unless the variable sets `nullable = false`."
+  - "Write `description` for the caller; it is the variable's manual page."
 ---
 
 ## Why variables

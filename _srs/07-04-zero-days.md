@@ -4,6 +4,12 @@ order: 4
 level: designing-for-change
 summary: "The short-term change: triage a new vulnerability, verify the patch, mitigate when you cannot patch, and speed up a staged rollout. Shellshock and Log4Shell as lessons."
 topics: ["zero-day", "triage", "mitigation", "Log4Shell"]
+takeaways:
+  - "Headlines are not a risk list: attackers mostly exploit old known bugs, so check the CISA Known Exploited list first."
+  - "The loop: triage by impact here, get and verify a patch, mitigate if you cannot patch, roll out in stages, track the tail."
+  - "A failed exploit against your patch does not prove you are safe, since it may close only one path of a bug class."
+  - "Shellshock lesson: standardize distribution, keep an emergency lane with faster (not no) validation, and measure the rollout."
+  - "Log4Shell lesson: the hard part was \"where do we use it?\", so keep an inventory or an SBOM per build to make triage a query."
 ---
 
 ## What a zero-day asks of you

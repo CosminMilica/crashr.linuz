@@ -4,6 +4,12 @@ order: 3
 level: interrupts
 summary: "request_irq() and its flags today, free_irq(), devm_request_irq(), and threaded interrupts with request_threaded_irq() and the irq/N-name kernel threads."
 topics: ["request_irq()", "IRQF_SHARED", "threaded IRQ", "threadirqs"]
+takeaways:
+  - "`request_irq()` takes the IRQ number, handler, `IRQF_*` flags, a name and a `dev` cookie; it can sleep, so not in a handler."
+  - "On a shared line every user sets `IRQF_SHARED` and passes a unique non-NULL `dev`, which `free_irq()` uses to find the handler."
+  - "`devm_request_irq()` frees the line for you on unbind or a failed probe, so use it in new drivers."
+  - "`request_threaded_irq()` splits work: a tiny hard handler returns `IRQ_WAKE_THREAD`, and an `irq/N-name` thread may sleep."
+  - "With `handler = NULL` you must set `IRQF_ONESHOT`; `threadirqs` (and `PREEMPT_RT` by default) threads every handler."
 ---
 
 ## Asking for a line

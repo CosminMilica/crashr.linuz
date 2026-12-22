@@ -4,6 +4,11 @@ order: 11
 level: shell-scripts
 summary: "Subshells: run a few commands with a changed directory or environment, and lose the changes when they finish."
 topics: ["( )", "subshell", "VAR=x cmd"]
+takeaways:
+  - "Commands in `( )` run in a subshell, so `(cd /tmp; ls)` leaves your directory and variables untouched."
+  - "`VAR=value cmd` sets a variable for that one command only, with no subshell at all."
+  - "`tar cf - orig | (cd target && tar xvf -)` copies a tree; `&&` stops the unpack if `cd` fails."
+  - "In bash and dash each pipeline part is a subshell, so a counter set in `cmd | while read ...` is lost afterwards."
 ---
 
 ## Changes that undo themselves

@@ -4,6 +4,12 @@ order: 1
 level: scheduling
 summary: "What the scheduler decides, why Linux preempts instead of waiting for programs to yield, and how its algorithm went from O(1) to CFS to EEVDF."
 topics: ["preemption", "timeslice", "EEVDF", "kernel/sched/"]
+takeaways:
+  - "The scheduler answers one question per CPU, over and over: which runnable task runs next and for how long."
+  - "It schedules tasks, not processes, and most tasks sleep, so only runnable ones (`R` in `ps`) compete."
+  - "Linux is preemptive: the scheduler takes the CPU back when the timeslice ends, so a looping task can't freeze the system."
+  - "The normal-task algorithm went from O(1) to CFS (2.6.23) to EEVDF (6.6), and the code lives in `kernel/sched/`."
+  - "`vmstat` shows `r` (runnable tasks) and `cs` (context switches per second) live."
 ---
 
 ## One decision, over and over

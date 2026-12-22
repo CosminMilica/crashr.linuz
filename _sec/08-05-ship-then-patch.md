@@ -4,6 +4,12 @@ order: 5
 level: economics
 summary: "Why platforms ship insecure, how security economics was born, and who pays at each stage of a vulnerability's life."
 topics: ["security economics", "patching", "coordinated disclosure", "bug bounties"]
+takeaways:
+  - "Ask who decides on security and who pays when it fails; they are often different people."
+  - "Platform vendors race for the market, so speed beats quality and security is bolted on later, often for the vendor."
+  - "Coordinated disclosure: report privately, the vendor gets a fixed time to patch, then details go public with credit."
+  - "Most exploitation happens in the n-day window after a patch ships, so patch by evidence of attack (KEV, EPSS) first."
+  - "Laws like the EU Cyber Resilience Act try to make the party that decides also pay."
 ---
 
 ## Incentives, not bad weather

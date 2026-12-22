@@ -4,6 +4,12 @@ order: 3
 level: phones
 summary: "Insecure end systems from hacked voicemail to dial-through fraud on company PBXes, feature interactions that defeat caller checks, and VoIP: SIP scanning, caller-ID spoofing, STIR/SHAKEN and the end of the analogue phone line."
 topics: ["dial-through fraud", "feature interaction", "caller-ID spoofing", "STIR/SHAKEN"]
+takeaways:
+  - "Change your voicemail PIN: unclaimed login codes sent by voice call land there, and default PINs are widely known."
+  - "DISA dial-through fraud works because PBX PINs stay at default and neither telecoms nor security staff own the dial tone."
+  - "Forwarding, conferencing and connect-you services break the link between a number and a person, so callbacks prove nothing."
+  - "VoIP caller ID is simply asserted by the caller's network, and a PBX can see over a million registration guesses a day."
+  - "STIR/SHAKEN attests who originated a call (A, B or C), but it breaks at old circuit hops and does not mean the call is wanted."
 ---
 
 ## Voicemail

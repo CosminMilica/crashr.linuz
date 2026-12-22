@@ -4,6 +4,12 @@ order: 6
 level: copyright-drm
 summary: "Cheating in online games and the anti-cheat arms race, peer-to-peer file sharing from Napster to BitTorrent and shadow libraries, and how chip-design owners police overrun production and counterfeit parts."
 topics: ["anti-cheat", "peer-to-peer", "shadow libraries", "counterfeit chips"]
+takeaways:
+  - "Never trust the client: a cheat is whatever the client can do that the server did not intend."
+  - "Wall hacks work because the server sends positions it should have culled; send only what the player may see."
+  - "Anti-cheat keeps going lower, to kernel drivers and DMA hardware cheats, and a kernel driver is itself a big attack surface."
+  - "P2P systems died at their single point: Napster's index was a server, so a court order ended it."
+  - "Rights enforcement drifts to the one party you can trust: the server, the index, or a per-unit chip identity."
 ---
 
 ## Games: from copy protection to cheating

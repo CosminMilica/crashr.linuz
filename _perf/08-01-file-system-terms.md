@@ -4,6 +4,12 @@ order: 1
 level: file-systems
 summary: "The words this section uses: operations, logical and physical I/O, record size, inodes, VFS and volumes."
 topics: ["logical I/O", "physical I/O", "VFS", "inode"]
+takeaways:
+  - "Applications wait on the file system, not the disk, so start storage analysis there."
+  - "Logical I/O is what the application asks for; physical I/O is what the file system sends to the disks."
+  - "Not every operation is I/O: `open` and `close` are operations, `read`, `write` and `stat` are I/O."
+  - "\"5,000 operations per second\" may be mostly cheap `open` and `close` calls, so split operations from I/O when counting."
+  - "Use syscall and file system tracing for logical I/O and `iostat` for physical I/O."
 ---
 
 ## Why file systems matter

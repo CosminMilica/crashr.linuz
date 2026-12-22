@@ -4,6 +4,12 @@ order: 3
 level: shell-scripts
 summary: "The special variables a script gets for free: $1, $#, \"$@\", $0, $$ and $?, plus shift."
 topics: ["$1", "$#", "\"$@\"", "shift"]
+takeaways:
+  - "`$1`, `$2`... hold the arguments (`${10}` from the tenth), `$#` counts them and `$0` is the script name as called."
+  - "`shift` drops `$1` and moves the rest down, so `while [ $# -gt 0 ]` walks any number of arguments."
+  - "Always write `\"$@\"` to pass arguments on: quoted, an argument with a space stays one argument."
+  - "Put `$0` in error messages and send them to standard error with `>&2`."
+  - "`$$` is the shell PID and `$?` is the last exit code."
 ---
 
 ## What a script gets for free

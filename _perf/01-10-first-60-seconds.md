@@ -4,6 +4,11 @@ order: 10
 level: introduction
 summary: "Why you need a method, and the ten-command Linux checklist to run in the first minute of any investigation."
 topics: ["checklist", "uptime", "vmstat", "iostat"]
+takeaways:
+  - "A methodology fixes the order of checks so you do not guess or skip whole areas."
+  - "The 60-second checklist runs ten standard tools, from `uptime` to `top`."
+  - "In `vmstat`, look for `r` above the CPU count, non-zero `si`/`so` and high `wa`."
+  - "`iostat -sxz 1` shows high `await` or `%util` near 100; `sar -n TCP,ETCP 1` shows retransmits."
 ---
 
 ## Why a method

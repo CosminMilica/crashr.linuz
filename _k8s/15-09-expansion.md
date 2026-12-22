@@ -4,6 +4,11 @@ order: 9
 level: persistent-storage
 summary: "Resizing a claim in place: allowVolumeExpansion, what edits trigger a resize, online file system growth, and how to recover from a resize that cannot be satisfied."
 topics: ["allowVolumeExpansion", "resize", "PVC", "Retain"]
+takeaways:
+  - "Raise `resources.requests.storage` on the claim, never on the PV, and the volume is resized in place."
+  - "The class needs `allowVolumeExpansion: true`; you can only grow, never shrink."
+  - "The file system (XFS, ext3 or ext4) grows when a Pod uses the claim, and running Pods need no restart."
+  - "A stuck resize is fixed by asking for a smaller size, still above the current `status.capacity`."
 ---
 
 ## Grow by editing the claim

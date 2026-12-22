@@ -4,6 +4,11 @@ order: 2
 level: networking
 summary: "Data crosses a network in small packets, each with a header that says where it goes and a payload that carries the data."
 topics: ["packet", "header", "payload"]
+takeaways:
+  - "Data is cut into packets, and each has a header and a payload."
+  - "The header says where the packet comes from and goes to and which protocol; the payload is the application's data."
+  - "Small packets let a host talk to many hosts at once and make a damaged chunk easy to resend."
+  - "The operating system splits and reassembles packets for you, so you rarely handle them yourself."
 ---
 
 ## What a packet is

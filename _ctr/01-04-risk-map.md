@@ -4,6 +4,12 @@ order: 4
 level: container-basics
 summary: "Five risk areas (image, registry, orchestrator, container, host OS) on one map, where each is treated in this course, and why containers change security operations."
 topics: ["NIST 800-190", "risk areas", "immutability", "shift left"]
+takeaways:
+  - "NIST sorts container risks into five areas: image, registry, orchestrator, container, host OS."
+  - "For any finding, name its area first and you know who owns the fix and which control should have caught it."
+  - "Containers keep the old security principles but change the speed: replace instead of patch, automate everything."
+  - "Short lifetimes mean evidence vanishes, so logs must leave the container as they happen."
+  - "Firewall rules by IP are useless when the orchestrator changes IPs; rules must follow labels and identities."
 ---
 
 ## Five risk areas

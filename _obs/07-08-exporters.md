@@ -4,6 +4,12 @@ order: 8
 level: prometheus
 summary: "node_exporter, blackbox_exporter, the Pushgateway and kube-state-metrics: what each gives you and when not to use one."
 topics: ["node_exporter", "blackbox", "Pushgateway", "kube-state-metrics"]
+takeaways:
+  - "An exporter turns a system without `/metrics` into metrics: `node_exporter` for hosts, `kube-state-metrics` for Kubernetes."
+  - "`blackbox_exporter` probes from outside: the URL becomes the `target` parameter and the scrape goes to the exporter."
+  - "`kube-state-metrics` says what Kubernetes thinks; container resource usage comes from the kubelet and cAdvisor."
+  - "The Pushgateway remembers the last pushed value forever, so use it only for service-level batch jobs."
+  - "Do not push from every web server to the Pushgateway or rely on it for liveness."
 ---
 
 Not everything speaks `/metrics`. An **exporter** is a small program that reads a system's own interface and serves it as Prometheus metrics. Hundreds exist; the official list is in the Prometheus docs under "Exporters and integrations".

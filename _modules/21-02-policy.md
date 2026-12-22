@@ -4,6 +4,12 @@ order: 2
 level: scheduling
 summary: "I/O-bound and CPU-bound tasks, how nice values and real-time priorities map to one kernel priority, and why weights beat fixed timeslices."
 topics: ["nice", "prio", "sched_prio_to_weight", "timeslice"]
+takeaways:
+  - "I/O-bound tasks want low latency and CPU-bound tasks want throughput; Linux favors latency without guessing who is interactive."
+  - "Nice runs -20 to 19 (lower is better) for normal tasks; real-time priorities 1 to 99 always beat every normal task."
+  - "One kernel number, `prio`, covers both ranges and lower means more important: `120 + nice` or `99 - rt_priority`."
+  - "Nice sets a weight (1024 at nice 0, about 1.25x per step); only the nice difference matters, and only under contention."
+  - "Fixed timeslices tie fairness to the tick; Linux gives each task a share by weight and lets the switch rate follow."
 ---
 
 ## Two kinds of task

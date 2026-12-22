@@ -4,6 +4,11 @@ order: 1
 level: cloud-native-cicd
 summary: "Install Tekton Pipelines, Triggers, the Dashboard and the tkn CLI, and learn the five objects you will use."
 topics: ["Tekton", "install", "Dashboard", "tkn"]
+takeaways:
+  - "A Task is a pod whose containers are the steps; a Pipeline orders Tasks; a TaskRun or PipelineRun is one execution."
+  - "Tekton is modular: Pipelines, Triggers, Dashboard, `tkn` CLI and an Operator."
+  - "Use `tekton.dev/v1` in every manifest; Triggers now needs `release.yaml` plus `interceptors.yaml`."
+  - "`latest` is fine for a lab; pin a version in a real cluster, since release files create cluster-wide RBAC."
 ---
 
 ## What Tekton is

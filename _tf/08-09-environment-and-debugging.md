@@ -4,6 +4,12 @@ order: 9
 level: cli-workflow
 summary: "Tuning the CLI without changing code: environment variables, TF_CLI_ARGS, -chdir, the CLI config file, and TF_LOG for debugging."
 topics: ["TF_CLI_ARGS", "TF_LOG", "-chdir", ".terraformrc"]
+takeaways:
+  - "Scope runs narrow to wide: flags, then `TF_*` variables, then the CLI config file; a typed flag beats `TF_CLI_ARGS`."
+  - "When a command behaves oddly, run `env | grep ^TF_` first; `TF_CLI_ARGS` is invisible."
+  - "Keep `TF_DATA_DIR` the same for `init`, `plan` and `apply`, or plugins look missing."
+  - "`-chdir=DIR` goes before the subcommand and runs everything relative to that folder."
+  - "`TF_LOG=debug` with `TF_LOG_PATH` shows what happened; trace logs can hold secrets, so unset it afterwards."
 ---
 
 ## Three places to configure the CLI

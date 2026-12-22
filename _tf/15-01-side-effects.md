@@ -4,6 +4,11 @@ order: 1
 level: actions
 summary: "Why Terraform is bad at running commands, and the ladder of options to try before you reach for a provisioner."
 topics: ["post-apply", "user_data", "cloud-init", "immutable"]
+takeaways:
+  - "Terraform manages objects it can compare; one-off steps like installs or webhooks leave nothing to diff."
+  - "Climb the ladder from the top: provider argument, boot data, machine image, then config management."
+  - "Boot data (`user_data`, `custom_data`, `metadata`) runs inside the server, so Terraform needs no SSH or credentials."
+  - "A provisioner is the last resort: invisible in the plan, tainting on failure, and it needs access to the target."
 ---
 
 ## Objects, not steps

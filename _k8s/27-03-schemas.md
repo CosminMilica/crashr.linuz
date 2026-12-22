@@ -4,6 +4,12 @@ order: 3
 level: extending
 summary: "Make a CRD safe and pleasant to use: validation, defaulting, CEL rules, the status and scale subresources, printer columns, selectable fields and versions."
 topics: ["openAPIV3Schema", "subresources", "validation", "selectableFields"]
+takeaways:
+  - "An OpenAPI v3 schema rejects bad objects at `kubectl apply` and prunes unknown fields, so typos are not stored."
+  - "`default` fills missing fields, and CEL rules in `x-kubernetes-validations` handle checks across fields."
+  - "A CEL rule using `oldSelf` is a transition rule that checks an update, which is how you make a field immutable."
+  - "The status subresource separates what users want from what controllers report, so RBAC can grant `databases/status` alone."
+  - "One version is the storage version; serving several needs identical schemas or a conversion webhook."
 ---
 
 ## From a loose shape to a contract

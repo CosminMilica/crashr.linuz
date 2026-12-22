@@ -4,6 +4,12 @@ order: 4
 level: refactoring
 summary: "Force a rebuild of one healthy or damaged object: apply -replace, why it replaced taint, and what the tainted marker still does on its own."
 topics: ["-replace", "taint", "untaint"]
+takeaways:
+  - "`-replace=ADDRESS` on plan or apply rebuilds one healthy object as a destroy and create inside a plan you can review."
+  - "Quote instance addresses for the shell, repeat the flag for several objects, and read the whole plan for dependents."
+  - "`tainted` is a state marker, set by Terraform after a failed create; the plan then replaces the object."
+  - "`terraform taint` edits shared state at once, so a colleague's plan can pick up the mark; prefer `-replace`."
+  - "Before replacing anything stateful, check its data, IPs, DNS names and `create_before_destroy`."
 ---
 
 ## Rebuild on purpose

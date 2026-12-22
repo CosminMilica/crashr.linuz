@@ -4,6 +4,12 @@ order: 6
 level: crisis-management
 summary: "The hardest technical problem in an incident is talking: misunderstandings, hedging, short meetings with agendas, a communications lead, and legal notification clocks."
 topics: ["communications", "meetings", "notification deadlines", "need to know"]
+takeaways:
+  - "Be explicit and overcommunicate: ask for the message to be said back, and define words like contained and mitigated."
+  - "Replace hedges with what you know and do not know, area by area."
+  - "Keep syncs small and fixed-agenda, with a note-taker named by the commander at the start."
+  - "Decide on purpose what each audience gets, and route it through one communications lead."
+  - "Prepare draft statements with blanks ahead of time, and put regulatory clocks on the incident timeline from the start."
 ---
 
 ## Misunderstandings come first

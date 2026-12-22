@@ -4,6 +4,12 @@ order: 3
 level: pods
 summary: "How a Pod gets its hostname and FQDN: the default, the hostname and subdomain fields, setHostnameAsFQDN, hostnameOverride and the 64-character limit."
 topics: ["hostname", "subdomain", "setHostnameAsFQDN", "hostnameOverride"]
+takeaways:
+  - "By default a Pod hostname and FQDN are its `metadata.name`."
+  - "`spec.hostname` and `spec.subdomain` change the name inside the Pod and the DNS records the cluster creates."
+  - "`setHostnameAsFQDN: true` puts the full name in the hostname, and an FQDN over 64 characters keeps the Pod from starting."
+  - "`hostnameOverride` changes only what the Pod sees, DNS records still come from `hostname` and `subdomain`."
+  - "`hostnameOverride` cannot be combined with `hostNetwork` or `setHostnameAsFQDN`."
 ---
 
 ## The default

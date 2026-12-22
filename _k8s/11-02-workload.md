@@ -4,6 +4,12 @@ order: 2
 level: workload-api
 summary: "The Workload template: group templates, the controller reference and what you can change after creation."
 topics: ["Workload", "podGroupTemplates", "controllerRef", "immutability"]
+takeaways:
+  - "A `Workload` is a template with no runtime state; a controller creates one `PodGroup` per running instance from it."
+  - "Each template has a `schedulingPolicy`, exactly one of `basic` or `gang`, and a Workload holds at most 8 templates."
+  - "It lists `podGroupTemplates` or `compositePodGroupTemplates`, never both."
+  - "Almost everything is frozen after creation; only the gang `minCount` can change, so a running application can scale."
+  - "A change affects only PodGroups created afterwards, and you rarely write a Workload by hand."
 ---
 
 ## A template, not a running thing

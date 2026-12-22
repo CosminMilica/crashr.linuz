@@ -4,6 +4,12 @@ order: 6
 level: monitoring
 summary: "Control groups: put processes in a group, then measure and limit what the whole group uses."
 topics: ["cgroup v2", "/sys/fs/cgroup", "cgroup.procs", "memory.max"]
+takeaways:
+  - "A cgroup is a group of processes whose resources the kernel limits together, via controllers like `cpu`, `memory`, `io`, `pids`."
+  - "cgroup v2 is the default: one tree, one cgroup per process; `stat -fc %T /sys/fs/cgroup` printing `cgroup2fs` means v2."
+  - "`/proc/self/cgroup` shows your cgroup, and the tree lives as plain directories and files under `/sys/fs/cgroup`."
+  - "Read `memory.current` and `pids.current`; write `memory.max` or `pids.max` to limit, with `max` meaning no limit."
+  - "Processes live only in leaf cgroups, and a child gets controllers only if the parent lists them in `cgroup.subtree_control`."
 ---
 
 ## What a cgroup is

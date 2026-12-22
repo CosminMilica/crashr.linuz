@@ -4,6 +4,12 @@ order: 3
 level: boundaries
 summary: "Protecting the location of endangered animals and plants: why aggregated data is more sensitive than raw sightings, and how peer transparency deters insiders."
 topics: ["poaching", "location privacy", "aggregation", "peer audit"]
+takeaways:
+  - "Wildlife defenders are a loose coalition with no central clearance authority, facing poachers, organised crime and insiders."
+  - "Citizen-science photos and geotags leak where rare animals are, so protection is set per species and place."
+  - "Aggregates and trained models are the crown jewels: the more abstract the data, the more sensitive it can be."
+  - "The goal is to give criminals no actionable intelligence, such as a species at a place and time."
+  - "Without a security bureaucracy, make access visible to peers so mission loyalty and local auditability deter insiders."
 ---
 
 ## The threat

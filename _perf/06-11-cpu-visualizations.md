@@ -4,6 +4,12 @@ order: 11
 level: cpus
 summary: "Utilization and subsecond-offset heat maps, flame graphs and FlameScope: seeing CPU usage instead of reading it."
 topics: ["flame graphs", "heat maps", "FlameScope"]
+takeaways:
+  - "Line graphs turn to paint at hundreds of CPUs, while heat maps scale to a whole fleet."
+  - "In a subsecond-offset heat map, a horizontal stripe is something periodic, and a vertical gap is a stall."
+  - "In a flame graph find the widest towers first, then the top-edge plateaus, and ignore slivers."
+  - "Width is share of samples, not speed, and left to right is alphabetical, not time."
+  - "FlameScope lets you select a short burst in a heat map and get a flame graph of just that time."
 ---
 
 ## Why not line graphs

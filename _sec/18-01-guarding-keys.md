@@ -4,6 +4,11 @@ order: 1
 level: tamper-resistance
 summary: "Where tamper-resistant chips and boxes are used, who attacks them and why, and how protecting keys went from weighted codebooks to smartcards."
 topics: ["tamper resistance", "tamper evidence", "key material", "history"]
+takeaways:
+  - "A tamper-resistant device keeps a secret or enforces a rule in hostile hands: bank chips, SIMs, TPMs and HSMs."
+  - "Tamper resistance is one option; also consider replicating and voting, threshold key splitting, or an enclave."
+  - "The old goal still holds: reduce the street value of key material to zero by making extraction impossible or noticed."
+  - "Quality varies hugely: MIFARE and key fobs fell to reverse engineering, while the best modules fall only to bad software."
 ---
 
 ## Chips that don't trust their owner

@@ -4,6 +4,12 @@ order: 17
 level: shell-basics
 summary: "File modes, chmod, umask, and symbolic links."
 topics: ["rwx", "chmod", "umask", "ln -s"]
+takeaways:
+  - "A mode is type plus user, group and other sets of `r`, `w`, `x`; `x` on a directory means you can enter it."
+  - "`chmod` takes symbolic changes like `go-r` or digits where r=4, w=2, x=1; `644` is normal files and `755` programs."
+  - "Setting `644` on a directory locks everyone out of its files, because directories need `x`."
+  - "`umask 022` lets everyone read new files; `umask 077` keeps them private."
+  - "`ln -s target linkname` makes a symbolic link; without `-s` you get a hard link, and a reversed order creates a mess."
 ---
 
 ## Reading a mode

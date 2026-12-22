@@ -4,6 +4,11 @@ order: 6
 level: meet-the-kernel
 summary: "Mailing lists and lore, MAINTAINERS and subsystem trees, and the path a patch takes to mainline."
 topics: ["lore", "MAINTAINERS", "get_maintainer.pl", "linux-next"]
+takeaways:
+  - "Kernel work happens on public mailing lists; lore.kernel.org archives every list, and `b4` fetches a patch series from it."
+  - "The `MAINTAINERS` file maps files to maintainers, lists and trees; `scripts/get_maintainer.pl` tells you where to send a patch."
+  - "Patches climb a chain of trust: author, reviewers, subsystem tree, linux-next, then Linus pulls in the merge window."
+  - "`Signed-off-by:` certifies the author may submit the patch and AI tools must never add it; `Cc: stable` fixes flow to stable."
 ---
 
 ## Email is the workplace

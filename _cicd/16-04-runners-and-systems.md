@@ -4,6 +4,12 @@ order: 4
 level: securing-pipelines
 summary: "Harden the machines that run your pipeline: ephemeral self-hosted runners, isolation, egress allow-lists, patching the CI server and keeping humans off the build nodes."
 topics: ["ephemeral runners", "egress", "hardening", "Jenkins"]
+takeaways:
+  - "A CI platform is a remote code execution service by design; treat each runner as a machine a stranger can shell into."
+  - "Persistent self-hosted runners let one bad job poison the next; make runners ephemeral (`--ephemeral`, JIT, ARC)."
+  - "Never attach a self-hosted runner to a public repo, and split runner groups by trust."
+  - "No `--privileged` and no Docker socket in job containers; on AWS require IMDSv2 with hop limit 1."
+  - "Restrict egress with a proxy and `NetworkPolicy`, or harden-runner; start in audit mode, then block."
 ---
 
 ## The system is a target too

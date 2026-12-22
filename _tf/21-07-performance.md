@@ -4,6 +4,12 @@ order: 7
 level: tg-scale
 summary: "Make big repositories fast: run fewer units, skip work during discovery, cut parse overhead, cap parallelism sensibly, and measure with traces and profiles before and after."
 topics: ["--filter", "--parallelism", "TG_PROFILE_DIR", "hyperfine"]
+takeaways:
+  - "Measure first: the fastest run is the one that does not happen, so use `--filter` or `--filter-affected` to run fewer units."
+  - "Dependents graph filters (`...vpc`) are the costliest to discover; name and path filters parse nothing."
+  - "A `run_cmd` in a shared `root.hcl` runs once per unit, so use `--terragrunt-global-cache` and keep static data in YAML."
+  - "`--parallelism N` caps concurrent units; it multiplies with `tofu` own `-parallelism`, so tune it against memory and API limits."
+  - "Compare a number before and after each change with traces, `hyperfine` or `--profile-dir`."
 ---
 
 ## Where the time goes

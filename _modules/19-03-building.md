@@ -4,6 +4,12 @@ order: 3
 level: kernel-source
 summary: "Kconfig and .config, the config targets that matter, a parallel build, and installing the kernel and its modules."
 topics: ["Kconfig", ".config", "olddefconfig", "modules_install"]
+takeaways:
+  - "`Kconfig` files declare options, `.config` holds your choices, and `make` builds exactly what `.config` says."
+  - "A `tristate` option is built in (`y`), a loadable module (`m`) or left out (`n`); a `bool` is only `y` or `n`."
+  - "Start from your distribution config, run `make olddefconfig`, and optionally `make localmodconfig` to drop unused modules."
+  - "`make -j$(nproc)` builds image and modules; `V=1` shows full commands, `O=` keeps the source clean, `LLVM=1` uses Clang."
+  - "`vmlinux` is the ELF for debuggers, `bzImage` the bootable image; installing is a separate step that needs root."
 ---
 
 ## From source to kernel

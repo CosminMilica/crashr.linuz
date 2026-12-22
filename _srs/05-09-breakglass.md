@@ -4,6 +4,12 @@ order: 9
 level: least-privilege
 summary: "The emergency path around your own access controls, how to keep it rare and trustworthy, and the honest costs of least privilege."
 topics: ["breakglass", "emergency access", "trade-offs", "usability"]
+takeaways:
+  - "Breakglass bypasses your authorization system because that system can itself fail and deny the people who must fix it."
+  - "Keep it to few people from few places, independent of the broken identity provider or policy service, loud, rotated and exercised."
+  - "A breakglass nobody has used in two years probably does not work."
+  - "Needing breakglass for a task is a missing safe API; build the endpoint and the emergency path gets used less."
+  - "Least privilege costs complexity, culture, data quality, productivity and effort, so give it an owner and an easy safe path."
 ---
 
 ## Breakglass

@@ -4,6 +4,12 @@ order: 3
 level: promql
 summary: "Collapse many series into few with sum, avg, max, topk and count, and decide which labels survive with by and without."
 topics: ["aggregation", "by", "without", "topk"]
+takeaways:
+  - "`by` keeps only the labels you name, `without` drops the listed ones, and no clause leaves a single series."
+  - "Aggregation also drops the metric name, and a typo in a `by` label silently returns one unlabeled series."
+  - "Aggregate rates, never raw counters, and sum numerator and denominator before dividing instead of averaging ratios."
+  - "`count(count by (label) (metric))` counts distinct label values; `quantile` ranks series, it is not a latency percentile."
+  - "A `sum` over nothing returns nothing, so add `or vector(0)` when the series may not exist yet."
 ---
 
 One service has dozens of series per metric: one per instance, per route, per status code. Aggregation operators fold them into the few you want to look at or alert on.

@@ -4,6 +4,12 @@ order: 9
 level: perf
 summary: "perf record: save events and stack traces to perf.data, profile CPUs, and choose how stacks are walked."
 topics: ["perf record", "perf.data", "-g", "--call-graph"]
+takeaways:
+  - "`perf record` writes events to `perf.data` through per-CPU ring buffers that perf drains in batches."
+  - "Hardware and software events are sampled; tracepoints and probes record every event."
+  - "The standard profile is `perf record -F 99 -a -g -- sleep 30`."
+  - "Skid is the gap between the event and the reported instruction; `:P` asks for the most precise level."
+  - "Stacks that stop early mean no frame pointers; switch `--call-graph` from `fp` to `dwarf` or `lbr`."
 ---
 
 ## Events to a file

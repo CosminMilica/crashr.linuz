@@ -4,6 +4,12 @@ order: 3
 level: what-is-kubernetes
 summary: "The HTTP API at the centre of Kubernetes: resource paths, groups and versions, alpha/beta/stable, discovery and OpenAPI, and how the API can be extended."
 topics: ["API server", "API groups", "versions", "OpenAPI"]
+takeaways:
+  - "The API server is the only door to cluster state; `kubectl`, nodes and controllers are all HTTP clients."
+  - "etcd holds the one stored copy; API versions are just different views of it."
+  - "`apiVersion` says group and version: `v1` is the core group, `apps/v1` holds Deployments."
+  - "`v1` = stable promise, `v1beta1` = safe to try, `v1alpha1` = may break on upgrade."
+  - "`kubectl api-resources` shows what this cluster actually serves before you write a manifest."
 ---
 
 ## Everything is an API call

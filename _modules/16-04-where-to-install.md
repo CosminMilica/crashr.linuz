@@ -4,6 +4,12 @@ order: 4
 level: building-software
 summary: "When building your own copy is worth it, why /usr/local exists, and why you never install over packaged files."
 topics: ["/usr/local", "--prefix", "/opt", "ldconfig"]
+takeaways:
+  - "Build yourself only when it is worth the upkeep: your builds never update themselves, so you rebuild for every security fix."
+  - "The package manager owns `/usr`, and you own `/usr/local`; never install over packaged files."
+  - "`dpkg -S file` or `rpm -qf file` tells you whether a file belongs to a package."
+  - "Prefixes: `/usr/local` for a few packages, `/opt/name` for one directory per package, `$HOME/.local` for just you."
+  - "After installing libraries in `/usr/local/lib`, run `sudo ldconfig`; Fedora also needs that directory in `/etc/ld.so.conf.d/`."
 ---
 
 ## Worth it or not

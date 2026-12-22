@@ -4,6 +4,12 @@ order: 7
 level: info-warfare
 summary: "Why the grid is the prime target, why industrial protocols can't simply be encrypted, how utilities re-perimeterised instead, the record of attacks on control systems from Maroochy to Lviv, and why taking down the Internet hurts the attacker too."
 topics: ["control systems", "re-perimeterisation", "black start", "BGP"]
+takeaways:
+  - "Industrial protocols such as Modbus and DNP3 have no authentication and moved onto IP networks without adding any."
+  - "Substation crypto is hard: three vendors, 40-year lifetimes and 4 ms timing, so utilities guard the logical perimeter instead."
+  - "Ransomware on the business network now stops physical operations, so map the plant's business dependencies before an incident."
+  - "Maroochy, Stuxnet, Industroyer, Triton and FrostyGoop show attackers reaching grids, safety systems and heating."
+  - "Mutual dependence restrains attacks on the whole Internet, except from countries that have walled themselves off."
 ---
 
 ## Why the grid comes first

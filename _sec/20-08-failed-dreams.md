@@ -4,6 +4,12 @@ order: 8
 level: crypto-engineering
 summary: "Why putting elections on a blockchain doesn't work: two real deployments, how elections are actually stolen, and what election security relies on instead."
 topics: ["e-voting", "blockchain voting", "election security", "audits"]
+takeaways:
+  - "Anonymous, provably accurate elections are a thirty-year goal, and the blockchain version failed in Moscow and with Voatz."
+  - "In both, the blockchain played no part in the attacks: keys were breakable, or the phone and server could change votes."
+  - "Elections are stolen through rules, voter rolls, campaigns, coercion and the voter's device, none of which a ledger touches."
+  - "A voter must trust the count without being able to prove how they voted, so a public linkable record pulls the wrong way."
+  - "What works is paper ballots, risk-limiting audits, end-to-end verifiable systems and public scrutiny of internet voting."
 ---
 
 ## An old hope with a new label

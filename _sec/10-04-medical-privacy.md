@@ -4,6 +4,12 @@ order: 4
 level: boundaries
 summary: "Health records as the hardest lateral-security case: the legal frame, a threat model where privacy loss is a safety hazard, and the BMA policy of nine principles."
 topics: ["health records", "HIPAA", "GDPR", "BMA policy"]
+takeaways:
+  - "Privacy is part of safety: fear of exposure keeps patients away from care, and unsafe systems kill."
+  - "The chance of abuse grows with a resource's value and the number of people who can reach it, and aggregation raises both."
+  - "A lifetime record and a multilevel scheme both failed; sensitivity is the patient's call, not the government's."
+  - "BMA rule: a record is the largest set of facts the same people may see, each with its own ACL and a responsible clinician."
+  - "Information-flow rule 7: data from record A may go into record B only if B's ACL is contained in A's."
 ---
 
 ## Why medicine

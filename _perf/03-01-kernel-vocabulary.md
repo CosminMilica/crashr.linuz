@@ -4,6 +4,11 @@ order: 1
 level: os-internals
 summary: "The OS terms every later section uses: task, context switch, mode switch, trap, interrupt."
 topics: ["task", "context switch", "mode switch", "trap"]
+takeaways:
+  - "Linux schedules tasks: a single-threaded process, one thread, or a kernel thread."
+  - "A mode switch crosses between user and kernel mode; a context switch changes which thread runs."
+  - "A `read()` served from cache stays on the CPU; one waiting for disk gives it away."
+  - "The kernel counts CPUs as hardware threads: 1 processor, 8 cores, 2 threads per core is 16 CPUs."
 ---
 
 ## Why the words matter

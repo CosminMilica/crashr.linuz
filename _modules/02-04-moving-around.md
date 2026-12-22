@@ -4,6 +4,12 @@ order: 4
 level: shell-basics
 summary: "Paths, cd, mkdir, rmdir and shell globbing with * and ?."
 topics: ["paths", "cd", "mkdir", "globs"]
+takeaways:
+  - "An absolute path starts with `/`; a relative one starts from the current directory, with `.`, `..` and `~` as shortcuts."
+  - "`rmdir` removes only empty directories, while `rm -r` removes a directory and everything in it."
+  - "Never combine `rm -r` with a glob like `*`, and read the command twice, especially as root."
+  - "`cd` is built into the shell because a child process cannot change its parent's working directory."
+  - "The shell expands globs before the command runs, and `*` matches every file while `*.*` needs a dot."
 ---
 
 ## Paths

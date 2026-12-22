@@ -4,6 +4,12 @@ order: 9
 level: phones
 summary: "Apple's closed ecosystem and its limits: app review, jailbreaks, mercenary spyware and Lockdown Mode, abused enterprise certificates, ad tracking and App Tracking Transparency, forced opening by courts and the DMA, and the problems both platforms share: bad apps, revocation and stalking."
 topics: ["App Store", "mercenary spyware", "Lockdown Mode", "Digital Markets Act"]
+takeaways:
+  - "Apple runs a console-style closed store with a 30% cut, and regulators are now forcing alternative stores and outside payments."
+  - "iOS is the best protected mass-market phone, so attackers pay millions for zero-click chains or slip scam apps past review."
+  - "Anything a phone parses unasked, such as an iMessage image, is attack surface; Lockdown Mode switches much of it off."
+  - "Review is one filter, not a guarantee: the sandbox and permissions must hold even when a bad app gets in."
+  - "Design for the stolen phone: revocation and recovery take about half the security work in a payment app."
 ---
 
 ## A games-console business model

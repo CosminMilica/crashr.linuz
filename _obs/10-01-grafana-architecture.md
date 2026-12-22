@@ -4,6 +4,12 @@ order: 1
 level: grafana
 summary: "What the Grafana server does, how data sources, plugins, organizations and folders fit together, and what Grafana 13 changed."
 topics: ["Grafana", "data sources", "plugins", "Grafana 13"]
+takeaways:
+  - "Grafana stores nothing you measure; it forwards queries to data sources and draws the answer."
+  - "Its own database (SQLite by default, PostgreSQL or MySQL for several replicas) holds dashboards, users and alert state."
+  - "In proxy mode the server holds the data source credentials, so users never see them."
+  - "Set the Prometheus data source scrape interval to your real one, or `$__rate_interval` picks steps that are too small."
+  - "A folder is the unit for permissions; keep provisioning files in Git so you can rebuild an instance in minutes."
 ---
 
 Grafana stores nothing you measure. It asks other systems for data and draws the answer. That one idea explains most of its design.

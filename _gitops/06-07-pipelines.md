@@ -4,6 +4,12 @@ order: 7
 level: cloud-native-cicd
 summary: "Chain Tasks into a Pipeline with shared workspaces, results and per-Task ServiceAccounts, and run it with a PipelineRun."
 topics: ["Pipeline", "PipelineRun", "runAfter", "remote resolution"]
+takeaways:
+  - "Order comes from `runAfter` and from reading another Task's result; unlinked Tasks run in parallel pods."
+  - "Tag the image with the commit SHA from the `fetch` result so each image maps to one commit."
+  - "`volumeClaimTemplate` gives each run its own PVC, deleted with its PipelineRun."
+  - "`taskRunSpecs` lets deploy use `deployer` and image use `image-pusher`, so no Task holds both powers."
+  - "`ClusterTask` and `PipelineResources` are gone; use resolvers and pin what you pull."
 ---
 
 ## From Tasks to a Pipeline

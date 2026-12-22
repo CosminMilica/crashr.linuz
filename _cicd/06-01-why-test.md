@@ -4,6 +4,12 @@ order: 1
 level: testing
 summary: "Automated tests are not about catching bugs only: they are what lets you change code without fear, and what a CI pipeline runs on every change."
 topics: ["automated tests", "fast feedback", "confidence"]
+takeaways:
+  - "A test is one behaviour, a specific input, an observable output and a controlled environment."
+  - "The bigger payoff of a suite is permission to refactor and upgrade, not just catching bugs."
+  - "A late bug adds people, a rollback and a post-mortem to the same one-line fix."
+  - "Write, run, react: the faster the loop, the more often it runs and the more you trust it."
+  - "A slow or flaky suite gets bypassed with `[skip ci]`, so it can do worse than none."
 ---
 
 ## What a test is

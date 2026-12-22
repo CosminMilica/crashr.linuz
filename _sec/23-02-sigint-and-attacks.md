@@ -4,6 +4,12 @@ order: 2
 level: info-warfare
 summary: "What military communications need, how signals intelligence maps an enemy network (fingerprinting, direction finding, traffic analysis, snowball searches), and how networks are attacked: through keys and people more than codebreaking, by jamming and deception, or by destroying the nodes."
 topics: ["Sigint", "direction finding", "traffic analysis", "jamming"]
+takeaways:
+  - "Covert and tactical links pull two ways: staying hidden needs low power, beating jamming needs high power."
+  - "RF fingerprints, direction finding and traffic analysis find who and where without reading a single message."
+  - "A snowball search starts from one suspect and widens through callers, dropping numbers with too many contacts."
+  - "Real attacks target keys, suppliers and insiders, not the cipher's maths."
+  - "Jamming only the traffic you cannot read tells the enemy which traffic you can read."
 ---
 
 ## What each link needs

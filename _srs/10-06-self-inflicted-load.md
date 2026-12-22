@@ -4,6 +4,12 @@ order: 6
 level: denial-of-service
 summary: "Traffic spikes with no attacker: synchronised users, retry storms, backoff with jitter, retry budgets, and what to do when you do not control the client."
 topics: ["retries", "exponential backoff", "jitter", "thundering herd"]
+takeaways:
+  - "Before hunting an adversary, check whether the surge is your own synchronised users or misbehaving clients."
+  - "If requests come from the browsers and places you expect and look like real actions, suspect your own product first."
+  - "Retry with exponential backoff, full jitter and a cap on attempts, so clients do not return together in waves."
+  - "Retries multiply across layers: three layers retrying three times can mean 27 attempts per click."
+  - "Retry at one layer, use a retry budget and circuit breakers, and honour `Retry-After`."
 ---
 
 ## Not every flood is an attack

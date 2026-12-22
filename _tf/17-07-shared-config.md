@@ -4,6 +4,12 @@ order: 7
 level: terragrunt
 summary: "Remove the boilerplate: one root.hcl with remote_state and generate blocks, included by every unit, so each unit adds only what is different."
 topics: ["root.hcl", "include", "remote_state", "generate"]
+takeaways:
+  - "Put shared settings in a top-level `root.hcl` and pull it into each unit with `include` and `find_in_parent_folders(\"root.hcl\")`."
+  - "`remote_state` with `generate` writes `backend.tf` into the scratch directory before each run."
+  - "`path_relative_to_include()` in the state path gives every unit its own state key from its location, with nothing to mistype."
+  - "`if_exists = \"overwrite_terragrunt\"` replaces files Terragrunt wrote but errors if the module owns that file name."
+  - "Use generation for backend and provider settings, not for business logic."
 ---
 
 ## Say it once

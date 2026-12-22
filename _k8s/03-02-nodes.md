@@ -4,6 +4,12 @@ order: 2
 level: architecture
 summary: "How a machine becomes a Node object, how the cluster notices it is gone and what it does about its Pods: registration, cordon, status, heartbeats and the node controller."
 topics: ["Node", "kubelet", "cordon", "node controller"]
+takeaways:
+  - "A Node object stands for a machine; the kubelet self-registers it, and the name must stay tied to the same machine."
+  - "`kubectl cordon` stops new Pods landing on a node; `kubectl drain` also evicts the rest (`--ignore-daemonsets` for DaemonSets)."
+  - "Heartbeats are updates to the node status and to a Lease named after the node in `kube-node-lease`."
+  - "A silent node goes `Ready=Unknown`, is tainted, and its Pods are evicted after 5 minutes by default."
+  - "Eviction is rate-limited per zone: it stops in small clusters when 55% of a zone is unhealthy, and when every zone is unhealthy."
 ---
 
 ## A Node is an object that stands for a machine

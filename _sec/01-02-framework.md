@@ -4,6 +4,11 @@ order: 2
 level: introduction
 summary: "Policy, mechanism, assurance and incentives: the four things that must come together, and why security theatre happens."
 topics: ["policy", "mechanism", "assurance", "incentives"]
+takeaways:
+  - "Four parts must fit: policy (what), mechanism (how), assurance (how far to rely on it) and incentives (who does the job)."
+  - "At the airport, the policy allowed short knives and screening got billions while cheap cockpit doors got little."
+  - "Security theatre means visible controls that make people feel safe without making them safer."
+  - "Ask which corner of the framework a control serves; one with no policy or assurance behind it is often theatre."
 ---
 
 ## Four things that must come together

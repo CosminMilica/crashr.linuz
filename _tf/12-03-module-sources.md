@@ -4,6 +4,12 @@ order: 3
 level: modules
 summary: "Every place a module can come from: local paths, registries, Git, archives and buckets, how a source address is built, and what init does with it."
 topics: ["source", "registry address", "git ref", "subdirectory"]
+takeaways:
+  - "`init` resolves `source` once and copies remote modules into `.terraform/modules/`; plan and apply never fetch."
+  - "Local paths must start with `./` or `../`, and are used in place, so they always match the caller."
+  - "A Git source reads as `git::URL//subdir?ref=TAG`: the double slash picks a subdirectory, `ref` pins a tag or commit."
+  - "A branch in `ref` is not a version; it only moves on `init -upgrade`, so pin tags or commits."
+  - "Never put a token in the source URL; use SSH keys, credential helpers, `.netrc` or the CLI config."
 ---
 
 ## What `source` does

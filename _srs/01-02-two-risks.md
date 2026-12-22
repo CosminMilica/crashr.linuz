@@ -4,6 +4,11 @@ order: 2
 level: intersection
 summary: "Reliability plans for things that go wrong by chance, security for someone who makes them go wrong on purpose. Where the two goals pull in opposite directions."
 topics: ["fail open", "fail secure", "attack surface", "need to know"]
+takeaways:
+  - "Reliability spreads risk against chance failures; security shrinks the surface against someone aiming at the weak spot."
+  - "Fail open or fail closed is a per-component choice: most security checks fail closed, health checks and flags usually do not."
+  - "Every redundant path (spare key, backup login, standby) is another thing to attack, so protect it like the main one."
+  - "Reliability incidents want many eyes; security incidents want the smallest group that can fix it."
 ---
 
 ## Chance versus intent

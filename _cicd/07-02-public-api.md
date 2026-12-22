@@ -4,6 +4,12 @@ order: 2
 level: unit-tests
 summary: "Test code the way its users call it: through the public API, never through private helpers. A before and after example that survives a refactoring."
 topics: ["public API", "black-box", "refactoring"]
+takeaways:
+  - "Call the code the way its users do, so a red test means a real user would be hurt."
+  - "Testing private helpers breaks on invisible changes such as a storage format; the same cases through `transfer` survive."
+  - "Public means what others rely on: in Go, use an external package such as `package ledger_test`."
+  - "A helper that supports one or two classes is not a unit; test it through them."
+  - "If the front door takes thirty lines of setup, split the unit or give it a better interface."
 ---
 
 ## Use the front door

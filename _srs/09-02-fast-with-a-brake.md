@@ -4,6 +4,12 @@ order: 2
 level: recovery
 summary: "Build the update path as fast as it may ever need to be, then limit its speed with policy, so the emergency push is just the normal push turned up."
 topics: ["rollout speed", "rate limiting", "emergency push", "policy"]
+takeaways:
+  - "Do not keep a careful tool for daily work and a hurried one for emergencies; the rarely used one fails when you need it."
+  - "Build the update mechanism as fast as you could ever need, and limit its speed with a separate policy."
+  - "In an emergency, change the policy, not the tool, so the emergency path is the daily path you already trust."
+  - "A small brake service hands the push tool a short-lived signed token and is the one place for audit logs."
+  - "Make the release unit as small as the change unit: a package, a config key or a feature flag."
 ---
 
 ## Two speeds, one pipeline

@@ -4,6 +4,12 @@ order: 5
 level: assurance
 summary: "How reliability grows with testing (fast for one bug, only linearly for big systems), why attackers have the arithmetic on their side, and why only hostile review, paid or honour-driven, tells you anything."
 topics: ["reliability growth", "MTBF", "hostile review", "bug bounty"]
+takeaways:
+  - "Random testing finds one bug fast, but in large systems failure falls like k over t, so reliability grows only linearly."
+  - "To reach an MTBF of a million hours you must test for about a million hours."
+  - "Attackers win the arithmetic: they need one bug, the defender must find them all, and correlated classes fall together."
+  - "Hostile review works best when reviewers hope the system fails, motivated by honour or money."
+  - "A bounty is useless if the vendor does not fix what is reported; fuzzing and AI speed up both sides."
 ---
 
 Earlier in this section we looked at evaluation schemes that say a product was checked once. Dependability is now a property over the whole life of a product, so we need ways to measure it as it changes. Two things matter: **reliability growth** (systems get better as bugs are found and fixed) and **vulnerability disclosure** (bugs are found, and may or may not be fixed). This module covers growth and review; the next one covers openness and process.

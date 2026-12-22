@@ -4,6 +4,12 @@ order: 7
 level: containers
 summary: "How the kubelet talks to the container runtime through the CRI, what an incompatible runtime does to a node, and cgroup v2 as the way limits are enforced on every node."
 topics: ["CRI", "containerd", "cgroup v2", "failCgroupV1"]
+takeaways:
+  - "The kubelet is a gRPC client of the container runtime through the CRI; dockershim is gone."
+  - "Since v1.26 the runtime must speak CRI `v1` or the node does not register, so upgrade the runtime before the kubelet."
+  - "Requests and limits become cgroup settings written by the kubelet and the runtime."
+  - "cgroup v2 is the supported mode; `stat -fc %T /sys/fs/cgroup/` prints `cgroup2fs` for v2 and `tmpfs` for v1."
+  - "cgroup v1 is deprecated and the kubelet refuses to start on it unless `failCgroupV1: false` is set."
 ---
 
 ## The kubelet needs a runtime

@@ -4,6 +4,12 @@ order: 4
 level: cloud
 summary: "Containers as namespaces plus cgroups on one shared kernel, what that wins and loses against VMs, and where the overhead really is."
 topics: ["namespaces", "cgroup v2", "overlayfs", "lsns"]
+takeaways:
+  - "All containers share the host kernel: faster start and no guest kernel, but more contention and a weaker security boundary."
+  - "A container is ordinary processes plus namespaces (what they see) and cgroups (what they use); the kernel has no container object."
+  - "CPU and memory access have no overhead, because every Linux process already lives in namespaces and a cgroup."
+  - "The extra I/O layers are overlayfs for files and veth, bridge and NAT for network; `--network host` skips the network hops."
+  - "The real cost is sharing: caches, interrupts and kernel locks, and perf or BPF usually do not work inside a container."
 ---
 
 ## One kernel, many tenants

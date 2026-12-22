@@ -4,6 +4,12 @@ order: 7
 level: file-sharing
 summary: "Mount cloud buckets with FUSE, and see why Linux still has no single standard way to share files."
 topics: ["FUSE", "rclone", "S3", "AFS"]
+takeaways:
+  - "A FUSE client such as `rclone mount mys3:my-bucket ~/bucket` makes a cloud bucket look like a directory."
+  - "A bucket is not a real filesystem: renaming copies, changing one byte rewrites the file, and every operation is an HTTPS request."
+  - "Durable storage is not a backup; deleted files are gone unless versioning is on, and `rclone sync` is a simple backup tool."
+  - "No sharing system is fast, secure and easy at once; NFS trusts its clients, while AFS needs Kerberos."
+  - "Cloud storage uses TLS and user-space FUSE clients, avoiding both a Kerberos server and kernel code."
 ---
 
 ## Cloud storage on Linux

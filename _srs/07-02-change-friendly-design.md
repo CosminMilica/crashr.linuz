@@ -4,6 +4,12 @@ order: 2
 level: designing-for-change
 summary: "Four architecture habits that make emergency and routine security changes cheap: fresh dependencies, frequent releases, immutable containers and shared control points."
 topics: ["dependencies", "containers", "microservices", "control plane"]
+takeaways:
+  - "Make a patch a normal release: keep dependencies current, rebuild and redeploy on a schedule, release often with automated tests."
+  - "A new library release does nothing for you until you rebuild."
+  - "Patch the image, not the machine: containers are immutable, patch independently of the host and can be found by digest."
+  - "Alert on image age and let the cluster admit only recently built images."
+  - "A shared edge, gateway or library means one fix covers many services, though shared points are shared risks."
 ---
 
 ## Build so a patch is a normal release

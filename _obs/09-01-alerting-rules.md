@@ -4,6 +4,12 @@ order: 1
 level: alerting
 summary: "An alerting rule is a PromQL expression plus a wait time, labels and text: Prometheus evaluates it and sends firing alerts to Alertmanager."
 topics: ["alerting rules", "for", "labels", "templates"]
+takeaways:
+  - "Every series an alert expression returns is one alert, so write it as something `> threshold`, which filters."
+  - "`for` keeps an alert pending until the series is returned continuously; use at least two evaluation intervals."
+  - "`keep_firing_for` stops flapping alerts from becoming repeated firing and resolved messages."
+  - "Labels route and give identity, annotations tell humans; keep `$value` out of labels or each value is a new alert."
+  - "`up == 0` misses targets gone from discovery, so pair it with `absent()`, and add an always-firing Watchdog."
 ---
 
 An alerting rule answers one question every evaluation cycle: "does this expression return anything?" Every series it returns is one alert. Prometheus only decides *whether* an alert is active. Who is told, and how often, is the job of [Alertmanager]({{ site.baseurl }}{% link _obs/09-02-alertmanager-architecture.md %}).

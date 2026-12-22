@@ -4,6 +4,12 @@ order: 4
 level: ingress-gateway
 summary: "Gateway API as the successor to Ingress: the design goals, the add-on model with CRDs, and the GatewayClass, Gateway and Route kinds with their roles."
 topics: ["Gateway API", "GatewayClass", "Gateway", "listeners"]
+takeaways:
+  - "Gateway API splits what Ingress crams into one object, so infra provider, cluster operator and app developer each own a part."
+  - "It is a set of CRDs in `gateway.networking.k8s.io`: install them and an implementation, as nothing works without a controller."
+  - "`GatewayClass` names the controller, `Gateway` is the listening infrastructure, and routes hold the rules."
+  - "Each Gateway listener opens one port and protocol, and `allowedRoutes` decides which routes may attach."
+  - "By default a Gateway accepts routes only from its own namespace."
 ---
 
 ## Why a second API

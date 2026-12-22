@@ -4,6 +4,12 @@ order: 2
 level: block-io
 summary: "What a buffer head was for, why it became a legacy interface, and how iomap and folios replace it in modern filesystems."
 topics: ["buffer_head", "iomap", "folios", "page cache"]
+takeaways:
+  - "A buffer head maps one block of a page to a disk address and tracks its state: legacy, and no longer the unit of I/O."
+  - "It costs one structure per block, does block-by-block I/O, and fits poorly with large folios."
+  - "iomap asks the filesystem only \"where is this file range on disk?\" and builds the bios itself."
+  - "`struct iomap` types: `IOMAP_HOLE`, `IOMAP_DELALLOC`, `IOMAP_MAPPED`, `IOMAP_UNWRITTEN`."
+  - "Buffer heads still serve metadata blocks and older filesystems, so you will meet them in source."
 ---
 
 ## The old bridge

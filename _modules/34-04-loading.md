@@ -4,6 +4,12 @@ order: 4
 level: devices-and-modules
 summary: "insmod versus modprobe, the finit_module() system call, what load_module() does, and how a modalias in a uevent loads the right driver by itself."
 topics: ["modprobe", "finit_module()", "load_module()", "modalias"]
+takeaways:
+  - "`insmod` takes a file path and ignores dependencies; `modprobe` takes a name and loads dependencies from `modules.dep` first."
+  - "`blacklist x` only stops autoloading by alias, while `install x /bin/true` blocks the module for good."
+  - "Both tools end in `finit_module()`, which needs `CAP_SYS_MODULE` and `kernel.modules_disabled` still 0."
+  - "\"Unknown symbol\" means a symbol could not be resolved during `load_module()`; read `dmesg` right after a failed `insmod`."
+  - "A device's `MODALIAS` is matched against `modules.alias` by udev, so drivers for new hardware load themselves."
 ---
 
 ## insmod and modprobe

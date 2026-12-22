@@ -4,6 +4,12 @@ order: 8
 level: units
 summary: "Change what a unit does without editing it: feature flags, retrying or ignoring known errors, and excluding units from a run."
 topics: ["feature", "errors", "exclude", "--feature"]
+takeaways:
+  - "`feature` is a named value with a default, overridden per run with `--feature name=value` or `TG_FEATURE`."
+  - "`errors` blocks match regex patterns: `retry` re-runs with `max_attempts`, `ignore` lets the run succeed with a reason."
+  - "A pattern starting with `!` is an exception that keeps that error fatal."
+  - "`exclude` drops a unit from a `run --all` queue only; running inside the unit directly still works."
+  - "To block direct runs too, add a failing `before_hook` on the same condition."
 ---
 
 ## Three blocks, one idea

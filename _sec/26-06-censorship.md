@@ -4,6 +4,12 @@ order: 6
 level: surveillance
 summary: "State censorship from China's three-layer system to internet shutdowns, then platform filtering: hate speech and terrorist-content rules, the EU, UK and Australian laws, moderation costs, and the book's view of radicalisation."
 topics: ["censorship", "Great Firewall", "content moderation", "radicalisation"]
+takeaways:
+  - "Attention is now scarce, so a modern censor can drown a message as well as silence the speaker."
+  - "China censors at three layers: the border, the application (domestic firms do it) and social flooding with approved speech."
+  - "Shutdowns are the simplest censorship and the hardest to evade; a VPN does nothing when the whole network is off."
+  - "Democracies now make platforms do the removing, under the DSA, the EU one-hour rule and the Online Safety Act."
+  - "Overblocking deletes evidence, and the book doubts filtering stops radicalisation, which is social, not content-driven."
 ---
 
 Censorship has two faces: **state censorship**, and **filtering by service companies**, often because a state or a law told them to. For the network mechanics (blocklists, DNS tricks, deep packet inspection) see [Filtering]({{ site.baseurl }}{% link _sec/21-06-filtering.md %}); this module is about policy and what works.

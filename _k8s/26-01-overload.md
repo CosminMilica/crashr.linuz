@@ -4,6 +4,12 @@ order: 1
 level: api-operations
 summary: "Why the API server needs more than a request cap: API Priority and Fairness sorts requests into priority levels and flows, queues them fairly and counts seats."
 topics: ["API Priority and Fairness", "seats", "flows", "429"]
+takeaways:
+  - "The old `--max-requests-inflight` cap cannot tell requests apart, so one buggy list loop can starve leader election."
+  - "API Priority and Fairness is stable and on by default: a FlowSchema picks a priority level, and each level has its own budget."
+  - "Inside a level, requests queue per flow and flows are served in turn, with shuffle sharding keeping quiet flows safe."
+  - "Load is counted in seats: a big `list` takes more than a `get`, so `kubectl get pods -A` can hurt on a huge cluster."
+  - "Give each controller instance its own username, or they all count as one flow; `exec` and log tailing are not governed."
 ---
 
 ## One noisy client, one dead control plane

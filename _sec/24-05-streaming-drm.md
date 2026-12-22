@@ -4,6 +4,12 @@ order: 5
 level: copyright-drm
 summary: "DRM on a general-purpose PC: licences and content keys, Windows rights management, FairPlay, Widevine and Encrypted Media Extensions, security levels, and why software obfuscation only buys time."
 topics: ["DRM", "Widevine", "EME", "obfuscation"]
+takeaways:
+  - "On a PC the owner is the attacker, so streaming DRM is pay-TV's bulk encryption plus per-customer licence keys, in software."
+  - "EME hands key exchange to a CDM the page cannot inspect; Widevine, PlayReady and FairPlay share one file via Common Encryption."
+  - "Software-only levels (Widevine L3) get broken and limited to low resolution; hardware-backed L1 guards the premium catalogue."
+  - "HDCP and the analogue route mean DRM raises the cost of a perfect copy but never makes one impossible."
+  - "Obfuscation, packers and white-box crypto only buy time, and buyers cannot tell good from bad."
 ---
 
 ## The hard problem

@@ -4,6 +4,12 @@ order: 6
 level: user-environment
 summary: "What never belongs in a shell startup file, and a word on graphical session files."
 topics: ["DISPLAY", "TERM", "LD_LIBRARY_PATH", "scp"]
+takeaways:
+  - "Startup files must stay quiet: no graphical programs, and no setting `DISPLAY` or `TERM`, which the session sets for you."
+  - "Don't set `LD_LIBRARY_PATH` globally, since it changes which libraries every program loads; use a wrapper script."
+  - "Output from a startup file breaks `scp`, `sftp` and `rsync`, which run through your shell on the server."
+  - "Put anything that prints below the interactive test so non-interactive shells return early."
+  - "Graphical logins read their own files (`~/.profile`, `~/.xinitrc`, `~/.config/environment.d/*.conf`); keep them simple too."
 ---
 
 ## Things to leave out

@@ -4,6 +4,11 @@ order: 7
 level: configuration
 summary: "When settings live outside Kubernetes: an init container or a sidecar fetches them into a shared volume, and the EnvFiles feature turns a file written by an init container into environment variables."
 topics: ["init container", "sidecar", "emptyDir", "EnvFiles", "fileKeyRef"]
+takeaways:
+  - "When settings live outside the cluster, a helper container fetches them and shares files through a volume."
+  - "An init container runs once before the app; a sidecar (an init container with `restartPolicy: Always`) keeps the file fresh."
+  - "Write to a temporary name and rename, so the app never reads a half-written file."
+  - "With `EnvFiles`, `fileKeyRef` turns lines of an init-written file into env vars without the app mounting the volume."
 ---
 
 ## When ConfigMaps are not the source

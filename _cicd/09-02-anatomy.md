@@ -4,6 +4,12 @@ order: 2
 level: larger-tests
 summary: "Every large test has a system under test, seed data, actions and a verdict. How to choose the system under test and keep it small."
 topics: ["system under test", "hermetic", "test structure"]
+takeaways:
+  - "Every larger test runs five phases: get the SUT, seed data, act, verify, tear down."
+  - "A SUT form trades hermeticity for fidelity, from one process up to shared staging and production."
+  - "Shared staging can only test code already deployed there, so the test cannot block the deploy."
+  - "Keep the SUT small: test the backend through its API, cut at third parties, and run real databases in containers."
+  - "For a journey across many services, chain several small tests instead of one big one."
 ---
 
 ## Five phases

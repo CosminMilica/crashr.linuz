@@ -4,6 +4,12 @@ order: 6
 level: api-operations
 summary: "Where a cluster uses TLS certificates, how long kubeadm's last, how the CertificateSigningRequest API issues new ones, and how webhook certificates fail."
 topics: ["TLS", "CertificateSigningRequest", "kubeadm certs", "caBundle"]
+takeaways:
+  - "On kubeadm, ordinary certificates last 1 year and CAs 10; `kubeadm upgrade` renews them, so an untouched cluster dies in a year."
+  - "`kubeadm certs check-expiration` shows the dates; managed clusters rotate control-plane certificates, but yours stay yours."
+  - "A CertificateSigningRequest keeps the private key with the requester; approving is granting access, so read subject and usages."
+  - "A certificate for `system:masters` is full admin, and `serverTLSBootstrap` kubelet serving requests are never auto-approved."
+  - "A webhook certificate renewed without updating `caBundle` fails every call, so automate it and monitor its expiry."
 ---
 
 ## Who proves what to whom

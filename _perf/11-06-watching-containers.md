@@ -4,6 +4,12 @@ order: 6
 level: cloud
 summary: "What the host and the container each see, why classic tools lie inside a container, per-container stats, throttling and pressure, and how to map PIDs."
 topics: ["docker stats", "systemd-cgtop", "cpu.stat", "nsenter"]
+takeaways:
+  - "Inside a container `free`, `top`, `mpstat`, `vmstat` and `iostat` mostly show the host, so an idle container can show a busy disk."
+  - "Read the limits first from `/sys/fs/cgroup`: `cpu.max`, `memory.max`, `memory.current` and `io.stat`."
+  - "In `cpu.stat`, `nr_throttled` against `nr_periods` and `throttled_usec` show CPU quota throttling."
+  - "Each cgroup has `cpu.pressure`, `memory.pressure` and `io.pressure` that say how long its tasks waited, also from inside."
+  - "From the host, `docker stats`, `systemd-cgtop` and `kubectl top` give per-container usage; `nsenter` enters its namespaces."
 ---
 
 ## Two vantage points

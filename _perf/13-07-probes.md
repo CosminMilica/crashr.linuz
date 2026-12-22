@@ -4,6 +4,12 @@ order: 7
 level: perf
 summary: "Create kprobes, uprobes and USDT events with perf probe, record their arguments, and clean them up."
 topics: ["perf probe", "kprobes", "uprobes", "USDT"]
+takeaways:
+  - "`perf probe` creates kprobes, uprobes and USDT events that then behave like tracepoints."
+  - "Probes stay in the kernel after perf exits, so remove them with `perf probe --del`."
+  - "Arguments need kernel debuginfo, or you read registers yourself (x86-64: `%di`, `%si`, `%dx`, `%cx`, `%r8`, `%r9`)."
+  - "`perf probe -x LIB --add fopen` makes a uprobe; each hit costs about a microsecond and can break on new versions."
+  - "For USDT, run `perf buildid-cache --add BINARY` first; perf prints their arguments as raw numbers."
 ---
 
 ## Probe events

@@ -4,6 +4,12 @@ order: 4
 level: devices
 summary: "How to find a device's name, what the common /dev names mean, and why disk names can change."
 topics: ["/dev/sd*", "lsscsi", "tty", "mknod"]
+takeaways:
+  - "A name tells you the kind (`sd`, `nvme`, `tty`) and discovery order, which can change, so never rely on `sdb` staying `sdb`."
+  - "`udevadm info` is the reliable way to find a device name, and `lsscsi`, `journalctl -k` and `/proc/devices` help too."
+  - "`sd` means SCSI disk, and it covers SATA, SAS and USB storage because the SCSI protocol is everywhere."
+  - "`/dev/tty1` and friends are virtual consoles; `/dev/pts/*` are pseudoterminals; `/dev/tty` is your controlling terminal."
+  - "`mknod` makes a device file by hand (`b 8 1` is block, major 8, minor 1), but devtmpfs and udev normally do it."
 ---
 
 ## Finding a device's name

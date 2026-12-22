@@ -4,6 +4,12 @@ order: 7
 level: timers
 summary: "Waiting a short time in kernel code: udelay() busy-waits, msleep() and usleep_range() sleep, fsleep() chooses, schedule_timeout() is the base."
 topics: ["udelay()", "usleep_range()", "msleep()", "fsleep()"]
+takeaways:
+  - "Busy-waiting (`ndelay()`, `udelay()`, `mdelay()`) works anywhere, even with interrupts off, but burns the CPU the whole time."
+  - "Sleep whenever you may: `fsleep()` when unsure, `usleep_range()` for short waits, `msleep()` for many ticks."
+  - "`usleep_range()` lets the kernel merge your wake-up with a nearby timer, so make the range as wide as the hardware allows."
+  - "`msleep()` rides the timer wheel and can be up to 12.5 % late."
+  - "Sleeping in atomic context triggers `BUG: scheduling while atomic`; waiting for an event calls for a completion, not a delay."
 ---
 
 ## Why a delay at all

@@ -4,6 +4,12 @@ order: 4
 level: authn
 summary: "How Pods authenticate to the API: bound, projected, expiring tokens from TokenRequest, audiences, automount off, the end of auto-created token Secrets, and how to read old advice."
 topics: ["ServiceAccount", "TokenRequest", "projected token", "automount"]
+takeaways:
+  - "A Pod's ServiceAccount token sits at a known path, so anyone with code execution there can call the API as it."
+  - "Bound projected tokens are short-lived and die with the Pod; legacy Secret tokens never expired."
+  - "Project extra tokens with their own `audience`, and verifiers must check `aud` names themselves."
+  - "Set `automountServiceAccountToken: false` unless the app calls the API; it is the cheapest hardening."
+  - "Use one ServiceAccount per workload, never bind roles to `default`, and know that Pod create rights reach every account there."
 ---
 
 ## Every Pod has an identity

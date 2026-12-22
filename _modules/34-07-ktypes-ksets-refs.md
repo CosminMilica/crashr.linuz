@@ -4,6 +4,12 @@ order: 7
 level: devices-and-modules
 summary: "What a kobject needs to be useful: a ktype for behaviour, a kset to group it, and a reference count that decides when it dies."
 topics: ["kobj_type", "kset", "kref", "get_device()"]
+takeaways:
+  - "The ktype is the class (`release`, `sysfs_ops`, `default_groups`); the kset is the collection that decides uevents."
+  - "`kobject_init_and_add()` does init and add together; if it fails, drop the reference with `kobject_put()`, never `kfree()`."
+  - "`kobject_add()` sends no `add` uevent for a bare kobject, so call `kobject_uevent(kobj, KOBJ_ADD)` yourself."
+  - "Take a reference with get before you hand a pointer over; the last put calls `release`, which must free the memory."
+  - "Use `kref_get_unless_zero()` for an object that may already be dying."
 ---
 
 ## A kobject alone does little

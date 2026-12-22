@@ -4,6 +4,12 @@ order: 8
 level: locking
 summary: "Lockless readers that retry: how a sequence counter lets a writer win without ever blocking, and the seqlock_t, seqcount_t and seqcount_LOCKNAME_t types."
 topics: ["seqlock_t", "seqcount_t", "read_seqretry", "timekeeping"]
+takeaways:
+  - "In a seqlock the writer never waits; it makes the counter odd while writing and even when done."
+  - "A reader copies the data, then retries if the counter was odd or changed: `read_seqbegin()` and `read_seqretry()`."
+  - "Inside the read loop only copy plain values: no pointers followed, no side effects."
+  - "Readers can be starved by constant writers, so use it for small data written rarely, such as the clock."
+  - "`seqcount_LOCKNAME_t` variants remember the writer's lock, so a reader blocks on it instead of spinning on a preempted writer."
 ---
 
 ## Readers that never block a writer

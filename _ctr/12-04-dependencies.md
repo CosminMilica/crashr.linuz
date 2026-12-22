@@ -4,6 +4,12 @@ order: 4
 level: supply-chain
 summary: "How malicious code arrives through libraries (typosquatting, dependency confusion, hostile maintainers, the xz backdoor) and how lockfiles, scoped registries and a proxy limit it."
 topics: ["typosquatting", "dependency confusion", "xz", "lockfiles"]
+takeaways:
+  - "Package installs resolve names, download whatever comes back, and often run install-time scripts, so each step can be abused."
+  - "Dependency confusion wins when a resolver sees both registries; use one proxy registry per name and scope internal packages."
+  - "Commit the lockfile and install from it (`npm ci`, `pip install --require-hashes`), with `--ignore-scripts` in CI."
+  - "The xz backdoor lived only in release tarballs, not in Git, so prefer building from a tagged commit."
+  - "A lockfile stops a new malicious version, not a package that was already bad when you added it."
 ---
 
 ## How code gets in

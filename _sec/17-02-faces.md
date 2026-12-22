@@ -4,6 +4,12 @@ order: 2
 level: biometrics
 summary: "Why people are bad at checking photo ID, how deep learning made face recognition accurate, its uneven errors, the backlash and new laws, and face unlock on phones."
 topics: ["face recognition", "photo ID", "demographic bias", "AI Act"]
+takeaways:
+  - "People are bad at matching strangers to photos, yet photo ID on cards cut fraud through deterrence, not checking."
+  - "Verification, a watch list and mass tracking are different problems; early face systems were mostly security theatre."
+  - "Deep learning cut errors tenfold, but false matches differ by group, and a match from a big database is a lead, not evidence."
+  - "The law is catching up: BIPA, the Bridges ruling, Clearview fines and the EU AI Act bans on scraping and real-time public ID."
+  - "Unattended face login needs presentation attack detection (liveness) to rule out photos, screens and masks."
 ---
 
 ## People are bad at photo ID

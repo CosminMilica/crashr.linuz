@@ -4,6 +4,12 @@ order: 3
 level: distributed-systems
 summary: "Fault, error and failure; crash versus Byzantine faults and the 3t+1 rule; what redundancy costs; and what resilience is for."
 topics: ["availability", "Byzantine fault", "fail-stop", "redundancy"]
+takeaways:
+  - "Availability and recovery take most real security budgets, more than integrity and far more than encryption."
+  - "A fault causes an error that can become a failure; availability is about MTBF over MTBF plus MTTR."
+  - "Parts that stop need 2f+1 replicas, parts that lie (Byzantine) need 3f+1, or signed messages."
+  - "Wrong answers are worse than no answers, so design parts to fail-stop."
+  - "Redundancy costs complexity and confidentiality (every copy is another place to steal), and is no cure for poor design."
 ---
 
 ## Availability is most of the job

@@ -4,6 +4,11 @@ order: 4
 level: configuration
 summary: "What a Secret is and is not: base64 is encoding, not encryption. How to create one with data or stringData and how a Pod reads it as a variable or a file."
 topics: ["Secret", "base64", "stringData", "secretKeyRef"]
+takeaways:
+  - "Base64 is not encryption, and etcd stores Secrets unencrypted by default unless you enable encryption at rest."
+  - "Write with `stringData` (plain text, write-only); the API stores and returns only `data`, and `stringData` wins on a clash."
+  - "Read with `secretKeyRef` or a `secret` volume (field `secretName`, `defaultMode: 0400`); prefer files over env vars."
+  - "Mount a Secret only into the container that needs it; anyone who can create a Pod in the namespace can read its Secrets."
 ---
 
 ## A ConfigMap with better manners

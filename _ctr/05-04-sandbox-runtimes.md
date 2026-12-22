@@ -4,6 +4,12 @@ order: 4
 level: runtimes
 summary: "How the three well-known sandbox runtimes work: gVisor's user-space kernel, Kata's VM per Pod, Firecracker's minimal VMM, and where confidential containers fit."
 topics: ["gVisor", "Kata Containers", "Firecracker", "microVM"]
+takeaways:
+  - "All three plug in as OCI runtimes, so the image does not change."
+  - "gVisor (`runsc`) is a Go kernel in user space: Sentry, Gofer and netstack, with the Sentry itself under seccomp."
+  - "gVisor needs no hardware virtualisation but makes system calls slower and lacks some Linux features."
+  - "Kata runs each Pod in a lightweight VM with its own guest kernel; it needs KVM and the Pod is the unit of isolation."
+  - "Firecracker is a minimal Rust VMM with a jailer and few devices, no GPU; Confidential Containers add encrypted VM memory."
 ---
 
 All three plug in as OCI runtimes, so the image does not change. The rest of the stack stays as in the runtime module: containerd or CRI-O starts a shim, and the shim starts the sandbox instead of runc. For the performance side (boot time, memory, I/O) see [MicroVMs]({{ site.baseurl }}{% link _perf/11-07-microvms.md %}); this module is about the security design.

@@ -4,6 +4,12 @@ order: 4
 level: cpus
 summary: "Utilization, user and kernel time, saturation, preemption, priority inversion, processes versus threads, word size and compilers."
 topics: ["utilization", "saturation", "preemption", "priority inversion"]
+takeaways:
+  - "High CPU utilization is not a problem by itself, and CPUs degrade less near 100% than disks do."
+  - "Utilization counts stall cycles as busy, so a 100% CPU may mostly wait for memory."
+  - "Check utilization per CPU: one at 100% while the rest idle means a single-threaded bottleneck."
+  - "Throttling by a cgroup quota saturates a group while the host still has idle CPUs."
+  - "Priority inversion is fixed by priority inheritance, for example `PTHREAD_PRIO_INHERIT`."
 ---
 
 ## Utilization

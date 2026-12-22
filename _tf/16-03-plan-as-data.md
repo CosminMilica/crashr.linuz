@@ -4,6 +4,12 @@ order: 3
 level: automation
 summary: "Reading plans with programs instead of eyes: the JSON event stream, show -json for plan files, the fields a pipeline uses, a jq gate for deletes and the version promises that make it safe."
 topics: ["-json", "show -json", "resource_changes", "jq"]
+takeaways:
+  - "Never grep the human plan text; use `-json` for the event stream or `terraform show -json tfplan` for the plan."
+  - "Read `resource_changes[].change.actions`: a replace is `[\"delete\",\"create\"]` or `[\"create\",\"delete\"]`, so test `index(\"delete\")`."
+  - "A small `jq` gate that fails when a plan deletes anything catches what a reviewer skimming 400 lines can miss."
+  - "Check `format_version`, ignore unknown keys, and reject a major version you do not support."
+  - "Plan JSON holds sensitive values in clear text; use `after_sensitive` to redact before posting a plan anywhere."
 ---
 
 ## Text is for people, JSON is for programs

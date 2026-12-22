@@ -4,6 +4,12 @@ order: 7
 level: collector
 summary: "Connectors join pipelines: turn spans into metrics, count items, route by attribute and merge pipelines."
 topics: ["connectors", "span_metrics", "routing"]
+takeaways:
+  - "A connector is an exporter in one pipeline and a receiver in the next, and it can change the signal type; a processor cannot."
+  - "`span_metrics` turns spans into RED metrics; run it before any sampler and add only low-cardinality dimensions."
+  - "`count` turns matching spans, logs or events into a metric; several `conditions` entries are ORed."
+  - "`routing` moves matching data (`action: copy` keeps it), `default_pipelines` catches the rest, and `forward` merges pipelines."
+  - "`span_metrics`, `routing` and `count` are alpha, so pin the Collector version."
 ---
 
 ## Two pipelines, one component

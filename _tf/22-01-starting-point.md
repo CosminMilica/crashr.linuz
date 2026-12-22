@@ -4,6 +4,12 @@ order: 1
 level: tg-in-practice
 summary: "The start of the journey: one root module and one state for everything, the running example used in the whole section, and the eight-step path out."
 topics: ["terralith", "blast radius", "state", "running example"]
+takeaways:
+  - "Teams grow into a terralith rather than choose one; one root and one state is the right start but a bad destination."
+  - "The journey has eight steps, each a refactor you can review and apply alone without recreating anything."
+  - "Random resources stand in for stateful ones: if one is replaced its value changes, like a database losing its data."
+  - "The fix is giving every unit of risk its own state: first per environment, then per component."
+  - "Terraform can split states alone; Terragrunt removes the boilerplate and runs the many states in order."
 ---
 
 ## A story with eight steps

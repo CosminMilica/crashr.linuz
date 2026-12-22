@@ -4,6 +4,12 @@ order: 7
 level: psychology
 summary: "Why passwords fit human memory so badly, the parts of a password system, and why account recovery is the weakest door."
 topics: ["passwords", "account recovery", "SIM swap", "MFA"]
+takeaways:
+  - "Passwords fit human memory badly, and most passwords you are asked to set protect someone else."
+  - "Recovery is usually the weakest part of authentication: security questions, email links and SMS codes all have a way around."
+  - "Notifying users through a separate channel about account changes is a cheap, strong control."
+  - "SIM swap, real-time phishing, MFA fatigue and help-desk resets each beat a factor; only site-bound keys stop live phishing."
+  - "Give every factor its own recovery plan, such as a second registered key."
 ---
 
 ## A bad fit for human memory

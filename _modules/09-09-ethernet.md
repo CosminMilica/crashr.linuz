@@ -4,6 +4,11 @@ order: 9
 level: networking
 summary: "The physical layer under IP: Ethernet frames, MAC addresses, and why a router has to repackage data."
 topics: ["Ethernet", "MAC address", "frame"]
+takeaways:
+  - "A MAC address is a 6-byte hardware address, unrelated to the IP address; see it on the `link/ether` line of `ip link show`."
+  - "A frame carries source and destination MAC addresses and cannot leave its own Ethernet network."
+  - "Each Ethernet network is usually one IP subnet, and a router rewraps the IP packet in a new frame for the next network."
+  - "To send a frame the kernel needs the MAC for an IP address; `ip neigh` lists what it has learned."
 ---
 
 ## Hardware under the software

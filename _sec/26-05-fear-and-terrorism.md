@@ -4,6 +4,12 @@ order: 5
 level: surveillance
 summary: "What the book says about political violence: it follows money more than grievance, fear distorts risk, institutions and media profit from overreaction, and calm, evidence-led policy works better than security theatre."
 topics: ["terrorism", "security theatre", "affect heuristic", "public choice"]
+takeaways:
+  - "Cutting a rebellion's money predicts its end better than grievance does, and many recruits join for belonging."
+  - "Fear beats arithmetic: after 9/11 many chose to drive, and extra road deaths followed."
+  - "Officials, politicians, media and vendors each gain from overreaction, so nobody has to be wicked to get bad policy."
+  - "Security theatre costs more than the harm it prevents; ask what else the same budget could buy."
+  - "Pandemics got far less spending than terrorism, partly because anti-terror measures were visible."
 ---
 
 Talk of terrorism drove much of the surveillance policy in the last two decades, so a security engineer needs to understand it. This module follows the book's policy argument. It contains no operational detail about attacks, and it presents contested political questions as the book's view, not as settled fact.

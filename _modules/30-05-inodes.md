@@ -4,6 +4,12 @@ order: 5
 level: vfs
 summary: "struct inode and its key fields, the inode_operations methods today (with idmapped mounts), and the inode cache that keeps hot inodes in memory."
 topics: ["struct inode", "inode_operations", "icache", "idmapped mounts"]
+takeaways:
+  - "A `struct inode` exists in memory only while in use or cached; it holds metadata plus the `i_op` and `i_fop` tables."
+  - "Name methods (`lookup`, `unlink`, `rename`) run on the parent directory inode; attribute methods like `getattr` on the file's own."
+  - "Use accessors like `inode_get_mtime()` for timestamps, and change `i_nlink` only via `inc_nlink()` and `drop_nlink()`."
+  - "`iget_locked()` returns the cached inode or a fresh `I_NEW` one the filesystem must fill from disk."
+  - "`i_count` pins an inode, unused ones sit on an LRU, and the last `iput()` with `i_nlink` 0 deletes the file."
 ---
 
 ## The inode object

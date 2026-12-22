@@ -4,6 +4,12 @@ order: 4
 level: adversaries
 summary: "Employees, contractors, open-source contributors and household members: why insider risk is where security and reliability meet, and a quick model to brainstorm it."
 topics: ["insider risk", "threat model", "least privilege"]
+takeaways:
+  - "An insider's mistake and a takeover of their account have the same blast radius, so design for both together."
+  - "Insiders come in three circles: first-party staff, third-party vendors and contributors, and related people at home."
+  - "Mistakes matter as much as malice: a stray `/` marked every search result as harmful for about 40 minutes."
+  - "Least privilege, no standing production access, multi-party authorization and recorded justification cut harm from both causes."
+  - "Audit and tested backups or rollbacks cover what prevention misses."
 ---
 
 ## One account, three causes of damage

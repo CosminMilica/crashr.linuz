@@ -4,6 +4,12 @@ order: 2
 level: flux-basics
 summary: "flux bootstrap installs the controllers and commits their manifests, so Flux manages itself from Git."
 topics: ["flux bootstrap", "flux-system", "repository layout"]
+takeaways:
+  - "`flux bootstrap` pushes Flux manifests to the repo, deploys the controllers, and points them back at that repo."
+  - "Use one `--path` per cluster, for example `clusters/dev`."
+  - "SSH deploy keys are read-only unless you pass `--read-write-key`, which image automation needs."
+  - "The controllers' Git credential is the Secret `flux-system`; delete it and bootstrap again to rotate."
+  - "A `--token-auth` PAT breaks when it expires, while a GitHub App is not tied to one person."
 ---
 
 ## What bootstrap does

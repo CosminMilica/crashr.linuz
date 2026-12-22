@@ -4,6 +4,12 @@ order: 8
 level: configuration
 summary: "The rare arguments that accept both block syntax and a list of objects: why an empty list removes everything, why blocks cannot be mixed with it, and what changes in JSON and in modules."
 topics: ["nested block", "empty list", "dynamic block", "merge"]
+takeaways:
+  - "A few resource settings accept both repeated blocks and an argument that is a list of objects."
+  - "Only the argument form can say remove them all (`egress = []`); omitting them means do not manage."
+  - "Terraform refuses to mix block and argument forms for the same name."
+  - "With a built list, give every field, using `null` for no value, or fill gaps with `merge`; optional fields get no defaults."
+  - "Here a built list beats `dynamic`, whose empty input means ignore what exists; JSON always uses the argument form."
 ---
 
 ## One name, two syntaxes

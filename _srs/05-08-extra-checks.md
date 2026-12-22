@@ -4,6 +4,12 @@ order: 8
 level: least-privilege
 summary: "Beyond yes and no: a 'maybe' that triggers a second person, a second device, a business reason, an expiry time or a monitored proxy."
 topics: ["multi-party approval", "just-in-time access", "justification", "bastion"]
+takeaways:
+  - "Add a third answer to allow and deny: \"maybe, once this extra check passes\", so standing access stays small."
+  - "Multi-party authorization suits a small call: approving \"restart service X\" is judgeable, \"full production access\" is not."
+  - "Approvers must see who does what to what; if saying no is impossible, the control is theatre."
+  - "A second device approves one request (authorization); 2FA strengthens authentication, and a bare \"Approve?\" push invites fatigue."
+  - "Tie access to a verifiable reason and an expiry time, and put a monitored proxy in front of backends lacking fine controls."
 ---
 
 ## Yes, no, and "maybe, if..."

@@ -4,6 +4,12 @@ order: 4
 level: address-space
 summary: "How the kernel finds the VMA for an address: the maple tree behind mm_mt, find_vma() and vma_lookup(), the VMA iterator, and per-VMA locks that keep page faults off mmap_lock."
 topics: ["maple tree", "find_vma()", "VMA iterator", "per-VMA lock"]
+takeaways:
+  - "All VMAs of a process sit in one maple tree, `mm->mm_mt`, keyed by address range; the old list and rbtree are gone."
+  - "`vma_lookup()` returns the VMA containing the address or `NULL`."
+  - "`find_vma()` returns the first VMA ending above the address, so check `vm_start <= addr` yourself."
+  - "Walk areas in order with `VMA_ITERATOR` and `for_each_vma()` under the lock."
+  - "Page faults try a per-VMA lock first (`lock_vma_under_rcu()`), falling back to `mmap_lock`."
 ---
 
 ## The question the kernel asks all the time

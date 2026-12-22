@@ -4,6 +4,12 @@ order: 9
 level: system-config
 summary: "How processes switch users, the real and effective UIDs, and how programs look up who a user is."
 topics: ["setuid", "euid", "ruid", "nsswitch.conf"]
+takeaways:
+  - "Switching users only changes a process's UID: via a setuid executable or a `setuid()` call, which root may use to become anyone."
+  - "`sudo` is setuid root: it checks sudoers, calls `setuid()`, then runs your command."
+  - "The euid decides what a process may access; the ruid is its owner and decides who may signal it."
+  - "Every setuid-root program can do anything root can, so keep few; list them with `find / -xdev -perm -4000 -type f`."
+  - "Programs look up users through NSS and `/etc/nsswitch.conf`; `getent passwd` asks the same way."
 ---
 
 ## Switching users

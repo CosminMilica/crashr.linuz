@@ -4,6 +4,12 @@ order: 4
 level: k8s-ops
 summary: "Catch a privileged Pod or a missing limit in a pull request instead of in production: manifest and Helm scanners in CI, and how they fit with admission control."
 topics: ["shift left", "kube-linter", "Trivy", "Helm"]
+takeaways:
+  - "A static analyser reads manifests in the pull request, with no cluster needed, when a fix is cheapest."
+  - "Pick one or two scanners such as kube-linter, Trivy `config` or Kubescape, plus `kubeconform` for schema typos."
+  - "Run `helm template` with each environment's values and scan the rendered output, not the raw chart."
+  - "Start with a short mandatory list, and review every suppression like code."
+  - "Static analysis sees only what is declared, so keep admission control as the enforcing gate behind it."
 ---
 
 ## Fix it before it ships

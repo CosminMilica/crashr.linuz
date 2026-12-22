@@ -4,6 +4,12 @@ order: 2
 level: vfs
 summary: "The four Unix ideas the VFS is built on: files, directories, inodes, superblocks and mount points, and how FAT and NFS pretend to have them."
 topics: ["inode", "superblock", "mount point", "FAT", "NFS"]
+takeaways:
+  - "The VFS speaks Unix: files, directories, inodes, a superblock per filesystem, and mount points."
+  - "A name is not part of the file: a directory entry maps a name to an inode number, so many names can share one inode."
+  - "A directory is just a file whose content is (name, inode number) pairs."
+  - "Mounting grafts one filesystem's root onto a directory, giving one tree; each mount namespace can have its own."
+  - "Non-Unix filesystems (FAT, NFS, procfs) fake inodes in memory, and the VFS makes them look alike, not equally fast."
 ---
 
 ## The model the VFS expects

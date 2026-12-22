@@ -4,6 +4,12 @@ order: 20
 level: networking
 summary: "How an IPv6 host configures itself with no DHCP server: link-local address, router advertisements, and a global address built from a prefix."
 topics: ["SLAAC", "router advertisement", "fe80::", "DHCPv6"]
+takeaways:
+  - "SLAAC lets an IPv6 host build its own address with no server tracking leases."
+  - "The host makes a link-local `fe80::` address, checks that nobody uses it, then asks for routers."
+  - "A router advertisement carries the prefix, the default gateway and often DNS servers, and a route from it shows `proto ra`."
+  - "The interface ID is no longer built from the MAC address; hosts use stable random-looking IDs plus temporary addresses."
+  - "RA flags can tell hosts to also ask a DHCPv6 server for addresses or extra settings."
 ---
 
 ## No server needed

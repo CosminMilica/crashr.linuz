@@ -4,6 +4,12 @@ order: 5
 level: portability
 summary: "Never assume HZ, a 4 KiB page, or strong memory ordering; write for SMP, preemption and high memory, and keep a checklist."
 topics: ["HZ", "PAGE_SIZE", "memory ordering", "release/acquire"]
+takeaways:
+  - "`HZ` can be 100, 250, 300 or 1000, so write `msecs_to_jiffies(2000)`, never `2 * 100`."
+  - "Page size is 4, 16 or 64 KiB depending on the build, so use `PAGE_SIZE` and `PAGE_SHIFT`, never `4096` or `12`."
+  - "x86 orders memory strictly and arm64 does not, so publish a flag with `smp_store_release()` and read it with `smp_load_acquire()`."
+  - "`READ_ONCE()` and `WRITE_ONCE()` stop compiler tricks only; they order nothing for other CPUs."
+  - "Write as if SMP, preemption and high memory are always on, even if your test machine has one CPU."
 ---
 
 ## Four things that change per machine

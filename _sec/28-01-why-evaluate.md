@@ -4,6 +4,12 @@ order: 1
 level: assurance
 summary: "What assurance, compliance and sustainability mean, why evaluation exists (the lemons market), who orders a test and who pays, how insurance labs age, and how safety regimes emerge after disasters."
 topics: ["assurance", "evaluation", "lemons market", "safety regimes"]
+takeaways:
+  - "Assurance asks will it work, compliance asks can you show it, sustainability asks how long it keeps working."
+  - "Security is a lemons market: buyers cannot see quality, so evaluation tries to let an independent party look."
+  - "Who orders and pays decides how hard the test is: loss-bearing parties test harder, vendors drift to rubber stamps."
+  - "Standards go stale as attacks improve, so a ten-minute lock rating means little against bump keys or an angle grinder."
+  - "Safety regimes arrive after a disaster, one industry at a time; the CE mark is the vendor's own claim for less dangerous goods."
 ---
 
 ## Three words

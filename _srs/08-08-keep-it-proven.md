@@ -4,6 +4,12 @@ order: 8
 level: resilience
 summary: "Continuous validation: test that the resilience mechanisms still work, with fault injection, traffic mirroring, forced moves and rotation drills. Then where to start."
 topics: ["continuous validation", "fault injection", "key rotation", "priorities"]
+takeaways:
+  - "Untested resilience is a guess; validation repeatedly confirms specific promises, like shedding low-priority work in 30 seconds."
+  - "Check that actions crossing a compartment boundary really fail, recovery instructions work and low-dependency parts get real use."
+  - "Inject latency and errors in steps, mirror traffic to the backup, split traffic, and abort first if a real fault coincides."
+  - "Rotate keys as a drill: measure rotation latency and verify the old key no longer works."
+  - "Start with cheap static controls (failure domains, blast radius), then HA copies, shedding, DoS defences, low-dependency last."
 ---
 
 ## Untested resilience is a guess

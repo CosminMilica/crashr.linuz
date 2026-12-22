@@ -4,6 +4,12 @@ order: 6
 level: state
 summary: "CLI workspaces as several states for one configuration: the commands, terraform.workspace, where the states live, and when separate directories are the better choice."
 topics: ["workspace", "terraform.workspace", "default", "isolation"]
+takeaways:
+  - "A workspace is another state for the same code and backend; every directory starts with `default`."
+  - "A new workspace is empty, so a plan there wants to create everything."
+  - "`terraform.workspace` gives the name in code, but prefer variables over scattered conditions."
+  - "Deleting a non-empty workspace is blocked; `-force` orphans the real objects, so run `destroy` first."
+  - "Workspaces share one backend and credentials, so use separate directories for dev, staging and prod."
 ---
 
 ## Many states, one configuration

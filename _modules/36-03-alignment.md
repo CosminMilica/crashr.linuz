@@ -4,6 +4,12 @@ order: 3
 level: portability
 summary: "Natural alignment, what unaligned access costs on each CPU, get_unaligned(), __packed and __aligned, and how field order changes struct size."
 topics: ["alignment", "get_unaligned()", "__packed", "pahole"]
+takeaways:
+  - "Data is naturally aligned when its address is a multiple of its size; casting an odd address to `u32 *` is a bug."
+  - "x86 tolerates unaligned loads, but other CPUs trap and the kernel either fixes it up slowly or sends `SIGBUS`."
+  - "Use `get_unaligned()` and `put_unaligned()`; they compile to a plain load where the CPU allows it."
+  - "`__packed` forces byte-wise access on strict CPUs, so use it only where an outside layout dictates it."
+  - "Order struct fields from largest to smallest to cut padding, and guard a fixed layout with `static_assert(sizeof(...))`."
 ---
 
 ## Natural alignment

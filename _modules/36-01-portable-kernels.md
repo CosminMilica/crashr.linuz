@@ -4,6 +4,11 @@ order: 1
 level: portability
 summary: "How one source tree runs on 21 architectures: generic code, arch/<arch>/ and asm-generic defaults, and what a new port must provide."
 topics: ["arch/", "asm-generic", "generic-y", "32-bit vs 64-bit"]
+takeaways:
+  - "Core code is plain C written once; CPU-specific code lives in `arch/ARCH/` behind `asm/` headers."
+  - "A new port starts nearly empty: `generic-y +=` in the arch `Kbuild` falls back to `include/asm-generic/`."
+  - "`arch/` holds 21 directories today; unmaintained ports such as ia64 get deleted."
+  - "Never put `#ifdef CONFIG_X86` in generic code; add a function or Kconfig symbol with a generic default the arch can override."
 ---
 
 ## One tree, many CPUs

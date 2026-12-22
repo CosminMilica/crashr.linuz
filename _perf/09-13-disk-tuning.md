@@ -4,6 +4,12 @@ order: 13
 level: disks
 summary: "Pick a blk-mq I/O scheduler, tune read-ahead and queue depth, share disks with ionice and cgroup v2 io.max and io.weight, and set device and controller options."
 topics: ["I/O scheduler", "read_ahead_kb", "io.max", "ionice"]
+takeaways:
+  - "The best disk tuning is less I/O: a bigger cache, fewer `fsync` calls, larger and fewer I/O."
+  - "Change one setting at a time, measure before and after, and write down what you changed."
+  - "`read_ahead_kb` (default 128) goes up for streaming reads and down for random ones; `nr_requests` trades throughput for latency."
+  - "`ionice` priorities only work when the scheduler enforces them: `bfq` does, and `none` ignores them."
+  - "cgroup v2 `io.max` always works; `io.weight` needs `bfq` or `iocost` or it is ignored."
 ---
 
 ## Before you tune

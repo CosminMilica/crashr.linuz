@@ -4,6 +4,12 @@ order: 4
 level: roles
 summary: "Centralized, embedded and hybrid security teams, who security reports to, security champions, and an intake form that teaches while it collects."
 topics: ["hybrid model", "security champions", "reporting line", "intake"]
+takeaways:
+  - "Centralized security is consistent but a bottleneck, embedded is fast but uneven, and hybrid needs a tight communication loop."
+  - "Security should report close enough to engineering to be an ally and independent enough to raise issues against launch pressure."
+  - "A champion in each product team must have time, authority to decide, and a place in performance reviews."
+  - "Agree the split: the central team keeps reviews, audits, policy and safe frameworks; champions drive adoption locally."
+  - "Replace a plain ticket queue with a guided questionnaire or issue template whose fields decide the route."
 ---
 
 ## Three ways to place security

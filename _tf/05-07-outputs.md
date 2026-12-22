@@ -4,6 +4,12 @@ order: 7
 level: values
 summary: "The output block: what it is for, reading outputs from the CLI and from a parent module, sensitive outputs, preconditions and depends_on."
 topics: ["output", "terraform output", "sensitive", "precondition"]
+takeaways:
+  - "An output is a module's return value, and the only way a child module's values leave it, as `module.NAME.output`."
+  - "`terraform output -raw name` prints a bare string for shell use; `-json` is for scripts."
+  - "Terraform refuses a root output derived from sensitive values unless it is marked `sensitive = true`."
+  - "`sensitive` hides values on screen only; `-raw` and `-json` print the real value, and the state keeps it in plain text."
+  - "A `precondition` in an output guards what you promise callers; add `depends_on` only with a comment saying why."
 ---
 
 ## The return value

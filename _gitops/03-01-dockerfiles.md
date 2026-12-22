@@ -4,6 +4,11 @@ order: 1
 level: containers
 summary: "Write a Dockerfile, build and tag an image, push it to a registry, and keep the layer cache working for you."
 topics: ["Dockerfile", "docker build", "layers", "registry"]
+takeaways:
+  - "Each filesystem-changing Dockerfile instruction adds a layer; `EXPOSE` only documents a port."
+  - "Docker rebuilds from the first changed instruction down, so copy the dependency file before the source."
+  - "Run as a non-root `USER` and never ship a development server."
+  - "Avoid `latest` in manifests; a digest `@sha256:...` records exactly what runs."
 ---
 
 ## Why GitOps starts with images

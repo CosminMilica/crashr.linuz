@@ -4,6 +4,12 @@ order: 3
 level: terragrunt
 summary: "Install Terragrunt next to OpenTofu or Terraform: install script, release archive with checksum check, package managers and pinned versions in a tool manager."
 topics: ["install", "checksum", "mise", "version pinning"]
+takeaways:
+  - "Install two things: Terragrunt and OpenTofu or Terraform; Terragrunt does nothing alone."
+  - "Check your OpenTofu or Terraform version against the compatibility table; only tested versions are promised."
+  - "Verify downloads with `SHA256SUMS` and the signature, because the binary runs with your cloud credentials."
+  - "Pin both Terragrunt and OpenTofu in a `.tool-versions` file so laptops and CI run the same tools."
+  - "With both `tofu` and `terraform` installed, the first on `PATH` wins, so set `TG_TF_PATH` in pipelines."
 ---
 
 ## Two programs, not one

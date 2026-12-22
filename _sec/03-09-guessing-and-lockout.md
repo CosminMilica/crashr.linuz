@@ -4,6 +4,12 @@ order: 9
 level: psychology
 summary: "Online versus offline guessing, what the attacker is really after, lockout versus throttling, and the passwords machines use."
 topics: ["online guessing", "offline guessing", "throttling", "secrets management"]
+takeaways:
+  - "A system that limits guesses perfectly becomes unlimited the day its hashes leak, whatever the online label says."
+  - "Design limits around the attacker goal: one account, any account, or locking real users out."
+  - "Throttling beats lockout for most sites, since lockout lets anyone lock you out on purpose."
+  - "Penalise common passwords harder, and do not punish a client repeating the same wrong password."
+  - "Machine passwords are often worse than human ones; use secrets managers, short-lived credentials and secret scanning."
 ---
 
 ## Online and offline guessing

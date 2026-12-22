@@ -4,6 +4,12 @@ order: 3
 level: running-containers
 summary: "The default bridge lets every container talk to every other one: user-defined networks, published ports bound to one address, internal networks and egress control."
 topics: ["bridge", "published ports", "egress", "--network"]
+takeaways:
+  - "The default bridge is flat: every container can reach every other on any port, and `EXPOSE` is documentation only."
+  - "Use user-defined networks, `--internal` for no egress, and `--network none` for jobs that need no network."
+  - "`-p 8080:80` binds all host addresses; use `-p 127.0.0.1:18090:8080` and skip `-p` for databases."
+  - "Docker's own firewall chains run before `ufw`; put host rules in the `DOCKER-USER` chain."
+  - "Egress is the forgotten half: block the metadata address `169.254.169.254` and filter outbound traffic."
 ---
 
 ## What the default gives you

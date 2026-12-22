@@ -4,6 +4,12 @@ order: 1
 level: isolation
 summary: "The eight Linux namespaces, what each one hides from a container, how to check them with /proc, and what is not namespaced at all."
 topics: ["namespaces", "/proc/self/ns", "nsenter", "shared kernel"]
+takeaways:
+  - "A container is fenced five ways: namespaces see, cgroups use, capabilities root, seccomp syscalls, AppArmor/SELinux objects."
+  - "There are eight namespaces: `mnt`, `pid`, `net`, `ipc`, `uts`, `user`, `cgroup`, `time`; compare inodes in `/proc/PID/ns`."
+  - "By default Docker uses no user namespace, so the `user` inode matches the host and UID 0 is host UID 0."
+  - "Each `host` flag (`--pid=host`, `--net=host`, `--ipc=host`) removes one fence; sharing `container:NAME` is the safe form."
+  - "Namespaces virtualise names, not the kernel: kernel, modules, wall clock, devices and most sysctls stay shared."
 ---
 
 ## One process, five fences

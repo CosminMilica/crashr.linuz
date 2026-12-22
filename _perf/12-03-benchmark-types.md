@@ -4,6 +4,12 @@ order: 3
 level: benchmarking
 summary: "Micro-benchmarks, simulations, trace replay and industry-standard benchmarks: what each is good for and where each misleads."
 topics: ["micro-benchmark", "fio", "simulation", "SPEC"]
+takeaways:
+  - "Micro-benchmarks repeat one operation: clear and repeatable, but you must map them back to your workload."
+  - "Use `fio` for storage and `iperf3` for networks rather than `dd` or `hdparm -t`."
+  - "Multiply each `fio` test by working set size (cache vs disk) and thread count (one vs saturating)."
+  - "Simulations model production mixes; replays cannot react, so the trace level matters."
+  - "TPC and SPEC publish audited industry benchmarks; TPC results include price/performance."
 ---
 
 ## From simple to real

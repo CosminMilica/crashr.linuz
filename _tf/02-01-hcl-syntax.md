@@ -4,6 +4,12 @@ order: 1
 level: configuration
 summary: "The two building blocks of every Terraform file: arguments and blocks. Identifiers, comments, encoding, and the errors you get when you mix them up."
 topics: ["HCL", "argument", "block", "label"]
+takeaways:
+  - "HCL has two constructs: arguments (`length = 2`) and blocks (`resource \"type\" \"name\" { ... }`)."
+  - "`keepers = { ... }` with an `=` is an argument holding an object; a nested block like `lifecycle { ... }` has no `=`."
+  - "The block type fixes how many labels it takes: `resource` and `data` two, `variable` and `output` one, `locals` none."
+  - "Prefer `#` for comments; identifiers cannot start with a digit, and underscores are the convention."
+  - "Wrong block-versus-argument form fails `terraform validate`, and the error tells you which one it wanted."
 ---
 
 ## Two constructs, nothing else

@@ -4,6 +4,11 @@ order: 6
 level: actions
 summary: "Running an action by hand with -invoke, or wiring it to resource events with action_trigger, events, condition and on_failure."
 topics: ["-invoke", "action_trigger", "events", "on_failure"]
+takeaways:
+  - "`terraform apply -invoke=action.TYPE.NAME` runs only that action and touches no resource."
+  - "`action_trigger` in `lifecycle` fires on events such as `after_create`, `before_update` or `after_destroy`."
+  - "`on_failure`: `halt` stops the apply, `continue` only warns, `taint` marks the resource for replacement."
+  - "A `condition` limits a trigger, and every action should be safe to run twice since results are not saved."
 ---
 
 ## Two ways to run an action

@@ -4,6 +4,11 @@ order: 8
 level: persistent-storage
 summary: "Immediate versus WaitForFirstConsumer: why a disk in the wrong zone strands a Pod, how delayed binding fixes it, and the nodeName trap."
 topics: ["volumeBindingMode", "WaitForFirstConsumer", "allowedTopologies", "local"]
+takeaways:
+  - "With `Immediate`, the volume is created before any Pod exists, so it can land in a zone the Pod cannot use."
+  - "`WaitForFirstConsumer` leaves the claim `Pending` until a Pod uses it, then provisions to match the scheduler choice."
+  - "Use it for zone- or node-bound storage such as zonal disks and `local`; `local` classes use `kubernetes.io/no-provisioner`."
+  - "Never set `nodeName` on a Pod with such a claim; pin with a `kubernetes.io/hostname` node selector instead."
 ---
 
 ## A disk in the wrong place

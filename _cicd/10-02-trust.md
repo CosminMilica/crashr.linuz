@@ -4,6 +4,12 @@ order: 2
 level: static-analysis
 summary: "A static tool works only while developers believe it. False positives, effective false positives, the bar for a new check, and how to roll a rule out without a revolt."
 topics: ["false positives", "actionable", "new findings only", "rollout"]
+takeaways:
+  - "A false positive costs more than it looks: people learn to ignore the tool and miss the real findings."
+  - "An effective false positive is a finding the developer did not act on, even if it was technically correct."
+  - "A new check should be understandable, actionable, low noise (Google: under 10%) and worth fixing."
+  - "Show only new findings, auto-fix what a machine can fix, and keep one config per repository."
+  - "Roll a rule out in steps: report only, tune or drop, clean up (or baseline), then enforce."
 ---
 
 ## Noise kills the tool

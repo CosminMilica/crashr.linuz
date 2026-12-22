@@ -4,6 +4,12 @@ order: 3
 level: ingress-gateway
 summary: "IngressClass links an Ingress to a controller: default class, parameters (cluster or namespaced), running several controllers, the old annotation, and which controllers the project maintains."
 topics: ["IngressClass", "controller", "parameters", "default class"]
+takeaways:
+  - "An IngressClass names the controller that serves an Ingress, chosen with `spec.ingressClassName`."
+  - "Mark at most one class as default with `ingressclass.kubernetes.io/is-default-class: \"true\"`, or class-less Ingresses fail."
+  - "Class `parameters` can be cluster-scoped or namespaced, which lets an app team change its own settings with namespace RBAC."
+  - "The old `kubernetes.io/ingress.class` annotation named the controller; `ingressClassName` names a class object."
+  - "Controllers differ in annotations, TLS features and defaults, so read their docs and keep annotations in one place."
 ---
 
 ## Which controller owns this Ingress?

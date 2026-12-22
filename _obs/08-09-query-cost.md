@@ -4,6 +4,12 @@ order: 9
 level: promql
 summary: "Find out why a query is slow: series touched, samples read, the TSDB status page, query stats and the limits that stop runaway queries."
 topics: ["cardinality", "query stats", "tsdb status", "limits"]
+takeaways:
+  - "Cost is series touched times samples read, repeated by subqueries and by dashboards that refresh."
+  - "The TSDB status page shows which metric or label explodes the series count; one label with thousands of values is usual."
+  - "Add `stats=all` to a query to see `seriesTouched`, `samplesRead` and `peakSamples`; `peakSamples` drives memory."
+  - "`query_log_file` records who runs the slow queries."
+  - "Never raise `--query.max-samples` or the timeout just to pass a slow query; narrow it or record it."
 ---
 
 A query is expensive for three reasons: it touches many **series**, it reads many **samples** per series, or it repeats work (subqueries, dashboards that refresh). Measure which one before you change anything.

@@ -4,6 +4,11 @@ order: 6
 level: shell-scripts
 summary: "for walks through a list of words or files; while and until repeat as long as a command succeeds or fails."
 topics: ["for", "while", "until", "break"]
+takeaways:
+  - "`for x in list; do ... done` runs once per word; use a glob like `*.txt` or `\"$@\"` to keep names with spaces intact."
+  - "An unmatched glob stays literal, so guard with `[ -e \"$f\" ] || continue` as the first line of the body."
+  - "`while` repeats as long as its command succeeds, `until` as long as it fails."
+  - "`break` leaves the loop and `continue` skips to the next pass."
 ---
 
 ## for: one pass per word

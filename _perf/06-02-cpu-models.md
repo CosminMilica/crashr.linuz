@@ -4,6 +4,12 @@ order: 2
 level: cpus
 summary: "Three simple pictures: how a chip becomes many CPUs, how caches get bigger and slower, and where runnable threads wait."
 topics: ["topology", "CPU caches", "run queue", "CPU affinity"]
+takeaways:
+  - "A processor with 4 cores and 2 threads per core looks like 8 CPUs to the kernel."
+  - "`lscpu -e` and `lstopo` show the topology the kernel uses to place threads."
+  - "The closer a cache is to the core, the smaller and faster it is."
+  - "Linux keeps one run queue per CPU, which avoids lock fights and keeps threads near their caches and memory."
+  - "Run queue length is a key sign of CPU saturation; the wait is scheduler latency."
 ---
 
 ## One chip, many CPUs

@@ -4,6 +4,12 @@ order: 5
 level: pod-security
 summary: "Running a pod's root as an unprivileged user on the node with hostUsers: false: what you gain, what the node needs, how the kubelet hands out ID ranges, and how Pod Security treats these pods."
 topics: ["hostUsers", "user namespace", "idsPerPod", "idmap mounts"]
+takeaways:
+  - "`hostUsers: false` maps root in the pod to an unprivileged high UID on the node, and capabilities stop at the namespace edge."
+  - "It needs kernel 6.3 or newer, ID-mapped mounts on every volume (NFS cannot), and a current OCI and CRI runtime."
+  - "A stuck pod with a `MOUNT_ATTR_IDMAP` event means a filesystem cannot do ID-mapped mounts."
+  - "Pod Security stops checking `runAsNonRoot` and `runAsUser` for such pods, so root-only images can enter restricted namespaces."
+  - "It cannot combine with `hostPID` or `hostIPC`, and `hostNetwork` only has an alpha exception."
 ---
 
 ## Root inside, nobody outside

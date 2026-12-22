@@ -4,6 +4,11 @@ order: 5
 level: configuration
 summary: "The type field of a Secret: Opaque, basic-auth, ssh-auth, tls, docker config, legacy ServiceAccount tokens and bootstrap tokens. What each one checks, and image pull Secrets in practice."
 topics: ["Secret type", "kubernetes.io/tls", "imagePullSecrets", "dockerconfigjson"]
+takeaways:
+  - "The `type` labels a Secret and, for built-in types, checks required keys; an empty type means `Opaque`."
+  - "`kubernetes.io/tls` needs `tls.crt` and `tls.key`; `kubectl create secret tls` builds it from existing files."
+  - "Registry credentials live in a `dockerconfigjson` Secret, named in `imagePullSecrets` or attached to a ServiceAccount."
+  - "Avoid long-lived `service-account-token` Secrets; use short-lived tokens from `kubectl create token` or projected volumes."
 ---
 
 ## What the type is for

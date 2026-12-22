@@ -4,6 +4,12 @@ order: 2
 level: backends
 summary: "How to declare a backend, what you cannot put in it, what terraform init writes to .terraform, and why credentials stay out of the file."
 topics: ["backend block", "terraform init", ".terraform", "credentials"]
+takeaways:
+  - "One `backend` block per configuration, in the `terraform` block, and any change needs another `terraform init`."
+  - "Backend values must be literals: no variables, locals or data sources, so `${var.env}` in a key is an error."
+  - "`.terraform/terraform.tfstate` is the connection record, not your state; keep `.terraform/` out of Git."
+  - "Never hardcode credentials: backend settings are stored in plain text in `.terraform/` and in every saved plan."
+  - "Supply credentials through cloud environment variables or roles, so a saved plan applies with fresh ones."
 ---
 
 ## Declaring one

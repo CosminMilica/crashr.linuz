@@ -4,6 +4,12 @@ order: 3
 level: authz
 summary: "The built-in cluster-admin, admin, edit and view roles, aggregated ClusterRoles, the system roles and groups, and system:masters, the group RBAC cannot restrict."
 topics: ["cluster-admin", "aggregation", "system:masters", "default roles"]
+takeaways:
+  - "`view` hides Secrets, but `edit` reads them and runs pods, so it can become any service account in the namespace."
+  - "`admin` adds Roles and RoleBindings inside its namespace; `cluster-admin` is `*` on `*`."
+  - "Aggregated roles collect rules from any ClusterRole with the matching label, so a label becomes a privilege."
+  - "Binding a strong role to `system:authenticated` or `system:unauthenticated` hands it to a huge population."
+  - "`system:masters` is hard-coded outside RBAC: no binding removes it, so keep its certificate offline."
 ---
 
 ## The four user-facing roles

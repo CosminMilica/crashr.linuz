@@ -4,6 +4,12 @@ order: 4
 level: psychology
 summary: "Prospect theory, present bias, defaults and risk misperception, and what they mean for security design."
 topics: ["prospect theory", "present bias", "defaults", "risk perception"]
+takeaways:
+  - "People feel a loss more than an equal gain, so lures say your account is frozen, not you could win."
+  - "Availability and dread skew risk: vivid news makes terrorism seem bigger than disease or road accidents."
+  - "Present bias makes updates wait: costs hit now, benefits later; fix it with automatic updates."
+  - "Most people keep the defaults, so ship secure ones and make the secure choice the one that needs no action."
+  - "Emotion and overload beat reason: scams lead with fear or desire, and cluttered sites make people easier to phish."
 ---
 
 ## Bounded rationality

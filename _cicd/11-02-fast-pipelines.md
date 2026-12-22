@@ -4,6 +4,12 @@ order: 2
 level: ci-at-scale
 summary: "Keep the feedback loop near ten minutes: order jobs by speed, fail fast, cancel stale runs, build once and promote."
 topics: ["feedback time", "fail fast", "concurrency", "build once"]
+takeaways:
+  - "Aim for about ten minutes from push to a verdict on the checks that gate a merge."
+  - "Order jobs cheapest first with `needs:`, so a formatting error fails in seconds."
+  - "`cancel-in-progress` on pull requests only; on `main` every commit keeps its verdict."
+  - "Set `timeout-minutes`: the default limit is six hours, enough to burn a day of budget on one stuck test."
+  - "Build once, name the artifact by SHA or digest, and promote it instead of rebuilding."
 ---
 
 ## Why speed is the feature

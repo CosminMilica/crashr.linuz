@@ -4,6 +4,12 @@ order: 5
 level: refactoring
 summary: "Bring existing infrastructure under Terraform: the import block, resource IDs and identities, importing many objects with for_each, and the older terraform import command."
 topics: ["import", "id", "identity", "for_each"]
+takeaways:
+  - "Importing needs two blocks: a `resource` block for the address and an `import` block with `to` and `id`."
+  - "The import is part of a normal plan and apply, so it can be reviewed in a pull request and run by CI."
+  - "Keep editing the resource block until the plan says `1 to import` and nothing else; otherwise an update changes the real object."
+  - "`for_each` imports many objects at once; `identity` replaces `id` for providers that support it."
+  - "Import each real object to one address only, and add blocks for secondary resources an import brings in."
 ---
 
 ## Adopting what already exists

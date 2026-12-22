@@ -4,6 +4,12 @@ order: 4
 level: new-directions
 summary: "Bias, redlining and AI snake oil; which tasks machine learning really does well; real algorithmic harms from exam grading to benefits fraud; and why existing law and ethics should come first."
 topics: ["bias", "algorithmic harm", "snake oil", "EU AI Act"]
+takeaways:
+  - "A model learns the prejudice in its data, and proxies such as postcode let it rebuild attributes you removed."
+  - "Predictive policing is a feedback loop: patrol where records show crime, find more crime there, repeat."
+  - "Fluent generation is real progress, but a system that predicts social outcomes needs proof it beats a simple baseline."
+  - "UK grading, Dutch childcare benefits and Robodebt show scoring systems trusted, scaled and left unchallenged."
+  - "Before deploying, check the decision, the data, a baseline by group, a way to contest it, and an audit log."
 ---
 
 ## Technology is not the only problem

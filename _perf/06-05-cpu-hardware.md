@@ -4,6 +4,12 @@ order: 5
 level: cpus
 summary: "What is inside a processor: clock and power states, the cache hierarchy and its latencies, the MMU and TLB, interconnects, hardware counters and GPUs."
 topics: ["C-states", "L1/L2/L3", "TLB", "PMCs"]
+takeaways:
+  - "P-states set the clock while running; C-states are sleep, and deep ones such as C6 take tens to hundreds of microseconds to wake."
+  - "`turbostat` shows the real clock (`Bzy_MHz`), busy % and C-state residency per CPU."
+  - "A cache line is 64 bytes, and coherency makes shared lines slower; false sharing hits threads writing the same line."
+  - "A miss in the hierarchy multiplies memory cost, from about 1 ns in L1 to about 100 ns in main memory."
+  - "PMCs are few, 4 to 8 programmable ones, so `perf` multiplexes and scales when you ask for more."
 ---
 
 ## Inside a processor

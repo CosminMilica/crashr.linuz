@@ -4,6 +4,12 @@ order: 5
 level: cluster
 summary: "How an open Kubernetes Dashboard became the classic way into a cluster, what a safe web UI looks like today, and the same lesson for every add-on you install."
 topics: ["Dashboard", "Tesla 2018", "add-ons", "kubectl proxy"]
+takeaways:
+  - "The Tesla 2018 breach combined three things: no login, a powerful identity and a public address."
+  - "Remove any one of the three and the attack fails; remove all three for every UI and add-on."
+  - "A web UI should authenticate each user with SSO, act as the user, stay `ClusterIP`, and sit behind a NetworkPolicy."
+  - "Never run `kubectl proxy --address=0.0.0.0 --accept-hosts='.*'`; it opens your credentials to everyone."
+  - "Anything with a web port and a strong service account is an entry point; list yours with `kubectl get svc -A`."
 ---
 
 ## A history lesson that repeats

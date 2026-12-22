@@ -4,6 +4,12 @@ order: 4
 level: info-warfare
 summary: "Sensors that find and track targets: how radars gate on range and speed, chaff, decoys and stealth, the ladder of jamming and counter-jamming, pulse compression, monopulse, passive radar, cognitive radar, infrared, and why fusing sensors is harder than it looks."
 topics: ["radar", "chaff", "deception jamming", "sensor fusion"]
+takeaways:
+  - "Radar uses range and velocity gates as filters, and every filter is an assumption an opponent can exploit."
+  - "Chaff and flares are slow, so Doppler or speed filters separate them; stealth shrinks the radar cross-section instead."
+  - "Range gate pull-off captures the tracker with a stronger fake echo, then walks it away from the real target."
+  - "Each countermeasure provokes a counter-countermeasure, such as PRF jitter and leading-edge tracking."
+  - "Fusing sensors trades errors: needing either to fire gives false alarms, needing both lets one jammed sensor blind you."
 ---
 
 ## Sensors and seekers

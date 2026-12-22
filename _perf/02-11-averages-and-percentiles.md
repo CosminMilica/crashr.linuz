@@ -4,6 +4,12 @@ order: 11
 level: methods
 summary: "Quantify a gain, pick the right average, and see why the mean hides tails, modes and outliers."
 topics: ["mean", "p99", "histogram", "outliers"]
+takeaways:
+  - "Estimate a fix in time: 20 ms with a 15 ms remote lookup becomes 5.05 ms with a local copy."
+  - "Averaging rates with the arithmetic mean misleads: 200 MB at 100 MB/s plus 400 MB at 20 MB/s is 27 MB/s, not 60."
+  - "A 5-minute average can hide seconds at 100% where threads queue."
+  - "Latency has a long tail, so the mean sits above the median; write SLOs as percentiles like p99."
+  - "Two modes (cache hit and miss) make the mean meaningless, so look at a histogram such as `biolatency`."
 ---
 
 ## Quantify the gain first

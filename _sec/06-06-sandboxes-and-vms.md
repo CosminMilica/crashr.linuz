@@ -4,6 +4,12 @@ order: 6
 level: access-control
 summary: "Access control above and beside the operating system: databases and browsers, language and process sandboxes, virtual machines and containers, and how each one fails."
 topics: ["same-origin policy", "CSRF", "sandbox", "containers"]
+takeaways:
+  - "Access control keeps moving up into databases and browsers; give the web app a least-privilege database account."
+  - "The same-origin policy is scheme, host and port; defend against CSRF with anti-CSRF tokens and SameSite cookies."
+  - "A language runtime alone is a weak sandbox; stack language, OS process sandbox, capability interface and a separate VM."
+  - "systemd options like NoNewPrivileges, ProtectSystem and an empty CapabilityBoundingSet sandbox your own services."
+  - "A container shares the host kernel and a VM does not, so pick the boundary by how much you distrust the code inside."
 ---
 
 ## Middleware takes over

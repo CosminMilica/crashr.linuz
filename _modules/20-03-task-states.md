@@ -4,6 +4,12 @@ order: 3
 level: processes
 summary: "Every state a task can be in, how a task puts itself to sleep safely, and how each state shows up as a ps letter."
 topics: ["__state", "TASK_KILLABLE", "set_current_state()", "ps STAT"]
+takeaways:
+  - "`__state` says whether a task can run and what it waits for; `exit_state` tracks death (`Z` zombie, `X` dead)."
+  - "`S` wakes on any signal, `D` ignores signals and counts in load average, and `TASK_KILLABLE` is `D` that a fatal signal can wake."
+  - "`TASK_IDLE` is `D` without the load: idle kernel threads such as `kworker` show as `I`."
+  - "A task sleeps by setting its state first, then checking the condition, then calling `schedule()`; the reverse loses wake-ups."
+  - "Only the first letter of `ps` `STAT` is the kernel state; `s`, `l`, `<`, `N` and `+` are added by `ps`."
 ---
 
 ## Two state fields

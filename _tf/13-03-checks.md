@@ -4,6 +4,12 @@ order: 3
 level: testing
 summary: "The check block: assertions that warn instead of failing, nested data sources that look at the real system, and when to prefer a check over a condition."
 topics: ["check", "assert", "nested data", "warnings"]
+takeaways:
+  - "A `check` block holds `assert` blocks, runs last in every plan and apply, and only warns with exit code 0."
+  - "A nested `data` block inside a check is read at the end and sees the live system; its provider errors become warnings."
+  - "Use a condition for guardrails that must always hold, and a `check` for changing facts like endpoint health or certificate expiry."
+  - "A check only runs when someone plans or applies, so a scheduled plan in CI is what makes it useful."
+  - "Warnings scroll past in CI logs; promote a rule to a postcondition if it must block."
 ---
 
 ## A rule that only warns

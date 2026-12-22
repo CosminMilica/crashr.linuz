@@ -4,6 +4,12 @@ order: 3
 level: locking
 summary: "The kernel's basic lock: spinlock_t, the irq and bh variants, which one to pick from process, softirq and hardirq context, the queued implementation, PREEMPT_RT, and guard()."
 topics: ["spinlock_t", "spin_lock_irqsave()", "qspinlock", "guard()"]
+takeaways:
+  - "A spin lock makes waiters busy-loop, so keep the region short and never sleep while holding one."
+  - "It is not recursive: taking a spin lock you already hold spins forever."
+  - "If an interrupt handler takes the lock too, hold it with `spin_lock_irqsave()`; it is correct anywhere."
+  - "`spin_lock_bh()` blocks only softirqs and tasklets; hardirqs stay enabled."
+  - "Today's lock is a fair queued lock in 4 bytes; on PREEMPT_RT `spinlock_t` sleeps, and `guard(spinlock)` unlocks at scope end."
 ---
 
 ## Waiting by spinning

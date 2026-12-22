@@ -4,6 +4,12 @@ order: 4
 level: volumes
 summary: "hostPath and node-local volumes, network shares, image volumes that mount a container image as files, and CSI, the plug-in interface behind most storage."
 topics: ["hostPath", "image volume", "CSI", "nfs"]
+takeaways:
+  - "`hostPath` mounts a node path and ties the Pod to that node; keep it for node agents, with a narrow path and `readOnly: true`."
+  - "`local` works only inside a PersistentVolume; `nfs`, `iscsi` and `fc` are usable inline or in a PersistentVolume."
+  - "An `image` volume mounts an OCI image read-only, so data like a model ships on its own release rhythm."
+  - "CSI is the plug-in contract, and the common case is a PersistentVolume that uses `csi` behind a claim."
+  - "In-tree volume plug-ins are replaced by CSI drivers, and FlexVolume is deprecated since v1.23."
 ---
 
 ## Where the files come from

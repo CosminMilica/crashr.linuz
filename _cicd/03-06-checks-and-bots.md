@@ -4,6 +4,12 @@ order: 6
 level: code-review
 summary: "Let machines do the mechanical part of review: CI checks before a human looks, dependency bots, and where AI reviewers fit."
 topics: ["presubmit", "status checks", "Renovate", "AI review"]
+takeaways:
+  - "Anything a program can decide should be decided before a human opens the PR."
+  - "Checks must be fast and trusted, and only checks marked required in branch protection actually block."
+  - "A PR can edit the workflow that checks it, so review `.github/workflows/` like production code."
+  - "Bot PRs get the same gates: auto-merge patches only if tests are strong, and a human reads major updates."
+  - "An AI reviewer is a first pass and never counts as the approval; the author owns every line."
 ---
 
 ## Machines first, people second

@@ -4,6 +4,12 @@ order: 10
 level: ftrace
 summary: "Hist triggers count and sum events by any key inside the kernel; synthetic events join two events to build latency histograms."
 topics: ["hist triggers", "synthetic events", "common_stacktrace", "sqlhist"]
+takeaways:
+  - "A hist trigger keeps a kernel hash table per event: create it with `echo 'hist:keys=...' > .../trigger`, read `hist`."
+  - "Remove it by writing the same text with a leading `!`; if `Dropped` is above zero, add `:size=8192`."
+  - "Modifiers shape keys: `.execname`, `.syscall`, `.sym`, and `.log2` for power-of-two buckets of sizes or latencies."
+  - "`keys=common_stacktrace` counts distinct kernel stacks, showing why an event happens."
+  - "Synthetic events subtract a saved timestamp between two events to histogram latency; `trace-cmd sqlhist` writes them from SQL."
 ---
 
 ## Count in the kernel

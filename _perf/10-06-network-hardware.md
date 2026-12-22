@@ -4,6 +4,12 @@ order: 6
 level: network
 summary: "Interfaces, controllers and the PCIe bus, switches and routers, and firewalls: where each can become the bottleneck."
 topics: ["NIC", "PCIe", "switches", "conntrack"]
+takeaways:
+  - "A link is only as fast as its slowest part: port, controller, PCIe slot, switch, router or firewall."
+  - "A dual-port 100 GbE card needs PCIe 4.0 x16 to run both ports flat out; `lspci -vv` `LnkSta` shows the real link."
+  - "Switches and routers share CPU and buffers across all ports; rate transitions like 25 to 1 Gbit/s need buffering but not too much."
+  - "A stateful firewall tracks every connection, and a full conntrack table drops new packets (`nf_conntrack: table full`)."
+  - "You cannot see inside the network, so bring the network team data such as RTTs and retransmit counts, not suspicions."
 ---
 
 You may not manage the network hardware yourself, but you need to know where it can limit you.

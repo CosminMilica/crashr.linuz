@@ -4,6 +4,12 @@ order: 4
 level: collector
 summary: "The processors almost every pipeline uses, the order to put them in, and the batch processor's deprecation in favour of exporter-side batching."
 topics: ["processors", "memory_limiter", "batching"]
+takeaways:
+  - "Put `memory_limiter` first, then enrich, drop, rewrite and sample; enrichment after a sampler loses request context."
+  - "`filter` drops when its condition matches, so health-check noise is the cheapest saving."
+  - "When the memory limiter refuses data it returns a retryable error; OTLP SDKs retry, so they lose nothing."
+  - "The `batch` processor is deprecated; batch in the exporter's `sending_queue` instead."
+  - "After moving batching, size the queue in `items` or `bytes`, and never keep both the `batch` processor and exporter batching."
 ---
 
 ## Order matters

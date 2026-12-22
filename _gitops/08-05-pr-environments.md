@@ -4,6 +4,12 @@ order: 5
 level: argo-advanced
 summary: "Deploy a preview of every labeled pull request with the Pull Request generator, and remove it on close."
 topics: ["ApplicationSet", "pull request", "preview"]
+takeaways:
+  - "The Pull Request generator renders one Application per open PR and removes it when the PR closes."
+  - "Name Applications and namespaces with `number` or `branch_slug`, since they must be valid DNS names."
+  - "Polling defaults to 30 minutes; use the ApplicationSet webhook for instant previews."
+  - "A PR runs whatever manifests its author wrote, so use a limited project and a maintainer-set label."
+  - "The image must already exist, so build and push it in CI before labelling the PR."
 ---
 
 ## Idea

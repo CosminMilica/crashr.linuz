@@ -4,6 +4,12 @@ order: 6
 level: testing
 summary: "Tests only work when the whole team writes and keeps them. How to build the habit: tests in review, a gate in CI, shared knowledge and honest limits of automation."
 topics: ["testing culture", "review", "CI gate", "exploratory testing"]
+takeaways:
+  - "Tools install in an afternoon; the habit of writing tests as part of the work is the culture."
+  - "Mechanisms that build it: tests in review, a required CI check, fix red first, shared know-how and visible health."
+  - "Code that is hard to test is usually hard to change, so treat that as design feedback."
+  - "Humans stay for exploratory testing; automate repeated manual regression checks."
+  - "Saying there is no time for tests usually means paying for them in manual checks and production bugs."
 ---
 
 ## Tools do not make a testing team

@@ -4,6 +4,12 @@ order: 3
 level: pod-security
 summary: "Introducing Pod Security levels to a live cluster without breaking it: warn first, dry-run the label, set cluster defaults and exemptions, and when to use something else."
 topics: ["AdmissionConfiguration", "dry-run", "exemptions", "migration"]
+takeaways:
+  - "Roll out in steps: add `warn` and `audit`, dry-run the enforce label, fix the workloads, then enforce."
+  - "`kubectl label --dry-run=server --overwrite` on a namespace warns about existing pods that would break the new level."
+  - "A namespace with no labels gets no checks unless `defaults` are set in the API server's `AdmissionConfiguration`."
+  - "Whoever can patch Namespaces can change these labels and switch protection off, so keep that away from tenants."
+  - "Fixed levels cannot add rules or mutate pods; add a policy engine alongside Pod Security, never instead of it."
 ---
 
 ## Start quiet, end strict

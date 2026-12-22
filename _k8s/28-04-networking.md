@@ -4,6 +4,12 @@ order: 4
 level: windows
 summary: "How Windows containers get their network: HNS and the vSwitch, the CNI modes (l2bridge, overlay, transparent), Services on Windows nodes, DSR and the limits."
 topics: ["HNS", "l2bridge", "overlay", "DSR"]
+takeaways:
+  - "Each Windows container gets a vNIC on a Hyper-V vSwitch managed by HNS, so Windows needs its own CNI plugins."
+  - "In practice choose `l2bridge` for best performance with routes between nodes, or `overlay` for isolation with VXLAN."
+  - "kube-proxy on the node programs rules into HNS; session affinity needs Windows Server 2022, and DSR needs `--enable-dsr=true`."
+  - "`externalTrafficPolicy: Local` needs DSR, and a Service supports at most 64 backend Pods."
+  - "A node cannot reach a Service IP whose Pod is on that node; test with `curl`, since ICMP to outside does not return."
 ---
 
 ## A container is like a small VM

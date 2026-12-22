@@ -4,6 +4,11 @@ order: 11
 level: shell-basics
 summary: "Control-key shortcuts for editing the command line."
 topics: ["Ctrl-A", "Ctrl-E", "Ctrl-W"]
+takeaways:
+  - "`Ctrl-A` and `Ctrl-E` jump to the start and end of the line; `Ctrl-B` and `Ctrl-F` move one character."
+  - "`Ctrl-P` and `Ctrl-N` walk through previous and next commands."
+  - "`Ctrl-W` erases a word, `Ctrl-U` erases to line start, `Ctrl-K` erases to line end."
+  - "`Ctrl-Y` pastes back what you just erased, and many other Unix programs use the same keys."
 ---
 
 ## Use the control keys

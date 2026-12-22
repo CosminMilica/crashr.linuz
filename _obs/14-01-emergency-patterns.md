@@ -4,6 +4,12 @@ order: 1
 level: incidents
 summary: "Three families of self-inflicted emergencies (tests, changes, automation), the telemetry that shows each one early, and why every one of them has a solution."
 topics: ["incidents", "change management", "canary", "blast radius"]
+takeaways:
+  - "Most emergencies are self-inflicted: tests, changes or automation that did more than intended, and each is a missing guard rail."
+  - "For changes, let a small slice go first and compare metrics split by `version` against the rest in the same minute."
+  - "A ratio of small numbers is noisy; require a minimum request count or a longer `for:` before comparing."
+  - "Guard automation with dry run by default, empty filter means nothing, a rate limit and a capacity floor."
+  - "Alert on the rate of a `targets_changed_total` counter, and search old postmortems for similar incidents."
 ---
 
 ## Most emergencies are ours

@@ -4,6 +4,12 @@ order: 6
 level: grafana
 summary: "Keep data sources, dashboards and alerts in Git: provisioning files, dashboard JSON and schema v2, Git Sync, the Foundation SDK and gcx."
 topics: ["provisioning", "Git Sync", "schema v2", "gcx"]
+takeaways:
+  - "A dashboard edited by hand in production cannot be reviewed, rolled back or rebuilt; keep it in Git."
+  - "Pick one owner tool per resource (provisioning, Git Sync, Foundation SDK, gcx, Terraform); mixed tools overwrite each other."
+  - "Provisioning: use a stable `uid`, `prune: true` for removed data sources, and secrets via `secureJsonData` with env vars."
+  - "Dashboards have classic JSON and a v2 schema that separates layout from elements; generate v2 rather than hand-writing it."
+  - "Git Sync is two-way: save in the UI to open a pull request, or merge in Git to update Grafana."
 ---
 
 A dashboard edited by hand in production is a dashboard you cannot review, roll back or rebuild. Treat it like code.

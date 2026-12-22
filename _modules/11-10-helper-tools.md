@@ -4,6 +4,12 @@ order: 10
 level: shell-scripts
 summary: "The small programs scripts lean on: basename, awk, sed, xargs, arithmetic with expr and $(( )), and exec."
 topics: ["basename", "awk", "sed", "xargs"]
+takeaways:
+  - "`basename file .ext` strips the suffix, handy for renaming in a loop; `dirname` gives the directory part."
+  - "`awk '{print $5}'` prints a field (`-F:` changes the separator); `sed 's/a/b/g'` edits the stream and never changes the file."
+  - "Pair `find -print0` with `xargs -0`, or use `find -exec cmd {} +`; plain newline-separated names break on odd file names."
+  - "Prefer `$(( ))` to `expr` for integer arithmetic."
+  - "`exec cmd` replaces the shell with `cmd`, a clean last line for a wrapper script."
 ---
 
 ## At a glance

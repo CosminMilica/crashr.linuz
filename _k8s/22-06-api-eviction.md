@@ -4,6 +4,12 @@ order: 6
 level: eviction
 summary: "The Eviction subresource: how a client asks the API server to remove a Pod politely, what 200, 429 and 500 mean, how to unstick it, and a map of every way a Pod gets removed."
 topics: ["Eviction API", "429", "PodDisruptionBudget", "kubectl drain"]
+takeaways:
+  - "API eviction posts an `Eviction` to the Pod's `eviction` subresource, a delete with a PodDisruptionBudget check in front."
+  - "`200` means the Pod is going, `429` means a budget refuses for now so retry, and `500` means misconfigured budgets."
+  - "A Pod that no budget selects is always allowed, and priority plays no part in the decision."
+  - "When every try fails, pause the automation and fix the app; `kubectl delete pod` bypasses the budget, so use it knowingly."
+  - "Only API eviction and preemption (best effort) consider budgets; node-pressure, taint eviction and plain delete ignore them."
 ---
 
 ## A polite delete

@@ -4,6 +4,12 @@ order: 4
 level: inference-control
 summary: "Search logs, film ratings, phone location traces and social graphs: sparse personal data is a fingerprint, and brokers sell it as 'anonymous'."
 topics: ["de-anonymisation", "location data", "data brokers", "social graphs"]
+takeaways:
+  - "AOL search logs and the Netflix Prize data were identified from rare searches and a few ratings; the long tail is a fingerprint."
+  - "Four place-and-hour points single out 95% of people in a phone network's data."
+  - "An advertising ID is an identifier, not an anonymiser, because it lets anyone follow that phone."
+  - "Likes, call graphs and relatives' DNA reveal traits and identity without any name in the data."
+  - "Fifteen demographic attributes can re-identify 99.98% of Americans, so \"we removed the names\" is not a privacy argument."
 ---
 
 ## Third wave: preferences and search

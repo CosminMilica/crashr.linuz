@@ -4,6 +4,12 @@ order: 4
 level: data-structures
 summary: "Red-black trees as the kernel does them (you write the search and the insert), the cached leftmost node, augmented trees in the scheduler, and the maple tree that holds your VMAs."
 topics: ["rbtree", "rb_root_cached", "maple tree", "augmented rbtree"]
+takeaways:
+  - "A red-black tree keeps every path within a factor of two of the others, so insert, search and erase are O(log n)."
+  - "You write the search and insert loop yourself (`rb_link_node()`, `rb_insert_color()`), or use inlined `rb_add()` and `rb_find()`."
+  - "`rb_root_cached` remembers the leftmost node, so `rb_first_cached()` is O(1); the scheduler uses it on every switch."
+  - "An augmented tree keeps a subtree summary in each node, which lets EEVDF prune to the first eligible task."
+  - "The maple tree is a B-tree of ranges with RCU reads and replaced the VMA rbtree; like lists, an rbtree needs your own lock."
 ---
 
 ## From BST to balanced

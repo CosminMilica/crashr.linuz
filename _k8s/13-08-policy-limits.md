@@ -4,6 +4,12 @@ order: 8
 level: ingress-gateway
 summary: "What NetworkPolicy does not promise: layer 4 only, startup timing, hostNetwork Pods, existing connections, and the list of things the API cannot express."
 topics: ["layer 4", "startup", "hostNetwork", "existing connections"]
+takeaways:
+  - "NetworkPolicy is layer 4 only (TCP, UDP, SCTP); do not test it with `ping`, test a TCP connection."
+  - "A plugin applies a new policy with a delay, so a new Pod may start unprotected or briefly with no connectivity; retry connections."
+  - "Whether a policy change cuts an open connection is up to the plugin."
+  - "`hostNetwork` Pods are usually treated as traffic from the node IP, so an `ipBlock` rule can allow them."
+  - "The API has no deny rules, no per-namespace default, no Service targeting, no TLS or HTTP rules and no logging."
 ---
 
 ## Layer 4 only

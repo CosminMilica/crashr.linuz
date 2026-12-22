@@ -4,6 +4,12 @@ order: 6
 level: banking
 summary: "How ATM systems really failed: processing errors, stolen mail, crooked staff, skimmers, jackpotting, and banks that blamed their customers."
 topics: ["skimming", "jackpotting", "phantom withdrawals", "liability"]
+takeaways:
+  - "Most phantom withdrawals came from processing errors, mail theft and insiders, not from broken crypto."
+  - "Many attacks were simple tricks: shoulder surfing, Lebanese loops, test codes in manuals, skimmers and jackpotting."
+  - "Fail closed: if the back end cannot check a PIN or balance, a fail-open system lets any PIN or overdraft through."
+  - "Worry about your own engineers, and ask which attacks can be industrialised, as skimmers were."
+  - "Put liability on the party that can fix the system, and keep evidence that survives a hostile expert."
 ---
 
 ## Waves of card fraud

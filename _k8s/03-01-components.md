@@ -4,6 +4,12 @@ order: 1
 level: architecture
 summary: "The parts of a cluster: control plane components, node components and addons, what each one does, and the ways a cluster can be laid out."
 topics: ["control plane", "kubelet", "etcd", "addons"]
+takeaways:
+  - "The control plane decides (API server, etcd, scheduler, controller manager); nodes act (kubelet, container runtime, kube-proxy)."
+  - "Only the API server talks to etcd, and every component works by watching the API server and writing results back."
+  - "Applying a Deployment goes: API server and etcd, controllers create Pods, scheduler picks nodes, kubelet starts containers."
+  - "Because nobody calls anybody directly, stopping the scheduler only stops placement of new Pods instead of breaking the cluster."
+  - "Addons such as CoreDNS and the network plugin are ordinary objects living in `kube-system`."
 ---
 
 ## Two halves of a cluster

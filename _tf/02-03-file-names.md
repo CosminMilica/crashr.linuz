@@ -4,6 +4,12 @@ order: 3
 level: configuration
 summary: "The conventional file layout of a root module: terraform.tf, providers.tf, variables.tf, main.tf, outputs.tf, when to split main.tf by concern, and what to commit."
 topics: ["main.tf", "variables.tf", "outputs.tf", "gitignore"]
+takeaways:
+  - "Give each block kind one home: `terraform.tf`, `providers.tf`, `variables.tf`, `main.tf`, `outputs.tf`."
+  - "When `main.tf` grows past a few hundred lines, split by concern (`network.tf`, `storage.tf`), never by creation order."
+  - "A new colleague should find a resource by name without grepping."
+  - "Commit `.tf` files and `.terraform.lock.hcl`; keep `.terraform/`, state, plan files and secret `.tfvars` out of Git."
+  - "A plan file holds sensitive values too, so treat it like state."
 ---
 
 ## Names are a convention

@@ -4,6 +4,12 @@ order: 1
 level: boot
 summary: "The boot sequence from power-on to login, and where to read the messages it leaves behind."
 topics: ["boot sequence", "journalctl -k", "dmesg"]
+takeaways:
+  - "Boot runs in order: firmware, boot loader, kernel, init (PID 1), then the rest of the system and login."
+  - "Knowing which stage you are in is what makes boot problems fixable."
+  - "`journalctl -k` shows kernel messages of this boot, and `-b -1` selects the previous boot."
+  - "`dmesg` shows the kernel ring buffer and works without systemd."
+  - "With systemd, startup messages from user space are kept in the journal, and `journalctl -b` shows the whole boot."
 ---
 
 ## The boot sequence

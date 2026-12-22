@@ -4,6 +4,12 @@ order: 3
 level: adversaries
 summary: "Criminal actors and their division of labour, the economics that drive them, and what automation and AI change for attackers and defenders."
 topics: ["ransomware", "social engineering", "automation", "AI"]
+takeaways:
+  - "Criminals take the cheapest route to money, so make the attack cost more than it pays."
+  - "Crime is an industry of infostealers, access brokers and ransomware crews; break the chain at its cheapest link."
+  - "Phishing-resistant sign-in (FIDO2 passkeys or keys) beats phishing; tested offline backups remove half of double extortion."
+  - "Automation makes low-yield attacks worth running at scale; never trust a voice or video alone, call back on a known number."
+  - "Design for automation: safe defaults, changes through pipelines, and detection that reacts in minutes."
 ---
 
 ## Crime is a business

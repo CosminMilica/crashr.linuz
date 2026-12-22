@@ -4,6 +4,12 @@ order: 4
 level: argo-cd
 summary: "Deploy a chart from Git, from a chart repository or from OCI, with values kept in Git."
 topics: ["Helm", "values", "multiple sources", "OCI"]
+takeaways:
+  - "Argo CD runs `helm template` and applies the result; there is no Helm release and `helm ls` shows nothing."
+  - "A Git chart uses `path`; a repository or OCI chart uses `chart` and `targetRevision` as the version."
+  - "Pin an exact chart version, because a range like `2.*` changes the cluster without a commit."
+  - "Values precedence: `valueFiles`, then `values`, then `parameters`; the last file wins."
+  - "Use `sources` with `ref` and `$name/` to keep a third-party chart and your own values apart."
 ---
 
 Argo CD renders charts, it does not install them. For Helm sources it runs `helm template` in the repo server and applies the result like any other manifest. Chart basics are in the [Helm section]({{ site.baseurl }}{% link _gitops/05-01-charts.md %}).

@@ -4,6 +4,12 @@ order: 5
 level: banking
 summary: "How cash machines derive and check PINs, how PIN blocks travel encrypted through switches, and the hardware security modules and key ceremonies that keep staff from ever seeing a PIN."
 topics: ["ATM", "PIN", "HSM", "key management"]
+takeaways:
+  - "A PIN is derived from the account number and a secret PIN key; the offset only lets you choose your own PIN."
+  - "Clear PINs and PIN keys exist only inside tamper-resistant devices, and no staff member sees any PIN but their own."
+  - "Keys are loaded in components carried by separate people, and PINs are translated between keys, never decrypted outside an HSM."
+  - "A PIN travels in a PIN block that mixes in the account number, so a dictionary of encrypted blocks reveals nothing."
+  - "The hard parts are key ceremonies people really follow and trusted switches that must never fail, as the Postbank key leak showed."
 ---
 
 ## The killer app

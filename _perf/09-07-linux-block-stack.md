@@ -4,6 +4,12 @@ order: 7
 level: disks
 summary: "The path of an I/O from read() down to the device: page cache, device mapper, the block layer with merging, blk-mq queues and I/O schedulers, and the drivers."
 topics: ["blk-mq", "I/O scheduler", "O_DIRECT", "/sys/block"]
+takeaways:
+  - "An I/O passes VFS, file system, page cache, optional device mapper or md, block layer, then the driver."
+  - "The block layer merges neighbors (`rrqm/s`, `wrqm/s`) and splits big requests at `max_sectors_kb`."
+  - "blk-mq gives each CPU its own queue mapped onto the device's hardware queues, and is the only path since kernel 5.0."
+  - "Use scheduler `none` for NVMe, `mq-deadline` for HDDs and SATA SSDs, and `bfq` when fairness matters."
+  - "`cat /sys/block/DEV/queue/scheduler` shows the active one in brackets; a change via `/sys` is lost at reboot."
 ---
 
 ## From read() to the disk

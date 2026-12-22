@@ -4,6 +4,12 @@ order: 3
 level: isolation
 summary: "What root inside a container can really do: Docker's default 14 capabilities, dropping them all, no-new-privileges, setuid binaries and the few capabilities that equal root."
 topics: ["capabilities", "--cap-drop", "no-new-privileges", "setuid"]
+takeaways:
+  - "Root is about 40 capabilities; Docker starts containers with 14, and `CapEff` is what the kernel checks."
+  - "Drop everything with `--cap-drop ALL` and add back one at a time as tests fail; many web apps need none."
+  - "`SYS_ADMIN`, `SYS_PTRACE`, `SYS_MODULE`, `DAC_READ_SEARCH` and `NET_ADMIN` are near-`--privileged`; review them like `sudo`."
+  - "Strip setuid binaries from the image and set `no-new-privileges` (`allowPrivilegeEscalation: false` in Kubernetes)."
+  - "`--privileged` grants all capabilities and devices and disables seccomp, AppArmor/SELinux and `/proc` masking."
 ---
 
 ## Root is a bag of powers

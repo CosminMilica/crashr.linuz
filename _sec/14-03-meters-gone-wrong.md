@@ -4,6 +4,12 @@ order: 3
 level: metering
 summary: "Lightning, brown-outs and buggy firmware broke prepayment meters; the STS clock ran out in 2024; and smart meters brought privacy, kill-switch and incentive problems."
 topics: ["service denial", "TID rollover", "smart meters", "incentives"]
+takeaways:
+  - "A failure that pays is an attack: refunds on the customer's word taught people to fake lightning."
+  - "Fail safe, not open, and test for your own environment, such as brown-outs, not a rich country's standard."
+  - "Limit what a token can say and make every state change one-way, with no refunds that still work."
+  - "STS's 24-bit minute counter ran out on 24 November 2024, so every meter needed key change tokens."
+  - "Smart meters bring privacy loss, a national off switch and incentive conflicts, so cost-benefit studies decided their fate."
 ---
 
 ## The environment attacks first

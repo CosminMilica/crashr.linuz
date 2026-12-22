@@ -4,6 +4,12 @@ order: 7
 level: network-services
 summary: "Simple rules that keep a networked Linux machine safe, the attacks they stop, and where to follow security news."
 topics: ["attack surface", "cleartext", "updates", "CVE"]
+takeaways:
+  - "Run as few services as possible, block the rest with a firewall, and keep exposed services up to date automatically."
+  - "Give accounts only to people who need them, since root from a local shell is easier than breaking in from outside."
+  - "The three attacks are full compromise (root), denial of service and malware; a break-in climbs in steps you can each defend."
+  - "Replace `ftpd` with `sftp`, `scp` or `rsync`, and `telnetd`, `rlogind`, `rexecd` with `ssh`."
+  - "Wrap a service that lacks encryption in TLS with Stunnel, and look up bugs by their `CVE-YYYY-NNNNN` id."
 ---
 
 ## Rules of thumb

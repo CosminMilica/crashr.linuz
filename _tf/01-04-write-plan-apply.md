@@ -4,6 +4,12 @@ order: 4
 level: what-is-terraform
 summary: "The core workflow for one person and for a team: how write, plan and apply change when more people, a pipeline and review are involved."
 topics: ["workflow", "saved plan", "speculative plan", "review"]
+takeaways:
+  - "Every change is write, plan, apply; the first two are free and safe, only apply changes real things."
+  - "`terraform plan -out=tfplan` then `terraform apply tfplan` applies exactly what was reviewed, and a stale plan is refused."
+  - "In a team, the speculative plan goes on the pull request and the apply runs from the merged branch."
+  - "The plan at merge time can differ from the one on the pull request, so read it again before applying."
+  - "Ask of every plan: does each line match my intent, is any data destroyed or replaced, will a running service be interrupted?"
 ---
 
 ## One loop for every change

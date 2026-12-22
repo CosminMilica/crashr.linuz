@@ -4,6 +4,12 @@ order: 7
 level: multilevel-security
 summary: "Secure parts that compose into insecure wholes, the cascade problem, covert and side channels, malware, polyinstantiation, and why real MLS systems cost so much and ended up system high."
 topics: ["composition", "covert channel", "polyinstantiation", "overclassification"]
+takeaways:
+  - "Security does not compose: wiring two provably secure parts together, such as with feedback, can leak High to Low."
+  - "Evaluate the network of systems, not each box, because connecting two span-limited systems defeats the limit."
+  - "Covert and side channels let High signal to Low through shared resources; 1 bit per second is fine for files but fatal for a key."
+  - "Labels creep upwards until everything is in the TCB, and aggregation and inference defeat labelling."
+  - "Today's answer is separate system-high networks joined by guards and diodes."
 ---
 
 ## Secure parts, insecure whole

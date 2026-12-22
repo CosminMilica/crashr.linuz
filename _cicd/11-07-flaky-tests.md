@@ -4,6 +4,12 @@ order: 7
 level: ci-at-scale
 summary: "A flaky test erodes trust in the whole pipeline. Detect it, quarantine it with an owner and a deadline, fix it, and keep CI cost in check."
 topics: ["flaky tests", "quarantine", "retries", "CI cost"]
+takeaways:
+  - "At 1,000 tests failing one run in a thousand, about two runs in three are red for no reason."
+  - "Common causes: timing, shared state, environment, external services, clock and randomness, test infrastructure."
+  - "A test that fails and then passes on the same SHA is flaky; make every retry visible, never silent."
+  - "Quarantine a flaky test out of the gate but keep it running, with an issue, an owner and a date."
+  - "Control CI cost with timeouts, cancelled stale runs, test selection, off-peak full runs and ephemeral runners."
 ---
 
 ## Why flakiness is a CI problem

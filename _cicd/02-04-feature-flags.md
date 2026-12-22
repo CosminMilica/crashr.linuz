@@ -4,6 +4,12 @@ order: 4
 level: version-control
 summary: "Merge unfinished work to trunk switched off, release it by turning it on, and learn the cost of every flag you add."
 topics: ["feature flags", "dark launch", "trunk-based development"]
+takeaways:
+  - "A feature flag separates deploy from release: ship the code switched off, then turn it on with no new build."
+  - "Flag kinds differ in lifetime: release flags die in weeks, ops kill switches live on purpose."
+  - "Every flag doubles the states, so CI must test both on and off, and every flag needs a removal ticket."
+  - "Check a flag in one place near the entry point, and make the default the old known behaviour if the flag service is down."
+  - "Flags are not for breaking database or API changes; use expand and contract instead."
 ---
 
 ## Separate deploy from release

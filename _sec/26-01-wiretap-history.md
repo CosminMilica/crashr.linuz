@@ -4,6 +4,12 @@ order: 1
 level: surveillance
 summary: "Why governments and companies watch us, and how wiretapping law grew from telegraph monopolies through Olmstead, Katz, FISA and CALEA to bulk collection, with the unofficial taps that law never covered."
 topics: ["wiretapping", "FISA", "CALEA", "bulk collection"]
+takeaways:
+  - "Control and tapping land wherever the single choke point is: post office, telegraph, exchange, then ISP and cloud."
+  - "US law moved from Olmstead (a tap is no search) to Katz (people, not places) to Title III, FISA, CALEA and the Patriot Act."
+  - "CALEA made carriers build networks that police can tap, and automation made each extra query nearly free."
+  - "Court statistics miss many taps: cosy carriers, allied arbitrage, one-party consent and employers."
+  - "Section 215 lapsed in 2020 but section 702 survives with expiry dates, so the fight returns at each renewal."
 ---
 
 ## Why a whole section on this

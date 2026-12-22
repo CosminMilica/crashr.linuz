@@ -4,6 +4,12 @@ order: 2
 level: community
 summary: "The kernel's style rules in one table: tabs, line length, braces, naming, typedefs, comments, IS_ENABLED(), and the tools that check them."
 topics: ["coding-style", "checkpatch", "clang-format", "kernel-doc"]
+takeaways:
+  - "Kernel style is one tab per level (8 columns), about 80 columns, and no typedefs unless the type is truly opaque."
+  - "Never break a user-visible string across lines, so it stays greppable."
+  - "In `.c` files use `IS_ENABLED(CONFIG_X)` instead of `#ifdef`, and use existing helpers such as `max()` and `ARRAY_SIZE()`."
+  - "Kernel API functions get kernel-doc `/** */` blocks with `Context:` and `Return:`."
+  - "Run `scripts/checkpatch.pl` on every patch; it warns past 100 columns even though 80 is preferred."
 ---
 
 ## One style, no debate

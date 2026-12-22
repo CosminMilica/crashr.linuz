@@ -4,6 +4,12 @@ order: 2
 level: pipeline
 summary: "The ci.yml workflow: lint, test with a real database, and a build check, merged into one required status."
 topics: ["ci.yml", "service containers", "required checks"]
+takeaways:
+  - "Lint, test and image check run in parallel, so the wait equals the slowest job."
+  - "Add `merge_group:` to the trigger, or a merge queue waits forever."
+  - "Cancel superseded runs here, but never in `release.yml`."
+  - "Tests run against a real Postgres service container, so there is no mock to drift."
+  - "Make the always-running `ci-ok` gate the only required check; it fails on failure or cancel."
 ---
 
 ## The job of the pull request workflow

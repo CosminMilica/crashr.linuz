@@ -4,6 +4,12 @@ order: 7
 level: economics
 summary: "How dominant firms protect their markets, how competition law answers, and why guards often prefer not to find problems."
 topics: ["antitrust", "Digital Markets Act", "moats", "perverse incentives"]
+takeaways:
+  - "Moats such as network effects, data and lock-in keep competitors out, and the EU Digital Markets Act targets them."
+  - "Under the DMA, gatekeepers may restrict sideloading only as far as strictly necessary and proportionate for security."
+  - "Ending software updates quietly retires a product, so EU and UK rules now set minimum support periods."
+  - "Guards often prefer not to find problems, because every fraud, bug or fake click found costs them money."
+  - "Before adding a control, ask what happens to the person who raises the alarm, and pick someone with the opposite incentive."
 ---
 
 ## Moats

@@ -4,6 +4,12 @@ order: 2
 level: economics
 summary: "Why information industries tip to one winner, how lock-in sets a vendor's value, why bad security products drive out good ones, and why security is often a public good."
 topics: ["network effects", "lock-in", "market for lemons", "public goods"]
+takeaways:
+  - "Zero marginal cost, network effects, supply-side scale and lock-in together push information markets towards one winner."
+  - "A software firm is worth its customers' total lock-in; they stay while switching costs exceed what the vendor charges."
+  - "Many security mechanisms (cartridge chips, single-store signing, paired parts) protect against the device owner or a rival."
+  - "In a market for lemons buyers cannot judge quality, so cheap insecure products drive out good ones."
+  - "Adverse selection is hidden type, moral hazard is hidden action; public goods like open-source libraries are underfunded."
 ---
 
 ## Why one firm wins

@@ -4,6 +4,12 @@ order: 4
 level: workload-api
 summary: "How kube-scheduler admits, places and binds a group, and how to read the PodGroup conditions when it will not start."
 topics: ["PreEnqueue", "PodGroupInitiallyScheduled", "minCount", "scheduler"]
+takeaways:
+  - "The gang is held at `PreEnqueue` until the PodGroup exists and at least `minCount` Pods have been created."
+  - "The scheduler places the group on one snapshot and binds only if `minCount` Pods fit; otherwise nothing is bound."
+  - "Read the verdict in the PodGroup condition `PodGroupInitiallyScheduled`, which never changes once `True`."
+  - "`Unschedulable` means no room, while `PodGroupError` means Pods and group disagree on priority, preemption policy or scheduler."
+  - "Placement is greedy and does not backtrack, so keep the Pods of a group alike."
 ---
 
 ## From held Pods to bound Pods

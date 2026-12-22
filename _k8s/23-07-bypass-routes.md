@@ -4,6 +4,12 @@ order: 7
 level: access-control
 summary: "The doors that skip the API server's controls: static Pod files, the kubelet API, etcd and the container runtime socket, what each gives an attacker and how to close it."
 topics: ["static Pods", "kubelet API", "etcd", "runtime socket"]
+takeaways:
+  - "Static Pods, the kubelet API, etcd and the runtime socket change the cluster without asking the API server."
+  - "Static Pod manifests run unseen by admission, so limit who can write that directory and edit the kubelet configuration."
+  - "Kubelet port `10250` can run commands in any container, unaudited; use webhook or certificate auth, no read-only port."
+  - "Any etcd client certificate it trusts reaches all data, so give etcd its own CA and allow only API servers and backups."
+  - "Never mount the runtime socket into a Pod, and keep `hostPath` read-only, because Pod-level rules will not stop these doors."
 ---
 
 ## Controls only count on the main path

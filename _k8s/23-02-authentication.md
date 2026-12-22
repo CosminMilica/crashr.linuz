@@ -4,6 +4,12 @@ order: 2
 level: access-control
 summary: "How a credential becomes a username and groups: the authenticator chain, the methods Kubernetes offers, which ones suit people and which suit machines, and a structured OIDC configuration."
 topics: ["authentication", "OIDC", "client certificate", "AuthenticationConfiguration"]
+takeaways:
+  - "Authentication turns a credential into a username plus groups, and later stops never see the credential again."
+  - "With anonymous access on, a request with no credential continues as `system:anonymous`, and only authorization can stop it."
+  - "Use OIDC for people; keep client certificates and tokens for components, and static token files out of production."
+  - "Each extra auth method is one more place a forgotten account can survive, so enable as few as you can."
+  - "In `--authentication-config` set claim `prefix` and user validation rules so a token cannot take an `admin` or `system:` name."
 ---
 
 ## From credential to identity

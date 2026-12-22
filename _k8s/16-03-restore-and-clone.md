@@ -4,6 +4,11 @@ order: 3
 level: storage-ops
 summary: "Create a new PVC pre-filled from a VolumeSnapshot or from another PVC with dataSource, the rules that cloning has, and the volume mode change that needs an annotation."
 topics: ["dataSource", "restore", "clone", "sourceVolumeMode"]
+takeaways:
+  - "`spec.dataSource` on a new claim makes the volume start filled from a `VolumeSnapshot` or another PVC."
+  - "A snapshot source needs `apiGroup: snapshot.storage.k8s.io`; a PVC source leaves `apiGroup` out; both stay in the claim namespace."
+  - "A clone needs a bound source not used by a Pod, the same volume mode and a size equal or larger."
+  - "Restored and cloned volumes are independent, and changing the volume mode on restore needs an admin annotation on the content."
 ---
 
 ## A claim that starts with data

@@ -4,6 +4,12 @@ order: 5
 level: lgtm
 summary: "TraceQL: spansets, intrinsic and attribute scopes, structural operators, aggregates and TraceQL metrics."
 topics: ["TraceQL", "spansets", "structural operators", "metrics"]
+takeaways:
+  - "A TraceQL filter is `{ condition }` with scopes: `span:` intrinsics, `span.` and `resource.` attributes, `trace:` fields."
+  - "Use prefixed intrinsics like `span:duration`; bare `duration` means the span, not the trace."
+  - "Put one aggregate per `|` stage; to require two spansets in a trace use `{ a } && { b }`."
+  - "Structural operators match tree position: `>` direct child, `>>` any descendant, `~` sibling."
+  - "Add `rate()` or `quantile_over_time()` to get a metric; use the metrics-generator for stable dashboards and alerts."
 ---
 
 TraceQL selects **traces** by what their spans look like. A query returns a **spanset**: the spans of one trace that matched. Syntax borrows from PromQL and LogQL.

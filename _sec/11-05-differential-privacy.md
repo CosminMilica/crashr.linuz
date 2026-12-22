@@ -4,6 +4,12 @@ order: 5
 level: inference-control
 summary: "Reconstruction attacks, the idea of differential privacy, epsilon as a privacy budget, central versus local noise, and how the 2020 US census actually used it."
 topics: ["differential privacy", "epsilon", "privacy budget", "US census"]
+takeaways:
+  - "Answering many accurate queries lets an attacker solve for the database, so you must add noise."
+  - "Differential privacy: answers are almost equally likely with or without your record, whatever the attacker knows."
+  - "Laplace noise scaled to sensitivity divided by epsilon; small epsilon means strong privacy and noisy answers."
+  - "Epsilon adds up across releases as a budget, and choosing its value is a policy decision."
+  - "Central DP trusts the curator; local DP adds noise on each device, as randomised response does, and needs many users."
 ---
 
 ## Too many good answers leak everything

@@ -4,6 +4,12 @@ order: 3
 level: ci-basics
 summary: "The practices Martin Fowler listed for continuous integration, what each one buys you, and a quick test of whether your team really does CI."
 topics: ["mainline", "broken build", "10-minute build", "trunk"]
+takeaways:
+  - "CI is what people do: one main line, everyone merges to it every day, and every merge is built on a clean machine."
+  - "Merging daily does not mean finishing a feature daily; hide unfinished work behind a flag."
+  - "Aim for a result in under about 10 minutes, or people stop merging often."
+  - "A red main is everyone's problem: fix or revert at once, and revert is a normal blameless tool."
+  - "Honest test: daily merges, automatic builds, green again in about ten minutes, and a green you trust enough to release."
 ---
 
 ## CI is what people do

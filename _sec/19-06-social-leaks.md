@@ -4,6 +4,12 @@ order: 6
 level: side-channels
 summary: "Side channels at the application and social layer: pizza deliveries, billing records, metadata and location data, why de-identification isn't a fix, and privacy as contextual integrity."
 topics: ["metadata", "inference", "contextual integrity", "location data"]
+takeaways:
+  - "The leak is often not the record but its side effects: billing, deliveries, schedules, and even an absence that spoke."
+  - "Metadata is revealing: Strava heatmaps showed patrol routes in military bases, and a few location points pick out one person."
+  - "De-identified data is not anonymous, which was one push behind the GDPR."
+  - "Contextual integrity: privacy harm happens when information leaves the context and expectations where it was created."
+  - "Check every flow out of a context, including side effects that create new flows, such as billing to an insurer."
 ---
 
 ## Leaks in what people and systems do

@@ -4,6 +4,11 @@ order: 1
 level: network-attack
 summary: "Perimeters versus zero trust, the ways to deny service, and the two protocols the whole Internet trusts blindly: BGP for routes and DNS for names, with RPKI, DNSSEC and encrypted DNS."
 topics: ["zero trust", "BGP hijack", "RPKI", "DNSSEC"]
+takeaways:
+  - "Choose where protection lives: a perimeter, one guarded link to the outside, or zero trust that authenticates every request."
+  - "BGP routers believe neighbours and prefer the most specific route, so a false announcement can hijack traffic, DNS or a script."
+  - "RPKI origin validation checks only the origin: it stops fat-finger mistakes but not forged paths, and BGPsec is barely deployed."
+  - "DNS is hijacked at every level; DNSSEC signs answers but one broken key makes a domain vanish, and encrypted DNS hides lookups."
 ---
 
 ## Perimeter or zero trust

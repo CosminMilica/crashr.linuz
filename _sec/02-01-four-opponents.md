@@ -4,6 +4,12 @@ order: 1
 level: opponents
 summary: "Spies, crooks, geeks and the swamp: who attacks systems, why, and what each one can do."
 topics: ["threat model", "motive", "capability"]
+takeaways:
+  - "Before designing defences, ask who would attack, why, what they can do, and how that will change."
+  - "Opponents are sorted by motive, because motive predicts behaviour better than technique: spies, crooks, geeks, the swamp."
+  - "Crooks are the threat almost everyone faces, so plan backups, payment controls and incident response."
+  - "Spies tools do not stay with spies: leaked NSA exploits powered WannaCry and NotPetya in 2017."
+  - "Geeks mostly help if you give them a way to report bugs; the swamp means designing for abusability, not just usability."
 ---
 
 ## Know your enemy first

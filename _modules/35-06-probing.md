@@ -4,6 +4,11 @@ order: 6
 level: debugging
 summary: "The book's printk tricks (conditions, counters, rate limits) done with today's tools: trace_printk(), ftrace, kprobes, tracepoints and bpftrace, without rebuilding."
 topics: ["trace_printk()", "kprobes", "tracepoints", "bpftrace"]
+takeaways:
+  - "Attach probes to the running kernel instead of editing, rebuilding and rebooting."
+  - "`trace_printk()` writes to the trace buffer, not the log, and is cheaper than `printk()`; leave it only in development code."
+  - "Climb the ladder: count with bpftrace, narrow with a filter, follow with the function tracer, and only then edit source."
+  - "Tracepoints are more stable than kprobes, which attach to internal function names that change between kernel versions."
 ---
 
 ## Looking without rebuilding

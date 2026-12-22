@@ -4,6 +4,12 @@ order: 2
 level: pod-security
 summary: "How the built-in Pod Security admission controller applies a level to a namespace: the enforce, audit and warn modes, version pins and what happens with Deployments."
 topics: ["Pod Security admission", "namespace labels", "enforce", "warn"]
+takeaways:
+  - "Pod Security admission is configured purely by labels on a Namespace, such as `pod-security.kubernetes.io/enforce`."
+  - "`enforce` rejects, `audit` records in the audit log, and `warn` prints a client warning; the modes are independent."
+  - "Without a `-version` pin, rules follow the cluster version, so an upgrade can tighten an untouched namespace."
+  - "It checks pods only: a violating Deployment is accepted and only its ReplicaSet events show the failure, so keep `warn` on."
+  - "Never exempt built-in controller service accounts, or everyone who can create a Deployment is exempted too."
 ---
 
 ## A controller that reads labels

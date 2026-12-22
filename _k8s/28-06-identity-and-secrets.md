@@ -4,6 +4,12 @@ order: 6
 level: windows
 summary: "Security on Windows nodes: Secrets stored in clear text on disk, container users, runAsNonRoot, gMSA identities, HostProcess containers instead of privileged ones, and what Linux hardening is missing."
 topics: ["windowsOptions", "runAsUserName", "gMSA", "HostProcess"]
+takeaways:
+  - "Windows has no SELinux, AppArmor, seccomp, capabilities or privileged mode; settings live in `securityContext.windowsOptions`."
+  - "Secrets are written in clear text to the node disk, so lock down the folder with ACLs and turn on BitLocker."
+  - "Set `runAsNonRoot` with `runAsUserName`; Server Core images default to `ContainerAdministrator` and are refused otherwise."
+  - "gMSA gives a container an Active Directory identity with automatic password rotation, set through `gmsaCredentialSpecName`."
+  - "HostProcess containers are the Windows form of privileged, require `hostNetwork: true`, and baseline Pod Security forbids them."
 ---
 
 ## What Windows nodes lack

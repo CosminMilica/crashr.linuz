@@ -4,6 +4,12 @@ order: 3
 level: cloud-native-cicd
 summary: "A Task that clones a repository into a shared workspace and compiles it, with parameters and a workspace."
 topics: ["params", "workspaces", "git clone", "Maven"]
+takeaways:
+  - "A workspace is declared by the Task and bound by the run to a real volume."
+  - "`emptyDir` is thrown away with the pod; bind a PVC if you want a cache like `~/.m2`."
+  - "`git clone --branch` takes a branch or tag, not a SHA."
+  - "Reuse the shared `git-clone` Task through a resolver (`hub`, `git`, `bundles`, `cluster`) instead of writing your own."
+  - "Remote resolution is beta and each resolver has its own switch; pin a version or SHA, never a moving branch."
 ---
 
 ## Params and workspaces

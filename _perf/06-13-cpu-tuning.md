@@ -4,6 +4,12 @@ order: 13
 level: cpus
 summary: "Priorities and classes, scheduler options, governors, idle states, CPU binding, cpusets, cgroup limits, mitigations and BIOS settings."
 topics: ["chrt", "cpupower", "taskset", "cpu.max"]
+takeaways:
+  - "Removing work is the biggest CPU win; tune after that and measure each change."
+  - "`chrt` sets the class: `-b` batch, `-i` idle, `-f` real time; a real-time busy loop starves the shell."
+  - "`cpupower` sets the frequency governor and can disable deep idle states that add wake-up latency."
+  - "`taskset` pins, cpusets exclude others, and a tight `cpu.max` throttles a group even when CPUs idle."
+  - "`mitigations=off` lets a program read memory it should never see; never on machines running untrusted code."
 ---
 
 ## Where the knobs are

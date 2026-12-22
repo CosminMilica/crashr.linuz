@@ -4,6 +4,12 @@ order: 8
 level: copyright-drm
 summary: "How the IP lobby built the DMCA and takedown regimes, what DRM did to ordinary rights, who actually benefited, and how the same technology moved into printers, tractors and cars: accessory control and right to repair."
 topics: ["DMCA", "takedown", "accessory control", "right to repair"]
+takeaways:
+  - "DRM moved copyright rules into code, and the DMCA made circumventing it an offence, a right over access called paracopyright."
+  - "Notice and takedown is cheap to abuse, and EU Article 17 pushes big platforms toward automatic upload filters."
+  - "A rich lobby is stopped by another rich lobby, not by outrage."
+  - "When two industries are tied together, the more concentrated one captures the gain, which turned out to be the platforms."
+  - "Printer, tractor, phone and car lock-ins are the same control tech; repair law and competition law are the correction."
 ---
 
 ## From copyright to "paracopyright"

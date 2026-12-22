@@ -4,6 +4,12 @@ order: 1
 level: delivery
 summary: "Why small, frequent releases carry less risk than big rare ones, and the difference between continuous integration, delivery and deployment."
 topics: ["continuous delivery", "continuous deployment", "small batches"]
+takeaways:
+  - "Rare releases grow bigger and riskier, which makes them costlier and rarer: a loop to break."
+  - "Small frequent releases give a failure few suspects, a small fix and a cheap rollback."
+  - "CI builds and tests; delivery means a human clicks go; deployment means the pipeline decides."
+  - "Delivery is about being able to ship at any time, not about how often you do."
+  - "The pipeline is the only way to production, every green build is a candidate, and you release one that passed."
 ---
 
 ## The release that grows

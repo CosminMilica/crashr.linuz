@@ -4,6 +4,10 @@ order: 2
 level: startup
 summary: "Find out in a few seconds whether your system runs systemd, Upstart or System V init."
 topics: ["ps -p 1", "/sbin/init", "/etc/inittab"]
+takeaways:
+  - "`ps -p 1 -o comm=` names your init, and `ls -l /sbin/init` shows where it points."
+  - "`/usr/lib/systemd` plus `/etc/systemd` means systemd, and only `/etc/inittab` means System V init."
+  - "`/etc/init` with several `.conf` files means Upstart, which systemd has replaced everywhere."
 ---
 
 ## Ask process 1

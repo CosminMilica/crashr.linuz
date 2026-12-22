@@ -4,6 +4,12 @@ order: 8
 level: devices-and-modules
 summary: "How the kobject tree becomes a filesystem: one value per file, show and store, attribute groups, and the symlinks that tie buses, classes and devices together."
 topics: ["sysfs", "DEVICE_ATTR_RW", "sysfs_emit()", "attribute groups"]
+takeaways:
+  - "Every kobject that is added gets a directory, and each device exists once under `/sys/devices`; all other paths are links."
+  - "One value per file, as ASCII text ending in a newline; if you need a table, make a directory."
+  - "Format with `sysfs_emit()`, never `sprintf()`; `store` returns `count` on success and parses with `kstrtoint()`."
+  - "`DEVICE_ATTR_RW(foo)` expects `foo_show` and `foo_store` and defines `dev_attr_foo`."
+  - "Put files in attribute groups (`dev_groups`) so they exist before the uevent; `sysfs_create_file()` races with it."
 ---
 
 ## The tree is the kobject tree

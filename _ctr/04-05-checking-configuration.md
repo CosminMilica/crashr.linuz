@@ -4,6 +4,12 @@ order: 5
 level: running-containers
 summary: "CIS Docker Benchmark and docker-bench-security, what they check, how to read a report, and why a point-in-time scan is not enough."
 topics: ["CIS Benchmark", "docker-bench-security", "drift", "NIST 4.4.3"]
+takeaways:
+  - "Follow a written standard such as the CIS Docker Benchmark and automate checks, since manual review does not scale."
+  - "`docker-bench-security` prints PASS, WARN, INFO or NOTE per check; triage by risk, privileged and socket mounts first."
+  - "Fix the Dockerfile, Compose file or policy, not the one running container, and record exceptions with a reason."
+  - "Turn each rule into an automatic check in linters, CI, scheduled host audits and admission policy so drift cannot hide."
+  - "A clean benchmark does not mean the app is safe or the images are patched."
 ---
 
 ## Why check at all

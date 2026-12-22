@@ -4,6 +4,12 @@ order: 3
 level: providers
 summary: "The constraint operators, what ~> allows, how Terraform and provider versions are constrained and which bounds belong in roots and modules."
 topics: ["version", "~>", "required_version", "constraints"]
+takeaways:
+  - "Commas in a constraint mean and: `\">= 3.5, < 4.0\"`; the same syntax covers providers, modules and `required_version`."
+  - "`~> 3.6.0` lets only patches in; `~> 3.6` lets minor and patch in but not `4.0.0`."
+  - "Root modules take a floor and a ceiling with `~>`; reusable modules take a floor only so callers choose when to upgrade."
+  - "All constraints in the configuration apply together, and `init` fails if no version satisfies them all."
+  - "Registry modules are not in the lock file, so pin third-party modules with `=` or a tight `~>`."
 ---
 
 ## One string, several conditions

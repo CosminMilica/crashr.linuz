@@ -4,6 +4,12 @@ order: 12
 level: cloud-native-cicd
 summary: "Build and push an image with GitHub Actions: workflow anatomy, pinned actions, least-privilege permissions and OIDC instead of stored keys."
 topics: ["GitHub Actions", "workflow", "permissions", "OIDC"]
+takeaways:
+  - "A workflow has events, jobs, runners and steps; each step is a command or a reusable action."
+  - "Pin actions to a full commit SHA, with the version in a comment."
+  - "Start with `permissions: contents: read` and grant `packages: write` only in the job that pushes."
+  - "Prefer OIDC (`id-token: write`) for cloud registries, and `GITHUB_TOKEN` for ghcr.io."
+  - "Never put `github.event.*` text in a `run:` line; pass it through `env:`."
 ---
 
 ## Workflow anatomy

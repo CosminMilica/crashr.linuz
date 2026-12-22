@@ -4,6 +4,12 @@ order: 15
 level: networking
 summary: "How a hostname becomes an IP address. nsswitch.conf, /etc/hosts, resolv.conf and systemd-resolved."
 topics: ["/etc/hosts", "resolv.conf", "resolvectl", "nsswitch.conf"]
+takeaways:
+  - "A program calls `getaddrinfo()`; the C library follows the source order in `/etc/nsswitch.conf`, such as `hosts: files dns`."
+  - "`/etc/hosts` holds a few manual overrides and is checked before DNS; keep it short."
+  - "`/etc/resolv.conf` names the DNS server; `127.0.0.53` means the local systemd-resolved cache answers."
+  - "`resolvectl status` and `resolvectl query NAME` inspect systemd-resolved, which keeps DNS settings per interface."
+  - "`host`, `dig` and `nslookup` skip `nsswitch.conf`; use `getent hosts NAME` for what programs see."
 ---
 
 ## The path of a lookup

@@ -4,6 +4,12 @@ order: 12
 level: ftrace
 summary: "perf's door into Ftrace: function and call-graph tracing, plus latency histograms and per-function profiles for one kernel function."
 topics: ["perf ftrace", "latency", "profile"]
+takeaways:
+  - "`perf ftrace` gives you the `function` and `function_graph` tracers when `perf` is already installed."
+  - "It writes to the terminal, not `perf.data`; redirect output to keep it."
+  - "`trace` watches calls live: `-T func` for function, `-G func` for a call graph."
+  - "`latency -T FUNC` prints a duration histogram of one function with avg, max and min times."
+  - "`profile -G FUNC` totals time per child; the child whose total is near the parent's holds the time."
 ---
 
 ## Ftrace from perf

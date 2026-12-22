@@ -4,6 +4,11 @@ order: 1
 level: persistent-storage
 summary: "Why storage is split into PersistentVolume, PersistentVolumeClaim and StorageClass, who owns each, and how a Pod ends up with a disk that outlives it."
 topics: ["PersistentVolume", "PersistentVolumeClaim", "StorageClass"]
+takeaways:
+  - "A PV is the real storage, a PVC is a namespaced request for it, and a StorageClass lets the cluster create volumes on demand."
+  - "A Pod mentions only the claim (`persistentVolumeClaim.claimName`), never the PV, and the claim must be in the Pod namespace."
+  - "Delete the Pod and recreate it: the new Pod mounts the same claim and sees the same files."
+  - "A claim states needs (`storage`, `accessModes`, `storageClassName`), not a location; disks come from static or dynamic PVs."
 ---
 
 ## The problem

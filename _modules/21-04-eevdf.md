@@ -4,6 +4,12 @@ order: 4
 level: scheduling
 summary: "How the fair class picks a task today: virtual runtime, lag and eligibility, virtual deadlines from the slice, and an augmented rbtree."
 topics: ["vruntime", "lag", "pick_eevdf()", "base_slice"]
+takeaways:
+  - "`vruntime` is CPU time scaled by weight, so a nice-5 task burns virtual time about three times faster than a nice-0 one."
+  - "Lag is how far a task is from its fair share: positive lag means eligible, negative means it must wait."
+  - "Among eligible tasks EEVDF runs the earliest virtual deadline, `vruntime + slice x 1024 / weight`."
+  - "A shorter slice gives an earlier deadline and lower latency, but not more CPU: share comes from weight, latency from slice."
+  - "The tree is sorted by deadline and tracks the smallest `vruntime` per subtree, so picking is O(log n)."
 ---
 
 ## From CFS to EEVDF

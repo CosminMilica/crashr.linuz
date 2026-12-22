@@ -4,6 +4,12 @@ order: 4
 level: modules
 summary: "Pin and upgrade modules on purpose: version constraints for registries, tags and hashes for Git, what init -upgrade does, and what the lock file does not cover."
 topics: ["version", "ref", "init -upgrade", "modules.json"]
+takeaways:
+  - "An unpinned module moves under you: the registry returns the newest release and Git returns the default branch tip."
+  - "Registry: `version = \"~> 5.1\"` allows 5.1 up to below 6.0; `~> 5.1.2` allows only bug fixes."
+  - "Git: pin a tag, or a full commit hash for third-party code; a branch is for development only."
+  - "`.terraform.lock.hcl` covers providers only; modules are pinned just by what you write in `source` and `version`."
+  - "`init -upgrade` takes a newer fitting release; `terraform modules` lists each call's source and version for audits."
 ---
 
 ## Unpinned means moving

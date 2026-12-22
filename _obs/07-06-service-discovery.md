@@ -4,6 +4,12 @@ order: 6
 level: prometheus
 summary: "Find targets automatically with Kubernetes, file and HTTP discovery, and with ServiceMonitor and PodMonitor."
 topics: ["kubernetes_sd", "file_sd", "http_sd", "ServiceMonitor"]
+takeaways:
+  - "Service discovery keeps the target list current; Kubernetes roles decide what becomes a target (`pod`, `endpoints`, `node`)."
+  - "Discovery supplies `__meta_*` labels that only relabeling can see and turn into `job`, `namespace` and `pod`."
+  - "`file_sd_configs` and `http_sd_configs` suit generated inventories or a registry you own."
+  - "The Operator lets teams declare `ServiceMonitor` and `PodMonitor` objects instead of editing scrape configs."
+  - "A monitor whose labels do not match `serviceMonitorSelector` is silently ignored: check that first for a missing target."
 ---
 
 Static target lists break the first time an autoscaler adds a pod. **Service discovery (SD)** lets Prometheus ask a source of truth for targets and keep the list current.

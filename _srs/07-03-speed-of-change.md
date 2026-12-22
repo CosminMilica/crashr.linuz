@@ -4,6 +4,12 @@ order: 3
 level: designing-for-change
 summary: "What decides how fast a security change should go: severity, dependencies, sensitivity and deadline, plus embargoes and the three time horizons."
 topics: ["severity", "embargo", "deadlines", "rollout speed"]
+takeaways:
+  - "Four dials set the speed: severity, dependencies, sensitivity and deadline."
+  - "The clock is really ticking only when a flaw is critical, actively exploited and applicable to you."
+  - "Accelerated timelines break more things, so go only as fast as the risk requires, and make critical patches shippable alone."
+  - "Under an embargo, wait for the announcement and use the quiet time to prepare, and always plan for the embargo breaking."
+  - "Plan for the long tail of forgotten servers and vendor appliances from the start."
 ---
 
 ## Four dials

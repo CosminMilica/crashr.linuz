@@ -4,6 +4,12 @@ order: 4
 level: observability
 summary: "The logs of Kubernetes itself: where the kubelet, runtime and control plane write, the klog line format, structured and JSON output, verbosity and querying node logs through the API."
 topics: ["klog", "journald", "verbosity", "node log query"]
+takeaways:
+  - "The kubelet and runtime log to the systemd journal; control-plane static Pods and kube-proxy write `.log` files in `/var/log`."
+  - "Kubernetes does not rotate those `/var/log` files, so something on the node must."
+  - "Components always write to stderr and the launcher decides where it goes; `kube-log-runner` helps where redirection is awkward."
+  - "A klog line starts with a severity letter (`I`, `W`, `E`, `F`); structured and JSON logs are partial, so parse defensively."
+  - "Node log query reads service logs through `nodes/proxy` and needs `enableSystemLogHandler`; `get` on `nodes/proxy` is powerful."
 ---
 
 ## Two kinds of component

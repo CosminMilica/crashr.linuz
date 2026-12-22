@@ -4,6 +4,12 @@ order: 3
 level: alerting
 summary: "The route tree sends each alert to receivers and decides how alerts are grouped and how often a group is notified."
 topics: ["route", "matchers", "group_by", "receivers"]
+takeaways:
+  - "The root route matches everything, so make it a safe catch-all; children are tried top to bottom and the first match wins."
+  - "`continue: true` lets one alert reach two receivers, and a matching child means the parent receiver does not get it."
+  - "All matchers in one `matchers:` list are an AND; for OR add a sibling route, and regexes are anchored."
+  - "`group_wait` collects the first batch, `group_interval` re-notifies a changed group, `repeat_interval` re-sends an unchanged one."
+  - "`mute_time_intervals` are not inherited; test the tree with `amtool config routes test` in CI."
 ---
 
 Every alert enters at the **root route** and walks down a tree. Each node can say *who* gets the alert (`receiver`) and *how* it is batched (`group_by` and three timers). Children inherit what they do not set.

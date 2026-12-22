@@ -4,6 +4,12 @@ order: 5
 level: user-environment
 summary: "Test default startup files on a throwaway user, then pick the shell, editor and pager."
 topics: ["/etc/skel", "chsh", "EDITOR", "PAGER"]
+takeaways:
+  - "Build defaults on a fresh test user, not your own dot files, and test console, SSH, graphical login and a terminal window."
+  - "Ship the result in `/etc/skel` so `useradd -m` gives it to new users."
+  - "Default to bash: it is what examples assume, and users type the same language they script in."
+  - "Set `VISUAL` and `EDITOR` to the same editor; `VISUAL` is checked first."
+  - "Use `PAGER=less` and `LESS=-R` so colors show instead of raw escape codes."
 ---
 
 ## Test on a fresh user

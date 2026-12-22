@@ -4,6 +4,12 @@ order: 6
 level: pod-security
 summary: "What it means to share one cluster: control plane and data plane isolation, and the Kubernetes tools for each: namespaces, RBAC, quotas, network policy, storage, sandboxes and dedicated nodes."
 topics: ["multi-tenancy", "namespaces", "ResourceQuota", "node isolation"]
+takeaways:
+  - "Kubernetes has no \"tenant\" object; a tenant is whatever you map to namespaces, and teams and customers need different isolation."
+  - "Namespaces scope names and policy but not cluster-scoped objects like CRDs and StorageClasses, so RBAC is the key control."
+  - "A per-tenant bundle holds Pod Security labels, a ResourceQuota with object counts, and default-deny NetworkPolicy plus DNS allow."
+  - "Data-plane isolation needs separate tools: network policy, mesh mTLS, StorageClass per tenant, sandboxes, dedicated nodes."
+  - "Dedicated nodes still need a webhook adding toleration and selector, and they still share the control plane."
 ---
 
 ## Why share, and what goes wrong

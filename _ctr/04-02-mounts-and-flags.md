@@ -4,6 +4,12 @@ order: 2
 level: running-containers
 summary: "Read-only roots, tmpfs, bind mounts, the Docker socket, --privileged and --device: what each run flag really grants and the safe default for each."
 topics: ["--read-only", "docker.sock", "--privileged", "bind mounts"]
+takeaways:
+  - "`--read-only` plus `--tmpfs /tmp:rw,noexec,nosuid,size=16m` limits where an attacker can write; `noexec` only raises the bar."
+  - "Prefer `--mount` to `-v`, and add `readonly`; a bind mount hands over host files with host ownership."
+  - "The Docker socket is root on the host, and `:ro` does not help; use a socket proxy or a daemonless builder."
+  - "`--privileged` grants all capabilities and devices with no seccomp or AppArmor; grant one `--device` or one capability instead."
+  - "`--pid=host`, `--network=host` and `--ipc=host` each remove a fence; audit with `docker inspect` on `HostConfig`."
 ---
 
 ## A read-only root filesystem

@@ -4,6 +4,12 @@ order: 2
 level: alerting
 summary: "Alertmanager receives alerts, groups them by the route tree, drops inhibited and silenced ones, removes duplicates and notifies."
 topics: ["alertmanager", "pipeline", "grouping", "dedup"]
+takeaways:
+  - "Prometheus decides what is wrong; Alertmanager decides who hears about it, once, and only if nothing else explains it."
+  - "Three noise cutters: grouping into one message, inhibition by a known cause, and silences with an expiry."
+  - "Muted alerts are still stored and show as `suppressed` in the UI and API."
+  - "Alertmanager has no PromQL, no long history, no escalation schedules and no login."
+  - "If Alertmanager is down nothing is delivered, so alert on the pipeline itself."
 ---
 
 Prometheus knows what is broken *right now*. It does not know who sleeps, which alerts are one outage seen from five sides, or whether the pager was already told. Alertmanager is the separate service for that. The 2016 book already split the job this way (a central Alertmanager that inhibits, deduplicates and fans in alerts), and Prometheus kept the design. What changed is the transport: the book's internal RPC is today a plain HTTP API, `/api/v2/alerts`.

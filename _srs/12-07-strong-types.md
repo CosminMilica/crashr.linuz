@@ -4,6 +4,12 @@ order: 7
 level: writing-code
 summary: "Wrapper types for IDs and units, static checking for dynamic languages, and making invalid states impossible to write."
 topics: ["strong types", "units", "static typing", "newtype"]
+takeaways:
+  - "The compiler cannot tell a user name from a group name or seconds from milliseconds if both are primitives."
+  - "Wrap each concept in its own type, such as `UserID` and `GroupID`, so swapped arguments fail to compile."
+  - "Use unit types like `time.Duration` so `Sleep(30)` cannot mean the wrong unit."
+  - "Validate once at the edge and pass a type that proves it, as in `Email` or `SafeHtml`."
+  - "Prefer enums to strings, and add a static checker like TypeScript strict or mypy to dynamic languages."
 ---
 
 ## Primitives hide meaning

@@ -4,6 +4,12 @@ order: 6
 level: delivery
 summary: "Release engineering principles, release trains, tags and version numbers, release branches and cherry-picks, and changelogs that write themselves."
 topics: ["release engineering", "release train", "versioning", "changelog"]
+takeaways:
+  - "Release engineering rests on self-service, high velocity, hermetic builds and policies enforced by tooling."
+  - "A release train leaves on a fixed schedule with whatever is ready; a late feature waits for the next one."
+  - "Tag the exact commit, never move the tag, and fix a published `v2.7.1` with `v2.7.2`."
+  - "Fix a bug on main first, then cherry-pick it to the release branch, so the next release does not reintroduce it."
+  - "Generate release notes from Conventional Commits or labelled PRs, with breaking changes first."
 ---
 
 ## Release engineering

@@ -4,6 +4,12 @@ order: 1
 level: safe-proxies
 summary: "A safe proxy is the single guarded path to production: every administrative action is checked, logged and rate limited before it reaches the target."
 topics: ["safe proxy", "audit", "rate limiting", "zero touch"]
+takeaways:
+  - "A safe proxy is the only way to change production; put it in front and rules live in one place, even for systems you cannot edit."
+  - "One door gives audit, central access control, approval for risky actions and rate limits that slow a mistake."
+  - "The goal is zero touch: nobody changes production by hand without automation, a software check or a loud break-glass path."
+  - "A proxy people can walk around is a suggestion, not a control; the target must refuse everyone else."
+  - "You rarely build from scratch: bastions, session managers and identity-aware proxies are common starting points."
 ---
 
 ## The problem

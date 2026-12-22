@@ -4,6 +4,12 @@ order: 2
 level: applications
 summary: "The common ways apps get faster: I/O size, caches, buffers, events instead of polling, threads, locks, non-blocking I/O and CPU binding."
 topics: ["I/O size", "epoll", "mutex", "io_uring"]
+takeaways:
+  - "Every I/O pays a fixed fee, so bigger I/O helps, but 128 KiB reads for 8 KiB requests waste cache and add latency."
+  - "`epoll` returns only ready descriptors, while `poll` and `select` scan the whole array each time."
+  - "A mutex blocks off CPU, a spin lock burns CPU, and an RW lock allows many readers or one writer."
+  - "Locks sharing a cache line cause false sharing; a hash table of locks balances contention and overhead."
+  - "Pinning to CPUs keeps caches warm but can collide with interrupts or pile tenants onto the same CPUs."
 ---
 
 These are the techniques you will meet in almost every serious application. Check the app's documentation to see which ones it uses and how to configure them.

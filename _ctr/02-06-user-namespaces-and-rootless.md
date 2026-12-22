@@ -4,6 +4,12 @@ order: 6
 level: isolation
 summary: "Mapping container root to an unprivileged host user: uid_map, userns-remap, rootless Docker and Podman, idmapped mounts, Kubernetes pods with hostUsers: false, and hardening the host kernel."
 topics: ["user namespace", "uid_map", "rootless", "kernel hardening"]
+takeaways:
+  - "A user namespace maps container root to an unprivileged ID outside, so an escape lands on the host as a nobody."
+  - "Capabilities are scoped to the user namespace that owns the resource: full caps inside give no power over host files."
+  - "Turn it on with `userns-remap` in `daemon.json`, rootless Docker or Podman, or `hostUsers: false` on a pod."
+  - "Rootless needs cgroup v2 with systemd delegation and cannot bind ports below 1024 by default; kernel exploits still run."
+  - "Patch the kernel and set `kernel.unprivileged_bpf_disabled=1`; limiting user namespaces breaks rootless, so choose deliberately."
 ---
 
 ## The missing fence

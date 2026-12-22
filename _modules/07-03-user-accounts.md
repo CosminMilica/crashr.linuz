@@ -4,6 +4,12 @@ order: 3
 level: system-config
 summary: "How /etc/passwd, /etc/shadow and /etc/group describe users, and the commands that change them."
 topics: ["/etc/passwd", "/etc/shadow", "useradd", "groups"]
+takeaways:
+  - "The kernel knows only UIDs; names are mapped by `/etc/passwd`, which has seven colon-separated fields per user."
+  - "Password hashes live in root-only `/etc/shadow`; `!` before a hash means locked, and an empty password field means no password."
+  - "Special UIDs: `root` is 0, system users are 1 to 999, people start at 1000, `nobody` is 65534."
+  - "Use `useradd`, `usermod -aG` and `passwd` instead of editing files; if you must, use `vipw`."
+  - "`usermod -aG` needs `-a` to keep existing groups, and a new group membership counts from your next login."
 ---
 
 ## Names are for people

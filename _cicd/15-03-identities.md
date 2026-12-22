@@ -4,6 +4,12 @@ order: 3
 level: pipeline-threats
 summary: "SEC-2: people, bots, tokens and keys that pile up across SCM, CI and registries, why one stolen account is so costly, and how to shrink and clean the list."
 topics: ["IAM", "tokens", "least privilege"]
+takeaways:
+  - "Every account and token is an entry point; an attacker gets whatever the stolen identity may do."
+  - "Problem identities: over-permissive, stale, local, external, self-registered and shared."
+  - "Treat tokens as accounts with no SSO and no MFA: scope them, give them an owner and an expiry."
+  - "Replace an admin PAT with a short-lived GitHub App token scoped to one repository."
+  - "Routine: inventory, remove unused, shrink roles, federate, alert on new admins and write tokens."
 ---
 
 ## Too many keys on the ring

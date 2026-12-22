@@ -4,6 +4,11 @@ order: 2
 level: monitoring
 summary: "The five jobs monitoring does, what a page really costs, and how much to expect from a monitoring system."
 topics: ["alerting", "dashboards", "expectations"]
+takeaways:
+  - "Monitoring has five jobs (alerting, dashboards, ad hoc analysis, trends, comparison) and no single system need do all five well."
+  - "Stale data means late pages; decide your freshness target first, with a scrape every 15 to 60 seconds as the usual range."
+  - "Page only for what a human must act on now; odd things go to a dashboard or ticket, and a graph you must watch needs an alert."
+  - "Keep paging rules simple enough to explain in a sentence; dependency logic rots as the system changes."
 ---
 
 ## Five jobs, five needs

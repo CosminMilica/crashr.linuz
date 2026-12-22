@@ -4,6 +4,12 @@ order: 2
 level: pod-security
 summary: "The pod settings that hand the node to a container: privileged, host namespaces, hostPath, extra capabilities. What each one allows, and how to check a running pod."
 topics: ["privileged", "hostPath", "hostPID", "container escape"]
+takeaways:
+  - "An attacker first gets code in one container, then tries to reach the node, its credentials, other pods or the cloud account."
+  - "`privileged`, `hostPID`, `hostNetwork`, `hostIPC`, `hostPath` and extra capabilities each remove one wall."
+  - "A privileged pod with `hostPID` reaches a node shell with `nsenter --target 1`."
+  - "Anyone who can create pods can set these fields, so RBAC alone is not enough and admission must follow."
+  - "Defaults are not hardened: root user, `allowPrivilegeEscalation` true, no seccomp, token mounted."
 ---
 
 ## The attacker's route

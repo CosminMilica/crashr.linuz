@@ -4,6 +4,12 @@ order: 6
 level: autoscaling
 summary: "Adding and removing Nodes automatically: provisioning for Pending Pods, consolidation of underused Nodes, Cluster Autoscaler versus Karpenter, and combining it with the Pod scalers."
 topics: ["provisioning", "consolidation", "Cluster Autoscaler", "Karpenter"]
+takeaways:
+  - "A node autoscaler provisions Nodes for unschedulable Pods and consolidates underused Nodes."
+  - "It judges by Pod requests, never by real usage, and it talks to the cloud provider API to create machines."
+  - "A Node with only DaemonSet and static Pods is empty and easy to remove; removing others recreates their Pods elsewhere."
+  - "Cluster Autoscaler works on pre-configured Node groups; Karpenter provisions single machines from NodePool constraints."
+  - "Pair it with an HPA and a VPA, but do not run a VPA on DaemonSet Pods."
 ---
 
 ## Why Nodes need scaling too

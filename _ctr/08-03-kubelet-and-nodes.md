@@ -4,6 +4,12 @@ order: 3
 level: cluster
 summary: "The kubelet's own API, how to lock it down, how nodes get an identity, and how the Node authorizer and NodeRestriction keep one stolen node from being the whole cluster."
 topics: ["kubelet", "NodeRestriction", "Node authorizer", "node identity"]
+takeaways:
+  - "The kubelet serves its own API on 10250, and requests there skip the API server: no admission, no cluster audit entry."
+  - "Lock it in the config file: `anonymous.enabled: false`, `authorization.mode: Webhook`, `readOnlyPort: 0`."
+  - "Test with `curl -sk https://NODE_IP:10250/pods`: expect 401 or 403, never a Pod list."
+  - "Each node has its own `system:node:NAME` certificate from TLS bootstrapping; keep bootstrap tokens short-lived."
+  - "Node authorizer plus NodeRestriction limit a stolen kubelet to its own Pods, but root on a node still reads their Secrets."
 ---
 
 ## A second API on every node

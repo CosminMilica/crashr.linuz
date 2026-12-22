@@ -4,6 +4,12 @@ order: 3
 level: pod-lifecycle
 summary: "How the kubelet restarts containers: restartPolicy, the backoff behind CrashLoopBackOff, per-container restart rules and the settings that change the delay."
 topics: ["restartPolicy", "CrashLoopBackOff", "backoff", "restartPolicyRules"]
+takeaways:
+  - "The kubelet restarts containers in place per `restartPolicy`: `Always` (default), `OnFailure` or `Never`."
+  - "Restart delays are 10s, 20s, 40s and so on, capped at 300s, and reset after 10 minutes of problem-free running."
+  - "`CrashLoopBackOff` just means crashed with the backoff timer running; start with `kubectl logs POD --previous`, then `describe`."
+  - "`restartPolicyRules` can restart one container on chosen exit codes, so a Pod can tell retryable errors from final ones."
+  - "Restarting the kubelet does not stop the Pods; use `kubectl drain` to stop a node on purpose."
 ---
 
 ## Who restarts what

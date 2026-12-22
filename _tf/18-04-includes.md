@@ -4,6 +4,12 @@ order: 4
 level: units
 summary: "Share configuration between units with include blocks: root.hcl, per-component files, merge strategies, expose and read_terragrunt_config."
 topics: ["include", "root.hcl", "expose", "merge_strategy"]
+takeaways:
+  - "Name the shared file `root.hcl`, not `terragrunt.hcl`, and include it with a labelled block using `find_in_parent_folders`."
+  - "Includes nest only one level, and `locals` never merge; use `expose = true` to read an included file's locals."
+  - "`merge_strategy`: `shallow` replaces whole values, `deep` merges maps and appends lists, `no_merge` only reads."
+  - "Put environment facts in small `env.hcl` files and read them with `read_terragrunt_config`."
+  - "`terragrunt render` shows the resolved result; a change to a shared file changes every unit that includes it."
 ---
 
 ## Why include

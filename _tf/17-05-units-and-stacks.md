@@ -4,6 +4,11 @@ order: 5
 level: terragrunt
 summary: "The vocabulary of Terragrunt: module, unit, stack, component, live repository and catalog, and how one directory tree maps to separate states."
 topics: ["unit", "stack", "module", "live repo"]
+takeaways:
+  - "Module is the pattern, unit is one use of it with its own state, stack is a group of units, component is either."
+  - "Any directory with a `terragrunt.hcl` is a unit; Terragrunt finds them by scanning the tree (discovery)."
+  - "A unit names a module in `terraform { source }` and gives values in `inputs`; `get_terragrunt_dir()` is the unit directory."
+  - "The directory you run in sets the blast radius; `terragrunt list` and `find` show units without running anything."
 ---
 
 ## Four words you must keep apart

@@ -4,6 +4,12 @@ order: 9
 level: lgtm
 summary: "Monitor a cluster: what to watch, and two Helm charts to install it (kube-prometheus-stack and Grafana k8s-monitoring)."
 topics: ["Kubernetes", "kube-prometheus-stack", "k8s-monitoring", "kube-state-metrics"]
+takeaways:
+  - "Watch four levels: control plane, nodes, objects (kube-state-metrics) and workloads."
+  - "`kube-prometheus-stack` gives metrics, alerts and many built-in dashboards, but no logs or traces."
+  - "On EKS, GKE and AKS, disable the etcd, scheduler and controller manager monitors or you get false down alerts."
+  - "`grafana/k8s-monitoring` covers all four signals through Alloy collectors sent to any backend, with fewer dashboards."
+  - "Start alerting with crash loops, node not ready, CPU throttling and API server latency; send node and pod noise to tickets."
 ---
 
 A cluster needs monitoring at four levels. Each has its own source of data:

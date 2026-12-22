@@ -4,6 +4,12 @@ order: 9
 level: network-attack
 summary: "How certificate authorities got into every browser, why governments want them, open versus closed PKI, the trust problems of web PKI and what fixed some of them, and how network topology shapes resilience and surveillance."
 topics: ["certificate authorities", "PKI", "revocation", "network topology"]
+takeaways:
+  - "Web PKI is only as strong as the weakest of the hundred-plus CAs everyone trusts; DigiNotar's hack spied on Iranian Gmail users."
+  - "Open PKI lets every CA vouch for every name; if governments may attack you, keep the PKI closed with your own CA."
+  - "Fixes sit outside the CA: Certificate Transparency, browser distrust and ACME-automated certificates with shrinking lifetimes."
+  - "Watch CT logs for your domains, publish a CAA record and automate renewal before lifetimes shrink further."
+  - "Scale-free networks survive random failure but split when hubs go; cells limit what one arrest exposes."
 ---
 
 ## How CAs got into your browser

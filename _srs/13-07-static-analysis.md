@@ -4,6 +4,12 @@ order: 7
 level: testing-code
 summary: "Tools that find bugs by reading code without running it: pattern checkers, data-flow and taint analysis, abstract interpretation, and where in the workflow each belongs."
 topics: ["static analysis", "linters", "abstract interpretation", "taint analysis"]
+takeaways:
+  - "Static analysis checks code without running it and finds bugs in untested paths; every tool trades false positives against misses."
+  - "Linters match patterns on the AST and often offer an automatic fix."
+  - "Taint analysis follows a value from a source like an HTTP parameter to a sink like a SQL call without a sanitizer."
+  - "Abstract interpretation tracks all possible values, such as `[2, 20]`, and can prove an index is always in bounds."
+  - "Run cheap checks on every edit, precise ones in review, deep ones nightly, and block merges only on rules developers trust."
 ---
 
 ## Reading code with a machine

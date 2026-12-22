@@ -4,6 +4,12 @@ order: 4
 level: unit-tests
 summary: "One test per behaviour, not per method: given, when, then structure and names that read as sentences in a CI report."
 topics: ["behaviour tests", "given-when-then", "test names"]
+takeaways:
+  - "Organise tests by behaviour, a promise of given, when, then, not one test per method."
+  - "One test per behaviour: a new rule means a new test, not another assertion in an old one."
+  - "Keep given, when and then visibly separate, with one `when` per test."
+  - "Name the thing, the outcome and the condition, such as `test_withdraw_is_rejected_when_balance_is_empty`."
+  - "Write a JUnit XML report and upload it with `when: always`, or CI cannot list failed tests by name."
 ---
 
 ## Test behaviours, not methods

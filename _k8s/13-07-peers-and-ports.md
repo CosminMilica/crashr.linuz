@@ -4,6 +4,12 @@ order: 7
 level: ingress-gateway
 summary: "Who a rule talks to: podSelector, namespaceSelector, both together, ipBlock; targeting namespaces by label or name, and port ranges with endPort."
 topics: ["namespaceSelector", "ipBlock", "endPort", "from and to"]
+takeaways:
+  - "Peers are `podSelector`, `namespaceSelector`, both in one entry, or `ipBlock` for addresses outside the cluster."
+  - "One dash decides: selectors in one entry are ANDed, separate entries are ORed, and the OR form allows far more."
+  - "Peers and `ports` inside one rule are ANDed."
+  - "Select namespaces by label; for one by name use `kubernetes.io/metadata.name`."
+  - "`endPort` allows a port range, but the plugin must support it, or only the single `port` is applied."
 ---
 
 ## Four kinds of peer

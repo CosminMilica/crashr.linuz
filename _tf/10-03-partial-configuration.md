@@ -4,6 +4,12 @@ order: 3
 level: backends
 summary: "Leave backend arguments out of the code and supply them at init time with .tfbackend files or -backend-config, for one codebase with many states."
 topics: ["partial configuration", "-backend-config", ".tfbackend", "environments"]
+takeaways:
+  - "Keep only the backend type in code (`backend \"s3\" {}`) and give the rest to `terraform init`."
+  - "A `.tfbackend` file holds top-level attributes, one file per environment: `init -backend-config=envs/prod.s3.tfbackend`."
+  - "`-backend-config` can repeat, and later values override earlier ones, so a key flag can follow a file."
+  - "In automation a missing required argument makes init fail instead of prompting."
+  - "Never pass secrets this way; the merged config lands in `.terraform/`, shell history and the process list."
 ---
 
 ## Why leave arguments out

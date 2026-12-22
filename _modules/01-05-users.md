@@ -4,6 +4,12 @@ order: 5
 level: introduction
 summary: "Users, groups and root: how the kernel decides who may do what."
 topics: ["UID", "groups", "root"]
+takeaways:
+  - "The kernel identifies users by a number, the UID, not by username."
+  - "Every process runs as one user, who can manage their own processes but not other users' ones."
+  - "root can stop any process and read any file on the local system, which is why it is the superuser."
+  - "Working as root is dangerous because nothing stops mistakes, and root still runs in user mode, not kernel mode."
+  - "A group is a set of users, mainly used to share file access."
 ---
 
 ## 1. Users and UIDs

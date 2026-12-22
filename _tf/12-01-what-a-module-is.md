@@ -4,6 +4,12 @@ order: 1
 level: modules
 summary: "What a module is, how root and child modules form a tree, what a module call looks like, and when a module is worth writing."
 topics: ["module", "root module", "child module", "module block"]
+takeaways:
+  - "A module is a directory; the one you run in is the root, and any directory a `module` block points at is a child."
+  - "Values go in as input variables and come out as outputs read with `module.NAME.OUTPUT`; everything else is hidden."
+  - "Resources inside get a `module.NAME.` address prefix, seen in plans, `state list` and `-replace`."
+  - "Write a module to name a concept or repeat a group; do not wrap one resource and forward its arguments."
+  - "Splitting a long root into `network.tf` and `database.tf` changes no addresses and needs no module."
 ---
 
 ## A directory you can call

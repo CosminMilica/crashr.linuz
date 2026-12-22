@@ -4,6 +4,12 @@ order: 3
 level: concurrency
 summary: "Locks bring a new bug: waiting forever. Self-deadlock, the ABBA embrace, the rules that avoid it, and how lockdep proves your locking correct while running."
 topics: ["deadlock", "lock ordering", "lockdep", "CONFIG_PROVE_LOCKING"]
+takeaways:
+  - "A deadlock is a cycle of waiting: tasks stop in `D` or spin at 100% CPU and only a reboot fixes it."
+  - "Linux locks aren't recursive, so taking a held lock hangs; a handler taking a lock held on the same CPU does the same."
+  - "ABBA: one task takes A then B while another takes B then A; the cure is one fixed lock order, written down."
+  - "Don't call code you don't control while holding a lock, since a callback into your code can deadlock."
+  - "lockdep (`CONFIG_PROVE_LOCKING`) learns lock order by class and warns on the first bad order, before any deadlock happens."
 ---
 
 ## Waiting forever

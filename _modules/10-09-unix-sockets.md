@@ -4,6 +4,12 @@ order: 9
 level: network-services
 summary: "Unix domain sockets: socket files that let processes on one machine talk without the network."
 topics: ["Unix domain socket", "lsof -U", "ss -x", "/run"]
+takeaways:
+  - "A Unix domain socket works like a network socket between processes on one machine, with no network or loopback involved."
+  - "Access is ordinary file permissions on the socket file, and nothing listens on the network to attack."
+  - "It is faster because the kernel skips its networking layers; a socket file shows type `s` in `ls -l`, usually under `/run`."
+  - "`ss -xlp` and `lsof -U` list them; abstract sockets have no file and show a leading `@` in `ss`."
+  - "Try `nc -lU /tmp/demo.sock` and `nc -U /tmp/demo.sock`, then `rm` the file, because `bind()` fails if it exists."
 ---
 
 ## Sockets without a network

@@ -4,6 +4,12 @@ order: 5
 level: monitoring
 summary: "Read CPU time, priorities, load average, memory, page faults and disk I/O, system-wide and per process."
 topics: ["load average", "vmstat", "iostat", "page faults"]
+takeaways:
+  - "`time` splits a run into `real` (wall clock), `user` (own code) and `sys` (kernel work for it)."
+  - "Nice runs from -20 to 19, default 0; `nice -n 10 cmd` starts a job politely and regular users can only raise the value."
+  - "Load average counts runnable and `D`-state processes over 1, 5 and 15 minutes; compare it with `nproc`."
+  - "In `free`, watch `available`, not `free`; steady `so` in `vmstat` means memory is short."
+  - "`iostat`, `iotop` and `pidstat` find disk and per-process hogs; `iotop` needs root."
 ---
 
 ## Which tool for what

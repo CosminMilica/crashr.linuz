@@ -4,6 +4,12 @@ order: 3
 level: lab-setup
 summary: "Start a throwaway Kubernetes cluster on your laptop and make sure kubectl only talks to it."
 topics: ["kind", "minikube", "kube context"]
+takeaways:
+  - "kind runs nodes as containers; minikube runs one VM or container chosen by `--driver`."
+  - "Use a container driver and a current Kubernetes, not the book's old pin and VirtualBox."
+  - "Give the lab about 8 GB of memory if you will install several controllers."
+  - "Run `kubectl config current-context` before any apply or delete."
+  - "A dedicated `KUBECONFIG` file keeps real cluster contexts out of reach; export it in every terminal."
 ---
 
 ## Pick a tool

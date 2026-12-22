@@ -4,6 +4,12 @@ order: 5
 level: intersection
 summary: "Small changes break big systems, so build in layers and separate failure domains that limit the damage when something does go wrong."
 topics: ["blast radius", "defense in depth", "failure domains", "least privilege"]
+takeaways:
+  - "Small changes cause big failures: two removed lines weakened Debian keys, and one logging change took a whole video site down."
+  - "Reviews and tests saw nothing wrong in either case, so design for the day one slips through."
+  - "Resilience means shed load, separate failure domains and contain the blast radius."
+  - "Stack defenses even if they overlap, and scope credentials narrowly by region, service or time window."
+  - "Least privilege limits one person; multi-party authorisation asks a second, and also guards against honest mistakes."
 ---
 
 ## Systems do not stay simple

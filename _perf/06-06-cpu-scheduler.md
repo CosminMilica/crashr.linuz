@@ -4,6 +4,12 @@ order: 6
 level: cpus
 summary: "How Linux shares CPUs: time slices, preemption, load balancing, scheduling classes and policies, EEVDF, sched_ext, the idle thread and NUMA."
 topics: ["EEVDF", "sched_ext", "chrt", "scheduling classes"]
+takeaways:
+  - "The scheduler time-shares, preempts and load-balances, but avoids migrating threads whose caches are hot."
+  - "Classes are asked in order: deadline, real-time, then fair; `chrt` sets the policy."
+  - "Each nice step is roughly a 10% difference in CPU share in the fair class."
+  - "EEVDF replaced CFS as the fair scheduler in Linux 6.6."
+  - "sched_ext (6.12) loads a BPF scheduler at runtime; if it crashes, threads fall back to the fair class."
 ---
 
 ## Three jobs

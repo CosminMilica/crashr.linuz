@@ -4,6 +4,12 @@ order: 6
 level: deployments
 summary: "Reading a Deployment's status and conditions, the three rollout states (progressing, complete, failed), the progress deadline, and what to check when a rollout stalls."
 topics: ["conditions", "progressDeadlineSeconds", "rollout status", "ProgressDeadlineExceeded"]
+takeaways:
+  - "A rollout is progressing, complete or failed, read from the `Progressing` condition; `Available` is a separate condition."
+  - "`kubectl rollout status` exits 0 when complete and 1 on a missed progress deadline, which makes it the pipeline gate."
+  - "`progressDeadlineSeconds` defaults to 600 and must exceed `minReadySeconds`."
+  - "A failed rollout is only a report: Kubernetes keeps retrying and never rolls back by itself."
+  - "Stalls come from pull errors, failing readiness, quota (`FailedCreate`), no node room or crashes; read the events down the chain."
 ---
 
 ## Three states of a rollout

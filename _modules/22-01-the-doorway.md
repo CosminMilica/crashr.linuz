@@ -4,6 +4,11 @@ order: 1
 level: system-calls
 summary: "Why system calls exist, how the C library wraps them and turns errors into errno, and the vDSO calls that never enter the kernel."
 topics: ["syscall", "libc", "errno", "vDSO"]
+takeaways:
+  - "A system call is the one deliberate door into the kernel, giving abstraction, control and virtualization."
+  - "API is not syscall: `read()` makes one call, `printf()` usually none, and `strlen()` never enters the kernel."
+  - "The kernel returns -4095 to -1 for an error; the C wrapper turns that into -1 plus `errno`, which you read only after a failure."
+  - "The vDSO answers hot calls like `clock_gettime()` in user mode, so `strace` never sees them."
 ---
 
 ## Why a doorway

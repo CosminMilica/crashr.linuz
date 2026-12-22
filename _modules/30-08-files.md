@@ -4,6 +4,12 @@ order: 8
 level: vfs
 summary: "struct file, the object behind a file descriptor: its position and mode, how many of them can share one dentry, and the file_operations table a driver fills in."
 topics: ["struct file", "file_operations", "read_iter", "fget()"]
+takeaways:
+  - "A `struct file` is one opening of a file: each `open()` allocates one with its own offset `f_pos` and flags."
+  - "`do_dentry_open()` copies `f_op` from `inode->i_fop`, and the last `fput()` runs `->release()` and frees it."
+  - "`dup()` and `fork()` share the `struct file`, so parent and child share the offset; two separate `open()`s do not."
+  - "Filesystems implement `read_iter` and `write_iter`; `ioctl` became `unlocked_ioctl` and the driver takes its own locks."
+  - "Any `file_operations` method may be `NULL`; the VFS then returns an error like `ENOTTY` or uses a generic version."
 ---
 
 ## One open() makes one struct file

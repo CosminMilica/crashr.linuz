@@ -4,6 +4,12 @@ order: 4
 level: pod-security
 summary: "The built-in guard that replaced PodSecurityPolicy: the three Pod Security Standards, the namespace labels for enforce, audit and warn, and a safe way to roll them out."
 topics: ["Pod Security Standards", "PSA", "namespace labels", "PodSecurityPolicy"]
+takeaways:
+  - "PodSecurityPolicy was removed in 1.25; Pod Security Admission with three standards replaced it."
+  - "`privileged` is open, `baseline` blocks known escapes, and `restricted` adds non-root, dropped capabilities and seccomp."
+  - "A namespace label sets the mode: `enforce` rejects, `audit` annotates the audit log, `warn` tells the user."
+  - "PSA checks Pods only, skips static pods, and cannot mutate or add custom rules; whoever edits namespace labels can turn it off."
+  - "Roll out with `warn` and `audit` first, test with `--dry-run=server`, then enforce where the namespace passes."
 ---
 
 ## What replaced PodSecurityPolicy

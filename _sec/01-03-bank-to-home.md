@@ -4,6 +4,12 @@ order: 3
 level: introduction
 summary: "Four settings, a bank, a military base, a hospital and a home: what each protects, from whom, and how."
 topics: ["banking", "military", "healthcare", "smart home"]
+takeaways:
+  - "Bank, base, hospital and home protect different assets from different opponents, so there is no single recipe for secure."
+  - "Banks defend against their own staff with double-entry bookkeeping, two-person approval and mandatory holidays."
+  - "Each online-banking defence pushes crooks to the next weak spot: phishing, then SIM swap, then scams that trick you into paying."
+  - "Keyless car entry is challenge and response, so a relay can carry the exchange from your hall to the car."
+  - "Hospitals need safety and privacy, and they had standby generators but no standby network."
 ---
 
 ## Four settings at a glance

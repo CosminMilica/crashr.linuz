@@ -4,6 +4,12 @@ order: 2
 level: timers
 summary: "The tick counter: jiffies and jiffies_64, why it wraps and how time_after() copes, and how HZ stays hidden from user space."
 topics: ["jiffies", "time_after()", "USER_HZ", "msecs_to_jiffies()"]
+takeaways:
+  - "`jiffies` counts ticks since boot, so uptime is `jiffies / HZ` seconds and `n` seconds is `n * HZ` jiffies."
+  - "A 32-bit counter at `HZ=1000` wraps after about 49.7 days, and it starts near the wrap on purpose."
+  - "Compare times only with `time_after()`, `time_before()` and relatives, never with `<` or `>`."
+  - "Convert with `msecs_to_jiffies()`, which rounds up: a timeout may run long, never short."
+  - "User space sees a fixed `USER_HZ` of 100, whatever the kernel `HZ`; `getconf CLK_TCK` shows it."
 ---
 
 ## One global counter

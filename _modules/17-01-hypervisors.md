@@ -4,6 +4,12 @@ order: 1
 level: virtualization
 summary: "Whole machines in software: type 1 and type 2 hypervisors, KVM and QEMU, virtual hardware, and what VMs cost you."
 topics: ["hypervisor", "KVM", "QEMU", "virtio"]
+takeaways:
+  - "A VM is a whole computer in software with its own kernel; containers share the host kernel, and runtimes isolate one program."
+  - "Type 2 hypervisors are applications (VirtualBox); type 1 run on bare metal (Xen, ESXi), and every cloud server is a VM on one."
+  - "On Linux the usual stack is KVM (a kernel module, `/dev/kvm`) plus a QEMU process per VM, managed with libvirt (`virsh`)."
+  - "Paravirtual drivers (virtio) beat pretending to be real hardware, and VT-x or AMD-V let guests run on the real CPU."
+  - "Each VM boots and patches a full OS, so many get slow and costly; `systemd-detect-virt` tells if you are inside one."
 ---
 
 ## What "virtual" means

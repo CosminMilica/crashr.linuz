@@ -4,6 +4,12 @@ order: 5
 level: perf
 summary: "Kernel-counted events such as context switches and page faults, and why they sample while tracepoints record every event."
 topics: ["cpu-clock", "context-switches", "-c 1"]
+takeaways:
+  - "Software events are kernel counters that exist everywhere, including VMs with no PMCs."
+  - "`cpu-clock` is the profiling fallback; `task-clock` is the first line of `perf stat`."
+  - "`perf stat -e cs,migrations,faults -a -I 1000` counts them per second cheaply."
+  - "In `perf record`, a software event is sampled at 4000 Hz, so you get a subset."
+  - "A tracepoint has period 1 and carries arguments; use `-c 1` for every software event."
 ---
 
 ## Counters kept by the kernel

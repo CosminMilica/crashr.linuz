@@ -4,6 +4,12 @@ order: 1
 level: writing-code
 summary: "Why shared frameworks beat vigilance: one hardened place for authentication, logging, limits and retries, shown with an interceptor chain for service backends."
 topics: ["frameworks", "interceptors", "invariants", "reuse"]
+takeaways:
+  - "Vigilance does not scale; put each invariant in one shared framework so a bug class is fixed once for every service."
+  - "Frameworks give every service the same blocks: auth, logging, rate limits, deadlines, retries and health checks."
+  - "A request flows through a chain of interceptors; an error stops later steps, but the after steps that ran still log the denial."
+  - "The context object carries the verified caller and the deadline, so later steps do not re-parse credentials."
+  - "Do not invent cryptography; use a maintained library like Tink or libsodium and keep it updated."
 ---
 
 ## Vigilance does not scale

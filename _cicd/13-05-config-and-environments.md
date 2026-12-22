@@ -4,6 +4,12 @@ order: 5
 level: delivery
 summary: "Build once and promote the same artifact, keep configuration in version control, and roll configuration out as carefully as code."
 topics: ["configuration", "environments", "promotion"]
+takeaways:
+  - "Build one artifact and promote that exact digest through every environment; only config changes."
+  - "Never rebuild per environment: a rebuild may pick up different dependencies."
+  - "Treat config like code: version control, review, CI validation, staged rollout, one revert away."
+  - "Settings live in the repository; secrets live in a secrets manager and are only referenced."
+  - "Keep each release's config tagged with its code, or a rollback restores only half."
 ---
 
 ## Build once, promote the artifact

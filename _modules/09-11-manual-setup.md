@@ -4,6 +4,12 @@ order: 11
 level: networking
 summary: "The four steps that connect a machine, and how to add addresses and routes by hand with ip."
 topics: ["ip address add", "ip route add", "ip link set"]
+takeaways:
+  - "A working connection needs four steps: driver, link setup, addresses and routes."
+  - "By hand: `ip link set DEV up`, `ip address add ADDR/PREFIX dev DEV`, then `ip route add default via GW dev DEV`."
+  - "Adding an address also creates the route to its subnet, and the gateway must be on a subnet you are attached to."
+  - "Manual changes live only in the kernel, vanish at reboot and a network manager may undo them."
+  - "Delete a route by naming only its destination, for example `ip route del 192.168.50.0/24`."
 ---
 
 ## Four steps to a working network

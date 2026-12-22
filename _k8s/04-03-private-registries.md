@@ -4,6 +4,12 @@ order: 3
 level: containers
 summary: "Giving the kubelet credentials to pull private images: imagePullSecrets, node-wide credentials, the kubelet credential provider, config.json matching rules and image pull credential verification."
 topics: ["imagePullSecrets", "dockerconfigjson", "credential provider", "ServiceAccount"]
+takeaways:
+  - "A private image needs credentials on the node that pulls it; routes differ in who gets access."
+  - "`imagePullSecrets` is the recommended route: a `kubernetes.io/dockerconfigjson` Secret in the same namespace as the Pod."
+  - "Attach the Secret to a ServiceAccount so every Pod running under it gets the pull secret automatically."
+  - "A kubelet credential provider fetches short-lived tokens at pull time, so no long-lived password lives in the cluster."
+  - "A cached private image could bypass credentials; `KubeletEnsureSecretPulledImages` makes the kubelet verify them anyway."
 ---
 
 ## Four ways to authenticate

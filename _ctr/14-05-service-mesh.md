@@ -4,6 +4,12 @@ order: 5
 level: network
 summary: "What a service mesh adds to Pod networking: workload identity, mutual TLS and service-level authorization; sidecar versus node-level (ambient) designs; and what mTLS does not protect."
 topics: ["service mesh", "mTLS", "Istio", "Linkerd"]
+takeaways:
+  - "A mesh gives each workload a short-lived certificate tied to its service account; mTLS proves who calls and encrypts the link."
+  - "Authorization follows identity, not an IP that changes on every reschedule."
+  - "Istio defaults to permissive mode; switch to `STRICT` once everything is meshed."
+  - "Node-level meshes cost less per Pod, but a shared node agent holds many identities, so harden it like the CNI."
+  - "mTLS does not stop a compromised `api` Pod from calling `db` or make the request legitimate, so keep NetworkPolicy underneath."
 ---
 
 ## What a mesh gives you

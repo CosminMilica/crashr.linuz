@@ -4,6 +4,12 @@ order: 8
 level: node-resources
 summary: "How the kubelet detects a node shutdown with systemd inhibitor locks, the two grace periods, the NotReady condition, priority-based phases and the metrics."
 topics: ["shutdownGracePeriod", "inhibitor lock", "critical pods", "shutdownGracePeriodByPodPriority"]
+takeaways:
+  - "Graceful node shutdown stays off until `shutdownGracePeriod` and `shutdownGracePeriodCriticalPods` are set; both default to `0s`."
+  - "The critical-Pods period must be smaller than the total, since it is part of that time."
+  - "On shutdown the node turns `Ready` false, refuses new Pods, stops regular Pods, then critical ones."
+  - "`shutdownGracePeriodByPodPriority` gives each priority range its own phase; leave it empty if the simple periods are set."
+  - "A cancelled shutdown does not bring back Pods that had started terminating."
 ---
 
 ## A node going down on purpose

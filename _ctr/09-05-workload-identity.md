@@ -4,6 +4,12 @@ order: 5
 level: authn
 summary: "Giving Pods cloud access without static keys: federate the service-account token with EKS Pod Identity and IRSA, GKE Workload Identity and Azure Workload Identity, and what to restrict."
 topics: ["IRSA", "Pod Identity", "workload identity", "federation"]
+takeaways:
+  - "Do not store cloud keys in Secrets; federate the Pod's service-account token for short-lived credentials on one role."
+  - "IRSA, EKS Pod Identity, GKE Workload Identity Federation and AKS Workload Identity all work this way."
+  - "Pin the exact subject (`system:serviceaccount:NS:NAME`) in the trust policy; a wildcard lets any ServiceAccount assume the role."
+  - "Whoever can create Pods or ServiceAccounts in the namespace can use the role, so protect those verbs."
+  - "Block the node metadata path, use one role per workload, and alert on roles assumed by unexpected subjects."
 ---
 
 ## The problem: cloud keys in Secrets

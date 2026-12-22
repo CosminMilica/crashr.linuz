@@ -4,6 +4,12 @@ order: 3
 level: workload-api
 summary: "The runtime PodGroup: policies, how Pods join it, creation order, deletion protection and its limits."
 topics: ["PodGroup", "schedulingGroup", "basic", "gang"]
+takeaways:
+  - "A standalone `PodGroup` with no `workloadRef` is valid; Pods join it by name in the same namespace."
+  - "`basic` places Pods independently; `gang` with `minCount: N` binds nothing unless N Pods fit at the same moment."
+  - "`minCount` is the quorum, not the total: ten Pods with `minCount: 8` start once eight fit."
+  - "Create the Workload, then the PodGroup, then Pods, and use a new PodGroup name for every run."
+  - "Every Pod in a group must use the same `schedulerName`, and the group condition records only the first placement."
 ---
 
 ## One instance of a group

@@ -4,6 +4,12 @@ order: 9
 level: vfs
 summary: "file_system_type and how a filesystem registers itself, the mount objects that graft it into the tree, and the new mount API built from fsopen, fsconfig and fsmount."
 topics: ["file_system_type", "struct mount", "fsopen()", "mount namespaces"]
+takeaways:
+  - "A `file_system_type` is a recipe registered by name with `register_filesystem()`; the list is `/proc/filesystems`."
+  - "Each mount is a `struct mount` (wrapping a `vfsmount`) that grafts a superblock onto a dentry; one superblock can have many."
+  - "Mount flags are per mount, so a read-only bind mount of a read-write filesystem is possible."
+  - "Shared mounts propagate to peers, slave ones only receive, private ones neither; containers switch off sharing first."
+  - "The new API splits mounting into `fsopen`, `fsconfig`, `fsmount`, `move_mount`, so each option gets its own error."
 ---
 
 ## A filesystem type

@@ -4,6 +4,12 @@ order: 6
 level: k8s-threats
 summary: "Do not start from a blank page: MITRE ATT&CK for Containers, Microsoft's Kubernetes threat matrix, OWASP lists, the NSA/CISA hardening guide, CNCF papers and published Kubernetes threat models, and how to use them to check your own model."
 topics: ["MITRE ATT&CK", "threat matrix", "OWASP", "CNCF"]
+takeaways:
+  - "Build your own model first, then cross-check public work for gaps, not as a template to copy."
+  - "Both matrices follow MITRE ATT&CK: tactics are columns in time order, techniques are the cells."
+  - "Microsoft's Kubernetes threat matrix is shorter and more concrete, a good checklist beside an attack tree."
+  - "OWASP Top Tens, CIS benchmarks (`kube-bench`) and the NSA/CISA guide find gaps in your settings."
+  - "For each threat in a published model, find the matching line in yours or write down why it does not apply."
 ---
 
 ## Cross-check, do not copy

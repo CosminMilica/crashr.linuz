@@ -4,6 +4,12 @@ order: 4
 level: testing-code
 summary: "Fuzzers invent inputs and watch for crashes. The coverage-guided loop, seed corpora and dictionaries, what fuzzing finds for security and reliability, and where it struggles."
 topics: ["fuzzing", "coverage-guided", "corpus", "differential testing"]
+takeaways:
+  - "Fuzzing makes up millions of inputs a minute and suits code that parses complex untrusted input."
+  - "The parts are the engine, the driver (harness), the target and a sanitizer or assertion as the failure signal."
+  - "A coverage-guided fuzzer keeps inputs that reach new branches and mutates them further."
+  - "Seeds and dictionaries decide how deep it goes; a valid corpus and tokens like `SELECT` reach real logic."
+  - "Fuzzing does not find arithmetic overflows by itself and never finishes, so it complements tests and cannot gate every merge."
 ---
 
 ## Let the machine write the tests

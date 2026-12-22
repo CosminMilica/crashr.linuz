@@ -4,6 +4,12 @@ order: 2
 level: actions
 summary: "The built-in resource that stores a value, forces replacement and carries provisioners when no real resource fits."
 topics: ["terraform_data", "triggers_replace", "replace_triggered_by", "store"]
+takeaways:
+  - "`terraform_data` is a built-in resource that manages no real object, only a value and a lifecycle."
+  - "`replace_triggered_by` only accepts resources, so wrap a plain variable in a `terraform_data` `input` to trigger on it."
+  - "A change to `input` is an in-place update; a change to `triggers_replace` replaces the resource and re-runs its provisioners."
+  - "Prefer `terraform_data` over the older `null_resource` in new code."
+  - "`store` keeps an ephemeral value in state, so it is then as exposed as any other attribute."
 ---
 
 ## A resource that is only a value

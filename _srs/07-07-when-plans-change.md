@@ -4,6 +4,12 @@ order: 7
 level: designing-for-change
 summary: "Why a rollout speeds up, slows down or slips, how to respond to each, and the Heartbleed story of a scope that grew overnight."
 topics: ["Heartbleed", "embargo", "key rotation", "rollout plans"]
+takeaways:
+  - "When facts change, speed up by reordering, cutting attacker access meanwhile and shortening stages, not by dropping staging."
+  - "When a change misbehaves, pause at the current stage, then roll back, debug and roll out again."
+  - "Write a Plan B for common surprises: a broken embargo, a late vendor fix, an issue that barely touches you."
+  - "Heartbleed lesson: expect the embargo to break, so prepare early and patch the most exposed systems first."
+  - "Leaked memory could hold private keys, so practised rotation, continuous builds and a channel to users make surprises routine."
 ---
 
 ## Speeding up, slowing down

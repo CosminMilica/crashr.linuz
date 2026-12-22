@@ -4,6 +4,12 @@ order: 1
 level: locks-and-alarms
 summary: "Why a security engineer must care about walls, locks and alarms, why alarms are the textbook availability problem, and the four burglars you design against."
 topics: ["physical security", "availability", "threat model", "insiders"]
+takeaways:
+  - "Physical access beats logic, so a systems person usually ends up owning the seam between locks and software."
+  - "An alarm lives for availability: the burglar only needs the message to be stopped, not read or forged."
+  - "Security is not a scalar: name the attacker, from Derek and Charlie up to Bruno and Abdurrahman."
+  - "Do not design for a weaker attacker than you face; building for Charlie while expecting to stop Bruno is how systems fail."
+  - "Insiders change every model, so plan for a few of your staff working for the other side."
 ---
 
 ## Why the physical side is your job too

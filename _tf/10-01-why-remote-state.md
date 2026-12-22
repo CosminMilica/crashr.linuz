@@ -4,6 +4,12 @@ order: 1
 level: backends
 summary: "Why a team cannot share a local terraform.tfstate, what a backend is, and which backends exist."
 topics: ["backend", "remote state", "locking", "local backend"]
+takeaways:
+  - "A local `terraform.tfstate` breaks with a second person or pipeline: stale copies, racing writes, a lost file, secrets on disks."
+  - "A backend does two jobs: stores the state snapshot and, if it can, locks it so one run writes at a time."
+  - "Backends are built in to Terraform; you cannot install one as a plugin."
+  - "On a public cloud, the answer is nearly always that cloud's object storage: `s3`, `gcs` or `azurerm`."
+  - "OpenTofu adds client-side state encryption with an `encryption` block; Terraform relies on the storage service."
 ---
 
 ## The problem with a local file

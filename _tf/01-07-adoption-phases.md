@@ -4,6 +4,12 @@ order: 7
 level: what-is-terraform
 summary: "How Terraform use grows from one person to a whole company, and which practice each stage adds: adopt, collaborate, scale and govern."
 topics: ["adopt", "collaborate", "scale", "govern"]
+takeaways:
+  - "Adoption grows in four stages: adopt, collaborate, scale, govern; do not build for stage four on day one."
+  - "Alone: Git, early modules and secrets outside the code; `sensitive` only hides a value from the screen."
+  - "With a team: remote state with locking, review with a speculative plan, and a pipeline that holds the credentials."
+  - "At scale: share modules through a registry, give each team its own state and blast radius, split accounts per environment."
+  - "Govern with policy as code (Sentinel, OPA) on every plan, starting at soft enforcement to tune rules."
 ---
 
 ## A path, not a switch

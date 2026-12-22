@@ -4,6 +4,12 @@ order: 7
 level: workload-api
 summary: "CompositePodGroup: gangs of gangs, multi-level topology, hierarchical quorum and the rules a tree must obey."
 topics: ["CompositePodGroup", "minGroupCount", "parentCompositePodGroupName", "hierarchical quorum"]
+takeaways:
+  - "A `CompositePodGroup` holds child groups, and its gang policy uses `minGroupCount` instead of `minCount`."
+  - "Pods still point at their leaf `PodGroup`, never at a composite; children name their parent in `parentCompositePodGroupName`."
+  - "Quorum is checked bottom-up, then the scheduler places the tree top-down and binds all Pods at once or none."
+  - "Each level may carry one topology constraint, carved out of the domain the parent already chose."
+  - "A tree allows at most 5 levels, and all groups and Pods must share one priority, preemption policy and scheduler."
 ---
 
 ## A group of groups

@@ -4,6 +4,12 @@ order: 4
 level: writing-code
 summary: "How to build safe libraries developers adopt: fast compile-time feedback, small APIs, reviewed exemptions, and a step-by-step migration of legacy code."
 topics: ["adoption", "static checks", "migration", "exemptions"]
+takeaways:
+  - "Ban risky patterns with compiler plug-ins, linters or Semgrep rules, and make them fire while the developer is typing."
+  - "Prefer simple, explainable checks and offer an automatic fix, since findings needing long data-flow study get argued with."
+  - "Keep the safe library small and easy for common cases; repeated exemptions are the roadmap for the next feature."
+  - "Migrate legacy code in steps: tolerate old callers, block new ones, and delete the old API at the end."
+  - "One legacy conversion function per type like `fromLegacyString(s)` gives one thing to watch instead of every old API."
 ---
 
 ## Feedback must be fast

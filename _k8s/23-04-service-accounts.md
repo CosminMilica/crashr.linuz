@@ -4,6 +4,12 @@ order: 4
 level: access-control
 summary: "The identity of a workload: the ServiceAccount object, the default account, short-lived bound tokens, projected volumes, turning the mount off, cross-namespace access and checking tokens."
 topics: ["ServiceAccount", "TokenRequest", "projected token", "automountServiceAccountToken"]
+takeaways:
+  - "Give each workload its own ServiceAccount; a Pod with none runs as the `default` account of its namespace."
+  - "Set `automountServiceAccountToken: false` on Pods that never call the API; the Pod field overrides the account's."
+  - "Pod tokens are short-lived JWTs from the TokenRequest API, bound to the Pod and invalid once it is deleted."
+  - "Avoid `kubernetes.io/service-account-token` Secrets: they never expire and are permanent bearer tokens."
+  - "Use TokenReview with an audience to validate tokens; it notices a deleted Pod at once, unlike checking against issuer keys."
 ---
 
 ## An identity for Pods

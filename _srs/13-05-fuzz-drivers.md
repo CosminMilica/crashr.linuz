@@ -4,6 +4,12 @@ order: 5
 level: testing-code
 summary: "Write a fuzz driver in a few lines with libFuzzer or Go, split one input into options and data, avoid what makes fuzzing slow or blind, and turn every crash into a regression test."
 topics: ["fuzz driver", "libFuzzer", "Go fuzzing", "regression corpus"]
+takeaways:
+  - "A driver takes bytes and calls the target; in libFuzzer it is `LLVMFuzzerTestOneInput`, built with `-fsanitize=fuzzer,address`."
+  - "In Go, a `testing.F` fuzz test saves failing inputs under `testdata/fuzz/`, and plain `go test` replays them as regression tests."
+  - "Keep drivers deterministic and fast: no randomness, clock, console or network, and let real bugs crash."
+  - "Skip checksums in fuzz builds and check properties like round trip, idempotence, or two implementations agreeing."
+  - "Watch the coverage line; if it flattens, add seeds or a dictionary, and make sure the driver actually reaches the target."
 ---
 
 ## The smallest driver

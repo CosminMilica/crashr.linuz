@@ -4,6 +4,12 @@ order: 3
 level: building-software
 summary: "Build a GNU autotools package: configure options, compiler flags, make targets, config.log and pkg-config."
 topics: ["./configure", "make install", "config.log", "pkg-config"]
+takeaways:
+  - "`./configure` tests your system and fills `Makefile.in` templates into a real `Makefile`; `config.log` records every test."
+  - "`--prefix=dir` chooses where to install (default `/usr/local`); building under `$HOME` is safe and easy to remove."
+  - "Check before installing: `make check` runs the tests and `make -n install` shows the paths; `DESTDIR` stages elsewhere."
+  - "Set `CPPFLAGS` for header directories, `LDFLAGS` for library directories, and `CC` for the compiler."
+  - "When configure fails, search `config.log` backwards for the last `checking` line; `pkg-config` finds libraries."
 ---
 
 ## Templates and a script

@@ -4,6 +4,12 @@ order: 6
 level: dra
 summary: "Four ways to use one piece of hardware several times: shared claims, consumable capacity, partitions with counters, and compatibility groups."
 topics: ["consumable capacity", "partitionable devices", "sharedCounters", "allowMultipleAllocations"]
+takeaways:
+  - "A shared claim gives several Pods or containers the same allocated device."
+  - "With consumable capacity, a driver sets `allowMultipleAllocations: true` and each claim takes part of the capacity."
+  - "A request with no capacity demand can still get a whole device; require sharing with `device.allowMultipleAllocations == true`."
+  - "Partitionable devices draw from `sharedCounters` via `consumesCounters`, so overlapping partitions never exceed the hardware."
+  - "Several mechanisms are alpha or beta and off by default: shared consumable capacity, compatibility groups, PodGroup claims."
 ---
 
 ## Why share at all

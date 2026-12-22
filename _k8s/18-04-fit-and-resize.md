@@ -4,6 +4,12 @@ order: 4
 level: resources
 summary: "Why a Pod stays Pending for lack of CPU or memory, how node allocatable is counted, extended resources such as GPUs, and changing a Pod's resources later."
 topics: ["allocatable", "FailedScheduling", "extended resources", "resize"]
+takeaways:
+  - "Requests on a node must add up to at most its allocatable amount; live usage is not checked, so an idle node can still be full."
+  - "Limits may add up to more than the node has; overcommitting limits is normal."
+  - "`FailedScheduling: insufficient cpu` in `kubectl describe pod` means requests ran out, not usage."
+  - "Extended resources like `example.com/gpu` are whole numbers and cannot be overcommitted, so request and limit are equal."
+  - "Resize CPU and memory in place through the `resize` subresource, and change the template too or the next rollout undoes it."
 ---
 
 ## How the scheduler counts

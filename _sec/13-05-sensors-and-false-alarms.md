@@ -4,6 +4,12 @@ order: 5
 level: locks-and-alarms
 summary: "Protecting a painting: why the clever sensor is not the system, how each sensor type is defeated, and how false alarms become a denial-of-service attack on the guards."
 topics: ["intrusion sensors", "stay-behind", "false alarms", "perimeter"]
+takeaways:
+  - "A sensor is not a system: the stay-behind thief beat a perfect sensor because delay was shorter than response."
+  - "Account for everyone who came in, and expect entry control to fail socially by tailgating and held doors."
+  - "Every sensor type is defeated by an attack it does not see, so mix different physics and add tamper and anti-masking."
+  - "False alarms are the real enemy: crying wolf wears out guards and police, and attackers can cause them on purpose."
+  - "Verify alarms with video or a second independent sensor, and keep testing, since beams, fences and guards drift over time."
 ---
 
 ## The art gallery problem

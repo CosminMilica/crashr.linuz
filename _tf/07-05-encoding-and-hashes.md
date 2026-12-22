@@ -4,6 +4,12 @@ order: 5
 level: functions
 summary: "Turn values into JSON, YAML, CSV and Base64 and back, and hash strings and files for change detection."
 topics: ["jsonencode", "yamldecode", "base64encode", "sha256"]
+takeaways:
+  - "Build JSON and YAML from values with `jsonencode` and `yamlencode`, not hand-written text; keys are sorted, so no spurious diffs."
+  - "`jsondecode` and `yamldecode` return tuples and objects, and `csvdecode` gives strings only, so wrap numbers in `tonumber`."
+  - "Base64 is an encoding, not encryption; the decoded string still lands in state."
+  - "File hashes like `filesha256(...)` make a resource react to content changes."
+  - "`uuid()` and `bcrypt()` change on every call, so use the random provider, `uuidv5` or a hash for stable values."
 ---
 
 ## Why encode instead of writing text

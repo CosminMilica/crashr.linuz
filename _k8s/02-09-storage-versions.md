@@ -4,6 +4,12 @@ order: 9
 level: objects
 summary: "The API version you use is not the version stored in etcd: how the API server converts between them, the storage flag on custom resources, and why storage versions matter for encryption, compression and API removal."
 topics: ["storage version", "conversion", "CustomResourceDefinition", "StorageVersionMigration"]
+takeaways:
+  - "The API server stores each object in one storage version and converts on every read to the version the client asks for."
+  - "A write re-encodes the object in the current storage version; untouched objects can stay in an old form forever."
+  - "A CRD marks exactly one version as `storage: true`; with `strategy: None`, fields missing from the stored version are lost."
+  - "Encryption keys, compression and old CRD versions are only safely retired after every object is rewritten."
+  - "A StorageVersionMigration reads and writes every object of a resource once to re-encode it."
 ---
 
 ## Two versions of one object

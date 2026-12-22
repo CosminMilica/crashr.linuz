@@ -4,6 +4,12 @@ order: 6
 level: network
 summary: "Sharing one cluster between teams or customers: what namespaces, RBAC and quotas give you, what stays shared, and the spectrum from soft isolation to virtual clusters and clusters per tenant."
 topics: ["multitenancy", "namespaces", "vcluster", "quotas"]
+takeaways:
+  - "Pick the model by trust: cooperating teams, semi-trusted units, or untrusted customers running their code."
+  - "Soft tenancy is a namespace per tenant with RBAC, `ResourceQuota`, `LimitRange`, default-deny and PSA labels."
+  - "Tenants still share the API server, etcd, nodes, kernel and cluster services such as DNS and Ingress."
+  - "A tenant who controls anything cluster-wide, like a `ClusterRoleBinding`, webhook, CRD or `hostPath` Pod, owns the cluster."
+  - "A virtual cluster isolates the API, not the node; untrusted code needs sandboxing, dedicated nodes or a cluster per tenant."
 ---
 
 ## Who are the tenants?

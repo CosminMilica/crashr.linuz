@@ -4,6 +4,12 @@ order: 5
 level: ingress-gateway
 summary: "HTTPRoute and GRPCRoute: parentRefs, hostnames, matches, backendRefs, the request flow through a Gateway, and when to choose Gateway API over Ingress."
 topics: ["HTTPRoute", "GRPCRoute", "parentRefs", "backendRefs"]
+takeaways:
+  - "An `HTTPRoute` attaches to a Gateway with `parentRefs`, matches host, path, headers or method, and sends traffic to `backendRefs`."
+  - "A rule with no `matches` matches everything, so it works as the catch-all."
+  - "Header matches, weights and filters are real fields: a canary is just `weight: 90` and `weight: 10` on two backends."
+  - "`GRPCRoute` matches a gRPC service and method instead of a URL path."
+  - "Moving from Ingress is a conversion, not an upgrade: migrate one at a time and keep the old controller until the new one serves."
 ---
 
 ## HTTPRoute

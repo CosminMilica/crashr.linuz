@@ -4,6 +4,12 @@ order: 2
 level: cryptography
 summary: "How cryptographers define a good cipher: perfect, concrete and semantic security, the random oracle, the birthday bound and attack models."
 topics: ["random oracle", "birthday bound", "attack models", "semantic security"]
+takeaways:
+  - "Each primitive is an ideal random box: hash (long in, short out), stream cipher (short in, long out), block cipher, trapdoor."
+  - "An 80-bit key can fall in under two weeks at 2^60 guesses a second, while 128 bits takes about ten trillion years."
+  - "Collisions come after about 2^(n/2) tries (birthday bound), so signed hashes need at least 256 bits of output."
+  - "Reusing a keystream cancels the key when you XOR the two ciphertexts (Venona); feed in a fresh nonce every time."
+  - "Public-key encryption must be randomised, or an attacker just encrypts a guess and compares."
 ---
 
 ## What "secure" means

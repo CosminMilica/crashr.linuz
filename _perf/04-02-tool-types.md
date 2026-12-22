@@ -4,6 +4,12 @@ order: 2
 level: observability
 summary: "Sort tools by what they read (counters or events) and what they see (the whole system or one process), and know what monitoring adds."
 topics: ["counters", "profiling", "tracing", "monitoring"]
+takeaways:
+  - "Ask of any tool: counters or events, whole system or one process."
+  - "Counters are always on and nearly free; read count and total time twice and subtract for rate and average latency."
+  - "Profile at 99 Hz, not 100, so the timer does not tick in step with the workload."
+  - "Tracers catch every event, so cost grows with event rate; `strace` and `gdb` stop the target at each one."
+  - "Dashboards graph the same counters `vmstat` and `iostat` print."
 ---
 
 ## Two questions about any tool

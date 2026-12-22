@@ -4,6 +4,12 @@ order: 6
 level: promql
 summary: "The functions you reach for after rate: absent, predict_linear, the over_time family, label rewriting, clamp, delta, deriv, changes and resets."
 topics: ["absent", "predict_linear", "over_time", "label_replace"]
+takeaways:
+  - "Pick the function by the question: `rate` for counters, `delta`, `deriv` and `predict_linear` for gauges."
+  - "An alert on a missing series can never fire, so use `absent()` or `absent_over_time()` to catch silence."
+  - "`predict_linear(g[1h], 4 * 3600) < 0` warns before a disk fills; give it a long window and ticket severity."
+  - "`max_over_time` catches peaks that a graph step hides; never use `avg_over_time` on a counter."
+  - "`label_replace` and `label_join` only change the output, so fix labels in relabeling when you can."
 ---
 
 PromQL has dozens of functions. A dozen cover nearly all alerting and dashboards. Group them by the question you are asking.

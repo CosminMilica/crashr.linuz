@@ -4,6 +4,12 @@ order: 3
 level: helm
 summary: "Change the image tag with values, upgrade, read the history, roll back, and know what changed in Helm 4."
 topics: ["helm upgrade", "rollback", "values files", "appVersion"]
+takeaways:
+  - "`helm install` creates a release; each `upgrade` or `rollback` adds a revision you can go back to."
+  - "Upgrade by changing a value, then `helm upgrade`, `helm history` and `helm rollback demo 1`."
+  - "Prefer values files in Git over `--set`, which leaves no trace."
+  - "`version` changes with the chart, `appVersion` with the software; an empty image tag falls back to `appVersion`."
+  - "Helm 4 renames `--atomic` to `--rollback-on-failure` and `--force` to `--force-replace`."
 ---
 
 ## Releases and revisions

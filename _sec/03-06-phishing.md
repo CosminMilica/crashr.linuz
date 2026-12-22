@@ -4,6 +4,12 @@ order: 6
 level: psychology
 summary: "How phishing grew from crude bank fakes to real-time MFA relays, why passkeys stop it, and how to train staff that secrets stay secret."
 topics: ["phishing", "adversary-in-the-middle", "passkeys", "opsec"]
+takeaways:
+  - "Volume phishing is cheap and generic, spear phishing is researched per victim; generative AI has largely closed that gap."
+  - "An adversary-in-the-middle proxy relays SMS and app codes in real time, and push bombing wears down approvers."
+  - "Passkeys and FIDO2 keys sign a challenge that includes the site origin, so a fake site gets nothing usable."
+  - "Passkeys protect the login only: stolen session cookies and help-desk resets can still bypass them."
+  - "Opsec rules stick when explained and embedded socially, like a callback rule; no technology reliably detects lies."
 ---
 
 ## Phishing replaced the phone

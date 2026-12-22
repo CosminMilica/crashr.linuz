@@ -4,6 +4,12 @@ order: 9
 level: tamper-resistance
 summary: "The six jobs tamper-resistant chips do well, from binding a service to one token to fighting counterfeit parts and hardware trojans, and why they are a component, not a solution."
 topics: ["root of trust", "value counters", "third shift", "hardware trojans"]
+takeaways:
+  - "Tamper resistance gives a property that holds even when the environment around the chip cannot be trusted."
+  - "Six jobs: tie processing to one token, keep a value counter, reduce trust in people, root trust, control the factory, fight fakes."
+  - "The third shift is now often handled by one credential per unit shipped, and hardware trojans need golden-chip comparison."
+  - "A root of trust also protects other parties against you, as Play Integrity refusing unlocked phones shows."
+  - "A chip is a component, not magic pixie dust: decide what to stop first and watch the money."
 ---
 
 ## Six jobs a chip does well

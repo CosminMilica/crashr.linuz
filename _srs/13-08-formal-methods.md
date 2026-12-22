@@ -4,6 +4,12 @@ order: 8
 level: testing-code
 summary: "Prove a property instead of sampling it: specifications, model checking and proof, what has been verified in practice, and how to decide whether the effort is worth it."
 topics: ["formal methods", "model checking", "TLA+", "verified software"]
+takeaways:
+  - "Tests and fuzzers only sample; formal methods prove a property for all inputs or give a counterexample."
+  - "Safety means something bad never happens; liveness means something good eventually happens."
+  - "Tools range from property-based testing and bounded model checking (CBMC, Kani) to TLA+ models and proof assistants."
+  - "A proof shows code matches the spec, not that the spec is right, and holds only under the model assumptions."
+  - "Spend it on small, critical, stable components and distributed protocols; start by modeling the protocol before coding it."
 ---
 
 ## From "no failures seen" to "none possible"

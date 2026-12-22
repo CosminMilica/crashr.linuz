@@ -4,6 +4,12 @@ order: 1
 level: phones
 summary: "Why phones matter to security, the cycle of telecoms abuse from phreaks to rogue phone companies, and the oldest attacks: cheating the meter, clip-on, cordless phones and premium-rate scams."
 topics: ["toll fraud", "clip-on", "DECT", "premium rate"]
+takeaways:
+  - "Phones carry authentication texts, repair crews and surveillance, so a phone attack is rarely only about phones."
+  - "Ask two questions: is the network compromised, or the device itself? Today the device matters more."
+  - "Fake coin chimes, spoken numbers, clip-on wires and short card PINs were all abused once they were worth money."
+  - "DECT cordless crypto turned out weak when reverse engineered in 2012, so assume a nearby eavesdropper can listen."
+  - "A +1 number can be an expensive Caribbean call, and the biggest phone scams are often run by respectable companies."
 ---
 
 ## Why phones matter

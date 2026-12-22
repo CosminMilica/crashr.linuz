@@ -4,6 +4,12 @@ order: 8
 level: cryptography
 summary: "Public key in daily use beyond TLS: code signing, PGP, end-to-end messaging and QUIC, plus threshold and blind signatures."
 topics: ["code signing", "PGP", "threshold signatures", "blind signatures"]
+takeaways:
+  - "A signature proves who held a key, not that the code is good: Stuxnet used stolen keys and SolarWinds signed its own backdoor."
+  - "Keep signing keys in hardware and log signatures publicly, as Sigstore does."
+  - "PGP avoids CAs by exchanging keys directly, but Why Johnny Cant Encrypt showed users struggle with it."
+  - "The Signal double ratchet gives forward secrecy and post-compromise security, with safety numbers to rule out a middleperson."
+  - "Threshold signatures split a key so k of n parties must act, and blind signatures sign without seeing the message."
 ---
 
 ## Code signing

@@ -4,6 +4,12 @@ order: 2
 level: surveillance
 summary: "Call data records and traffic data matter more to police than content: contact chaining, the numbers, the legal gap between content and metadata, EU data retention, and how search terms and location trails reach investigators."
 topics: ["call data records", "contact chaining", "data retention", "location data"]
+takeaways:
+  - "Metadata is collected on far more people than content because it is cheaper, searchable and needs no warrant."
+  - "Contact chaining snowballs from one person through their contacts; one NSA call-record programme cost $100m for two leads."
+  - "The EU court struck down blanket data retention in 2014 and has kept narrowing it since."
+  - "Search terms sit inside URLs, so the line between metadata and content blurs online."
+  - "A warrant limits what the state may demand but not what it may buy; not collecting the data works better than access rules."
 ---
 
 ## Metadata beats content

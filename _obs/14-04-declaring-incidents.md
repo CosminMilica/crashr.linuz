@@ -4,6 +4,12 @@ order: 4
 level: incidents
 summary: "When to say 'this is an incident', why declaring early is cheap, and how to define severity levels in numbers that your alerts and SLOs can back up."
 topics: ["declare", "severity levels", "SEV", "paging"]
+takeaways:
+  - "Declare early: it costs one message, and you can always downgrade; if you are unsure it is an incident, declare."
+  - "Declare when customers see it, the SLO burns fast, more than one person is needed, or after about 30 minutes without a cause."
+  - "Make declaring one click and put that link in the alert next to the runbook and dashboard."
+  - "Alerts carry urgency (page or ticket); severity is a human decision about impact, written as numbers or yes/no tests."
+  - "Severity can go up or down and is about impact, not effort; the level sets how much response and which postmortem."
 ---
 
 ## Declare early, close early

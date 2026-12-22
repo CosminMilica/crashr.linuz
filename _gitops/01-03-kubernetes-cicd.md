@@ -4,6 +4,11 @@ order: 3
 level: introduction
 summary: "How CI and CD split in a GitOps setup, and why pull-based delivery beats a pipeline that pushes to the cluster."
 topics: ["CI/CD", "push vs pull", "pipeline"]
+takeaways:
+  - "CI ends at the registry and Git; CD is the agent reconciling the cluster to Git."
+  - "The pipeline builds the image, then commits the new tag to the manifests repo and never touches the cluster."
+  - "Pull keeps cluster credentials inside the cluster; push stores them in CI and hides drift."
+  - "After a failed push run the state is unknown; with pull it still equals the last good commit."
 ---
 
 ## Two jobs, two owners

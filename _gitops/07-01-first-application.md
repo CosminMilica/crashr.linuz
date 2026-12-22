@@ -4,6 +4,12 @@ order: 1
 level: argo-cd
 summary: "Install Argo CD, describe one app in an Application resource and sync it from Git to the cluster."
 topics: ["Argo CD", "Application", "install", "sync"]
+takeaways:
+  - "An `Application` links one source (repo, revision, path) to one destination (cluster, namespace)."
+  - "Install with `kubectl apply --server-side` because some Argo CD CRDs are too big for client-side apply."
+  - "Sync status asks if live matches Git; health asks if the resources work."
+  - "Without `automated`, the app stays OutOfSync until you run `argocd app sync`."
+  - "Cascade delete needs the `resources-finalizer.argocd.argoproj.io` finalizer on the Application."
 ---
 
 Argo CD is a controller that lives in your cluster and keeps it equal to a Git repository. You tell it what to watch with one resource: the **Application**. This module installs Argo CD (the 3.x line in late 2026) and deploys a first app.

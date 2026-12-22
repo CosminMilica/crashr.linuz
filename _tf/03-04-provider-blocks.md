@@ -4,6 +4,12 @@ order: 4
 level: providers
 summary: "Configuring a provider: arguments, expressions, credentials from the environment, the implied empty configuration."
 topics: ["provider block", "credentials", "default_tags", "configuration"]
+takeaways:
+  - "`required_providers` picks the plugin; a `provider` block configures it and is needed only for required or non-default settings."
+  - "The label is the local name, and without a block Terraform uses an empty configuration, which fails if arguments are required."
+  - "Settings can use variables and locals but not attributes only known after apply, such as an ID."
+  - "Keep credentials out of the block; read them from environment variables or credential files, and treat the block as public."
+  - "Put `provider` blocks in the root module; a module with its own block is hard to reuse."
 ---
 
 ## Requirement versus configuration

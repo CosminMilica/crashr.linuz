@@ -4,6 +4,11 @@ order: 3
 level: intersection
 summary: "Confidentiality, integrity and availability fail by accident as well as by attack, and a traffic spike can look the same either way."
 topics: ["CIA triad", "DoS", "data integrity", "bit flips"]
+takeaways:
+  - "Confidentiality, integrity and availability fail by accident as well as by attack, so design against both."
+  - "End-to-end checksums and hashes catch accidents and attackers; add them early so you can repair data, not just notice damage."
+  - "A traffic spike can be a crowd, a bug or an attack, and from the victim side they look alike."
+  - "Make the first response safe in all three cases: per-client rate limits, critical-traffic priority, backoff with jitter."
 ---
 
 ## The triad, with and without an enemy

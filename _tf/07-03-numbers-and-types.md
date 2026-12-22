@@ -4,6 +4,12 @@ order: 3
 level: functions
 summary: "Arithmetic helpers and the type conversion functions: tostring, tonumber, toset, tolist and when you need them."
 topics: ["min", "ceil", "tostring", "toset"]
+takeaways:
+  - "`ceil(items / per_page)` sizes pages, and `min(max(x, 2), 5)` clamps a value between a floor and a ceiling."
+  - "There is no `round`; use `floor(x + 0.5)`."
+  - "Terraform converts compatible types itself; call `tostring`, `tonumber` or `toset` only where one exact type is needed."
+  - "`toset(var.names)` makes a list valid for `for_each` and collapses duplicates."
+  - "A set has no index, so `tolist` it first; `convert(value, type)` handles any type you can write in a `variable`."
 ---
 
 ## Numeric functions

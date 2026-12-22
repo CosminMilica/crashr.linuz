@@ -4,6 +4,12 @@ order: 10
 level: memory
 summary: "The 32-bit problem that created high memory, why 64-bit has none, and the one mapping API to use today: kmap_local_page() and kunmap_local()."
 topics: ["ZONE_HIGHMEM", "kmap_local_page()", "kunmap_local()", "32-bit"]
+takeaways:
+  - "High memory is RAM that a 32-bit kernel has no permanent virtual address for, since only about 896 MiB is direct-mapped."
+  - "On 64-bit kernels it does not exist: all RAM is direct-mapped and `ZONE_HIGHMEM` is not built."
+  - "To touch a page's contents use `kmap_local_page()` and `kunmap_local()`; for low memory they cost nothing."
+  - "The local mapping is private to the thread: don't pass it on, store it or use it after return, and unmap in reverse order."
+  - "`kmap()` and `kmap_atomic()` are deprecated; converting old code may need explicit `preempt_disable()` or `pagefault_disable()`."
 ---
 
 ## The problem: more RAM than address space

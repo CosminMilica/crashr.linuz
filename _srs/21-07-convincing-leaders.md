@@ -4,6 +4,12 @@ order: 7
 level: culture
 summary: "Getting buy-in for security and reliability work: find the decider, build a case with data and allies, pick your battles, and escalate calmly."
 topics: ["buy-in", "business case", "escalation", "priorities"]
+takeaways:
+  - "Find who actually decides, learn their pressures, and frame the ask in their terms, such as revenue, not only security."
+  - "Build the case with data, plain-language education, allies and industry trends."
+  - "A one-page summary with decision, options, cost and the risk of doing nothing beats a long deck."
+  - "Pick battles you can win; a lost cause leaves data and allies for when the organization is ready."
+  - "Escalate calmly: talk to someone neutral first, write a short factual summary, and name who decides in each chain."
 ---
 
 ## Work with the way decisions are made

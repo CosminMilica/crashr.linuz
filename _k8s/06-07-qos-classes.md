@@ -4,6 +4,12 @@ order: 7
 level: pod-lifecycle
 summary: "The three Quality of Service classes Kubernetes derives from requests and limits: Guaranteed, Burstable and BestEffort, the rules that assign them and what they change."
 topics: ["QoS", "Guaranteed", "Burstable", "BestEffort"]
+takeaways:
+  - "QoS class is computed once from CPU and memory requests and limits and stored in `status.qosClass`; you never set it."
+  - "`Guaranteed` needs every container to have requests equal to limits for CPU and memory; `BestEffort` has none; else `Burstable`."
+  - "One container without a memory limit, even a sidecar or init container, keeps the whole Pod from being Guaranteed."
+  - "Under node pressure eviction goes BestEffort, then Burstable, then Guaranteed, and Pods over their requests go first."
+  - "A container over its limit is killed (memory) or throttled (CPU) alone; going over requests on a pressured node can evict the Pod."
 ---
 
 ## A label you do not write

@@ -4,6 +4,12 @@ order: 7
 level: cpus
 summary: "How to analyze and tune CPUs: the tools method, USE, workload characterization, profiling, cycle analysis, monitoring, static tuning, priorities, limits, binding and micro-benchmarks."
 topics: ["USE method", "profiling", "IPC", "taskset"]
+takeaways:
+  - "Start with USE per CPU: errors first, then saturation (`vmstat` `r`, `/proc/pressure/cpu`), then utilization."
+  - "Profile at 99 Hz and read the flame graph for wide plateaus, then look down to see why they are called."
+  - "Use IPC from `perf stat` to decide whether cycles stall or do work."
+  - "Lower the priority of backups and agents with `nice` or `chrt -i`; cap groups with `cpu.max`."
+  - "Under CPU limits, measure against the limit too: a group can be throttled while the host is half idle."
 ---
 
 ## Pick a method

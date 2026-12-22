@@ -4,6 +4,12 @@ order: 10
 level: perf
 summary: "perf report: summarize perf.data in the interactive TUI or as text, and read Self, Children and call graphs."
 topics: ["perf report", "--stdio", "--no-children", "caller"]
+takeaways:
+  - "Use the TUI to explore and `--stdio` to share a report you can paste into a ticket."
+  - "In a flat profile, `[.]` marks user code and `[k]` kernel code; small sample counts are noise."
+  - "`Self` finds the function burning CPU; `Children` finds the expensive code path including callees."
+  - "Add `--no-children` to see hot functions first instead of `main` near 100%."
+  - "Caller order starts at the root; `-g callee` starts at the running function and shows how you got there."
 ---
 
 ## Two interfaces

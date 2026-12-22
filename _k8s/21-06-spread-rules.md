@@ -4,6 +4,12 @@ order: 6
 level: scheduling
 summary: "The finer points of topology spread: minDomains, which nodes count (affinity and taint policies), matchLabelKeys per revision, cluster-wide defaults and the known limits."
 topics: ["minDomains", "nodeTaintsPolicy", "matchLabelKeys", "defaultConstraints"]
+takeaways:
+  - "Nodes missing a `topologyKey` label are skipped, and only Pods in the Pod's own namespace are counted."
+  - "`nodeAffinityPolicy` defaults to `Honor` and `nodeTaintsPolicy` to `Ignore`; tainted nodes count unless you set `Honor`."
+  - "`minDomains` above the domain count treats the minimum as 0, so a workload waits until enough failure domains exist."
+  - "`matchLabelKeys: [pod-template-hash]` spreads each revision on its own during a rolling update."
+  - "With no config the scheduler still spreads softly: `maxSkew` 3 per hostname and 5 per zone, both `ScheduleAnyway`."
 ---
 
 ## Which nodes take part

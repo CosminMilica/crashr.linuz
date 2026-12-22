@@ -4,6 +4,12 @@ order: 1
 level: crypto-engineering
 summary: "Six crypto platforms that bigger systems stand on, starting with the simplest: full-disk encryption, how it works, how it keeps getting broken, and who holds the recovery key."
 topics: ["full-disk encryption", "XTS", "TPM", "cold boot"]
+takeaways:
+  - "A random disk key encrypts the data (XTS-AES) and your password only unwraps it, so changing it does not re-encrypt the disk."
+  - "FDE protects a lost device, not a running one; stop offline guessing with a TPM that limits tries or a slow memory-hard KDF."
+  - "Attacks hit the edges: cold boot, factory-reset leftovers, untrustworthy self-encrypting drives, TPM bus sniffing, old boot code."
+  - "A pre-boot PIN stops the TPM releasing the key without the user; phones now use per-file keys tied to the passcode."
+  - "Ask who holds the recovery key: one escrowed in a vendor cloud can be handed over under legal compulsion."
 ---
 
 ## Crypto as a platform

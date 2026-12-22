@@ -4,6 +4,12 @@ order: 4
 level: tamper-resistance
 summary: "Single-chip crypto modules from transit tickets to SIMs and TPMs: where smartcards came from, why a cheap card personalises an expensive device, what is inside the chip, and eSIMs and secure elements today."
 topics: ["smartcard", "SIM", "ISO 7816", "secure element"]
+takeaways:
+  - "A smartcard is a whole computer on one die, powered, clocked and spoken to by a reader that may be hostile."
+  - "Attacker effort tracks what one break is worth: a bank card gives one account, a universal pay-TV key gives a business."
+  - "A cheap card carrying the identity lets operators keep expensive devices generic and replace the card after a break."
+  - "Cards use ISO 7816 contacts and APDU commands, run Java Card or MULTOS, and keep PIN retry and value counters in EEPROM or Flash."
+  - "eSIMs and secure elements keep the chip but move the weak point to provisioning and vendor-signed firmware."
 ---
 
 ## Billions of small boxes

@@ -4,6 +4,12 @@ order: 12
 level: disks
 summary: "Test disks with dd, hdparm, ioping and fio: direct I/O, queue depth, latency percentiles, and replaying a real workload."
 topics: ["fio", "ioping", "dd", "direct I/O"]
+takeaways:
+  - "Use direct I/O and keep `iostat -xz 1` running, or you measure memory instead of the disk."
+  - "Write tests on a device destroy data; use a test file or a disk you can wipe, and `readonly=1` in fio for read tests."
+  - "`hdparm -T` measures memory and CPU; `-t` is the disk number, and `dd` keeps one I/O in flight so it understates NVMe."
+  - "`ioping` is the only test light enough for production: one small read per second shows whether the disk is slow now."
+  - "fio reports percentiles; check them with Little's law: in flight = IOPS times latency."
 ---
 
 ## Ground rules

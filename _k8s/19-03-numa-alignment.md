@@ -4,6 +4,12 @@ order: 3
 level: node-resources
 summary: "How the Topology Manager's four policies and two scopes decide whether a Pod is admitted, and what the Memory Manager and Device Manager add to CPU pinning."
 topics: ["Topology Manager", "NUMA", "Memory Manager", "Device Manager"]
+takeaways:
+  - "Alignment means a container CPUs, memory and devices come from the same NUMA node, so memory accesses do not cross sockets."
+  - "The Memory Manager (`memoryManagerPolicy: Static`) reserves RAM for `Guaranteed` Pods; match `reservedMemory` to the node reserve."
+  - "Topology policies: `none`, `best-effort` admits anyway, `restricted` needs best alignment, `single-numa-node` needs one node."
+  - "A Pod rejected with `TopologyAffinityError` is not rescheduled by the kubelet; use strict policies on a tainted pool."
+  - "Scope `container` checks each container alone; scope `pod` checks them all together."
 ---
 
 ## One NUMA node for one container

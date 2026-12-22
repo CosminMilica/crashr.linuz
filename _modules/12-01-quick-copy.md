@@ -4,6 +4,11 @@ order: 1
 level: file-sharing
 summary: "Pick the right tool for moving files, then serve a directory over HTTP in one line, or copy with scp and sftp."
 topics: ["http.server", "scp", "sftp"]
+takeaways:
+  - "For a one-off handover on a trusted network, `python3 -m http.server` in a directory serves it on port 8000, read-only."
+  - "It has no password and no encryption, so stop it with `Ctrl-C` as soon as you are done."
+  - "`scp file user@host:dir` and `sftp user@host` copy over SSH, encrypted and with a login."
+  - "`scp` overwrites and never removes; to keep two directories identical use rsync."
 ---
 
 ## Pick the right tool

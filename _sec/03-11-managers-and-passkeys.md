@@ -4,6 +4,12 @@ order: 11
 level: psychology
 summary: "Password managers and their trade-offs, why passwords have been so hard to replace, and how passkeys finally do it."
 topics: ["password managers", "FIDO2", "passkeys", "single sign-on"]
+takeaways:
+  - "A password manager makes each password random and unique, and fills it only on the saved site, which is a phishing check."
+  - "Managers put everything in one basket, so plan and test backup and recovery."
+  - "A passkey is a per-site key pair whose private half never leaves your authenticator; the server stores only the public key."
+  - "Passkeys defeat phishing, cracking and stuffing, but synced passkeys are only as safe as the cloud account recovery."
+  - "Passkeys do not end the weakest-door problem: a password or SMS fallback is what attackers will ask for."
 ---
 
 ## Password managers

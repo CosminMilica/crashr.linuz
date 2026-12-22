@@ -4,6 +4,12 @@ order: 7
 level: modules
 summary: "Who configures providers when modules are involved: requirements in every module, configuration only in the root, inheritance, the providers map and the legacy pattern that breaks count."
 topics: ["required_providers", "providers", "inheritance", "legacy modules"]
+takeaways:
+  - "Requirements and configuration are separate: every module declares `required_providers`, only the root writes `provider` blocks."
+  - "A shared module asks for a minimum version like `>= 3.5`; the strict pin belongs in the root."
+  - "The default provider configuration is inherited; aliased ones go through the `providers` map, which turns inheritance off."
+  - "A `provider` block inside a module is legacy: it blocks `count`, `for_each` and `depends_on`."
+  - "Terraform needs the provider configuration to destroy, so destroy resources before deleting their `provider` block."
 ---
 
 ## Two different things

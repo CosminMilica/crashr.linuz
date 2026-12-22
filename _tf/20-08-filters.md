@@ -4,6 +4,12 @@ order: 8
 level: tg-stacks
 summary: "Select units and stacks with --filter: names, paths, attributes, negation, intersection, union, and a filters file that applies by default."
 topics: ["--filter", "name", "path", "type", "filters file"]
+takeaways:
+  - "`--filter` selects by name, path, attribute, negation, graph or Git; try it with `find` before putting it on `apply`."
+  - "A name matches the last directory name anywhere; `./prod/*` is one level and `./prod/**` everything below."
+  - "`reading=shared.hcl` selects exactly the units that read that file, ideal after a shared-file change."
+  - "`|` inside one filter intersects, repeated `--filter` flags union, and `!` subtracts."
+  - "Any positive filter means only matches run; permanent \"never touch\" rules belong in `.terragrunt-filters`."
 ---
 
 ## Why filters

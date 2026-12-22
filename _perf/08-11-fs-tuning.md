@@ -4,6 +4,12 @@ order: 11
 level: file-systems
 summary: "Cache hints with posix_fadvise and madvise, ext4 mount options, tune2fs and /sys/fs/ext4, and the ZFS properties that matter."
 topics: ["posix_fadvise", "noatime", "tune2fs", "recordsize"]
+takeaways:
+  - "Remove I/O you do not need first, since workload characterization beats any tunable."
+  - "Group writes and call `fsync` once, instead of paying a device round trip with `O_SYNC` on each write."
+  - "`posix_fadvise` and `madvise` hint access patterns; a backup tool should use `DONTNEED` so it does not evict hot data."
+  - "On ext4, `noatime` and a higher `commit=` cut writes; most systems prefer a weekly `fstrim.timer` to `discard`."
+  - "On ZFS, match `recordsize` to the application I/O (16K for InnoDB, 8K for PostgreSQL); `sync=disabled` loses data on a crash."
 ---
 
 ## Tune the work first

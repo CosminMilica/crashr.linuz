@@ -4,6 +4,12 @@ order: 2
 level: extending
 summary: "Teach the API server a new kind with a CustomResourceDefinition: what a custom resource is, a minimal CRD, how objects are named and served, and when a ConfigMap is the better choice."
 topics: ["CustomResourceDefinition", "custom resource", "API group", "ConfigMap"]
+takeaways:
+  - "A CustomResourceDefinition teaches the API server a new kind with no server code; `kubectl` and RBAC then work on it."
+  - "A CRD is named plural dot group, exactly one version has `storage: true`, and v1 requires an OpenAPI schema."
+  - "A custom resource only stores data; add a controller to make it a real declarative API."
+  - "Users need RBAC rules for the new group, and deleting a CRD deletes every object of that kind."
+  - "Keep custom resources small and declarative, never an application database or an imperative \"do this\" API."
 ---
 
 ## A new kind, served by the API server

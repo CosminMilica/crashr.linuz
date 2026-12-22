@@ -4,6 +4,12 @@ order: 4
 level: deploying-code
 summary: "Rules that each environment checks against an artifact's provenance, the three checks a policy engine must make, choke points where it runs, and verification after the fact."
 topics: ["deployment policy", "admission control", "choke point", "attestation"]
+takeaways:
+  - "The builder signs with one identity and each environment states in one policy what it accepts."
+  - "A policy engine checks three things: provenance is authentic, its subject hash matches this artifact, and every rule holds."
+  - "Rules include merged with review, right repository, official pipeline, tests passed, recent enough and scanned."
+  - "A choke point like the Kubernetes API server admission step is where every deployment must pass."
+  - "Log decisions with all the data used and re-verify running state later, since policies change and breakglass exists."
 ---
 
 ## Policy instead of a key per environment

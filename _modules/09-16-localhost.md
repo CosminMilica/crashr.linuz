@@ -4,6 +4,11 @@ order: 16
 level: networking
 summary: "The loopback interface lo: how a machine talks to itself, and why all of 127.0.0.0/8 is yours."
 topics: ["lo", "127.0.0.1", "::1"]
+takeaways:
+  - "`lo` is a virtual interface: traffic to `127.0.0.1` or `::1` turns straight around and never reaches the network card."
+  - "A service listening only on `127.0.0.1` cannot be reached over the network."
+  - "With a `/8` mask every address from `127.0.0.1` to `127.255.255.254` loops back, and IPv6 has only `::1`."
+  - "`127.0.0.53` is the systemd-resolved stub and `127.0.1.1` is your hostname on Debian and Ubuntu."
 ---
 
 ## The loopback interface

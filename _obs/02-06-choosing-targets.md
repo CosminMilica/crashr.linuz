@@ -4,6 +4,12 @@ order: 6
 level: slos
 summary: "How to pick the number: from user needs, not from today's graph; few SLOs, a safety margin, and a check against your dependencies."
 topics: ["targets", "dependencies", "margin", "iteration"]
+takeaways:
+  - "The target is a product decision that product, developers and on-call must all accept."
+  - "Start from user need and leave a margin: if last month showed 99.93%, commit to 99.9%, not 99.93%."
+  - "Serial hard dependencies multiply availability, so raise the weak link, make it soft, or lower the promise."
+  - "Beating the target by a lot for a long time makes users depend on the higher number; raise the SLO or spend the budget."
+  - "Never meet a target by quietly excluding bad days from the SLI; review each SLO on a schedule."
 ---
 
 ## The number is a product decision

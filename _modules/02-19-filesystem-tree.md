@@ -4,6 +4,12 @@ order: 19
 level: shell-basics
 summary: "What lives where under /, /usr and /var, and where the kernel is."
 topics: ["/etc", "/usr", "/var", "FHS"]
+takeaways:
+  - "The FHS defines the layout; learn four first: `/etc` configures, `/usr` holds software, `/var` changes, `/home` is for people."
+  - "`/bin` and `/sbin` hold basic and admin programs, and `/lib` holds the shared libraries they use."
+  - "`/dev`, `/proc` and `/sys` show devices, processes and kernel settings as files."
+  - "`/tmp` is writable by all and often wiped at boot, so keep nothing important there."
+  - "The kernel is `/vmlinuz` or `/boot/vmlinuz`, and loadable kernel modules live in `/lib/modules`."
 ---
 
 ## The big picture

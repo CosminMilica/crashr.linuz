@@ -4,6 +4,12 @@ order: 3
 level: k8s-ops
 summary: "The Kubernetes layer on top of eBPF detection: pod and namespace context in every alert, Falco's audit-log plugin, Tetragon policies, and how to combine API, node and metrics signals."
 topics: ["Falco", "k8saudit", "Tetragon", "correlation"]
+takeaways:
+  - "In a cluster, alerts need workload context and an audit stream beside syscalls, and the agent is a DaemonSet because Pods churn."
+  - "Falco with the `k8saudit` plugin covers both syscalls and API audit events with one rule engine."
+  - "Tetragon uses `TracingPolicy` objects and can kill a process in the kernel, so observe first and test before enforcing."
+  - "Prevention comes first: hardened Pods, sandboxes, egress control and signed images keep the alert list short."
+  - "Use minimal immutable node OSes, recycle nodes on a schedule, and treat node access as an event."
 ---
 
 ## What Kubernetes adds

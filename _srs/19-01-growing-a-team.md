@@ -4,6 +4,12 @@ order: 1
 level: chrome-security
 summary: "How a security team inside a product grows in four stages, from no team to a hybrid engineering team with a mission and focus areas."
 topics: ["team stages", "hybrid team", "focus areas", "hiring"]
+takeaways:
+  - "The browser team grew in steps: no team at launch, a dedicated team once users arrived, a bug bounty, then written principles."
+  - "Bugs at launch are normal for fast C++ code: fix them, add a regression test, then design the whole class away."
+  - "Security engineers who fix bugs themselves become a hybrid engineering team, and their advice is practical."
+  - "Write the mission down and split work into a few durable focus areas, each with a named lead."
+  - "Hire people whose expertise is next to security; they learn the rest on the job."
 ---
 
 ## Why a browser is a hard case

@@ -4,6 +4,12 @@ order: 2
 level: cloud
 summary: "How hardware virtualization works and where it costs you: VM exits, two-step memory translation, the I/O path, and steal time."
 topics: ["KVM", "Nitro", "VM exit", "steal time"]
+takeaways:
+  - "CPU-bound code in a VM runs near native speed; the cost comes from VM exits when the guest needs the hypervisor."
+  - "Two-level address translation (EPT or NPT) makes a TLB miss up to 24 memory reads instead of 4; huge pages help VMs more."
+  - "A VM needs more memory than a container: a guest kernel, a QEMU process, and double caching of file data."
+  - "I/O is the old overhead; virtio, SR-IOV, passthrough and Nitro offload cards cut the steps between guest and device."
+  - "Steal time (`st` in `vmstat`, `%steal` in `mpstat`) means your vCPU wanted to run but the hypervisor ran something else."
 ---
 
 ## Two ways to run a hypervisor

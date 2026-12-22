@@ -4,6 +4,11 @@ order: 3
 level: nuclear-command
 summary: "Authentication codes that no computer can break, the one-way codes that protect maintainers, and secret sharing: letting any k of n people arm, but never fewer."
 topics: ["authentication codes", "secret sharing", "two-person rule", "k-of-n"]
+takeaways:
+  - "One-time authentication codes resist any computing power; bound both impersonation and substitution separately."
+  - "AES-GCM and ChaCha20-Poly1305 tags use this idea: a one-time tag whose key comes from a cipher."
+  - "Splitting a key in halves is weak; Shamir sharing lets any `k` of `n` shares rebuild it while `k - 1` reveal nothing."
+  - "Pick `n` so quorums survive losses, keep delegation from putting two shares in one pair of hands, and expect collusion."
 ---
 
 ## Authentication codes

@@ -4,6 +4,12 @@ order: 11
 level: perf
 summary: "perf script: print every recorded event, feed flame graphs and FlameScope, and run ready-made trace scripts."
 topics: ["perf script", "flame graphs", "-F", "perf script -l"]
+takeaways:
+  - "`perf report` sums samples up; `perf script` prints every event in time order, with stacks under `-g`."
+  - "For output other tools read, pick fields yourself: `perf script --header -F comm,pid,tid,cpu,time,event,ip,sym,dso`."
+  - "`perf script report flamegraph` makes an HTML flame graph; the FlameGraph scripts make an SVG."
+  - "Any event with stacks makes a flame graph: `sched:sched_switch` shows why threads leave the CPU."
+  - "`perf script -l` lists ready-made trace scripts such as `syscall-counts-by-pid`."
 ---
 
 ## One line per event

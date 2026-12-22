@@ -4,6 +4,12 @@ order: 6
 level: flux-in-practice
 summary: "Flagger watches a Deployment, shifts traffic step by step, checks metrics and promotes or rolls back automatically."
 topics: ["Flagger", "canary", "blue/green", "A/B"]
+takeaways:
+  - "You keep a normal Deployment and add a `Canary`; Flagger creates a `-primary` copy that takes the traffic."
+  - "The analysis runs when the Deployment's pod template changes, using metrics and webhooks."
+  - "`stepWeight` and `maxWeight` set traffic growth, and `threshold` is how many failed checks cause rollback."
+  - "Strategies: canary, A/B testing, blue/green, and blue/green mirror; mirroring duplicates requests."
+  - "A `confirm-*` webhook is a gate: any non-2xx answer holds the rollout."
 ---
 
 Flux applies what is in Git, all at once. **Flagger** is the Flux-family operator that makes the rollout itself gradual and safe. It is the counterpart of Argo Rollouts from [progressive delivery]({{ site.baseurl }}{% link _gitops/08-06-progressive-delivery.md %}). The key difference: you keep a normal `Deployment`. A `Canary` object next to it adds the strategy.

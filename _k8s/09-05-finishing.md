@@ -4,6 +4,12 @@ order: 5
 level: jobs
 summary: "The terminal conditions Complete and Failed, the earlier FailureTarget and SuccessCriteriaMet conditions, why finished Jobs pile up, and automatic cleanup with ttlSecondsAfterFinished."
 topics: ["Complete", "Failed", "FailureTarget", "ttlSecondsAfterFinished"]
+takeaways:
+  - "A Job ends as `Complete` or `Failed` only after its Pods are gone; `FailureTarget` and `SuccessCriteriaMet` announce it earlier."
+  - "Finished Jobs and their Pods stay behind forever unless something deletes them."
+  - "Set `ttlSecondsAfterFinished` on every Job you create yourself; the TTL delete cascades to the Pods."
+  - "Keep the TTL long enough for your logs to reach a store, because deleted Pods take their `kubectl logs` with them."
+  - "The finalizer `batch.kubernetes.io/job-tracking` is how the controller counts Pods; check it on Pods stuck in `Terminating`."
 ---
 
 ## How a Job ends

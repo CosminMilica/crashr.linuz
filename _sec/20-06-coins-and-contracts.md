@@ -4,6 +4,12 @@ order: 6
 level: crypto-engineering
 summary: "How Bitcoin works, where wallets lose keys, what miners and stakers can do to the ledger, and why smart contracts fail in ways ordinary code doesn't."
 topics: ["Bitcoin", "wallets", "51% attack", "smart contracts"]
+takeaways:
+  - "Bitcoin is a payment system that is also a trusted computer: coins are unspent outputs, and mining seals blocks by proof of work."
+  - "You own a coin if you know its private key, and each wallet type fails differently: brain, hot, cold, custodial."
+  - "A 51% attack on a small chain can be rented: about $192,000 of hash power stole millions, so analyse the game too."
+  - "Smart contracts are APIs that hold money, face anonymous callers and cannot easily be patched, as The DAO showed."
+  - "Front-running, MEV, flash loans and admin keys show that incentives and code, not the hash function, lose the money."
 ---
 
 ## From cypherpunks to an asset class

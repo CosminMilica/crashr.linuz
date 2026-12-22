@@ -4,6 +4,12 @@ order: 1
 level: trusted-ca
 summary: "What a publicly trusted CA is, why almost nobody should run one, and how the build-or-buy call is made."
 topics: ["certificate authority", "public trust", "build or buy", "ACME"]
+takeaways:
+  - "A public CA is a system where one mistake is public, permanent and hard to undo, so the rules around it are heavy."
+  - "Most organizations should never build a public CA; private CAs are common and much simpler."
+  - "The team built because of trust in a third party, weak vendor automation and cost at millions of certificates."
+  - "Build reasons were auditability, integration with your own systems and adopting new ecosystem rules early."
+  - "Today, use an ACME client or `cert-manager`, because lifetimes shrink toward 47 days and manual renewal ends."
 ---
 
 ## What a public CA is

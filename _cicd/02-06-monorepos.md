@@ -4,6 +4,12 @@ order: 6
 level: version-control
 summary: "One repository for many projects or many, why the one-version rule matters, and what a repository needs to stay fast and owned."
 topics: ["monorepo", "one version", "CODEOWNERS", "sparse checkout"]
+takeaways:
+  - "Ask how many versions of the same code are alive at once, and who decides, not which layout is modern."
+  - "The one-version rule: nobody should choose which version of a shared component to depend on; fixes go in one place."
+  - "A monorepo makes cross-project changes one commit, but needs affected-only builds, `CODEOWNERS` and a merge queue."
+  - "`git clone --filter=blob:none --sparse` plus `git sparse-checkout set` keeps checkouts fast in a large repo."
+  - "A monorepo is one source of truth, not one deployable; services still release and roll back on their own."
 ---
 
 ## The question

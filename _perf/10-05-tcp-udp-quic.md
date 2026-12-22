@@ -4,6 +4,12 @@ order: 5
 level: network
 summary: "The protocol features that decide network performance: the TCP handshake and states, sliding window, retransmits, congestion control, Nagle and delayed ACKs, UDP, and QUIC with HTTP/3."
 topics: ["TCP", "congestion control", "TIME_WAIT", "QUIC"]
+takeaways:
+  - "TCP speed comes from its window, loss recovery and congestion control; the window must reach the bandwidth-delay product."
+  - "Timer retransmits are the expensive ones: Linux waits at least 200 ms and doubles on each retry."
+  - "CUBIC is the Linux default; BBR models bandwidth and RTT and can win on lossy long paths."
+  - "Nagle plus delayed ACKs stall small requests about 40 ms; latency-sensitive protocols set `TCP_NODELAY`."
+  - "QUIC runs over UDP in user space with independent streams, so kernel TCP counters never see it."
 ---
 
 This module covers what each protocol does that affects speed. How Linux implements it (queues, buffers, offloads) is in [The Linux stack]({{ site.baseurl }}{% link _perf/10-07-linux-network-stack.md %}). For ports, connections and `ss` basics, see [TCP & UDP]({{ site.baseurl }}{% link _modules/09-17-tcp-and-udp.md %}).

@@ -4,6 +4,12 @@ order: 5
 level: block-io
 summary: "What an I/O scheduler is for, the book's five and what replaced them, and how to choose between none, mq-deadline, bfq and kyber."
 topics: ["I/O scheduler", "mq-deadline", "bfq", "kyber"]
+takeaways:
+  - "In blk-mq an I/O scheduler is optional; it merges, sorts, limits latency and shares bandwidth, at a CPU cost."
+  - "`none` suits NVMe and virtual disks, since the device or host already schedules."
+  - "`mq-deadline` sorts by sector but serves any request past its deadline first: reads 0.5 s, writes 5 s."
+  - "`bfq` gives each process a budgeted queue with `ionice` and cgroup weights; it fits slow disks and desktops."
+  - "`kyber` throttles per-domain queue depth to hit latency targets; switch with `echo NAME > /sys/block/DEV/queue/scheduler`."
 ---
 
 ## What a scheduler decides

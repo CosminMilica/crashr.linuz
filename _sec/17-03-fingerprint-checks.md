@@ -4,6 +4,12 @@ order: 3
 level: biometrics
 summary: "How fingerprints became an identification system, checking claims against watch lists versus checking who you say you are, why you need ten fingers to search millions, fake fingers, and fingerprints on phones."
 topics: ["fingerprints", "AFIS", "watch lists", "fake fingers"]
+takeaways:
+  - "Henry's index split files into 1,024 bins with one bit per finger, and the same index let a crook be misfiled as a first offender."
+  - "Negative claims (not on file) search a database; positive claims (I am Alice) check one enrolment; some uses are deterrence."
+  - "One finger can verify a claim, but searching millions needs all ten, and staff and queues cost more than scanners."
+  - "Prints can be copied from gelatine, glass or photos and never changed, so on phones they should only unlock a hardware key."
+  - "NIST SP 800-63B-4: a biometric only activates a physical authenticator, with a 1 in 10,000 false match rate for every group."
 ---
 
 ## From ink to AFIS

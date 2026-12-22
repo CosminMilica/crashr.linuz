@@ -4,6 +4,12 @@ order: 4
 level: monitoring
 summary: "Probe from outside to see what users see, instrument from inside to see why; use both, and know what each misses."
 topics: ["blackbox", "synthetic probes", "instrumentation", "blackbox_exporter"]
+takeaways:
+  - "Black box says users are hurt now; white box says trouble is coming or hidden by retries."
+  - "`blackbox_exporter` probes a target and returns `probe_success`, `probe_duration_seconds` and certificate expiry as metrics."
+  - "Make probes honest: probe from outside your network and from several places, and hit a real path, not just `/health`."
+  - "White-box data sees queues growing, pools filling and failures masked by retries."
+  - "Measure on both server and client; the gap between them is the network, a proxy or a client library."
 ---
 
 ## Two viewpoints

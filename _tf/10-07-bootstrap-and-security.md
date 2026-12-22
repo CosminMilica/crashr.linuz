@@ -4,6 +4,12 @@ order: 7
 level: backends
 summary: "Who creates the state bucket, the two-step bootstrap, and a checklist to protect state: versioning, encryption, access and no copies in Git."
 topics: ["bootstrap", "versioning", "encryption", "access control"]
+takeaways:
+  - "The bucket must exist before `init`: create it in a small bootstrap stack with local state, then migrate it into the bucket."
+  - "Put `prevent_destroy` on the state bucket so any plan that would delete it fails."
+  - "Bucket checklist: versioning, encryption, block public access, least privilege, access logs."
+  - "Marking a value `sensitive` does not keep it out of state, so treat state like a vault."
+  - "Keep state in a separate admin account so a mistake in the workload account cannot reach it."
 ---
 
 ## The chicken and the egg

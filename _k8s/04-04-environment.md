@@ -4,6 +4,12 @@ order: 4
 level: containers
 summary: "What a container sees when it starts: its filesystem, its hostname, environment variables from the image, the Pod and the Services, and why DNS is the better way to find a Service."
 topics: ["hostname", "env", "service environment variables", "enableServiceLinks"]
+takeaways:
+  - "A container sees its image files, its Pod name as hostname and its own variables; file changes are lost, so use a volume."
+  - "Pod name and namespace are not variables by default; ask for them through the downward API with `fieldRef`."
+  - "Variables are fixed at container start, so changing a ConfigMap or `env` later needs a restart via a new Pod template."
+  - "Services get `NAME_SERVICE_HOST` and `NAME_SERVICE_PORT` variables only if they existed when the container started."
+  - "Find Services with DNS (`cache` or `cache.shop`), not variables; `enableServiceLinks: false` turns the variables off."
 ---
 
 ## Three kinds of information

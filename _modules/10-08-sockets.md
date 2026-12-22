@@ -4,6 +4,12 @@ order: 8
 level: network-services
 summary: "How a process talks to the network: sockets, their types, and how a server accepts connections."
 topics: ["socket", "accept()", "SOCK_STREAM", "SOCK_DGRAM"]
+takeaways:
+  - "A socket is a process's endpoint to the network: stream (`SOCK_STREAM`) is TCP, datagram (`SOCK_DGRAM`) is UDP, raw needs root."
+  - "A server calls `socket()`, `bind()`, `listen()` and `accept()`; a client calls `socket()` and `connect()`."
+  - "`accept()` returns a new socket per connection, while the original keeps listening."
+  - "A forking server `fork()`s a child for each client and the parent returns to `accept()`."
+  - "A socket is a file descriptor: in `/proc/PID/fd` it shows as `socket:[inode]`."
 ---
 
 ## The door between a process and the network

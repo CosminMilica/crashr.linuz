@@ -4,6 +4,12 @@ order: 3
 level: memory
 summary: "Why free memory shrinks, how to measure utilization and saturation, and what allocators, shared pages, working set size and word size change."
 topics: ["MemAvailable", "PSS", "WSS", "saturation"]
+takeaways:
+  - "Free memory falls toward zero on purpose because spare RAM is used as file cache; watch `MemAvailable` instead."
+  - "High utilization is fine; saturation (scanning, swapping, OOM kills, PSI) is the real problem."
+  - "RSS counts shared pages in every process; PSS splits them fairly and USS is what killing the process returns."
+  - "The working set (what a process touches often) matters more than RSS, and no standard tool reports it."
+  - "Inside a container, compare memory use against the cgroup limit, not the host's RAM."
 ---
 
 ## The cache eats free memory, on purpose

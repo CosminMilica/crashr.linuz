@@ -4,6 +4,12 @@ order: 1
 level: stateful-daemon
 summary: "What a StatefulSet adds to a set of Pods: a numbered name that survives rescheduling, a DNS name per Pod through a headless Service, and the labels that point at one Pod."
 topics: ["StatefulSet", "ordinal", "headless Service", "serviceName"]
+takeaways:
+  - "Use a StatefulSet when peers address each other by name: Pods are `queue-0`, `queue-1`, numbered from 0."
+  - "A rebuilt Pod keeps its name and DNS record, but its IP address will usually change."
+  - "You create the headless Service (`clusterIP: None`) yourself, and `serviceName` points at it; each Pod then gets its own DNS name."
+  - "The controller labels each Pod with `statefulset.kubernetes.io/pod-name`, so a Service can select exactly one Pod."
+  - "A StatefulSet gives identity, not data safety: it does not replicate, elect a leader or back up."
 ---
 
 ## Pods that are not interchangeable

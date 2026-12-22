@@ -4,6 +4,12 @@ order: 8
 level: architecture
 summary: "How the cluster cleans up after itself: owner references and cascading deletion (foreground, background, orphan), and the kubelet's collection of unused images and containers."
 topics: ["ownerReferences", "cascading deletion", "kubelet image GC", "--cascade"]
+takeaways:
+  - "Garbage collection is many cleanups with different owners: the GC controller for owners, the kubelet for images and containers."
+  - "Deleting an owner cascades to dependents; `--cascade` takes `background` (default), `foreground` or `orphan`."
+  - "Foreground keeps the owner visible with the `foregroundDeletion` finalizer until dependents with `blockOwnerDeletion` are gone."
+  - "The kubelet deletes unused images when disk passes the high threshold, oldest-used first; `imageMaximumGCAge` adds an age rule."
+  - "Never run an external container or image cleanup tool on a node; it can break the kubelet."
 ---
 
 ## Many kinds of cleanup

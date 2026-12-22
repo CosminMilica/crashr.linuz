@@ -4,6 +4,12 @@ order: 6
 level: sensitive-data
 summary: "How Terraform and its providers get credentials without putting them in code: environment, short-lived roles, a secrets store and the CLI credentials file."
 topics: ["credentials", "TF_VAR", "OIDC", "TF_TOKEN"]
+takeaways:
+  - "Three kinds of secrets: provider credentials, service credentials for the CLI, and data secrets that go into resources."
+  - "Keep provider blocks free of secrets; give the pipeline a short-lived federated identity from OIDC or a role."
+  - "Pass data secrets as `TF_VAR_name` on an `ephemeral` and `sensitive` variable, or read them from a store at run time."
+  - "`-var password=...` shows in the process list and shell history; an environment variable does neither."
+  - "CLI tokens go in `TF_TOKEN_app_terraform_io` or a credentials helper, not in a committed file."
 ---
 
 ## Three kinds of secrets

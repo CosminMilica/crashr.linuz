@@ -4,6 +4,12 @@ order: 6
 level: authz
 summary: "Ask the API what an identity can do with kubectl auth can-i, find who can do a dangerous thing with who-can tools, and keep RBAC small: dedicated service accounts, no token mounts, no standing admin."
 topics: ["kubectl auth can-i", "rbac-tool", "least privilege", "audit"]
+takeaways:
+  - "Ask the authorizer, not the YAML: `kubectl auth can-i --list` and `--as` give the exact answer the API server will decide."
+  - "Test RBAC in CI: assert the web service account cannot `list secrets` but can `get pods`."
+  - "`kubectl who-can`, `rbac-tool` and `rakkess` answer the reverse question: who can do this dangerous thing?"
+  - "Give each workload its own service account, set `automountServiceAccountToken: false`, and bind to groups."
+  - "Keep RBAC in Git with no standing `cluster-admin`, and alert on RBAC edits, impersonation and `pods/exec`."
 ---
 
 ## Ask the API server

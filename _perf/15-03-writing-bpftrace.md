@@ -4,6 +4,12 @@ order: 3
 level: bpf
 summary: "The bpftrace language step by step: probes, filters, actions, the three kinds of variables, map functions, and a latency tool in a dozen lines."
 topics: ["probes", "@maps", "$vars", "hist()"]
+takeaways:
+  - "A program is probes plus an optional filter plus an action; `bpftrace -l 'kprobe:vfs_*'` tests a wildcard first."
+  - "Variables: built-ins like `pid` and `comm`, scratch `$x` per block, and global maps `@x` shared across probes."
+  - "Time a function by storing `@start[tid] = nsecs` on entry and subtracting on exit, then `delete` the key."
+  - "Filter the exit probe with `/@start[tid]/`, or calls already in flight produce a bogus huge value."
+  - "`count()`, `sum()` and `hist()` summarize in the kernel; name maps after their unit, like `@usecs`."
 ---
 
 ## The goal

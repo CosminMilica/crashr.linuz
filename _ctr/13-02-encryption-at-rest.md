@@ -4,6 +4,12 @@ order: 2
 level: secrets
 summary: "How the API server encrypts Secrets before they reach etcd: local keys, KMS v2 envelope encryption, and the key-rotation sequence."
 topics: ["EncryptionConfiguration", "KMS v2", "envelope encryption", "key rotation"]
+takeaways:
+  - "Encryption at rest protects etcd disks, snapshots and backups, not anyone reading through the API."
+  - "Providers are tried in order: the first encrypts writes, and `identity: {}` goes last, or it turns encryption off."
+  - "Local-key providers keep the key in a file on every control-plane host; KMS v2 keeps the master key outside the cluster."
+  - "KMS uses envelope encryption: a DEK encrypts each Secret and an external KEK wraps the DEK."
+  - "Rotate by adding the new key second, promoting it, rewriting all Secrets, then removing the old key."
 ---
 
 ## What it protects

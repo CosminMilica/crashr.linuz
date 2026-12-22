@@ -4,6 +4,11 @@ order: 3
 level: virtualization
 summary: "Per-application isolation: Python virtual environments, the JVM and other language-level sandboxes."
 topics: ["venv", "VIRTUAL_ENV", "JVM"]
+takeaways:
+  - "Runtime virtualization isolates one program's language and packages, with no namespaces or cgroups: it stops clashes, not malware."
+  - "`python3 -m venv dir` makes a private environment; sourcing `dir/bin/activate` puts its `bin` first in `PATH`."
+  - "Running `dir/bin/python script.py` uses the venv without activating it, handy in scripts and services."
+  - "Outside a venv `pip install` fails with `externally-managed-environment`: package manager for the system, venv for the rest."
 ---
 
 ## Virtual, one program at a time

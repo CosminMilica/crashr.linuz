@@ -4,6 +4,12 @@ order: 18
 level: shell-basics
 summary: "Bundle files with tar and compress them with gzip, xz or bzip2."
 topics: ["tar", "gzip", ".tar.gz", "zcat"]
+takeaways:
+  - "`tar` bundles many files into one archive and `gzip` compresses one file; a `.tar.gz` is both, in that order."
+  - "`tar cvf` creates, `tvf` lists, `xvf` extracts, and `z` adds gzip."
+  - "List an archive with `t` first, and extract into an empty directory if its files do not share one top directory."
+  - "To unpack, work right to left in the name: `.gz` first, then `.tar`, or let `tar zxvf` do both."
+  - "`xz` and `bzip2` are slower but a bit smaller, and `.zip` is compatible with Windows."
 ---
 
 ## Two jobs, two tools

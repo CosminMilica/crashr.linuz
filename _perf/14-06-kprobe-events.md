@@ -4,6 +4,12 @@ order: 6
 level: ftrace
 summary: "Creating kprobe events through tracefs: probe any kernel function, read its arguments and return value, filter them, and count hits."
 topics: ["kprobe_events", "$arg1", "$retval", "kprobe_profile"]
+takeaways:
+  - "Append a line like `p:sleepy do_nanosleep` to `kprobe_events` with `>>`; a plain `>` deletes existing probes."
+  - "The new probe appears under `events/kprobes/` with `enable`, `filter` and `trigger` like a tracepoint."
+  - "`$arg1`, `$retval` and registers capture arguments; an `r:` probe records the return value."
+  - "`kprobe_profile` counts hits and misses cheaply, to see how hot a function is."
+  - "Disable before deleting with `-:NAME`; kprobes break when functions are renamed, split or inlined."
 ---
 
 ## Probes you create

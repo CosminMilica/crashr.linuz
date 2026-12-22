@@ -4,6 +4,12 @@ order: 5
 level: access-control
 summary: "The last gate before storage: admission plugins that change or refuse requests by looking at the object itself, webhooks, CEL policies and what admission cannot see."
 topics: ["admission control", "webhook", "ValidatingAdmissionPolicy", "CEL"]
+takeaways:
+  - "Admission opens the object: mutating plugins can change it, and one refusal is enough, where authorization needs one yes."
+  - "Prefer a CEL `ValidatingAdmissionPolicy` to a webhook; a webhook is another service that can be down and block the cluster."
+  - "A policy needs a binding, and `validationActions` `Warn` or `Audit` is the safe way to try a rule on a live cluster."
+  - "Admission skips reads and anything that bypasses the API server, and a new rule does not touch objects already stored."
+  - "Whoever edits webhook configurations can read every object passing through, so treat that right as cluster-admin."
 ---
 
 ## Rules about the object

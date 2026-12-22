@@ -4,6 +4,12 @@ order: 6
 level: boundaries
 summary: "Where health confidentiality is heading: FHIR apps, the UK's data platforms and research environments, the EU health data space, and the ethics that research on people's data must respect."
 topics: ["FHIR", "trusted research environment", "opt-out", "research ethics"]
+takeaways:
+  - "Once health data reaches an app via FHIR, HIPAA no longer covers it, and sharing is all or nothing."
+  - "Bring the query to the data: a trusted research environment lets only statistics out, as OpenSAFELY did for Covid."
+  - "Campaigners want one stable opt-out, safe-by-default data handling, and transparency about who accessed your record."
+  - "Research ethics grew from Nuremberg and Tuskegee: voluntary informed consent and independent ethics committees."
+  - "Four principles: respect for persons, human rights, participation and accountability; beware ethics washing."
 ---
 
 ## What changes, what doesn't

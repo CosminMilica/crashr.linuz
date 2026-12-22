@@ -4,6 +4,12 @@ order: 1
 level: test-doubles
 summary: "What a test double is, the words fake, stub and mock, and how a seam lets a test swap a dependency."
 topics: ["test double", "dependency injection", "seam", "fidelity"]
+takeaways:
+  - "A test double stands in for a dependency to give you speed, control and safety, at the cost of fidelity."
+  - "Keep the words apart: a fake works, a stub has canned answers, an interaction check asserts calls."
+  - "A seam is where a test can swap a dependency; the default is an injected constructor argument."
+  - "With `mock.patch`, patch the name in the module that uses it, not the one that defines it."
+  - "Needing many patches means the code lacks a seam; add one early, because it only gets dearer."
 ---
 
 ## Why a test needs a stand-in

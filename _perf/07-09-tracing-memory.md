@@ -4,6 +4,12 @@ order: 9
 level: memory
 summary: "Find out why memory is used: perf page fault profiles and flame graphs, drsnoop for direct reclaim, wss for the working set, bpftrace one-liners and other tools."
 topics: ["perf", "page faults", "drsnoop", "bpftrace"]
+takeaways:
+  - "Trace the cheapest event that answers the question; a plain CPU profile often shows allocation-heavy paths already."
+  - "Page fault flame graphs (`perf record -e page-faults -a -g`) show why RSS grows; each frame width is pages times 4 KB."
+  - "`drsnoop` shows which process waited in direct reclaim and for how long (`LAT(ms)`), at negligible overhead."
+  - "`wss` estimates the working set by clearing referenced bits and counting what is touched again; try it in a lab first."
+  - "Tracing `malloc()` with uprobes can slow a target two times or more, so do it only briefly."
 ---
 
 ## Pick the cheapest event

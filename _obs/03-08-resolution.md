@@ -4,6 +4,12 @@ order: 8
 level: monitoring
 summary: "How often to measure, what a scrape interval can miss, what it costs, and why histograms keep short spikes visible."
 topics: ["scrape interval", "resolution", "cost", "rate windows"]
+takeaways:
+  - "Choose the coarsest interval that answers the question: 15 to 30 s for alert counters, 1 to 5 min for disk, hours for trends."
+  - "A gauge misses a spike between scrapes, while counters and histograms keep its shape."
+  - "Use a `rate()` window of at least four scrape intervals: `rate(x[1m])` on a 30 s scrape goes blank when one scrape fails."
+  - "Halving the interval doubles ingestion and storage; 100,000 series at 15 s is about 6,700 samples per second."
+  - "Alert delay is scrape interval plus rule evaluation plus `for:` plus notification grouping; add them up."
 ---
 
 Not everything needs the same sampling rate. The goal is the coarsest resolution that still answers your question.

@@ -4,6 +4,12 @@ order: 8
 level: secure-development
 summary: "How organisations, not technology, cause failures: scale and communication, project disasters, checklists that hide risk, weak CISOs, risk dumping and unaccountable decisions."
 topics: ["project failure", "checklists", "CISO", "moral hazard"]
+takeaways:
+  - "Team size matters: communication links grow like N squared, so keep teams to about two pizzas."
+  - "Large projects mostly fail on requirements nobody understood, as the London Ambulance dispatch system did."
+  - "Security risk is open-ended, so box-ticking is not enough; you need a process that learns from incidents."
+  - "Almost every firm hit by a big breach held an ISO 27001 certificate."
+  - "Risk gets dumped on third parties and unaccountable deciders; ask who will be blamed and whether the board cares."
 ---
 
 ## Size changes everything

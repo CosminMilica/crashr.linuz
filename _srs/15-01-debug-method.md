@@ -4,6 +4,12 @@ order: 1
 level: investigating
 summary: "Debugging as a method, not a mood: write down what you see and expect, test hypotheses against data, and beware horses, zebras and false correlations."
 topics: ["debugging", "hypotheses", "baselines", "correlation"]
+takeaways:
+  - "Good debuggers work slowly and in a fixed order: know how the system should work, then collect data, guess causes and test."
+  - "Write down observations, expectations and theories, and know what normal looks like before blaming an oddity."
+  - "Reproduce outside production and isolate by disabling parts, bisecting deploys or comparing a good node with a bad one."
+  - "In new or changed systems expect horses, the latest deploy; in old large ones expect zebras, rare races at scale."
+  - "Correlation is a clue, not a cause, and normalised deviance hides problems until a newcomer asks why."
 ---
 
 ## Debugging is a skill

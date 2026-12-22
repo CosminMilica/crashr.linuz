@@ -4,6 +4,12 @@ order: 6
 level: locking
 summary: "The sleeping lock you reach for first: struct mutex, its strict rules, optimistic spinning, guard(mutex), and how to choose between mutex, semaphore and spin lock."
 topics: ["mutex", "struct mutex", "guard()", "optimistic spinning"]
+takeaways:
+  - "A mutex is the default sleeping lock: waiters sleep, so use it only in process context."
+  - "The task that locked a mutex must unlock it; no recursion, and never in an interrupt handler, tasklet or timer."
+  - "`mutex_trylock()` returns 1 on success, unlike `down_trylock()`."
+  - "Use `mutex_lock_interruptible()` in user-driven paths and always check its return value."
+  - "Mutex by default; spin lock when you cannot sleep; semaphore almost never. `guard(mutex)` prevents leaked locks."
 ---
 
 ## The default sleeping lock

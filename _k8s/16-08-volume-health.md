@@ -4,6 +4,11 @@ order: 8
 level: storage-ops
 summary: "How a CSI driver reports a broken volume or backend into status fields on PVC, Pod and CSINode, which values exist, how to enable it and why Kubernetes only reports."
 topics: ["CSIVolumeHealth", "healthStatus", "CSINode", "status"]
+takeaways:
+  - "CSI volume health is alpha, behind the `CSIVolumeHealth` gate, and off by default."
+  - "Health appears as status fields: Pod `volumeStatuses`, `CSINode` `storageHealth` and PVC `healthStatus`."
+  - "Values are `Inaccessible`, `DataLoss` and `Degraded` for volumes, `StorageUnreachable` and `StorageDegraded` for backends."
+  - "Node and controller views are independent, and Kubernetes only shows them: it never reschedules or repairs anything."
 ---
 
 ## Seeing a sick volume

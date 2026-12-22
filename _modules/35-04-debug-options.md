@@ -4,6 +4,12 @@ order: 4
 level: debugging
 summary: "The kernel's built-in checkers: KASAN, KFENCE, UBSAN, KCSAN, kmemleak, lockdep and friends. What each finds, what it costs and where to run it."
 topics: ["KASAN", "KFENCE", "UBSAN", "kmemleak"]
+takeaways:
+  - "The checkers instrument code at build time and report the first violation with a stack trace; all need `CONFIG_DEBUG_KERNEL`."
+  - "KASAN finds out-of-bounds access and use after free at about 2x slowdown: keep it in the lab, CI and fuzzing."
+  - "KFENCE samples a few allocations at near-zero cost, which is why it can be on in production."
+  - "`PROVE_LOCKING` and `DEBUG_ATOMIC_SLEEP` catch a bad path on first execution, so enable them for new locking code."
+  - "KASAN and KCSAN cannot be combined in one build, and KCSAN reports need triage."
 ---
 
 ## A menu of checkers

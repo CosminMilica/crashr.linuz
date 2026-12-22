@@ -4,6 +4,12 @@ order: 1
 level: flux-basics
 summary: "Flux is a set of small controllers, the GitOps Toolkit, each owning one job and talking through custom resources."
 topics: ["Flux", "GitOps Toolkit", "controllers", "CNCF"]
+takeaways:
+  - "Flux is a toolkit of small controllers that share only the Kubernetes API, each with its own custom resources."
+  - "A source fetches and packages an artifact; a `Kustomization` or `HelmRelease` consumes it through `sourceRef`."
+  - "One source can feed many consumers, so a repo is cloned once, not once per app."
+  - "Objects reconcile on `spec.interval` and at once when spec or revision changes; manual edits are undone by default."
+  - "`OCIRepository` makes Git optional at runtime, since controllers read only a registry."
 ---
 
 ## Many small controllers

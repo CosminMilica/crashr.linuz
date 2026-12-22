@@ -4,6 +4,12 @@ order: 2
 level: units
 summary: "Where a unit's module comes from, how to pin and override it, what lives in .terragrunt-cache, and how lock files and auto-init behave."
 topics: ["source", "--source", ".terragrunt-cache", "lock file", "auto-init"]
+takeaways:
+  - "Pin every remote `source`: a Git `ref`, a registry version or an OCI digest; never a branch like `main`."
+  - "Promotion and rollback are one edit: change the pinned version string in the unit."
+  - "`--source` swaps in a local module for fast iteration; `--source-update` forces a fresh, slow download."
+  - "Build paths with `get_terragrunt_dir()`, because tofu runs in the cache, not your unit directory."
+  - "Commit the `.terraform.lock.hcl` Terragrunt copies back, and add `.terragrunt-cache` to `.gitignore`."
 ---
 
 ## The source string

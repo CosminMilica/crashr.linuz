@@ -4,6 +4,12 @@ order: 7
 level: incidents
 summary: "Why blame destroys the facts you need, how to ask 'how' instead of 'why', how to hold a debrief, and how to grow a postmortem culture that learns beyond one root cause."
 topics: ["blameless", "debrief", "learning", "culture"]
+takeaways:
+  - "Blame hides the facts: people punished for mistakes tell a shorter, safer story."
+  - "Blameless means accountability for fixing the system; reword to name the missing guard, not the person."
+  - "Ask how, not why: \"how did you decide to restart it?\" invites a description instead of a defence."
+  - "Replay the dashboard as it looked at the time (range ending at 14:05) to avoid hindsight and find alert lag."
+  - "Generate actions only after walking the decisions, and list where you got lucky; leaders must take part and reward closed actions."
 ---
 
 ## Blame hides the facts

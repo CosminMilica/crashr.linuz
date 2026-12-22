@@ -4,6 +4,12 @@ order: 6
 level: multilevel-security
 summary: "Where MLS ideas live now: Windows integrity levels and AppContainer, SELinux on servers, containers and Android, and integrity separation in utilities and cars."
 topics: ["Mandatory Integrity Control", "AppContainer", "SELinux MCS", "Android"]
+takeaways:
+  - "MAC survived by moving from protecting secrets to protecting the operating system from malware and its own apps."
+  - "Windows Mandatory Integrity Control labels processes and objects and refuses write up whatever the ACL says."
+  - "AppContainer runs apps at Low and also denies reads of anything not explicitly granted to them."
+  - "SELinux separates policy from enforcement and gives every subject and object a security context."
+  - "MCS gives each container or Android app its own random categories, a second wall behind namespaces and cgroups."
 ---
 
 ## From secrecy to integrity

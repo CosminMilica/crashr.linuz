@@ -4,6 +4,12 @@ order: 6
 level: monitoring
 summary: "Use RED for services and USE for resources, how they map to the golden signals, and how to chain them from alert to cause."
 topics: ["RED", "USE", "dashboards", "recording rules"]
+takeaways:
+  - "RED (rate, errors, duration) is for services and shows what users feel; USE (utilization, saturation, errors) is for resources."
+  - "RED is the golden signals without saturation, and USE covers the part RED leaves out."
+  - "Page on RED, order dashboard rows in call order, then check USE on the resources of the first red service."
+  - "Record RED once as recording rules named `level:metric:operations` and reuse them in dashboards and alerts."
+  - "`node_pressure_*` series come from the kernel's PSI and give a direct saturation signal."
 ---
 
 The golden signals are one answer to "what do I measure?". Two shorter recipes split the same ground by what you are looking at.

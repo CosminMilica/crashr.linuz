@@ -4,6 +4,10 @@ order: 3
 level: dev-tools
 summary: "The tokenizer and parser generators behind many config file readers, and their GNU versions flex and bison."
 topics: ["flex", "bison", "-lfl", "-ly"]
+takeaways:
+  - "Lex (`flex`) cuts text into tokens; Yacc (`bison -y`) checks those tokens against a grammar."
+  - "Both read `.l` or `.y` files and write C source, so they fit into a Makefile with built-in rules."
+  - "If the linker complains about `yywrap` or `yyerror`, add `-lfl` or `-ly`; often you need neither."
 ---
 
 ## What they are for

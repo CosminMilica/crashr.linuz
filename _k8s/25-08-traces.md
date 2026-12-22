@@ -4,6 +4,12 @@ order: 8
 level: observability
 summary: "Spans from the API server and kubelet over OpenTelemetry: what a trace shows, how to enable tracing and set a sampling rate, and where the spans go."
 topics: ["OpenTelemetry", "OTLP", "TracingConfiguration", "sampling"]
+takeaways:
+  - "A trace is the tree of timed spans for one request; use it to find which hop was slow."
+  - "The API server and kubelet export spans over OTLP gRPC, default `localhost:4317`, to a collector or straight to a backend."
+  - "Configure it with `--tracing-config-file` on the API server or a `tracing` block in the kubelet config, with a sampling rate."
+  - "The kubelet passes trace context to the runtime, so one trace shows a Pod start from kubelet down to containerd or CRI-O."
+  - "With no tracing configuration nothing is exported; sample low in production and never alert on span names."
 ---
 
 ## What a trace shows

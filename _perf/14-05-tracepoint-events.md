@@ -4,6 +4,12 @@ order: 5
 level: ftrace
 summary: "Turning kernel tracepoints on and off through tracefs, filtering them with simple expressions, and triggers that act when an event fires."
 topics: ["events/", "enable", "filter", "trigger"]
+takeaways:
+  - "Each tracepoint is a directory under `events/`; write `1` to its `enable` file to turn it on."
+  - "`filter` keeps only matching events (for example `bytes > 65536`), and runs in the kernel."
+  - "Write `0` to a `filter` file to remove it, and `echo 0 > events/enable` to switch everything off."
+  - "A `trigger` acts when the event fires: `traceoff`, `snapshot`, `stacktrace` or enabling another event."
+  - "To catch what led to a rare event, record broadly and use `traceoff:1 if ...` to freeze the buffer."
 ---
 
 ## Tracepoints in tracefs

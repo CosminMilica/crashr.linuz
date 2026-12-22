@@ -4,6 +4,12 @@ order: 5
 level: images
 summary: "Know where an image came from: pin by digest instead of tag, sign images with cosign or Notation, and make the cluster verify signatures and registries before it runs anything."
 topics: ["digest", "cosign", "Notation", "Docker Content Trust"]
+takeaways:
+  - "A tag is a movable pointer; the digest is the SHA-256 of the manifest, and the client verifies it itself."
+  - "A digest says exact content, not good content: pin it, and let Renovate or Dependabot open PRs for new digests."
+  - "A hash proves nothing changed, not who made it; a signature on the digest proves the signer."
+  - "Docker Content Trust and Notary v1 are legacy; use cosign (keyless identity, Rekor log) or Notation (X.509 PKI)."
+  - "A signature nobody checks is decoration: `cosign verify` needs `--certificate-identity` and issuer, and admission must enforce it."
 ---
 
 ## Tags move, digests do not

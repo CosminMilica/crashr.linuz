@@ -4,6 +4,12 @@ order: 6
 level: services
 summary: "Choosing which endpoints get traffic: internal and external traffic policy, trafficDistribution, the legacy topology-mode annotation and session affinity, and how strict rules differ from preferences."
 topics: ["internalTrafficPolicy", "externalTrafficPolicy", "trafficDistribution", "sessionAffinity"]
+takeaways:
+  - "A traffic policy is a strict rule that drops traffic if no endpoint fits; `trafficDistribution` is a preference that falls back."
+  - "`internalTrafficPolicy: Local` keeps traffic on the client node, so it fits a node-level agent behind a DaemonSet."
+  - "`externalTrafficPolicy: Local` keeps the client source IP and skips the extra hop, but nodes without local endpoints drop traffic."
+  - "`trafficDistribution` takes `PreferSameZone` or `PreferSameNode`; a zone preference can overload a zone."
+  - "`sessionAffinity: ClientIP` sticks by source IP only, so many users behind one NAT share a Pod."
 ---
 
 ## Strict rules and soft preferences

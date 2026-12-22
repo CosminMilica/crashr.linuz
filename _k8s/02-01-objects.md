@@ -4,6 +4,11 @@ order: 1
 level: objects
 summary: "What a Kubernetes object is: a record of intent with apiVersion, kind, metadata, spec and status, written as a manifest and checked by the API server."
 topics: ["manifest", "spec", "status", "validation"]
+takeaways:
+  - "An object is a stored record of intent: you write `spec`, controllers write `status` and keep closing the gap."
+  - "Every manifest needs `apiVersion`, `kind`, `metadata` and `spec`; a few kinds, like ConfigMap, keep content in `data` instead."
+  - "The server fills in `uid`, `creationTimestamp`, `resourceVersion` and `generation`; read them, never write them."
+  - "Leave `--validate=strict` on: without it a typo like `replica: 3` is silently dropped and you get a Deployment that ignores you."
 ---
 
 ## A record of intent

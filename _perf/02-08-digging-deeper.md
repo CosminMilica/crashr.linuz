@@ -4,6 +4,12 @@ order: 8
 level: methods
 summary: "Workload characterization, drill-down and latency analysis, event tracing, baselines, static and cache tuning, micro-benchmarks and the performance mantras."
 topics: ["workload characterization", "drill-down", "latency analysis", "mantras"]
+takeaways:
+  - "Characterize the load first: who, why, what and how it changes over time."
+  - "Drill down from monitoring to identification to analysis, asking why at least five times."
+  - "Latency analysis splits an operation in two and keeps splitting the bigger part, like a binary search on time."
+  - "Save a baseline of metrics under normal load, so an unfamiliar number can be compared."
+  - "Mantras from best to worst: do not do it, do not do it again, do it less, later, when not looked at, concurrently, more cheaply."
 ---
 
 ## Workload characterization

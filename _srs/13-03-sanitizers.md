@@ -4,6 +4,12 @@ order: 3
 level: testing-code
 summary: "Compiler-inserted checks that turn silent memory corruption, undefined behaviour and data races into loud crashes with a stack trace, and how to afford their cost."
 topics: ["AddressSanitizer", "UBSan", "race detector", "dynamic analysis"]
+takeaways:
+  - "Many memory bugs never crash; a sanitizer aborts the program with a precise report instead."
+  - "ASan finds out-of-bounds and use-after-free, UBSan undefined behavior, TSan races and MSan uninitialised reads."
+  - "ASan uses shadow memory and red zones around allocations, and quarantines freed blocks, to see bad accesses."
+  - "The ASan report shows the bad read, the line that freed the memory and the line that allocated it."
+  - "Run sanitizer builds in dedicated CI jobs, not as your shipped binary, and always run fuzzers under a sanitizer."
 ---
 
 ## Silent bugs, loud crashes

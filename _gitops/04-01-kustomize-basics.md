@@ -4,6 +4,11 @@ order: 1
 level: kustomize
 summary: "What Kustomize does, the kustomization.yaml file, and how to render or apply a directory of plain manifests."
 topics: ["Kustomize", "kustomization.yaml", "kubectl apply -k"]
+takeaways:
+  - "Kustomize keeps your YAML untouched and builds the final manifests from a `kustomization.yaml`."
+  - "`kustomize build` prints, `kubectl apply -k` applies, `kubectl diff -k` previews the change."
+  - "`kubectl` embeds its own, often older, Kustomize; pin the version in CI."
+  - "In v5 use `resources`, `labels`, `patches` and `replacements`, not the deprecated names."
 ---
 
 ## Templates vs. overlays

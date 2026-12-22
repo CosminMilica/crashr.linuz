@@ -4,6 +4,12 @@ order: 4
 level: stateful-daemon
 summary: "The StatefulSet update strategies: RollingUpdate from the highest ordinal, partition for canaries, maxUnavailable, OnDelete and Recreate, the stuck-rollout trap, and revision history."
 topics: ["updateStrategy", "partition", "Recreate", "ControllerRevision"]
+takeaways:
+  - "`RollingUpdate` replaces Pods one at a time from the highest ordinal; `OnDelete` waits for you; `Recreate` stops everything first."
+  - "`partition` holds back low ordinals: only Pods with an ordinal greater than or equal to it get the new template."
+  - "Stage a rollout by setting `partition` to `replicas`, changing the template, then lowering it one step at a time."
+  - "After a bad rollout, reverting the template is not enough: delete the Pods that run the bad template by hand."
+  - "`kubectl rollout undo statefulset/queue --to-revision=3` restores a template from a ControllerRevision, never the data."
 ---
 
 ## Choosing a strategy

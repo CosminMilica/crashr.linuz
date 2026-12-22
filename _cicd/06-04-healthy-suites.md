@@ -4,6 +4,12 @@ order: 4
 level: testing
 summary: "The Beyoncé rule, testing for failure, and the first signs of a sick suite: brittle and flaky tests, and a suite that grows faster than it pays off."
 topics: ["Beyoncé rule", "regression tests", "brittle tests", "flaky tests"]
+takeaways:
+  - "The Beyonce rule: if you care about a behaviour, put a test on it, including a library behaviour you depend on."
+  - "Start every bug fix with a failing test, and watch it fail first for the right reason."
+  - "Test failure paths too: empty input, boundaries, invalid or missing data, and a slow or down dependency."
+  - "Brittle, flaky, slow and unreadable tests are the early signs of a sick suite; find the cause, do not just retry."
+  - "Keep a run-time budget, make failure messages say expected and actual, and give every flaky test an owner."
 ---
 
 ## The Beyoncé rule

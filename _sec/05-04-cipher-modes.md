@@ -4,6 +4,12 @@ order: 4
 level: cryptography
 summary: "Turning a block cipher into encryption for real messages: why ECB leaks, CBC and padding oracles, CTR, MACs, AEAD with GCM or ChaCha20-Poly1305, and XTS for disks."
 topics: ["ECB", "CTR", "AEAD", "nonce reuse"]
+takeaways:
+  - "ECB encrypts each block alone, so patterns show through (the penguin) and blocks can be cut and spliced."
+  - "CBC needs an unpredictable IV, a separate MAC, and leaks through padding oracles; TLS 1.3 dropped it."
+  - "CTR is a stream cipher: reuse a nonce and you get a two-time pad, flip a bit and the same plaintext bit flips."
+  - "Use an AEAD (AES-GCM or ChaCha20-Poly1305) from a good library, and never reuse a nonce, which also leaks the authentication key."
+  - "XTS encrypts disk sectors with no integrity, so it protects a stolen laptop, not a disk someone can tamper with."
 ---
 
 ## Why modes matter

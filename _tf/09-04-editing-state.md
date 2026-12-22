@@ -4,6 +4,12 @@ order: 4
 level: state
 summary: "The low-level state surgery tools: state mv to rename or move, state rm to forget an object, replace-provider, backups and a safe workflow."
 topics: ["state mv", "state rm", "replace-provider", "-dry-run"]
+takeaways:
+  - "Renaming a block looks like destroy plus create; `state mv OLD NEW` rebinds the object without touching it."
+  - "After any state edit, run `plan`: if it is not empty, you moved to the wrong address."
+  - "`state rm` makes Terraform forget an object; if the code still declares it, the next plan creates a second one."
+  - "Prefer `moved` and `removed` blocks, which are reviewed and replayed for everyone, over manual commands."
+  - "Writing commands make a backup, but take your own with `state pull > before.json` first; `-dry-run` previews."
 ---
 
 ## When you need it

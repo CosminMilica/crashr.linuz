@@ -4,6 +4,12 @@ order: 1
 level: windows
 summary: "How Windows fits into Kubernetes: a Linux control plane, Windows worker nodes, process isolation only, supported Windows Server versions and what a node needs."
 topics: ["Windows nodes", "process isolation", "kubernetes.io/os", "pause image"]
+takeaways:
+  - "The control plane runs on Linux only; Windows nodes join as workers in the same cluster."
+  - "Windows containers use process isolation only, share the host kernel, and a Pod holds Windows or Linux containers, never a mix."
+  - "The image's Windows build must match the host, such as `ltsc2022` on a Windows Server 2022 node."
+  - "Windows images are large, from about 300 MB to over 10 GB, so plan disk accordingly."
+  - "Probes, hooks, ConfigMaps, Deployments and Services behave as on Linux; HugePages, privileged and host namespaces do not."
 ---
 
 ## Why run Windows in Kubernetes

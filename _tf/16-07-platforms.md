@@ -4,6 +4,12 @@ order: 7
 level: automation
 summary: "Build the pipeline yourself or use a platform: what Atlantis-style tools and HCP Terraform add, how the cloud block and CLI-driven runs work, and how to choose."
 topics: ["HCP Terraform", "cloud block", "workspaces", "Atlantis"]
+takeaways:
+  - "A platform runs the same plan-review-apply loop for you, adding state, queues, policy, credentials and an audit trail."
+  - "Judge platforms by where runs execute, who holds cloud credentials, OpenTofu support, locking, cost and how hard it is to leave."
+  - "The `cloud` block connects a directory to HCP Terraform workspaces by `name`, `tags` or `project`."
+  - "In CI, the token is the variable `TF_TOKEN_app_terraform_io`, with dots in the hostname turned into underscores."
+  - "Script your own pipeline while it is a few scripts; move to a platform when states, policy or audit needs outgrow it."
 ---
 
 ## What you rebuild by hand

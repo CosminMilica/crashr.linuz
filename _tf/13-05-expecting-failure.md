@@ -4,6 +4,12 @@ order: 5
 level: testing
 summary: "Testing the unhappy path: expect_failures for variables, conditions and checks, how a failing run is reported and the plan-versus-apply trap."
 topics: ["expect_failures", "negative tests", "failed run", "skipped"]
+takeaways:
+  - "`expect_failures = [var.service]` makes a run pass only when that rule fails, proving the rule still exists."
+  - "Only your own conditions count; type and provider errors are not expected failures."
+  - "Prefer `command = plan` for negative tests, and list one object per run (checks excepted)."
+  - "In a test, an unexpected false `check` assert fails the run; list the check in `expect_failures` to prove the warning."
+  - "An unexpected error ends the file and skips the remaining runs; a false assertion lets later runs continue."
 ---
 
 ## The unhappy path is the feature

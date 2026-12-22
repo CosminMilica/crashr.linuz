@@ -4,6 +4,12 @@ order: 3
 level: static-analysis
 summary: "Formatter, linter and type checker with one config file: ruff and mypy as the worked example, adopting strict types on old code, and treating compiler warnings."
 topics: ["ruff", "mypy", "formatter", "-Werror"]
+takeaways:
+  - "One config file in the repo feeds the editor, the hook and CI, so they never disagree."
+  - "A formatter has no opinions to argue about: `ruff format` locally, `ruff format --check` in CI."
+  - "Start the linter with rules that find real bugs; `--fix` applies only the safe fixes."
+  - "Pin the linter version, or a CI that was green yesterday goes red with no code change."
+  - "Tighten types with a ratchet: `strict = true` plus an override list you may shrink but never grow."
 ---
 
 ## One config, many callers

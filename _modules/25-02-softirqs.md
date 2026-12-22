@@ -4,6 +4,12 @@ order: 2
 level: deferred-work
 summary: "The ten fixed softirq vectors, when they run (irq exit, local_bh_enable, ksoftirqd), the restart limits and what changes on PREEMPT_RT."
 topics: ["softirq", "ksoftirqd", "raise_softirq", "PREEMPT_RT"]
+takeaways:
+  - "A softirq is one of ten compile-time slots with a per-CPU pending mask; you can't add one without rebuilding the kernel."
+  - "`raise_softirq()` marks it pending on the current CPU, so the work stays where its data is warm."
+  - "The same handler can run on all CPUs at once, so its data must be per-CPU or locked, and it may not sleep."
+  - "Pending softirqs run at `irq_exit()`, at `local_bh_enable()`, or in the per-CPU `ksoftirqd` thread."
+  - "After 2 ms or 10 passes the loop hands leftovers to `ksoftirqd` so users don't starve; `PREEMPT_RT` runs softirqs in threads."
 ---
 
 ## A table of ten

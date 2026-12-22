@@ -4,6 +4,12 @@ order: 1
 level: pod-lifecycle
 summary: "The life of a Pod from creation to its last container: the five phases, the three container states, and why kubectl shows words that are neither."
 topics: ["phase", "container state", "CrashLoopBackOff", "kubectl get pods"]
+takeaways:
+  - "A Pod is bound to one node once and never moved or repaired; a replacement is a new Pod with a new UID."
+  - "Phase has five values (`Pending`, `Running`, `Succeeded`, `Failed`, `Unknown`) and says little about health."
+  - "A container that crashes every ten seconds is still `Running`, because the kubelet keeps restarting it."
+  - "The kubectl `STATUS` column is display text: `CrashLoopBackOff`, `Terminating` and `ImagePullBackOff` are never phases."
+  - "Container states are `Waiting`, `Running`, `Terminated`; exit `137` is `SIGKILL`; `kubectl logs --previous` shows the last run."
 ---
 
 ## A Pod is born, runs, and is replaced

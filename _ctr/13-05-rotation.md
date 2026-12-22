@@ -4,6 +4,12 @@ order: 5
 level: secrets
 summary: "Changing secrets before they leak and revoking them after: zero-downtime rotation, getting apps to reload, short-lived credentials and a leak runbook."
 topics: ["rotation", "revocation", "reload", "leak response"]
+takeaways:
+  - "Rotation caps how long copies in backups, logs and old laptops stay useful, and makes revocation a practised step."
+  - "Zero-downtime rotation keeps two valid credentials during the change."
+  - "Apps pick up new values by restart, versioned immutable Secrets or rereading the file; test the reload path first."
+  - "Short-lived credentials such as dynamic secrets and workload identity beat rotation, since they expire on their own."
+  - "In a leak, revoke at the source first; deleting the Kubernetes Secret changes nothing for a copied value."
 ---
 
 ## Why rotate

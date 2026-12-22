@@ -4,6 +4,12 @@ order: 1
 level: resources
 summary: "The two numbers every container should carry: a request the scheduler plans with and a limit the kernel enforces, plus the CPU and memory units."
 topics: ["requests", "limits", "resources", "cpu and memory units"]
+takeaways:
+  - "A request is what the scheduler reserves for the Pod; a limit is a ceiling the kernel enforces through the container cgroup."
+  - "A request larger than its limit is rejected; a limit with no request is copied into the request; no limit means unlimited."
+  - "CPU is in cores or millicores (`250m` is a quarter core), memory in bytes with `Mi` or `Gi`."
+  - "Case matters: memory `400m` is 0.4 bytes, so write `400Mi`."
+  - "Set numbers from measured use (`kubectl top pod`), not from guesses."
 ---
 
 ## Two numbers, two jobs

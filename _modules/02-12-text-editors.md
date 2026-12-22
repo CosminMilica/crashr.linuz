@@ -4,6 +4,11 @@ order: 12
 level: shell-basics
 summary: "Why you need a real editor, and how to choose between vi and Emacs."
 topics: ["vi", "vim", "emacs"]
+takeaways:
+  - "Most of the system is configured through plain text files like those in `/etc`, so you need an editor you know well."
+  - "vi is fast but has modes to learn (`vimtutor` helps); Emacs does almost anything but takes more typing."
+  - "Emacs has a built-in tutorial: `Ctrl-H`, then `T`."
+  - "vi runs inside the terminal using its stdin and stdout, while GUI editors open their own window."
 ---
 
 ## Why it matters

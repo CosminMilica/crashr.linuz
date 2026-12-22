@@ -4,6 +4,12 @@ order: 1
 level: ftrace
 summary: "The tracer built into every Linux kernel: profilers that summarize, tracers that record each event, and the files and tools around them."
 topics: ["Ftrace", "profilers", "tracers", "available_tracers"]
+takeaways:
+  - "Ftrace is built into the kernel and driven by files, so `echo` and `cat` are all you need."
+  - "Profilers give cheap summaries; tracers print one line per event, so profile first and trace what is rare."
+  - "Event tracers (tracepoints, kprobes, uprobes) share Ftrace's files and output."
+  - "`available_tracers` lists what your kernel was built with; `nop` switches the current tracer off."
+  - "`function_graph` shows a function's children with the time spent in each."
 ---
 
 ## A tracer that is already there

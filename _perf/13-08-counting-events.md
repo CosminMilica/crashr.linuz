@@ -4,6 +4,12 @@ order: 8
 level: perf
 summary: "perf stat: count any event cheaply, per interval or per CPU, with filters and derived metrics like IPC."
 topics: ["perf stat", "-I", "--filter", "IPC"]
+takeaways:
+  - "`perf stat` is cheap because it only counts in the kernel or CPU; run it before recording anything."
+  - "A rate of 8,412 events a second is safe to record; a million a second means very short recordings."
+  - "`-I 1000` shows rate over time, `-A` the per-CPU balance, `-r N` repeats a command N times."
+  - "`--filter` narrows a tracepoint count, and `-G` limits it to one cgroup."
+  - "Metrics such as IPC appear after a `#`; in most cloud VMs hardware events like `cycles` are not supported."
 ---
 
 ## Count before you record

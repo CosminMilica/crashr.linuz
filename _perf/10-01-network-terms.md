@@ -4,6 +4,12 @@ order: 1
 level: network
 summary: "The words this section uses: interface, packet, frame, socket, and the difference between bandwidth, throughput and latency."
 topics: ["bandwidth", "throughput", "latency", "interface"]
+takeaways:
+  - "Slow network is often a full queue or a busy CPU, so find out what is really happening before blaming it."
+  - "An interface (`eth0`) is the kernel's view of a port; `lo`, bridges and `veth` pairs have no hardware behind them."
+  - "Bandwidth is the size of the pipe per direction; throughput is what flows now."
+  - "Full duplex means a 100 GbE link can send and receive 100 Gbit/s at once."
+  - "Link speeds are in bits and tools often show bytes, so divide by 8: 10 Gbit/s is about 1.25 GB/s."
 ---
 
 ## Why the network gets blamed

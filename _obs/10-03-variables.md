@@ -4,6 +4,12 @@ order: 3
 level: grafana
 summary: "Use template variables so one dashboard serves every cluster, namespace and service: types, chaining, formats, filters and repeats."
 topics: ["variables", "templating", "filters", "repeat"]
+takeaways:
+  - "A variable is a drop-down pasted into queries, so one dashboard replaces ten copies."
+  - "Multi-value and All become a regex like `a|b|c`, so use `=~`, never `=`."
+  - "Give a Prometheus label-values variable a metric name, or Grafana scans every series."
+  - "Chain variables broad to narrow, and make the first a data source variable so staging and production share a file."
+  - "Use `$__rate_interval` for `rate()` and `$__range` for `increase()` in stat panels; repeat panels only for short lists."
 ---
 
 A variable is a drop-down at the top of the dashboard whose value is pasted into your queries before they run. One dashboard with variables replaces ten copies.

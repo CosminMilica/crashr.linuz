@@ -4,6 +4,12 @@ order: 8
 level: cloud-native-cicd
 summary: "Start a Tekton Pipeline from a Git webhook with an EventListener, a TriggerBinding and a TriggerTemplate."
 topics: ["Tekton Triggers", "webhook", "EventListener", "interceptors"]
+takeaways:
+  - "An `EventListener` receives the webhook, a `TriggerBinding` reads the body, a `TriggerTemplate` builds the `PipelineRun`."
+  - "Use `$(body.x.y)` in a binding and `$(tt.params.name)` in a template; do not mix them."
+  - "The `github` interceptor checks `X-Hub-Signature-256` and filters event types such as `push`."
+  - "A listener without a `secretRef` accepts any POST from anyone who can reach it."
+  - "The Service is `ClusterIP`; put an Ingress or Gateway in front for an outside webhook."
 ---
 
 ## From push to PipelineRun

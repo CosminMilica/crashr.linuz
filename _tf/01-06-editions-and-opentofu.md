@@ -4,6 +4,12 @@ order: 6
 level: what-is-terraform
 summary: "The three Terraform editions, the 2023 licence change, the OpenTofu fork, and what differs between the two tools in daily use."
 topics: ["HCP Terraform", "Enterprise", "BUSL", "OpenTofu"]
+takeaways:
+  - "Community Edition is the free CLI; HCP Terraform and Enterprise add shared state, remote runs, access control and policy."
+  - "Each paid extra can be rebuilt from parts: a bucket for state, CI for runs, a policy tool in the pipeline."
+  - "In August 2023 Terraform 1.6 moved from MPL 2.0 to the Business Source License."
+  - "OpenTofu is the Linux Foundation fork of Terraform 1.5, still MPL 2.0; the command is `tofu` instead of `terraform`."
+  - "A feature unique to one tool will not run on the other; pick one tool per project and pin its version."
 ---
 
 ## Three editions

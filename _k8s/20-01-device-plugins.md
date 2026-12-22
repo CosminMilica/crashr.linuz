@@ -4,6 +4,12 @@ order: 1
 level: dra
 summary: "The original way to hand GPUs and other hardware to Pods: a plugin on each node, integer counts, and no sharing."
 topics: ["device plugin", "extended resource", "Allocate", "PodResources"]
+takeaways:
+  - "A device plugin, usually a DaemonSet, tells the kubelet which devices exist; Pods claim them as an extended resource in `limits`."
+  - "Counts are whole numbers with no overcommit and no sharing, so write the limit alone and each container asks for its own."
+  - "The plugin must serve on a socket under `/var/lib/kubelet/device-plugins/` before `Register`, and register again if it vanishes."
+  - "A bad device lowers allocatable while capacity stays the same, and running Pods keep the device."
+  - "Plugins give only a count, so you cannot ask for a GPU with 40 GB or share a device."
 ---
 
 ## Hardware the kubelet does not know

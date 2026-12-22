@@ -4,6 +4,12 @@ order: 3
 level: desktop
 summary: "The compositor and its socket, how libinput feeds it keys and clicks, and how Xwayland keeps old X programs alive."
 topics: ["compositor", "libinput", "Xwayland", "portals"]
+takeaways:
+  - "Wayland is a protocol, not a program; the compositor (Mutter, KWin, Sway) does the work, and Weston is only the reference one."
+  - "Clients connect to a socket like `/run/user/1000/wayland-0`; `ss -xlp | grep wayland-` shows which process owns it."
+  - "The compositor reads input through libinput; `libinput list-devices` and `debug-events` (as root) show what the kernel reports."
+  - "Xwayland is an X server that is itself a Wayland client; the reverse, Wayland apps on plain X, does not work."
+  - "Under Wayland an app sees only its own window; screenshots and screen sharing go through xdg-desktop-portal and PipeWire."
 ---
 
 ## A protocol, not a program

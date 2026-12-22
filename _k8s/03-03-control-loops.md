@@ -4,6 +4,12 @@ order: 3
 level: architecture
 summary: "The controller pattern behind everything in Kubernetes: desired versus current state, how a controller acts through the API server, and how this gives you self-healing."
 topics: ["controller", "desired state", "Job controller", "self-healing"]
+takeaways:
+  - "A controller compares `spec` with reality and asks the API server for changes, forever, like a thermostat."
+  - "Most controllers create other objects instead of touching containers; the Job controller creates Pods and others do the rest."
+  - "Many small controllers are on purpose: one failing stops one loop, and each manages only objects linked by owner references."
+  - "Self-healing is just controllers: the kubelet restarts containers, ReplicaSets replace Pods, the node controller evicts."
+  - "Healing has limits: Kubernetes restarts a crashing container but cannot fix the bug that makes it crash."
 ---
 
 ## A thermostat for your cluster

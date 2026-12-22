@@ -4,6 +4,12 @@ order: 8
 level: cli-workflow
 summary: "The cheap commands you run while writing code: format it, validate it offline, and try expressions in the console."
 topics: ["fmt", "validate", "console", "-check"]
+takeaways:
+  - "Run the cheap commands first: `fmt`, `validate`, then `plan`."
+  - "`terraform fmt -check -recursive` is the CI gate; it lists unformatted files and exits non-zero."
+  - "`init -backend=false` then `validate` works in CI with no credentials or backend."
+  - "`validate` cannot see API limits, taken names, credentials or variable values; only `plan` does."
+  - "`terraform console` tests expressions against real state, and holds the lock while it is open."
 ---
 
 ## From cheap to expensive

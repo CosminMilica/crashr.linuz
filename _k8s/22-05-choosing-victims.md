@@ -4,6 +4,12 @@ order: 5
 level: eviction
 summary: "What the kubelet frees before evicting, how it ranks Pods (usage over requests, then priority), how it sorts for disk pressure, and where the kernel OOM killer takes over."
 topics: ["eviction order", "oom_score_adj", "static Pod", "minimum reclaim"]
+takeaways:
+  - "Before evicting any Pod the kubelet reclaims dead containers and unused images; only then does it start on Pods."
+  - "Victims are ranked by usage above request first, then priority, then size of the excess; QoS class is not an input."
+  - "A high-priority Pod over its request goes before a Guaranteed Pod within it; priority does not excuse excess."
+  - "For inodes and PIDs there are no requests, so the kubelet ranks by relative priority alone."
+  - "If memory runs out before the kubelet reacts, the OOM killer takes one container, using `oom_score_adj` derived from QoS."
 ---
 
 ## First, free what is not a Pod

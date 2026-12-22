@@ -4,6 +4,12 @@ order: 1
 level: static-analysis
 summary: "Static analysis reads code without running it. The kinds of tool (formatter, linter, type checker, SAST, secret scanner) and the points in the workflow where each one runs."
 topics: ["linter", "type checker", "SAST", "shift left"]
+takeaways:
+  - "Static analysis checks what code could do on every path, including paths no test reaches."
+  - "Five kinds: formatter, linter, type checker, SAST, secret scanner; a leaked secret is an incident, not a warning."
+  - "Run each check at the earliest point where it is fast and reliable: editor, pre-commit, PR, main, schedule."
+  - "The PR check is the gate nobody can skip; pre-commit is only a convenience."
+  - "Whole-repo SAST and full-history secret scans belong in the scheduled run, where an hour is fine."
 ---
 
 ## What static analysis is

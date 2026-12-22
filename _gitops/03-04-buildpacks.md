@@ -4,6 +4,12 @@ order: 4
 level: containers
 summary: "Turn source code into an image without a Dockerfile: Cloud Native Buildpacks detect your stack and build it."
 topics: ["Buildpacks", "pack", "builders", "platform"]
+takeaways:
+  - "Buildpacks go from source to image in three phases: detect, build, export."
+  - "The run image is separate from the build base, so you can rebase onto a patched one without rebuilding."
+  - "`pack builder suggest` lists builders; pick one that is still maintained."
+  - "Use a Dockerfile for total control or odd needs, buildpacks for a fleet of similar services."
+  - "Pin the builder and take it from a trusted source, since it runs build code."
 ---
 
 ## Source in, image out

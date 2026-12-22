@@ -4,6 +4,12 @@ order: 4
 level: dev-tools
 summary: "How the #! line starts an interpreter, and the scripting languages you meet on Linux: Python, Perl and more."
 topics: ["#!", "python3", "perl", "env"]
+takeaways:
+  - "The kernel runs the program named on the `#!` line and passes it the script path, so many programs can act as interpreters."
+  - "`#!/usr/bin/env python3` finds the first `python3` in `PATH`, so it also picks up a virtual environment."
+  - "A wrong interpreter path gives `required file not found`; Linux passes everything after the path as one argument."
+  - "Windows line endings turn the interpreter into `python3\\r`; fix the file with `dos2unix`."
+  - "Use `python3 -m venv .venv` for extra packages, since a plain `pip install` into the system Python is refused."
 ---
 
 ## The #! line

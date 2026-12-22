@@ -4,6 +4,11 @@ order: 1
 level: prometheus
 summary: "How a Prometheus server pulls, stores, evaluates and serves metrics, and where Alertmanager and Grafana fit."
 topics: ["pull model", "TSDB", "rules", "Alertmanager"]
+takeaways:
+  - "Prometheus pulls `/metrics` from each target on a timer, so a dead target shows up as `up` = 0."
+  - "The server keeps data in a local TSDB (2-hour blocks plus a write-ahead log) and also evaluates your rules."
+  - "Alertmanager is a separate service; Prometheus only fires alerts at it."
+  - "One Prometheus is one node, not a cluster: run two identical servers for high availability."
 ---
 
 Prometheus is a **metrics** system: numbers over time, kept in its own database. You met the idea of metrics in [monitoring vocabulary]({{ site.baseurl }}{% link _obs/03-01-monitoring-vocabulary.md %}). This section is the tool you will most likely run to collect them.

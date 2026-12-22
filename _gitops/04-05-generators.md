@@ -4,6 +4,12 @@ order: 5
 level: kustomize
 summary: "Generate ConfigMaps and Secrets from literals or files; the content hash in the name rolls Pods on every config change."
 topics: ["configMapGenerator", "secretGenerator", "hash suffix"]
+takeaways:
+  - "Pods do not restart when a ConfigMap changes; a generator appends a content hash to its name so they roll."
+  - "`configMapGenerator` and `secretGenerator` build objects from literals, files or env files."
+  - "In an overlay, `behavior: merge` adds or overrides keys and `replace` discards the base content."
+  - "`disableNameSuffixHash: true` keeps the plain name but gives up the automatic rollout."
+  - "`secretGenerator` literals sit in Git as base64, not encrypted."
 ---
 
 ## Config that restarts Pods

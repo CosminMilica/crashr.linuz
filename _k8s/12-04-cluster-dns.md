@@ -4,6 +4,12 @@ order: 4
 level: services
 summary: "How a Pod finds a Service by name: the DNS name layout, the search list in resolv.conf, record types, Pod DNS records, dnsPolicy and dnsConfig, and the Service environment variables."
 topics: ["DNS", "resolv.conf", "dnsPolicy", "SRV"]
+takeaways:
+  - "Every Service gets the name `service.namespace.svc.cluster-domain`, with an A record that points to its cluster IP."
+  - "A bare name finds only Services in the Pod own namespace; use `name.namespace` to reach another namespace."
+  - "`ndots:5` makes names with fewer than five dots try every search suffix first; a trailing dot skips the search list."
+  - "`dnsPolicy` defaults to `ClusterFirst`; `Default` means the node resolver, and `hostNetwork` Pods need `ClusterFirstWithHostNet`."
+  - "Service environment variables exist only for Services created before the Pod started, so prefer DNS."
 ---
 
 ## Names instead of addresses

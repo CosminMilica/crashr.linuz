@@ -4,6 +4,12 @@ order: 5
 level: shell-scripts
 summary: "Branch on exit codes with if, test files, strings and numbers with [, chain with && and ||, and match patterns with case."
 topics: ["if", "[ ]", "&& ||", "case"]
+takeaways:
+  - "`[` is an ordinary command (also `test`); `if` runs it and branches on its exit code, and any command can follow `if`."
+  - "Spaces around `[`, `]` and `=` are required, and quote `\"$1\"` so an empty value does not break the test."
+  - "`a && b` runs `b` if `a` succeeded, `a || b` runs it if `a` failed, and `!` negates; avoid `-a` and `-o`."
+  - "`=` compares text and `-eq` compares numbers, so `[ 01 = 1 ]` is false but `[ 01 -eq 1 ]` is true."
+  - "`case` matches one value against glob patterns; end each branch with `;;` and put `*)` last as the default."
 ---
 
 ## if runs a command

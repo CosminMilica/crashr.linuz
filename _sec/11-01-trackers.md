@@ -4,6 +4,12 @@ order: 1
 level: inference-control
 summary: "Why stripping names is not anonymisation: four waves of re-identification, query set size limits, trackers, cell suppression, k-anonymity and adding noise."
 topics: ["anonymisation", "tracker", "cell suppression", "k-anonymity"]
+takeaways:
+  - "Every answer a database gives is an equation about the people in it; the rule of three blocks only the obvious ones."
+  - "A query set must cover between t and N minus t records, since a query over all but one is as revealing as one."
+  - "A tracker pads a forbidden query with allowed ones and subtracts the padding; general trackers are usually easy to find."
+  - "Cell suppression forces complementary cells to be hidden too, so useful tables soon turn mostly into \"D\"."
+  - "k-anonymity generalises quasi-identifiers, but if all k records share one diagnosis, it leaks anyway."
 ---
 
 ## The promise and the problem

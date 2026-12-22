@@ -4,6 +4,12 @@ order: 3
 level: cloud
 summary: "How hypervisors limit guests, what you can observe from the host and from inside the VM, and how to spot contention you can't see."
 topics: ["vCPU", "ballooning", "perf kvm stat", "pidstat"]
+takeaways:
+  - "VMs are limited by vCPU count and fixed memory, plus host cgroups on KVM and outside rate limits in public clouds."
+  - "The hypervisor schedules vCPUs, not your threads, so it cannot see priorities inside guests."
+  - "From a KVM host, vCPU threads are `CPU n/KVM` and `perf kvm stat live` shows exit reasons per VM."
+  - "In the guest, watch steal, disk latency not `%util`, and provider counters like `ethtool -S` `*_allowance_exceeded`."
+  - "When the guest cannot see the cause, infer it: a slow I/O that was neither large nor queued points to contention or a limit."
 ---
 
 ## Resource controls

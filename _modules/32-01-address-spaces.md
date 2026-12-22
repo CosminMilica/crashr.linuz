@@ -4,6 +4,12 @@ order: 1
 level: address-space
 summary: "Every process sees one flat, private range of virtual addresses. How it splits between user and kernel, how it is laid out, and what ASLR shuffles."
 topics: ["virtual memory", "address space", "ASLR", "5-level paging"]
+takeaways:
+  - "Each process has a private, flat, sparse virtual range; touching an unmapped address gives `SIGSEGV`."
+  - "The top half of the 64-bit space is the kernel, mapped identically in every process, so system calls need no page-table switch."
+  - "A typical layout is text, data, heap (`brk()`), mmap area (top-down), stack and `[vdso]`."
+  - "Pages are filled in on first touch, not when the mapping is made."
+  - "ASLR moves stack, mmap base and vDSO on every `execve()`; `randomize_va_space` 2 also randomises the heap start."
 ---
 
 ## One flat range per process

@@ -4,6 +4,12 @@ order: 1
 level: tg-scale
 summary: "A catalog is a set of repositories that hold your approved modules, units and stacks. Browse it in a terminal UI, filter it with ignore files and read it from scripts as JSON Lines."
 topics: ["catalog", "terragrunt catalog", "--format", ".terragrunt-catalog-ignore"]
+takeaways:
+  - "A catalog is a set of repositories that Terragrunt scans for modules, templates, units and stacks that everyone reuses."
+  - "List repositories once in a `catalog` block in root config, then a bare `terragrunt catalog` finds them."
+  - "`.terragrunt-catalog-ignore` works like `.gitignore` and keeps examples and test fixtures out of the list."
+  - "`--format=jsonl` prints machine-readable entries, and is chosen automatically when output is not a terminal."
+  - "Templates can run shell commands and hooks, so scaffold only reviewed code, or use `no_shell` and `no_hooks`."
 ---
 
 ## Why a catalog

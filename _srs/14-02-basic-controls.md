@@ -4,6 +4,12 @@ order: 2
 level: deploying-code
 summary: "Mandatory review, automation, checking the artifact rather than the person, configuration as code and no secrets in the repository: the controls every team can adopt first."
 topics: ["code review", "automation", "configuration as code", "secrets"]
+takeaways:
+  - "Code review is multi-party authorization for source; enforce it in the platform and pair it with tests and static analysis."
+  - "Move build, test and deploy to scripted automation; a human may start a build but not change what it does."
+  - "Production should check what is deployed, such as images signed by CI, not only who pressed deploy."
+  - "Treat configuration as code: version control, review, tests, deploy from the repository and log manual overrides."
+  - "Keep secrets out of the repo, fetched by services at runtime, and prefer short-lived credentials."
 ---
 
 ## Four controls, one picture

@@ -4,6 +4,12 @@ order: 2
 level: functions
 summary: "Build, split, search and clean strings: format, join, split, replace, regex, trim functions and case."
 topics: ["format", "join", "regex", "trimprefix"]
+takeaways:
+  - "`format(\"%s-%03d\", \"web\", 7)` gives `web-007`; `join` and `split` convert lists and strings, and `split` keeps empty items."
+  - "`startswith`, `endswith` and `strcontains` return bools, which fit straight into validation conditions."
+  - "`trimprefix` and `trimsuffix` remove an exact word, `trim` a set of characters, and `chomp(file(...))` the trailing newline."
+  - "`regex` fails when nothing matches; test with `can(regex(...))` or `regexall`, and prefer named groups."
+  - "In a quoted string double the backslashes (`\"\\\\d+\"`); the dialect is RE2, with no look-ahead or back-references."
 ---
 
 ## Build a string

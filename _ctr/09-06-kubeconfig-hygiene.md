@@ -4,6 +4,12 @@ order: 6
 level: authn
 summary: "The kubeconfig file as a credential store: what it holds, exec plugins instead of secrets, contexts that cause mistakes, CI credentials, impersonation as a concept, and an audit checklist."
 topics: ["kubeconfig", "exec plugin", "impersonation", "least privilege"]
+takeaways:
+  - "A kubeconfig is a credential store and a program launcher; prefer an `exec` plugin over a static token or admin certificate."
+  - "A kubeconfig you receive is executable, because the `exec` command runs with your rights; read it first."
+  - "Use one kubeconfig per environment, a visible context in your prompt, and never share one between people."
+  - "Give CI its own narrow identity per pipeline and environment, never a developer's file."
+  - "Impersonation (`--as`, `--as-group`) tests access, but whoever may impersonate can become anyone; alert on `impersonatedUser`."
 ---
 
 ## What a kubeconfig is

@@ -4,6 +4,12 @@ order: 5
 level: networking
 summary: "How the kernel decides whether to send a packet straight to a host or through a router, and how to read ip route."
 topics: ["ip route", "routing table", "via", "dev"]
+takeaways:
+  - "The kernel's routing table decides whether a packet goes directly or through a router; `ip route show` prints it."
+  - "A rule without `via` delivers directly through `dev`; with `via` it hands the packet to that router."
+  - "`src` is the source address put on packets, and the lower `metric` wins between equally specific routes."
+  - "`ip route get ADDRESS` shows which rule the kernel would use."
+  - "Use `-n` in network tools to skip name lookups, which are slow and fail when the network is broken."
 ---
 
 ## Direct or through a router

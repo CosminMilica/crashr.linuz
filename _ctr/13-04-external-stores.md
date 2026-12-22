@@ -4,6 +4,12 @@ order: 4
 level: secrets
 summary: "Keeping the source of truth in Vault, OpenBao or a cloud secret manager, and the four ways to bridge it to Pods and to Git."
 topics: ["Vault", "External Secrets", "CSI driver", "SOPS"]
+takeaways:
+  - "A secret manager adds per-secret policy, audit of every read, versions and expiring leases that etcd does not offer."
+  - "The bridge must not need another stored secret: the Pod proves itself with its service-account token or workload identity."
+  - "External Secrets Operator keeps a normal Secret in sync, so the value still lands in etcd."
+  - "The CSI driver and Vault Agent keep values out of etcd; Vault Agent suits dynamic per-Pod credentials but adds a sidecar."
+  - "Sealed Secrets and SOPS put only ciphertext in Git; guard the decryption key, since it is the secret now."
 ---
 
 ## Why a separate store

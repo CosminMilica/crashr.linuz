@@ -4,6 +4,12 @@ order: 1
 level: economics
 summary: "Why security fails when the wrong people carry the cost: markets, externalities, monopoly, price discrimination and the power of today's tech giants."
 topics: ["incentives", "externalities", "monopoly", "price discrimination"]
+takeaways:
+  - "Many security failures are wrong incentives: those who guard a system do not pay when it fails."
+  - "Markets are efficient only under strict conditions; externalities, asymmetric information and monopoly break them."
+  - "A competitive market pushes price down to marginal cost, which is why copyable information ends up \"free\"."
+  - "A monopolist earns more by selling fewer units, leaving flats empty; price discrimination takes all the consumer surplus."
+  - "Market power matters twice for security: a monopolist sets security for millions and can use it to lock rivals out."
 ---
 
 ## Why a security engineer needs economics

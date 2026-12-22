@@ -4,6 +4,12 @@ order: 1
 level: code-review
 summary: "What a second pair of eyes buys you: fewer bugs, code others can read, shared knowledge and a record of why."
 topics: ["code review", "pull request", "code health"]
+takeaways:
+  - "Review is a second reader before a change enters main; the author reads what they meant, not what they typed."
+  - "The lasting payoff is understandable code and shared knowledge, not mainly finding bugs."
+  - "Leave formatting, type errors and known vulnerabilities to machines; keep design, tests and intent for people."
+  - "Code is a liability, so the first question is whether you need it at all; deleting dead code is a good change."
+  - "Agree on big designs before the review, or a 2000-line surprise can only be answered with no."
 ---
 
 ## A change nobody else has read

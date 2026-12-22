@@ -4,6 +4,12 @@ order: 3
 level: what-is-terraform
 summary: "Install Terraform, write a two-resource configuration that touches only your disk, and run init, plan, apply and destroy end to end."
 topics: ["install", "init", "plan", "apply"]
+takeaways:
+  - "`init` downloads providers into `.terraform/` and writes `.terraform.lock.hcl`; repeat it after adding a provider or module."
+  - "`plan` changes nothing; `(known after apply)` marks a value that does not exist yet."
+  - "`apply` shows the plan and waits for `yes`; `-auto-approve` is for automation only."
+  - "Plan symbols: `+` create, `-` destroy, `~` update in place, `-/+` replace."
+  - "Commit `*.tf` and `.terraform.lock.hcl`; never commit `.terraform/` or `terraform.tfstate`, which may hold secrets."
 ---
 
 ## Install

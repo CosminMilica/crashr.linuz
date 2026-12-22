@@ -4,6 +4,12 @@ order: 8
 level: providers
 summary: "How providers are signed and verified, the registry protocol, private registries, development overrides, and the commands that show what you have installed."
 topics: ["signing", "registry protocol", "providers schema", "dev_overrides"]
+takeaways:
+  - "A provider is an executable running with your credentials, so installing one is a supply-chain decision."
+  - "Registry providers are signed by HashiCorp, a partner or the author and `init` verifies it; a hand-copied binary is not checked."
+  - "The signature protects the download and the lock file protects the version over time."
+  - "Credentials for a private registry go in `credentials` blocks or `TF_TOKEN_terraform_example_com`; in CI use the variable."
+  - "`dev_overrides` skips version and checksum checks, for provider development only; `providers schema -json` shows what runs."
 ---
 
 ## A provider is code you run

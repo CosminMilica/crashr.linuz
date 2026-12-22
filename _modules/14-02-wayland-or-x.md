@@ -4,6 +4,11 @@ order: 2
 level: desktop
 summary: "Find out which window system your session runs, and why X programs still work under Wayland."
 topics: ["XDG_SESSION_TYPE", "WAYLAND_DISPLAY", "DISPLAY", "loginctl"]
+takeaways:
+  - "`echo $XDG_SESSION_TYPE` prints `wayland` or `x11`; if `WAYLAND_DISPLAY` is set, you are on Wayland."
+  - "Don't test `DISPLAY` alone: Wayland sessions usually set it too, for Xwayland."
+  - "`loginctl show-session N -p Type` answers the same question from any terminal, even over SSH."
+  - "Xwayland runs old X-only programs inside a Wayland session, so most users never notice the difference."
 ---
 
 ## Ask your session

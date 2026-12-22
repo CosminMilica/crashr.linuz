@@ -4,6 +4,12 @@ order: 9
 level: file-systems
 summary: "BPF tools for file systems: opensnoop, filetop, cachestat, ext4dist, ext4slower and bpftrace, plus ZFS tools and latency heat maps."
 topics: ["opensnoop", "ext4slower", "cachestat", "bpftrace"]
+takeaways:
+  - "BPF tools summarize in the kernel, so they cost far less than `strace`; they need root."
+  - "`opensnoop` finds what files a program opens, with `ERR 2` meaning not found; `filetop` ranks the busiest files."
+  - "`cachestat` shows page cache hits, misses and dirtied pages; a persistently low ratio means the working set does not fit."
+  - "`ext4dist` histograms show two humps (cache hits, disk reads), and `ext4slower` lists operations over a threshold."
+  - "A syscall like `read` has only a descriptor number, so trace at the VFS or the file system to tell files from sockets."
 ---
 
 ## Where they attach

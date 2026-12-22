@@ -4,6 +4,12 @@ order: 6
 level: larger-tests
 summary: "Where each larger test runs in CI, how to make them fast, stable and readable, and who owns them."
 topics: ["pipeline stages", "flaky tests", "test ownership"]
+takeaways:
+  - "Match each test to the stage where its feedback is worth its cost: pull request, after merge, nightly, release gate."
+  - "Tests slow after merge need an alert and a fast way to find and revert the culprit change."
+  - "Delete sleeps: use a `wait_until` helper, health checks or events, and shorten the system's own retry delays in tests."
+  - "Fight flakiness with a smaller scope and isolated state; a retry just makes a slow flaky test."
+  - "Give every large test a readable failure, saved logs as artifacts, a named owner, and the same local command as CI."
 ---
 
 ## Not every test on every commit

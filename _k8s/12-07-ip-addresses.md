@@ -4,6 +4,12 @@ order: 7
 level: services
 summary: "How cluster IPs are allocated (the static and dynamic bands, choosing your own) and how dual-stack Services use ipFamilyPolicy, ipFamilies and clusterIPs."
 topics: ["clusterIP", "static band", "dual-stack", "ipFamilyPolicy"]
+takeaways:
+  - "Every cluster IP is unique, taken from `--service-cluster-ip-range`, either dynamically or by writing `spec.clusterIP`."
+  - "The lower band of the range is kept for static choices; dynamic picks start in the upper band to avoid collisions."
+  - "`ipFamilyPolicy` is `SingleStack`, `PreferDualStack` or `RequireDualStack`, and `ipFamilies` sets the order."
+  - "`clusterIPs` holds one address per family, and `clusterIP` is just the first."
+  - "You may add or remove the secondary IP family later, never change the primary one."
 ---
 
 ## Where cluster IPs come from

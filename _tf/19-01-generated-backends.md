@@ -4,6 +4,12 @@ order: 1
 level: tg-state-auth
 summary: "Write the backend block once in root.hcl and let every unit generate its own backend.tf with a unique state key."
 topics: ["generate", "root.hcl", "path_relative_to_include", "backend.tf"]
+takeaways:
+  - "A `backend` block cannot use variables or functions, so each directory would otherwise carry a hand-copied block."
+  - "Put one `generate \"backend\"` block in `root.hcl` and include it from every unit."
+  - "`path_relative_to_include()` makes each unit's state key unique, so units never share a state by accident."
+  - "Moving a unit to another directory changes its key, so the new place starts with empty state unless you migrate."
+  - "A hand-written `backend.tf` makes `overwrite_terragrunt` stop the run, which is what you want."
 ---
 
 ## The copy-paste problem

@@ -4,6 +4,12 @@ order: 5
 level: new-directions
 summary: "Privacy tools meet real people: ten users with different opponents and stakes, why encryption alone is not enough, the rise and fall of crypto-phone networks (EncroChat, Sky ECC, ANOM), and the human side of whistleblowing."
 topics: ["opsec", "crypto phones", "anonymity set", "whistleblowing"]
+takeaways:
+  - "Who you talk to shows through even when the content is encrypted, so hide the pattern as well as the message."
+  - "Using a special tool is itself a signal; what matters is how many innocent people in that country use the same one."
+  - "Closed crypto-phone networks are single points of failure, and ANOM showed a secure device can be sold by the police."
+  - "Design from four differences: opponent intensity, incentives, the threshold of proof and the cost of failure."
+  - "For journalists and sources the hard part is people, trust and training, not software."
 ---
 
 ## Encryption is not the whole problem

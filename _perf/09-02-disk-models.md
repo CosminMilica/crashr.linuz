@@ -4,6 +4,12 @@ order: 2
 level: disks
 summary: "Three simple pictures: a disk with a queue, a disk with a cache, and a controller between the CPUs and the disks."
 topics: ["queue", "write-back cache", "HBA", "controller"]
+takeaways:
+  - "A disk is a queue in front of a server: the busier it gets, the longer each I/O waits, and firmware may reorder the queue."
+  - "A write-back disk cache completes writes fast but loses data on power failure without a battery or capacitor."
+  - "`cat /sys/block/sda/queue/write_cache` shows the mode, and `fsync()` makes the kernel send flush commands."
+  - "The controller or HBA sits between the CPU and the storage links; NVMe puts its controller on the drive."
+  - "Any of the queue, cache, controller or links can be the limit."
 ---
 
 ## A disk with a queue

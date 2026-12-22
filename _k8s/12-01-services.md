@@ -4,6 +4,12 @@ order: 1
 level: services
 summary: "Why Pod IPs are not enough and how a Service gives a changing set of Pods one stable name and virtual IP: selector, port and targetPort, named ports and multi-port Services."
 topics: ["Service", "selector", "targetPort", "ClusterIP"]
+takeaways:
+  - "A Service gives a stable virtual IP and DNS name, and load-balances over the ready Pods its selector matches."
+  - "`port` is what clients use and `targetPort` is where the Pod listens; a named `targetPort` lets Pods map it to different numbers."
+  - "A selector that matches no Pod is valid but has no backends, so a label typo is the usual cause of a dead Service."
+  - "Only ready Pods receive traffic, so the readiness probe decides who is in the Service."
+  - "The cluster IP is virtual, works only inside the cluster and may change if you recreate the Service, so use the DNS name."
 ---
 
 ## The problem: Pods come and go

@@ -4,6 +4,12 @@ order: 2
 level: build-systems
 summary: "Task-based tools run scripts in order; artifact-based tools build declared outputs from declared inputs. Why the second kind scales."
 topics: ["task-based", "artifact-based", "Bazel", "Gradle"]
+takeaways:
+  - "Task-based tools (Make, Gradle, npm scripts) run scripts they cannot see inside, so they struggle with parallelism and caching."
+  - "Artifact-based tools (Bazel) have you declare targets with sources and deps, not the steps."
+  - "Known inputs and outputs let the tool run in parallel, skip unchanged work and share results."
+  - "The price is less freedom: odd scripts must be wrapped in a rule, and you declare dependencies."
+  - "Gradle, Nx and Turborepo blur the line: declared inputs and outputs are what make any build fast and safe."
 ---
 
 ## Task-based: you write the steps

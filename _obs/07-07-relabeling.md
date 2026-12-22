@@ -4,6 +4,12 @@ order: 7
 level: prometheus
 summary: "Rewrite, keep and drop targets and series with relabel_configs and metric_relabel_configs."
 topics: ["relabel_configs", "metric_relabel_configs", "actions", "__meta_ labels"]
+takeaways:
+  - "`relabel_configs` runs before the scrape and chooses targets; `metric_relabel_configs` runs after and chooses series."
+  - "The regex is anchored at both ends, and with no `action` the rule is `replace`."
+  - "Use `drop`, `labeldrop` and path templating in `metric_relabel_configs` to cut cost and series churn."
+  - "`hashmod` plus `keep` shards targets across servers."
+  - "If a rule makes two series identical, Prometheus keeps one and silently loses data."
 ---
 
 **Relabeling** is a small rule engine that edits label sets. It is how you turn discovery output into clean labels, and how you throw away data you do not want to pay for.

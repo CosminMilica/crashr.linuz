@@ -4,6 +4,12 @@ order: 8
 level: ftrace
 summary: "The function_graph tracer: see which kernel functions a function calls, nested like code, with the time each one took."
 topics: ["function_graph", "set_graph_function", "max_graph_depth"]
+takeaways:
+  - "`function_graph` hooks entry and return, printing calls nested like source code with a duration on each."
+  - "Start it with `echo vfs_read > set_graph_function`, then `echo function_graph > current_tracer`."
+  - "Markers flag slow calls: `+` over 10 µs, `!` over 100 µs, `#` over 1 ms, `@` over 100 ms."
+  - "Tracing children adds cost to the parent's time; use `set_ftrace_filter` for an accurate time on one function."
+  - "`funcgraph-retval` shows each function's return value, so you can find who returned the error."
 ---
 
 ## What it shows

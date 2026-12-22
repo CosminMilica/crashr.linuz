@@ -4,6 +4,12 @@ order: 5
 level: disaster-planning
 summary: "What to set up before an incident so responders lose no time: logs, agents, backups, fallback access, trained people and ready-made procedures."
 topics: ["prestaging", "log retention", "fallback access", "training"]
+takeaways:
+  - "Prestaging is slow preparation in calm times; for each stage (detect, contain, recover) check data, automation and procedure."
+  - "Keep an immutable or offline backup copy that a stolen admin account cannot delete, and restore on a schedule."
+  - "Prepare fallback access and a known-clean place to work, in case the production network or workstations cannot be trusted."
+  - "Agree hard choices ahead, like offline now versus watch the intruder, and give first responders a time box before escalating."
+  - "Have contracts, emergency buying and evidence-preservation rules ready, so that starting up is a phone call."
 ---
 
 ## Do the slow work early

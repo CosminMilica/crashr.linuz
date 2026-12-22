@@ -4,6 +4,12 @@ order: 5
 level: interrupts
 summary: "What it means to run in interrupt context: no sleeping, current is not yours, per-CPU interrupt stacks, and the preempt_count checks in_hardirq() and in_task()."
 topics: ["interrupt context", "irq stack", "preempt_count", "in_hardirq()"]
+takeaways:
+  - "Interrupt context has no task behind it, so it can't sleep: no `mutex_lock()`, no `GFP_KERNEL`, no user copies."
+  - "Sleeping would put the borrowed, innocent task to sleep and leave nothing to wake; debug kernels print `scheduling while atomic`."
+  - "`current` still points at whichever task was interrupted, but don't touch its `mm`, signals or accounting."
+  - "Each CPU has its own 16 KiB interrupt stack on x86-64 and arm64, so handlers avoid the task stack but still avoid big arrays."
+  - "Use `in_task()` or `in_hardirq()` for checks; `in_interrupt()` is deprecated because it is true with bottom halves off too."
 ---
 
 ## Two kinds of kernel code

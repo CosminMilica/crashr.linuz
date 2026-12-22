@@ -4,6 +4,12 @@ order: 8
 level: testing
 summary: "The terraform test command and its flags, a test stage for CI, what to run on every commit and what to run rarely, and how to keep real-infrastructure tests from leaking."
 topics: ["terraform test", "-filter", "-junit-xml", "CI stage"]
+takeaways:
+  - "`terraform test` runs from the module root and exits non-zero on any failure; `-filter` picks files, `-verbose` shows values."
+  - "`-junit-xml=report.xml` feeds CI test reports (OpenTofu has `-json-into` instead)."
+  - "The credential-free CI stage: `fmt -check -recursive`, `init -backend=false`, `validate`, `terraform test`."
+  - "Run mock and plan tests on every commit; run cloud apply tests nightly in a throwaway account."
+  - "Check the end of the log: a passing test can still leave resources if the cleanup failed."
 ---
 
 ## The command

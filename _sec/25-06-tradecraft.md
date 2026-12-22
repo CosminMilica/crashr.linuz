@@ -4,6 +4,12 @@ order: 6
 level: new-directions
 summary: "Operational security for people at risk, framed defensively: using what is already there, intermittent threats, the haystack, advice per user, and why pervasive data and biometric borders are wearing out cover identities."
 topics: ["opsec", "threat model", "traffic analysis", "cover identities"]
+takeaways:
+  - "Live off the land: use what both sides already share rather than buying special tools."
+  - "Most threats are intermittent: nobody cares for years, then suddenly they do."
+  - "Do not reuse identities; one username or IP address with every contact hands the next informant the list."
+  - "Blend in and build a bigger haystack so your sensitive use hides inside ordinary use."
+  - "Assume your records are joined: biometric borders and leaked databases make false identities ever harder to keep."
 ---
 
 ## Living off the land
