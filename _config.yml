@@ -192,6 +192,46 @@ levels:
     publisher: Addison-Wesley
     title: System calls
     intro: The doorway from user space into the kernel. How a syscall is numbered, entered, checked and implemented, and when not to add one.
+  - id: data-structures
+    number: 23
+    chapter: 6
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Data structures
+    intro: The kernel's own toolbox. Linked lists, FIFOs, ID maps, red-black and maple trees, and how to pick one.
+  - id: interrupts
+    number: 24
+    chapter: 7
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Interrupts
+    intro: How hardware gets the kernel's attention. IRQ lines, handlers, threaded interrupts, interrupt context and /proc/interrupts.
+  - id: deferred-work
+    number: 25
+    chapter: 8
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Deferred work
+    intro: Doing interrupt work later. Softirqs, tasklets and their replacement, work queues and ksoftirqd.
+  - id: concurrency
+    number: 26
+    chapter: 9
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Concurrency
+    intro: Why the kernel needs locks. Races, critical regions, the sources of concurrency, deadlocks and contention.
+  - id: locking
+    number: 27
+    chapter: 10
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Locking
+    intro: The kernel's synchronization tools. Atomics, spin locks, mutexes, completions, seqlocks, barriers and RCU.
 
 perf_levels:
   - id: introduction
