@@ -31,7 +31,7 @@ layout: default
   <article class="card prose">
     {{ content }}
     {% if level.chapter %}
-    <p class="source">Based on chapter {{ level.chapter }} of <cite>{{ course.book | escape }}</cite> by {{ course.author | escape }} ({{ course.publisher | escape }}).</p>
+    <p class="source">Based on chapter {{ level.chapter }} of <cite>{{ level.book | default: course.book | escape }}</cite> by {{ level.author | default: course.author | escape }} ({{ level.publisher | default: course.publisher | escape }}).</p>
     {% endif %}
   </article>
 

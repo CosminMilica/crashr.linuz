@@ -29,6 +29,7 @@
 
   {% for level in course_levels %}
   {% assign items = modules | where: "level", level.id %}
+  {% if level.part %}<h2 class="part-head">{{ level.part | escape }}</h2>{% endif %}
   <section class="level">
     <div class="level-head">
       <h2>{{ level.number }}. {{ level.title | escape }}</h2>

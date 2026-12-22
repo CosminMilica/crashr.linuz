@@ -68,6 +68,7 @@ levels:
   - id: introduction
     number: 1
     chapter: 1
+    part: "Part I · How Linux works"
     title: Introduction
     intro: How a Linux system is put together, from the hardware up to the people who use it.
   - id: shell-basics
@@ -150,6 +151,23 @@ levels:
     chapter: 17
     title: Virtualization
     intro: Virtual machines, containers and language runtimes. Three different meanings of "virtual".
+  - id: meet-the-kernel
+    number: 18
+    chapter: 1
+    part: "Part II · Inside the kernel"
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Meet the kernel
+    intro: Where Linux came from, what a kernel is responsible for, and how Linux differs from classic Unix.
+  - id: kernel-source
+    number: 19
+    chapter: 2
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Kernel source
+    intro: Getting the source, building and booting your own kernel in a safe lab, and the rules of kernel code.
 
 perf_levels:
   - id: introduction
