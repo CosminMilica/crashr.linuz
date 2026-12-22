@@ -583,3 +583,49 @@ ctr_levels:
     title: Hosts & operations
     intro: "Container hosts, updates, hardware roots of trust, auditing and runtime detection, incident response, and the container life cycle."
     sources: "<cite>NIST SP 800-190, Application Container Security Guide</cite> (2017) and <cite>Docker Security</cite> by Adrian Mouat (O'Reilly, 2015)"
+  - id: k8s-threats
+    number: 7
+    part: "Part II · Kubernetes"
+    title: Threat modelling Kubernetes
+    intro: "Kubernetes in one page, the security principles that apply to it, threat actors, attack trees and the public threat matrices."
+    sources: "chapter 1 of <cite>Hacking Kubernetes</cite> by Andrew Martin and Michael Hausenblas (O'Reilly, 2021) and chapter 1 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018)"
+  - id: cluster
+    number: 8
+    title: Securing the cluster
+    intro: "Locking down the API server, kubelets and etcd, dashboards and add-ons, and checking the configuration against a benchmark."
+    sources: "chapter 2 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018) and <cite>NIST SP 800-190, Application Container Security Guide</cite> (2017)"
+  - id: authn
+    number: 9
+    title: Authentication
+    intro: "Who is calling the API: users and service accounts, certificates, OIDC, webhooks, bound service-account tokens and cloud workload identity."
+    sources: "chapter 3 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018) and <cite>NIST SP 800-190, Application Container Security Guide</cite> (2017)"
+  - id: authz
+    number: 10
+    title: Authorization
+    intro: "What a caller may do: authorization modes, RBAC roles and bindings, permissions that quietly mean cluster admin, and how to audit them."
+    sources: "chapter 4 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018) and <cite>NIST SP 800-190, Application Container Security Guide</cite> (2017)"
+  - id: pod-security
+    number: 11
+    title: Pod security
+    intro: "What a pod is and how it is attacked, securityContext done right, Pod Security Admission, policy engines and sandboxed RuntimeClasses."
+    sources: "chapter 2 of <cite>Hacking Kubernetes</cite> by Andrew Martin and Michael Hausenblas (O'Reilly, 2021) and chapters 6 and 8 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018)"
+  - id: supply-chain
+    number: 12
+    title: Supply chain
+    intro: "How software reaches a cluster and how attackers poison it: build pipelines, SLSA, signing with Sigstore and in-toto, and verifying at admission."
+    sources: "chapter 4 of <cite>Hacking Kubernetes</cite> by Andrew Martin and Michael Hausenblas (O'Reilly, 2021)"
+  - id: secrets
+    number: 13
+    title: Secrets
+    intro: "Keeping credentials out of reach: least privilege, encryption at rest, passing secrets to pods, rotation, and external secret stores."
+    sources: "chapter 7 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018) and <cite>NIST SP 800-190, Application Container Security Guide</cite> (2017)"
+  - id: network
+    number: 14
+    title: Network & multitenancy
+    intro: "NetworkPolicy and the CNIs that enforce it, service mesh and mTLS, and sharing a cluster between teams or tenants safely."
+    sources: "chapter 8 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018) and <cite>NIST SP 800-190, Application Container Security Guide</cite> (2017)"
+  - id: k8s-ops
+    number: 15
+    title: Detection & operations
+    intro: "Audit logs, runtime protection in a cluster, static analysis of manifests, resource attacks and crypto mining, and keeping Kubernetes updated."
+    sources: "chapter 8 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018)"
