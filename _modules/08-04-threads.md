@@ -67,4 +67,6 @@ Lines with a PID are processes; the lines under them with a TID are their thread
 
 > **Note:** you rarely act on a single thread. Doing so safely means knowing how the program was written. `htop` shows threads by default (in a different color); press `H` to hide them.
 
+> **Deeper:** how the kernel does this, in Part II: [Threads & kthreads]({{ site.baseurl }}{% link _modules/20-06-threads-and-kthreads.md %}).
+
 > **Key idea:** a thread is a schedulable piece of a process with its own TID, sharing the process's memory. Tools hide threads by default: `ps m` and `top`'s `H` key show them.

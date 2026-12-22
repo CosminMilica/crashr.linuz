@@ -62,4 +62,6 @@ $ cat /sys/devices/pci0000:00/0000:00:17.0/ata3/host0/target0:0:0/0:0:0:0/block/
 
 `udevadm` is the easiest way to go from a `/dev` name to its sysfs path. It is covered in [udev]({{ site.baseurl }}{% link _modules/03-05-udev.md %}).
 
+> **Deeper:** how the kernel does this, in Part II: [sysfs]({{ site.baseurl }}{% link _modules/34-08-sysfs.md %}), [The device model]({{ site.baseurl }}{% link _modules/34-06-device-model.md %}).
+
 > **Key idea:** `/dev` is where you use a device, `/sys/devices` is where the kernel describes it, organized by how the hardware is attached.

@@ -88,4 +88,6 @@ A classic use: `umount` says "target is busy". `lsof /mnt/usb` tells you which p
 
 > **Note:** a regular user only sees details for their own processes. Run `lsof` as root to see everything.
 
+> **Deeper:** how the kernel does this, in Part II: [Per-process data]({{ site.baseurl }}{% link _modules/30-10-per-process.md %}), [Files]({{ site.baseurl }}{% link _modules/30-08-files.md %}).
+
 > **Key idea:** `lsof` maps processes to the files they hold open. Read the FD column: a role like `cwd` or `txt`, or a descriptor number with its mode.

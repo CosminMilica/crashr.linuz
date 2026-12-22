@@ -37,6 +37,8 @@ Each section is a chapter of the book and each module a subchapter. Files are na
 
 The "Based on chapter N of …" line is added by the module layout from the section's `chapter` and the course's book in `_config.yml`.
 
+A course can have parts: a section with `part: "…"` starts a new heading on the dashboard. A section can also name its own `book`, `author` and `publisher`, which then replace the course's in its credit line. The Linux Tutorial uses both: Part I (sections 1-17) is based on *How Linux Works*, Part II "Inside the kernel" (sections 18 and up) on Robert Love's *Linux Kernel Development*, updated to Linux 7.x.
+
 ## Visitor progress
 
 Each visitor marks a module as Not started, In progress or Done on its page. It is stored in their browser's `localStorage` under `crashr.linuz.progress`, keyed by `collection/section/name` with the file's numbers removed, so renumbering a module keeps it but renaming it or moving it to another section resets it.

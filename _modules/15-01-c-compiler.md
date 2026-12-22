@@ -317,4 +317,6 @@ Headers are actually handled by the **C preprocessor**, `cpp`, which rewrites th
 
 `cc -DDEBUG -c main.c` keeps that line; without `-DDEBUG` the compiler never sees it. To look at the preprocessor's output, run `cc -E main.c` (or `cpp main.c`).
 
+> **Deeper:** how the kernel does this, in Part II: [Kernel C]({{ site.baseurl }}{% link _modules/19-05-kernel-c.md %}).
+
 > **Key idea:** `cc -c` turns each `.c` file into a `.o`, and the linker joins them with libraries into a program. Shared libraries are found again at every start by `ld.so`: use `ldd` to check, a RUNPATH to point at odd places, and keep `LD_LIBRARY_PATH` out of your environment.

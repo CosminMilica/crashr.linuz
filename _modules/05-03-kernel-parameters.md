@@ -81,4 +81,6 @@ That is how you pass options to init from the boot menu: add `-s` and a classic 
 
 You change parameters in the boot loader: once by editing a menu entry, or for good in its configuration (see [GRUB]({{ site.baseurl }}{% link _modules/05-05-grub.md %})).
 
+> **Deeper:** how the kernel does this, in Part II: [Params & exports]({{ site.baseurl }}{% link _modules/34-05-params-and-exports.md %}).
+
 > **Key idea:** the kernel boots with a line of text from the boot loader, readable in `/proc/cmdline`. `root=` is the one it can't do without, and whatever it doesn't understand goes to init.

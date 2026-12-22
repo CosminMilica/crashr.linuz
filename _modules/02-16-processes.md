@@ -84,4 +84,6 @@ A background job that reads stdin can freeze, and its output can land in the mid
 
 > **Note:** pressing `Ctrl-Z` instead of `Ctrl-C` is a classic mistake that leaves suspended jobs behind. Check with `jobs`. For several programs at once, separate terminals or `tmux` are simpler than job control.
 
+> **Deeper:** how the kernel does this, in Part II: [Processes & threads]({{ site.baseurl }}{% link _modules/20-01-processes-and-threads.md %}), [Task states]({{ site.baseurl }}{% link _modules/20-03-task-states.md %}).
+
 > **Key idea:** `ps` shows processes, `kill` sends them signals. `TERM` asks, `KILL` forces, `STOP` and `CONT` pause and resume.

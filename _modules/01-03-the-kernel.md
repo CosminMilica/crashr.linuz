@@ -102,4 +102,6 @@ Except for `init`, every new user process starts with `fork()`, and most of the 
 
 The kernel also offers **pseudodevices**: they look like devices to a process, but they are pure software. They could live outside the kernel, but are kept there for practical reasons. The random number generator `/dev/random`, for example, would be hard to make secure as a normal process. Opening a pseudodevice is itself a system call, so processes can't avoid system calls entirely.
 
+> **Deeper:** how the kernel does this, in Part II: [Kernel at work]({{ site.baseurl }}{% link _modules/18-03-kernel-at-work.md %}), [Multitasking]({{ site.baseurl }}{% link _modules/21-01-multitasking.md %}), [Pages & folios]({{ site.baseurl }}{% link _modules/29-01-pages-and-folios.md %}).
+
 > **Key idea:** a process can't touch the CPU schedule, physical memory or devices directly. It runs in its time slice, sees only its own virtual memory, and asks the kernel for everything else through system calls.

@@ -263,4 +263,6 @@ Some filesystems store nothing on disk; they are interfaces (see [The filesystem
 | `squashfs` | e.g. `/snap` | compressed, read-only, unpacked on demand (snap packages) |
 | `overlay` | | merges several directories into one, used by containers |
 
+> **Deeper:** how the kernel does this, in Part II: [One interface]({{ site.baseurl }}{% link _modules/30-01-one-interface.md %}), [Mounts & types]({{ site.baseurl }}{% link _modules/30-09-mounts-and-types.md %}).
+
 > **Key idea:** `mkfs` creates a filesystem once, `mount` attaches it to a directory, and `/etc/fstab` makes that happen at boot, by UUID. `df` shows space, `fsck` repairs, and only on unmounted filesystems.

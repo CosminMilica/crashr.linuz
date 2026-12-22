@@ -84,4 +84,6 @@ The first letter of the mode is the type (the rest reads like any mode, see [Per
 
 > **Note:** not every device has a device file. Network interfaces, for example, have none: the kernel gives them a different interface because a single byte stream would be awkward for them.
 
+> **Deeper:** how the kernel does this, in Part II: [Device types]({{ site.baseurl }}{% link _modules/34-01-device-types.md %}).
+
 > **Key idea:** a device file is a door from user space to a kernel driver. Its type (`b` or `c`) says how to talk to it, and its major and minor numbers say which driver and which device.

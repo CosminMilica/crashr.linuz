@@ -271,4 +271,6 @@ Linux 6.8.0-49-generic (box)    12/21/2026      _x86_64_        (8 CPU)
 
 For history, `sar` (also in `sysstat`) records these statistics in the background, once its collection is enabled, so you can look back at what the system was doing at 3 a.m.
 
+> **Deeper:** how the kernel does this, in Part II: [Syscalls & tools]({{ site.baseurl }}{% link _modules/21-08-scheduler-syscalls.md %}), [Address spaces]({{ site.baseurl }}{% link _modules/32-01-address-spaces.md %}).
+
 > **Key idea:** load average, `free`'s available column and steady swap-out (`so`) tell you whether CPU or memory is the problem; `iostat` and `iotop` cover the disk. Then `top`, `pidstat` and `iotop` name the process.

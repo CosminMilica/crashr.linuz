@@ -83,4 +83,6 @@ A missing file is the most common reason a Unix program fails. When the logs say
 
 > **Note:** ltrace is less maintained than strace, and on many current distributions it shows little for system programs because of how they are linked. strace is the tool you will actually reach for.
 
+> **Deeper:** how the kernel does this, in Part II: [Crossing over]({{ site.baseurl }}{% link _modules/22-03-crossing-over.md %}).
+
 > **Key idea:** `strace` shows every request a program makes to the kernel. Look for calls that return `-1`: the error name usually explains the failure.

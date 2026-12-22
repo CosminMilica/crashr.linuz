@@ -79,4 +79,6 @@ $ patch -R -p1 < ../fix.patch
 
 > **Note:** if many files fail, you are probably patching the wrong version. Get the version the patch was written for instead of fixing hunks by hand; a half-applied patch rarely compiles.
 
+> **Deeper:** how the kernel does this, in Part II: [Writing a patch]({{ site.baseurl }}{% link _modules/37-04-writing-a-patch.md %}), [Sending it]({{ site.baseurl }}{% link _modules/37-05-sending-it.md %}).
+
 > **Key idea:** look at the paths in the `---` lines, `cd` to where they start, strip the extra leading directories with `-p`, and use `--dry-run` before the real thing.

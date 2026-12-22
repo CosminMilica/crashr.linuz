@@ -117,4 +117,6 @@ $ mknod mypipe p            # named pipe, no numbers
 
 Use `c` for a character device. Old systems kept `/dev` up to date by hand with a `MAKEDEV` script, which is why udev was invented.
 
+> **Deeper:** how the kernel does this, in Part II: [Block devices]({{ site.baseurl }}{% link _modules/31-01-block-devices.md %}).
+
 > **Key idea:** a device name tells you its kind (`sd`, `nvme`, `tty`) and discovery order (`a`, `b`, `0`, `1`). Order can change between boots, so never rely on `sdb` staying `sdb`.

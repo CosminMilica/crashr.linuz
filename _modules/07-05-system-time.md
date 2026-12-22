@@ -103,4 +103,6 @@ The **Network Time Protocol** (NTP) asks time servers on the internet and adjust
 
 Run only one of them. You rarely need to configure anything; the usual change is the server list (`NTP=` in `/etc/systemd/timesyncd.conf`, or `server` / `pool` lines in `chrony.conf`). [pool.ntp.org](https://www.ntppool.org/) offers free public servers.
 
+> **Deeper:** how the kernel does this, in Part II: [Time of day]({{ site.baseurl }}{% link _modules/28-05-time-of-day.md %}).
+
 > **Key idea:** the kernel keeps time as seconds since 1970 in UTC, an NTP daemon keeps it correct, and the time zone is only applied when the time is shown.

@@ -312,4 +312,6 @@ Containers don't remove the need for real machines: something, physical or virtu
 
 And a container won't make a slow app fast: if it takes a minute to start on a normal system, it takes a minute in a container too.
 
+> **Deeper:** how the kernel does this, in Part II: [Per-process data]({{ site.baseurl }}{% link _modules/30-10-per-process.md %}).
+
 > **Key idea:** a container is a group of ordinary processes that namespaces fence in and cgroups limit, running on the host's own kernel. Its root filesystem is a stack of shared read-only image layers with one writable layer on top.

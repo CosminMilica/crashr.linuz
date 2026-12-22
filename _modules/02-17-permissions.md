@@ -82,4 +82,6 @@ $ ln -s target linkname
 
 Despite the traps, links are very useful: when a program expects a file in one place and it lives in another, a link fixes it without making a copy.
 
+> **Deeper:** how the kernel does this, in Part II: [Inodes]({{ site.baseurl }}{% link _modules/30-05-inodes.md %}).
+
 > **Key idea:** read a mode as type + user + group + other, each with `r`, `w`, `x`. Change it with `chmod`, and remember that directories need `x`.

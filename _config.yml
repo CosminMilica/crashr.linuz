@@ -16,7 +16,7 @@ courses:
     book: How Linux Works
     author: Brian Ward
     publisher: No Starch Press
-    summary: How a Linux system works, from the kernel and boot to networking, shell scripts and containers.
+    summary: How a Linux system works, from boot to networking, shell scripts and containers. Then, in Part II, how the kernel itself works, up to date with Linux 7.x.
   - id: systems-performance
     title: Systems Performance
     url: /systems-performance/
@@ -288,6 +288,30 @@ levels:
     publisher: Addison-Wesley
     title: Devices & modules
     intro: Loadable modules from hello world to parameters and exports, and the device model behind sysfs and udev.
+  - id: debugging
+    number: 35
+    chapter: 18
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Debugging
+    intro: Finding kernel bugs. printk and dynamic debug, reading an oops, debug options and sanitizers, SysRq, debuggers and git bisect.
+  - id: portability
+    number: 36
+    chapter: 19
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Portability
+    intro: Writing code that runs on every architecture. Word sizes, explicit types, alignment, byte order, page size and ordering.
+  - id: community
+    number: 37
+    chapter: 20
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Community
+    intro: Joining kernel development. Coding style, reporting bugs, writing patches and sending them for review.
 
 perf_levels:
   - id: introduction

@@ -107,4 +107,6 @@ After an unclean shutdown, link counts or the bitmap may not match the inode tab
 
 Programs use files through system calls and normally don't care about any of this. `stat()` still returns inode numbers and link counts, mostly for compatibility. Not every filesystem has real inodes: VFS always fills in these fields, but on some filesystems they mean nothing, and Unix features may be missing. You can't make a hard link on `vfat`, for example, because its directories have no such concept. And with FUSE, the kernel just passes calls to a user process.
 
+> **Deeper:** how the kernel does this, in Part II: [Inodes]({{ site.baseurl }}{% link _modules/30-05-inodes.md %}), [Dentries]({{ site.baseurl }}{% link _modules/30-06-dentries.md %}).
+
 > **Key idea:** an inode is a file without its name; directories map names to inode numbers. A hard link is a second name for the same inode, and a file disappears only when its link count drops to 0.

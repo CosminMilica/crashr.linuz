@@ -60,4 +60,6 @@ The picture above is a simplification. In reality, user space has no rules:
 - **Logging:** most programs send their log messages to the standard **syslog** service, but some do all their logging themselves.
 - **Hard to place:** web and database servers do complex work, so they could sit at the top. But applications rely on them for work they don't want to do themselves, so they also fit in the middle.
 
+> **Deeper:** how the kernel does this, in Part II: [The doorway]({{ site.baseurl }}{% link _modules/22-01-the-doorway.md %}).
+
 > **Key idea:** user space is loosely layered, with small basic services at the bottom and the applications you use at the top. It is a way to think about it, not a rule the kernel enforces.
