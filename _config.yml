@@ -67,6 +67,12 @@ courses:
     author: "Heather Adkins, Betsy Beyer, Paul Blankinship, Piotr Lewandowski, Ana Oprea and Adam Stubblefield"
     publisher: "O'Reilly, 2020"
     summary: Designing, building and running systems that stay both secure and reliable. Least privilege, resilience, recovery, safe code and deploys, incidents and culture.
+  - id: terraform
+    title: Terraform & Terragrunt
+    url: /terraform/
+    collection: tf
+    levels: tf_levels
+    summary: Infrastructure as code from the first resource to many environments. The Terraform language, state, modules, testing and automation, then Terragrunt units and stacks.
 
 collections:
   modules:
@@ -90,6 +96,9 @@ collections:
   srs:
     output: true
     permalink: /secure-reliable-systems/:name/
+  tf:
+    output: true
+    permalink: /terraform/:name/
 
 defaults:
   - scope:
@@ -125,6 +134,11 @@ defaults:
   - scope:
       path: ""
       type: srs
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: tf
     values:
       layout: module
 
@@ -932,3 +946,118 @@ srs_levels:
     chapter: 21
     title: Culture
     intro: "Building a culture of security and reliability, changing it through practice, and convincing leadership."
+tf_levels:
+  - id: what-is-terraform
+    number: 1
+    part: "Part I · Terraform language"
+    title: What Terraform is
+    intro: "Infrastructure as code, the declarative model, the core write-plan-apply loop, editions and alternatives (including OpenTofu)."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: configuration
+    number: 2
+    title: Configuration files
+    intro: "HCL syntax, files and directories, the root module, the terraform block, JSON syntax, override files and the style guide."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: providers
+    number: 3
+    title: Providers
+    intro: "Requiring and configuring providers, version constraints, the dependency lock file, aliases, plugin installation, mirrors and signing."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: resources
+    number: 4
+    title: Resources
+    intro: "The resource block, how Terraform creates, updates and destroys, and the meta-arguments count, for_each, depends_on and lifecycle."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: values
+    number: 5
+    title: Data, variables & outputs
+    intro: "Data sources, input variables, locals and outputs: how values enter, move through and leave a configuration."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: expressions
+    number: 6
+    title: Expressions
+    intro: "Types, strings and templates, references, operators, conditionals, for and splat expressions, dynamic blocks and type constraints."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: functions
+    number: 7
+    title: Functions
+    intro: "The built-in function library by family, the ones you use every day, try and can, templatefile, and provider-defined functions."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: cli-workflow
+    number: 8
+    part: "Part II · State & workflow"
+    title: The CLI workflow
+    intro: "init, plan, apply and destroy in depth: saved plans, plan modes, -target and -replace, inspecting, formatting, the CLI config and debugging."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: state
+    number: 9
+    title: State
+    intro: "What state is for, what it contains, locking, inspecting and repairing it, resource addresses and workspaces."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: backends
+    number: 10
+    title: Backends & remote state
+    intro: "Storing state remotely and safely: the backend block, S3, GCS and azurerm, partial configuration, migrating state and reading other stacks' outputs."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: refactoring
+    number: 11
+    title: Refactoring & import
+    intro: "Changing code without destroying infrastructure: moved and removed blocks, replacing resources, importing existing infrastructure and searching for it."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: modules
+    number: 12
+    part: "Part III · Production Terraform"
+    title: Modules
+    intro: "Calling modules, module sources and versions, passing providers, and designing, composing, publishing and refactoring your own."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: testing
+    number: 13
+    title: Testing & validation
+    intro: "validate, variable validation, preconditions and postconditions, check blocks and the terraform test framework with mocks."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: sensitive-data
+    number: 14
+    title: Secrets & sensitive data
+    intro: "Sensitive values, why state holds secrets, ephemeral values and resources, write-only arguments and keeping credentials out of code."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: actions
+    number: 15
+    title: Actions & provisioners
+    intro: "When infrastructure needs side effects: terraform_data, provisioners as a last resort, actions and other post-apply operations."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: automation
+    number: 16
+    title: Terraform in automation
+    intro: "Running Terraform in CI/CD: non-interactive runs, saved plans, machine-readable output, policy checks, drift, and scaling to teams with HCP Terraform and Stacks."
+    sources: "the <cite>Terraform documentation</cite> (HashiCorp, v1.17)"
+  - id: terragrunt
+    number: 17
+    part: "Part IV · Terragrunt"
+    title: Why Terragrunt
+    intro: "What Terragrunt adds on top of Terraform and OpenTofu: units, stacks, DRY configuration and orchestration. Install and a first run."
+    sources: "the <cite>Terragrunt documentation</cite> (Gruntwork, v1.2)"
+  - id: units
+    number: 18
+    title: Units & configuration
+    intro: "The terragrunt.hcl of a unit: terraform source, inputs, locals, includes, built-in functions, generate blocks, extra arguments and hooks."
+    sources: "the <cite>Terragrunt documentation</cite> (Gruntwork, v1.2)"
+  - id: tg-state-auth
+    number: 19
+    title: State & authentication
+    intro: "remote_state and generated backends, automatic creation of state buckets, cloud authentication for units and importing existing resources."
+    sources: "the <cite>Terragrunt documentation</cite> (Gruntwork, v1.2)"
+  - id: tg-stacks
+    number: 20
+    title: Dependencies & stacks
+    intro: "Wiring units together with dependency blocks and mock outputs, implicit and explicit stacks, run --all, the run queue, reports and filters."
+    sources: "the <cite>Terragrunt documentation</cite> (Gruntwork, v1.2)"
+  - id: tg-scale
+    number: 21
+    title: Catalog, caching & operations
+    intro: "Running Terragrunt at scale: the catalog and scaffolding, provider and content caching, performance, logging, debugging, telemetry and safe upgrades."
+    sources: "the <cite>Terragrunt documentation</cite> (Gruntwork, v1.2)"
+  - id: tg-in-practice
+    number: 22
+    title: Terragrunt in practice
+    intro: "From a single Terraform root to a Terragrunt live repo step by step, repository layout, and running Terragrunt in CI."
+    sources: "the <cite>Terragrunt documentation</cite> (Gruntwork, v1.2)"
