@@ -32,6 +32,8 @@ layout: default
     {{ content }}
     {% if level.chapter %}
     <p class="source">Based on chapter {{ level.chapter }} of <cite>{{ level.book | default: course.book | escape }}</cite> by {{ level.author | default: course.author | escape }} ({{ level.publisher | default: course.publisher | escape }}).</p>
+    {% elsif level.sources %}
+    <p class="source">Based on {{ level.sources }}, updated and extended.</p>
     {% endif %}
   </article>
 

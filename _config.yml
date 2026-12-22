@@ -35,6 +35,12 @@ courses:
     author: Ross Anderson
     publisher: Wiley
     summary: How systems get attacked and how to build them so they hold up. Opponents, people, protocols, crypto and access control.
+  - id: container-security
+    title: Container & Kubernetes Security
+    url: /container-security/
+    collection: ctr
+    levels: ctr_levels
+    summary: Securing containers from the kernel up, then the Kubernetes clusters that run them. Isolation, images, runtimes, RBAC, pod security and the supply chain.
 
 collections:
   modules:
@@ -46,6 +52,9 @@ collections:
   sec:
     output: true
     permalink: /security-engineering/:name/
+  ctr:
+    output: true
+    permalink: /container-security/:name/
 
 defaults:
   - scope:
@@ -61,6 +70,11 @@ defaults:
   - scope:
       path: ""
       type: sec
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: ctr
     values:
       layout: module
 
@@ -536,3 +550,36 @@ sec_levels:
     chapter: 28
     title: Assurance & sustainability
     intro: Evaluation and certification, the Common Criteria, reliability growth and hostile review, where safety meets security, and keeping devices patched for their whole life.
+
+ctr_levels:
+  - id: container-basics
+    number: 1
+    part: "Part I · Containers"
+    title: Containers & threats
+    intro: "What a container really is, how images travel from build to run, and the five places a container platform can be attacked."
+    sources: "<cite>NIST SP 800-190, Application Container Security Guide</cite> (2017) and <cite>Docker Security</cite> by Adrian Mouat (O'Reilly, 2015)"
+  - id: isolation
+    number: 2
+    title: Linux isolation
+    intro: "The kernel features every container is made of: namespaces, cgroups, capabilities, seccomp, AppArmor and SELinux, and user namespaces for rootless containers."
+    sources: "<cite>Docker Security</cite> by Adrian Mouat (O'Reilly, 2015) and <cite>NIST SP 800-190, Application Container Security Guide</cite> (2017)"
+  - id: images
+    number: 3
+    title: Images & registries
+    intro: "What goes wrong inside an image, scanning and patching, building small images, securing registries, and knowing where an image came from."
+    sources: "<cite>NIST SP 800-190, Application Container Security Guide</cite> (2017), <cite>Docker Security</cite> by Adrian Mouat (O'Reilly, 2015) and chapter 5 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018)"
+  - id: running-containers
+    number: 4
+    title: Running containers
+    intro: "Safe runtime settings: non-root users, read-only filesystems, dangerous mounts and flags, network limits, and benchmarks that check them."
+    sources: "<cite>Docker Security</cite> by Adrian Mouat (O'Reilly, 2015), <cite>NIST SP 800-190, Application Container Security Guide</cite> (2017) and chapter 6 of <cite>Kubernetes Security</cite> by Liz Rice and Michael Hausenblas (O'Reilly, 2018)"
+  - id: runtimes
+    number: 5
+    title: Runtimes & sandboxes
+    intro: "The runtime stack under a container, how escapes happen, and stronger isolation with gVisor, Kata Containers and microVMs."
+    sources: "chapter 3 of <cite>Hacking Kubernetes</cite> by Andrew Martin and Michael Hausenblas (O'Reilly, 2021) and <cite>NIST SP 800-190, Application Container Security Guide</cite> (2017)"
+  - id: host-and-ops
+    number: 6
+    title: Hosts & operations
+    intro: "Container hosts, updates, hardware roots of trust, auditing and runtime detection, incident response, and the container life cycle."
+    sources: "<cite>NIST SP 800-190, Application Container Security Guide</cite> (2017) and <cite>Docker Security</cite> by Adrian Mouat (O'Reilly, 2015)"
