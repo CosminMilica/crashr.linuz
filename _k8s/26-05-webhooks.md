@@ -44,18 +44,18 @@ Mutating webhooks run **one after another**, and one can run more than once. Val
 
 Every request that matches is a call. Cut the matches down in layers, from coarse to fine.
 
-<figure class="flow" style="--w: 756px">
-  <svg viewBox="-2 -2 760 100" role="img" aria-label="A request is tested against the webhook's rules and matchPolicy, then its namespace and object label selectors, then its matchConditions written in CEL. Only a request that passes all three reaches the webhook call, which has a timeout and a failure policy.">
+<figure class="flow" style="--w: 762px">
+  <svg viewBox="-2 -2 762 166" role="img" aria-label="A request is tested against the webhook's rules and matchPolicy, then its namespace and object label selectors, then its matchConditions written in CEL. Only a request that passes all three reaches the webhook call, which has a timeout and a failure policy.">
     <defs><marker id="k26e-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z" /></marker></defs>
-    <path class="edge" d="M81 40H99" marker-end="url(#k26e-head)" />
-    <path class="edge" d="M249 40H267" marker-end="url(#k26e-head)" />
-    <path class="edge" d="M417 40H435" marker-end="url(#k26e-head)" />
-    <path class="edge" d="M585 40H603" marker-end="url(#k26e-head)" />
-    <g class="node node--muted"><rect x="1" y="15" width="80" height="50" rx="8" /><text x="41" y="45">request</text></g>
-    <g class="node node--proc"><rect x="99" y="15" width="150" height="50" rx="8" /><text x="174" y="35">rules and</text><text x="174" y="53">matchPolicy</text></g>
-    <g class="node node--proc"><rect x="267" y="15" width="150" height="50" rx="8" /><text x="342" y="35">label selectors</text><text x="342" y="53">ns, object</text></g>
-    <g class="node node--proc"><rect x="435" y="15" width="150" height="50" rx="8" /><text x="510" y="35">matchConditions</text><text x="510" y="53">CEL</text></g>
-    <g class="node node--call"><rect x="603" y="15" width="150" height="50" rx="8" /><text x="678" y="35">webhook call</text><text x="678" y="53">timeout, policy</text></g>
+    <path class="edge" d="M101 40H138" marker-end="url(#k26e-head)" />
+    <path class="edge" d="M330 40H368" marker-end="url(#k26e-head)" />
+    <path class="edge" d="M465 65V108" marker-end="url(#k26e-head)" />
+    <path class="edge" d="M560 135H588" marker-end="url(#k26e-head)" />
+    <g class="node node--muted"><rect x="1" y="15" width="100" height="50" rx="8" /><text x="51" y="45">request</text></g>
+    <g class="node node--proc"><rect x="140" y="15" width="190" height="50" rx="8" /><text x="235" y="35">rules and</text><text x="235" y="53">matchPolicy</text></g>
+    <g class="node node--proc"><rect x="370" y="15" width="190" height="50" rx="8" /><text x="465" y="35">label selectors</text><text x="465" y="53">ns, object</text></g>
+    <g class="node node--proc"><rect x="370" y="110" width="190" height="50" rx="8" /><text x="465" y="130">matchConditions</text><text x="465" y="148">CEL</text></g>
+    <g class="node node--call"><rect x="590" y="110" width="166" height="50" rx="8" /><text x="673" y="130">webhook call</text><text x="673" y="148">timeout, policy</text></g>
   </svg>
   <figcaption>Each stage removes requests the webhook never needed to see</figcaption>
 </figure>

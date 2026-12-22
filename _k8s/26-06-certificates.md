@@ -42,18 +42,18 @@ Managed clusters rotate the control-plane certificates for you. What stays yours
 
 A cluster has its own certificate service, the **CertificateSigningRequest** API (`certificates.k8s.io/v1`). Whoever needs a certificate keeps the private key to themselves and sends only a *signing request*. An approver decides, and a signer issues the certificate.
 
-<figure class="flow" style="--w: 764px">
-  <svg viewBox="-2 -2 768 100" role="img" aria-label="Five steps. A private key and a certificate request are made with openssl. The request is submitted as a CertificateSigningRequest object. An approver approves it. The signer in the controller manager issues the certificate. The certificate appears in the status of the object and the requester downloads it.">
+<figure class="flow" style="--w: 626px">
+  <svg viewBox="-2 -2 626 166" role="img" aria-label="Five steps. A private key and a certificate request are made with openssl. The request is submitted as a CertificateSigningRequest object. An approver approves it. The signer in the controller manager issues the certificate. The certificate appears in the status of the object and the requester downloads it.">
     <defs><marker id="k26f-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z" /></marker></defs>
-    <path class="edge" d="M137 40H157" marker-end="url(#k26f-head)" />
-    <path class="edge" d="M293 40H313" marker-end="url(#k26f-head)" />
-    <path class="edge" d="M449 40H469" marker-end="url(#k26f-head)" />
-    <path class="edge" d="M605 40H625" marker-end="url(#k26f-head)" />
-    <g class="node node--muted"><rect x="1" y="15" width="136" height="50" rx="8" /><text x="69" y="35">key and CSR</text><text x="69" y="53">openssl</text></g>
-    <g class="node node--proc"><rect x="157" y="15" width="136" height="50" rx="8" /><text x="225" y="35">CSR object</text><text x="225" y="53">kubectl apply</text></g>
-    <g class="node node--call"><rect x="313" y="15" width="136" height="50" rx="8" /><text x="381" y="35">approval</text><text x="381" y="53">an approver</text></g>
-    <g class="node node--call"><rect x="469" y="15" width="136" height="50" rx="8" /><text x="537" y="35">signer</text><text x="537" y="53">controller mgr</text></g>
-    <g class="node node--ok"><rect x="625" y="15" width="136" height="50" rx="8" /><text x="693" y="35">status.</text><text x="693" y="53">certificate</text></g>
+    <path class="edge" d="M181 40H218" marker-end="url(#k26f-head)" />
+    <path class="edge" d="M400 40H438" marker-end="url(#k26f-head)" />
+    <path class="edge" d="M530 65V108" marker-end="url(#k26f-head)" />
+    <path class="edge" d="M440 135H402" marker-end="url(#k26f-head)" />
+    <g class="node node--muted"><rect x="1" y="15" width="180" height="50" rx="8" /><text x="91" y="35">key and CSR</text><text x="91" y="53">openssl</text></g>
+    <g class="node node--proc"><rect x="220" y="15" width="180" height="50" rx="8" /><text x="310" y="35">CSR object</text><text x="310" y="53">kubectl apply</text></g>
+    <g class="node node--call"><rect x="440" y="15" width="180" height="50" rx="8" /><text x="530" y="35">approval</text><text x="530" y="53">an approver</text></g>
+    <g class="node node--call"><rect x="440" y="110" width="180" height="50" rx="8" /><text x="530" y="130">signer</text><text x="530" y="148">controller mgr</text></g>
+    <g class="node node--ok"><rect x="220" y="110" width="180" height="50" rx="8" /><text x="310" y="130">status.</text><text x="310" y="148">certificate</text></g>
   </svg>
   <figcaption>The private key never leaves the requester; only the request and the signed result travel</figcaption>
 </figure>
