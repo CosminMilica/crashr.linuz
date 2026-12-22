@@ -446,3 +446,13 @@ sec_levels:
     chapter: 26
     title: Surveillance & privacy
     intro: Wiretaps, call records, the Five Eyes, the crypto wars, terrorism, censorship, digital forensics and data protection law.
+  - id: secure-development
+    number: 27
+    chapter: 27
+    title: Secure development
+    intro: Risk management, safety methods and threat modelling, development lifecycles from waterfall to DevSecOps, the vulnerability cycle, and managing the team.
+  - id: assurance
+    number: 28
+    chapter: 28
+    title: Assurance & sustainability
+    intro: Evaluation and certification, the Common Criteria, reliability growth and hostile review, where safety meets security, and keeping devices patched for their whole life.
