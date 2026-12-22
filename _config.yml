@@ -48,6 +48,15 @@ courses:
     collection: cicd
     levels: cicd_levels
     summary: From a commit to production. Version control, builds, tests, static analysis, pipelines, release engineering and keeping the pipeline itself secure.
+  - id: gitops
+    title: GitOps
+    url: /gitops/
+    collection: gitops
+    levels: gitops_levels
+    book: GitOps Cookbook
+    author: Natale Vinto and Alex Soto Bueno
+    publisher: "O'Reilly, 2023"
+    summary: "Delivering to Kubernetes from Git. Image builds, Kustomize, Helm and cloud native pipelines, then Argo CD and Flux, up to date for 2026."
 
 collections:
   modules:
@@ -65,6 +74,9 @@ collections:
   cicd:
     output: true
     permalink: /ci-cd/:name/
+  gitops:
+    output: true
+    permalink: /gitops/:name/
 
 defaults:
   - scope:
@@ -90,6 +102,11 @@ defaults:
   - scope:
       path: ""
       type: cicd
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: gitops
     values:
       layout: module
 
@@ -730,3 +747,58 @@ cicd_levels:
     title: Securing pipelines
     intro: "Credentials, runners, third-party services, artifact integrity and logging: hardening the pipeline itself."
     sources: "the <cite>OWASP Top 10 CI/CD Security Risks</cite> (2022) and the <cite>OWASP CI/CD Security Cheat Sheet</cite>"
+
+gitops_levels:
+  - id: introduction
+    number: 1
+    part: "Part I · Building blocks"
+    title: Introduction
+    intro: "What GitOps is, why it beats pushing changes by hand, and how source, image, manifests and a sync engine fit together on Kubernetes."
+    chapter: 1
+  - id: lab-setup
+    number: 2
+    title: Lab setup
+    intro: "The three things every recipe needs: a container registry, a Git host and a small local Kubernetes cluster."
+    chapter: 2
+  - id: containers
+    number: 3
+    title: Containers
+    intro: "Five ways to build an image: Dockerfiles, Jib, Buildah, Buildpacks, and builds that run inside the cluster."
+    chapter: 3
+  - id: kustomize
+    number: 4
+    title: Kustomize
+    intro: "Plain YAML with layers: bases, patches, image and field updates, environment overlays and generated ConfigMaps."
+    chapter: 4
+  - id: helm
+    number: 5
+    title: Helm
+    intro: "Charts and templates, packaging and repositories, dependencies, and rolling pods when their config changes."
+    chapter: 5
+  - id: cloud-native-cicd
+    number: 6
+    title: Cloud native CI/CD
+    intro: "Pipelines that run on Kubernetes with Tekton and its triggers, writing changes back to Git, and the hosted alternatives."
+    chapter: 6
+  - id: argo-cd
+    number: 7
+    part: "Part II · Argo CD"
+    title: Argo CD
+    intro: "Applications and sync, Kustomize and Helm sources, image updates, private repositories, ordering with waves, and sync windows."
+    chapter: 7
+  - id: argo-advanced
+    number: 8
+    title: Advanced topics
+    intro: "Secrets in a Git-driven world, webhooks, many clusters with ApplicationSets, pull request environments and progressive delivery."
+    chapter: 8
+  - id: flux-basics
+    number: 9
+    part: "Part III · Flux"
+    title: Flux basics
+    intro: "The GitOps Toolkit controllers, bootstrap, sources, Kustomizations and HelmReleases, and running Flux day to day."
+    sources: "the <cite>Flux documentation</cite> (fluxcd.io, 2026)"
+  - id: flux-in-practice
+    number: 10
+    title: Flux in practice
+    intro: "Image automation, SOPS secrets, alerts and receivers, multi-tenancy, OCI artifacts, Flagger, and choosing between Flux and Argo CD."
+    sources: "the <cite>Flux documentation</cite> (fluxcd.io, 2026)"
