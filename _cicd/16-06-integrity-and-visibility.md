@@ -34,7 +34,7 @@ OWASP's *improper artifact integrity validation* (CICD-SEC-9) is any place where
 | **Provenance and signatures** | an artifact that did not come from your builder | [SLSA & provenance]({{ site.baseurl }}{% link _ctr/12-02-slsa-provenance.md %}) |
 | **Verification at deploy** | an unsigned or foreign image reaching the cluster | [Verify at admission]({{ site.baseurl }}{% link _ctr/12-06-admission-verification.md %}) |
 | **Hash-checked downloads** | a changed installer or script | the previous module |
-| **Drift detection** | a resource in the cloud that is not in the signed infrastructure code | plan on a schedule and alert on any difference; GitOps controllers do this continuously |
+| **Drift detection** | a resource in the cloud that is not in the signed infrastructure code | plan on a schedule and alert on any difference ([Drift]({{ site.baseurl }}{% link _tf/16-06-drift.md %}) in the Terraform course); GitOps controllers do this continuously |
 
 Those two container-course modules explain what provenance is and how to verify it; do not rebuild that here. What the pipeline owner adds is the *producing* side in the workflow. GitHub's attestation action creates and signs the provenance with the job's OIDC identity:
 

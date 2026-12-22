@@ -29,7 +29,7 @@ Google's chapter on this topic (the book *Software Engineering at Google*) descr
 | **SAST** (static application security testing) | Does untrusted input reach a dangerous call? | CodeQL, Semgrep, Bandit, SonarQube | alerts; need triage |
 | **Secret scanner** | Is there a key or token in the files or the history? | gitleaks, trufflehog, GitHub secret scanning | alerts; each one is an incident |
 
-Two more families live next door and are covered elsewhere: dependency scanners (the Dependencies section, and [the container course]({{ site.baseurl }}{% link _ctr/12-04-dependencies.md %})) and image scanners ([Scanning & patching]({{ site.baseurl }}{% link _ctr/03-02-scanning-patching.md %})). Config files get linted too: `actionlint` for GitHub workflows, `yamllint`, `kube-linter` for Kubernetes manifests, `tflint` for Terraform.
+Two more families live next door and are covered elsewhere: dependency scanners (the Dependencies section, and [the container course]({{ site.baseurl }}{% link _ctr/12-04-dependencies.md %})) and image scanners ([Scanning & patching]({{ site.baseurl }}{% link _ctr/03-02-scanning-patching.md %})). Config files get linted too: `actionlint` for GitHub workflows, `yamllint`, `kube-linter` for Kubernetes manifests, `tflint` for Terraform (where it fits among Terraform's own checks: [Running tests]({{ site.baseurl }}{% link _tf/13-08-running-tests.md %})).
 
 > **Note:** a security tool is not a different species. A SAST rule is a lint rule with a security reason. What changes is the cost of a wrong answer: a missed finding can be a breach, so teams accept more noise there (see the next module).
 

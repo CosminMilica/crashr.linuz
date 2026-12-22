@@ -103,7 +103,7 @@ Renovate, the same idea:
 - **Cap the queue.** Twenty open PRs are ignored; five are read. Use `open-pull-requests-limit` or Renovate's `prConcurrentLimit`.
 - **Do not let it rot.** A bot PR that fails for two weeks needs an owner, not a snooze. Failing updates are information: an upstream change broke your usage.
 - **Treat security separately.** Security updates should open as soon as an advisory exists and skip the weekly schedule and the cooldown; the weekly rhythm is for routine versions.
-- **Pin your pipeline too.** The same bot should update the actions, Docker base images and Terraform providers your pipeline uses.
+- **Pin your pipeline too.** The same bot should update the actions, Docker base images and Terraform providers your pipeline uses (for providers it edits the constraint and the [lock file]({{ site.baseurl }}{% link _tf/03-06-lock-file.md %})).
 
 > **Note:** auto-merge is a bet on your tests. Turn it on only for a class of updates you could not break without a failing test, make the relevant checks **required** (branch protection or a merge queue), and start with one low-risk group. A bot that merges into untested code is a faster way to ship breakage.
 

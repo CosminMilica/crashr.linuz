@@ -106,6 +106,8 @@ Rules for writing the condition:
 
 > **Note:** the `id-token: write` permission is per job, but inside the job *every* step can request a token. A malicious dependency or action in that job can mint a token as easily as your deploy step. Keep jobs with this permission short, free of untrusted code, and behind an environment.
 
+The Terraform course applies this to infrastructure pipelines: a read-only plan role for pull requests and a separate apply role for the main branch, in [Credentials in CI]({{ site.baseurl }}{% link _tf/16-04-credentials-in-ci.md %}).
+
 ## Where OIDC does not reach
 
 Some systems only know static keys (older SaaS APIs, a package registry without trusted publishing). Then use the first row of the previous module's table honestly: one purpose, narrow scope, owner, expiry, and a rotation job. For registries that do support OIDC ("trusted publishing" on PyPI and npm), prefer it for the same reason. Where a secrets manager sits in the middle (Vault, OpenBao), the job logs in with the OIDC token and receives a lease, so even the static-key systems get their keys short-lived and per job.

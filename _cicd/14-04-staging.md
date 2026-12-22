@@ -162,7 +162,7 @@ spec:
             - secretRef: { name: addressbook-db }
 ```
 
-The `addressbook-db` Secret is created outside the pipeline (by your secrets operator or by hand), so the pipeline never sees the database password. The database itself is provisioned once with infrastructure code, not on every run; the book's "provision in the pipeline" step is today a separate, reviewed change.
+The `addressbook-db` Secret is created outside the pipeline (by your secrets operator or by hand), so the pipeline never sees the database password. The database itself is provisioned once with infrastructure code (see the Terraform course, starting with [Infrastructure as code]({{ site.baseurl }}{% link _tf/01-01-infrastructure-as-code.md %})), not on every run; the book's "provision in the pipeline" step is today a separate, reviewed change.
 
 ## Migrations run first, and must be safe both ways
 

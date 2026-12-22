@@ -102,7 +102,7 @@ The Systems Performance course has the method: [how to ramp load and sanity-chec
 
 Many failures are a good binary with a bad config. A **configuration test** starts the binary with the real configuration (or the real config for each environment) and passes if it starts and reports healthy. It needs almost no data and no assertions, and it is cheap, so run it on every change to code or config.
 
-Add static checks in front of it: lint and schema-validate the files (Helm charts, Kubernetes manifests, Terraform, `nginx -t`-style built-in checks, a JSON Schema for your own settings). They are quick and catch typos before any environment is needed.
+Add static checks in front of it: lint and schema-validate the files (Helm charts, Kubernetes manifests, Terraform, `nginx -t`-style built-in checks, a JSON Schema for your own settings). They are quick and catch typos before any environment is needed. For Terraform the Terraform course lays out the whole ladder, from `fmt` and `validate` to `terraform test`, in [Safety layers]({{ site.baseurl }}{% link _tf/13-01-safety-layers.md %}).
 
 ## A/B diff tests
 
