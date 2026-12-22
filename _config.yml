@@ -26,6 +26,12 @@ courses:
     author: Brendan Gregg
     publisher: Addison-Wesley
     summary: Finding out why a system is slow. Methods, metrics and tools for CPU, memory, disks and the network.
+  - id: kubernetes
+    title: Kubernetes
+    url: /kubernetes/
+    collection: k8s
+    levels: k8s_levels
+    summary: How Kubernetes works, concept by concept. The API and its objects, workloads, networking, storage, configuration, scheduling, security and extending the cluster.
   - id: security-engineering
     title: Security Engineering
     url: /security-engineering/
@@ -112,6 +118,9 @@ collections:
   obs:
     output: true
     permalink: /observability/:name/
+  k8s:
+    output: true
+    permalink: /kubernetes/:name/
 
 defaults:
   - scope:
@@ -157,6 +166,11 @@ defaults:
   - scope:
       path: ""
       type: obs
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: k8s
     values:
       layout: module
 
@@ -1156,3 +1170,153 @@ obs_levels:
     title: "Incidents & postmortems"
     intro: "When things break: emergency patterns, running an incident with clear roles, communicating, and learning afterwards with blameless postmortems."
     sources: "chapters 13 to 16 of <cite>Site Reliability Engineering</cite> (Beyer, Jones, Petoff and Murphy, O'Reilly, 2016), <cite>The Site Reliability Workbook</cite> (O'Reilly, 2018) and current practice"
+
+k8s_levels:
+  - id: what-is-kubernetes
+    number: 1
+    part: "Part I · Foundations"
+    title: What Kubernetes is
+    intro: "What Kubernetes does and does not do, its components, the API at its centre and the kubectl tool."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: objects
+    number: 2
+    title: Objects & metadata
+    intro: "Kubernetes objects and how you describe, name, label, select, annotate, group and clean them up."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: architecture
+    number: 3
+    title: Cluster architecture
+    intro: "Nodes, the control plane, controllers, leases, garbage collection and how the pieces talk to each other."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: containers
+    number: 4
+    title: Containers
+    intro: "Images and pull policy, the container environment, lifecycle hooks, runtime classes, the CRI and cgroups."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: pods
+    number: 5
+    part: "Part II · Workloads"
+    title: Pods
+    intro: "The Pod as the unit of work: init, sidecar and ephemeral containers, static pods, hostnames and the downward API."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: pod-lifecycle
+    number: 6
+    title: Pod lifecycle & health
+    intro: "Phases, conditions, restarts, probes, graceful termination, QoS classes and disruption budgets."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: deployments
+    number: 7
+    title: Deployments & ReplicaSets
+    intro: "Managing stateless apps: Deployments, ReplicaSets, rollouts, rollbacks and day-to-day workload management."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: stateful-daemon
+    number: 8
+    title: StatefulSets & DaemonSets
+    intro: "Workloads with identity and storage, and workloads that run once per node."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: jobs
+    number: 9
+    title: Jobs & CronJobs
+    intro: "Run-to-completion work: Jobs, parallelism and indexes, failure policies, CronJobs and automatic cleanup."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: autoscaling
+    number: 10
+    title: Autoscaling
+    intro: "Scaling Pods horizontally and vertically, and scaling the nodes under them."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: workload-api
+    number: 11
+    title: Workloads & gang scheduling
+    intro: "Scheduling groups of Pods together: the Workload, PodGroup and CompositePodGroup APIs and gang scheduling."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: services
+    number: 12
+    part: "Part III · Networking"
+    title: Services & discovery
+    intro: "Stable names and addresses for changing Pods: Services, EndpointSlices, DNS, traffic policies and dual-stack."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: ingress-gateway
+    number: 13
+    title: Ingress, Gateway & policies
+    intro: "Getting traffic into the cluster with Ingress and the Gateway API, and limiting traffic with NetworkPolicies."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: volumes
+    number: 14
+    part: "Part IV · Storage"
+    title: Volumes
+    intro: "Giving containers storage: volume types, projected and ephemeral volumes, and local ephemeral storage."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: persistent-storage
+    number: 15
+    title: Persistent volumes
+    intro: "PersistentVolumes, claims, StorageClasses and dynamic provisioning: storage that outlives Pods."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: storage-ops
+    number: 16
+    title: Storage operations
+    intro: "Snapshots, cloning, volume populators, attribute classes, capacity tracking, node limits and volume health."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: configuration
+    number: 17
+    part: "Part V · Configuration & resources"
+    title: ConfigMaps & Secrets
+    intro: "Keeping configuration and secrets out of images: ConfigMaps, Secrets, kubeconfig files and good practice."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: resources
+    number: 18
+    title: Requests, limits & quotas
+    intro: "Requests and limits, how the effective request of a Pod is computed, LimitRanges, ResourceQuotas and PID limits."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: node-resources
+    number: 19
+    title: Node resources
+    intro: "How the kubelet manages CPU, memory and devices on a node: resource managers, pod-level managers, swap and node shutdown."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: dra
+    number: 20
+    title: Dynamic resource allocation
+    intro: "Requesting GPUs and other devices: device plugins, the DRA API, device classes, sharing, taints and observability."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: scheduling
+    number: 21
+    part: "Part VI · Scheduling"
+    title: Scheduling
+    intro: "How kube-scheduler places Pods: node selection and affinity, taints and tolerations, topology spread, bin packing and the framework."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: eviction
+    number: 22
+    title: Priority & eviction
+    intro: "Who goes first and who gets removed: PriorityClasses, preemption, node-pressure eviction and API-initiated eviction."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: access-control
+    number: 23
+    part: "Part VII · Security"
+    title: Access control
+    intro: "Who may do what: authentication, authorization with RBAC, admission, service accounts and API server bypass risks."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: pod-security
+    number: 24
+    title: Pod security & tenancy
+    intro: "Pod Security Standards and admission, Linux kernel constraints, user namespaces, multi-tenancy and security checklists."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: observability
+    number: 25
+    part: "Part VIII · Operations & extending"
+    title: Logs, metrics & traces
+    intro: "Seeing inside a cluster: container and system logs, metrics, kube-state-metrics and traces."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: api-operations
+    number: 26
+    title: Running the API server
+    intro: "Keeping the control plane healthy: API priority and fairness, admission webhook good practice and certificates."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: extending
+    number: 27
+    title: Extending Kubernetes
+    intro: "Custom resources, API aggregation, the operator pattern and network plugins."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+  - id: windows
+    number: 28
+    title: Windows nodes
+    intro: "Running Windows containers: what works, what differs, and networking, storage, resources and security on Windows nodes."
+    sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"

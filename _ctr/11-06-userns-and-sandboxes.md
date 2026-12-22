@@ -57,7 +57,7 @@ What you gain: a bug that lets a process break out of its mount or PID namespace
 
 What you need and should know (check against your version, since this feature has moved fast):
 
-- It reached **beta in Kubernetes 1.30 and has been on by default since 1.33** in the API server and kubelet, so you can use the field, but the node needs a recent Linux kernel (idmapped mounts on the filesystems your volumes use; a 6.3 or later kernel covers the volume types Kubernetes uses) and a runtime that supports it (containerd 2.x or CRI-O). Check your distribution and your runtime's documentation before relying on it.
+- It is **stable since Kubernetes 1.36** (beta from 1.30, on by default from 1.33), so you can use the field, but the node needs a recent Linux kernel (idmapped mounts on the filesystems your volumes use; a 6.3 or later kernel covers the volume types Kubernetes uses) and a runtime that supports it (containerd 2.x or CRI-O). Check your distribution and your runtime's documentation before relying on it.
 - The pod must not share the host: `hostNetwork`, `hostPID` and `hostIPC` do not go with `hostUsers: false`, and `hostPath` volumes keep the file ownership of the node. Those pods are exactly what you were trying to avoid.
 - It is **in addition to** non-root, not instead of it. With a user namespace you can allow an image that wants to start as root (a build tool, an old image) with much lower risk. For everything else keep `runAsNonRoot`.
 - How the Pod Security Standards treat pods with `hostUsers: false` has changed between versions; read the standard for your version before relying on it.
