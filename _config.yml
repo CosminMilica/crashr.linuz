@@ -58,6 +58,16 @@ courses:
     publisher: "O'Reilly, 2023"
     summary: "Delivering to Kubernetes from Git. Image builds, Kustomize, Helm and cloud native pipelines, then Argo CD and Flux, up to date for 2026."
 
+  - id: secure-reliable-systems
+    title: Secure & Reliable Systems
+    url: /secure-reliable-systems/
+    collection: srs
+    levels: srs_levels
+    book: "Building Secure and Reliable Systems"
+    author: "Heather Adkins, Betsy Beyer, Paul Blankinship, Piotr Lewandowski, Ana Oprea and Adam Stubblefield"
+    publisher: "O'Reilly, 2020"
+    summary: Designing, building and running systems that stay both secure and reliable. Least privilege, resilience, recovery, safe code and deploys, incidents and culture.
+
 collections:
   modules:
     output: true
@@ -77,6 +87,9 @@ collections:
   gitops:
     output: true
     permalink: /gitops/:name/
+  srs:
+    output: true
+    permalink: /secure-reliable-systems/:name/
 
 defaults:
   - scope:
@@ -107,6 +120,11 @@ defaults:
   - scope:
       path: ""
       type: gitops
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: srs
     values:
       layout: module
 
@@ -802,3 +820,115 @@ gitops_levels:
     title: Flux in practice
     intro: "Image automation, SOPS secrets, alerts and receivers, multi-tenancy, OCI artifacts, Flagger, and choosing between Flux and Argo CD."
     sources: "the <cite>Flux documentation</cite> (fluxcd.io, 2026)"
+
+srs_levels:
+  - id: intersection
+    number: 1
+    chapter: 1
+    title: Security meets reliability
+    part: "Part I · Foundations"
+    intro: "Why security and reliability belong together, where they pull apart, and the habits they share."
+  - id: adversaries
+    number: 2
+    chapter: 2
+    title: Adversaries
+    intro: "Who attacks systems, why, and how to reason about their methods and the risk they pose."
+  - id: safe-proxies
+    number: 3
+    chapter: 3
+    title: Safe proxies
+    part: "Part II · Designing systems"
+    intro: "Case study: a single guarded path for administrative access to production."
+  - id: design-tradeoffs
+    number: 4
+    chapter: 4
+    title: Design trade-offs
+    intro: "Features versus emergent properties, balancing requirements, and initial versus sustained velocity."
+  - id: least-privilege
+    number: 5
+    chapter: 5
+    title: Least privilege
+    intro: "Small APIs, zero trust, breakglass, auditing, policy frameworks and advanced authorization controls."
+  - id: understandability
+    number: 6
+    chapter: 6
+    title: Understandability
+    intro: "Invariants, mental models, and designs simple enough to reason about under pressure."
+  - id: designing-for-change
+    number: 7
+    chapter: 7
+    title: Designing for change
+    intro: "Making security changes cheap: architecture that eases change, and plans for short, medium and long timelines."
+  - id: resilience
+    number: 8
+    chapter: 8
+    title: Resilience
+    intro: "Defense in depth, controlled degradation, blast radius, failure domains and continuous validation."
+  - id: recovery
+    number: 9
+    chapter: 9
+    title: Recovery
+    intro: "What you recover from, and designing systems so recovery is fast, safe and testable."
+  - id: denial-of-service
+    number: 10
+    chapter: 10
+    title: Denial of service
+    intro: "Defendable architecture, mitigation systems, and the attacks you cause yourself."
+  - id: trusted-ca
+    number: 11
+    chapter: 11
+    title: A trusted CA
+    part: "Part III · Implementing systems"
+    intro: "Case study: designing, building and running a publicly trusted certificate authority."
+  - id: writing-code
+    number: 12
+    chapter: 12
+    title: Writing code
+    intro: "Frameworks, safe libraries, simplicity, strong types and sanitizers that make good code the default."
+  - id: testing-code
+    number: 13
+    chapter: 13
+    title: Testing code
+    intro: "Unit and integration tests, fuzzing, static analysis and formal methods."
+  - id: deploying-code
+    number: 14
+    chapter: 14
+    title: Deploying code
+    intro: "Code review, automation, verified artifacts, provenance and deployment policies."
+  - id: investigating
+    number: 15
+    chapter: 15
+    title: Investigating systems
+    intro: "Debugging versus security investigation, useful logs, and safe debugging access."
+  - id: disaster-planning
+    number: 16
+    chapter: 16
+    title: Disaster planning
+    part: "Part IV · Maintaining systems"
+    intro: "Risk analysis, incident response teams, playbooks, prestaging and testing your plans."
+  - id: crisis-management
+    number: 17
+    chapter: 17
+    title: Crisis management
+    intro: "Triage, taking command of an incident, operational security, handovers and communications."
+  - id: recovery-aftermath
+    number: 18
+    chapter: 18
+    title: Recovery & aftermath
+    intro: "Planning and running a recovery after an incident, then learning from it."
+  - id: chrome-security
+    number: 19
+    chapter: 19
+    title: Chrome security team
+    part: "Part V · Organization & culture"
+    intro: "Case study: how a security team grew inside a product and the principles it works by."
+  - id: roles
+    number: 20
+    chapter: 20
+    title: Roles & responsibilities
+    intro: "Who owns security and reliability, the specialists, and how to embed them in the organization."
+  - id: culture
+    number: 21
+    chapter: 21
+    title: Culture
+    intro: "Building a culture of security and reliability, changing it through practice, and convincing leadership."
