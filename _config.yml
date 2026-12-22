@@ -264,6 +264,30 @@ levels:
     publisher: Addison-Wesley
     title: Block I/O
     intro: From a read to the disk. Block devices, bios, blk-mq queues and I/O schedulers.
+  - id: address-space
+    number: 32
+    chapter: 15
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Address space
+    intro: How the kernel describes a process's memory. The memory descriptor, VMAs, the maple tree, mmap and page tables.
+  - id: page-cache
+    number: 33
+    chapter: 16
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Page cache
+    intro: Why reads come from RAM. The page cache, address_space, eviction and how dirty pages get written back.
+  - id: devices-and-modules
+    number: 34
+    chapter: 17
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Devices & modules
+    intro: Loadable modules from hello world to parameters and exports, and the device model behind sysfs and udev.
 
 perf_levels:
   - id: introduction
