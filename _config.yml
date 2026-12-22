@@ -232,6 +232,38 @@ levels:
     publisher: Addison-Wesley
     title: Locking
     intro: The kernel's synchronization tools. Atomics, spin locks, mutexes, completions, seqlocks, barriers and RCU.
+  - id: timers
+    number: 28
+    chapter: 11
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Timers
+    intro: How the kernel keeps time. The tick and tickless kernels, jiffies, clock sources, timekeeping, timers, hrtimers and delays.
+  - id: memory
+    number: 29
+    chapter: 12
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Memory
+    intro: How the kernel hands out its own memory. Pages and folios, zones, the page allocator, kmalloc, vmalloc, slabs and per-CPU memory.
+  - id: vfs
+    number: 30
+    chapter: 13
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: VFS
+    intro: The layer every filesystem plugs into. Superblocks, inodes, dentries, files, mounts and what each process holds.
+  - id: block-io
+    number: 31
+    chapter: 14
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Block I/O
+    intro: From a read to the disk. Block devices, bios, blk-mq queues and I/O schedulers.
 
 perf_levels:
   - id: introduction
