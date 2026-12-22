@@ -357,3 +357,18 @@ sec_levels:
     chapter: 21
     title: Network attack
     intro: BGP, DNS, denial of service, spam, malware, firewalls, intrusion detection, SSH, Wi-Fi, VPNs and PKI. How networks get attacked and defended.
+  - id: phones
+    number: 22
+    chapter: 22
+    title: Phones
+    intro: Toll fraud, signalling attacks, GSM to 5G, SIM swaps, and the app platforms of Android and iOS. Phones as networks and as computers in your pocket.
+  - id: info-warfare
+    number: 23
+    chapter: 23
+    title: Electronic warfare
+    intro: Signals intelligence, jamming, radar, IFF, attacks on control systems and elections. Where security engineering meets conflict.
+  - id: copyright-drm
+    number: 24
+    chapter: 24
+    title: Copyright & DRM
+    intro: Software licensing, free software, pay-TV, DVDs, DRM, watermarks, the copyright lobby and accessory control. Who controls what you bought.
