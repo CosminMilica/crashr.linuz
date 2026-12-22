@@ -137,8 +137,9 @@ h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -0.01em; }
 .takeaways li + li { margin-top: 10px; }
 .takeaways code { padding: 1px 4px; border-radius: 4px; background: rgba(120, 53, 15, 0.12); color: #451a03; font-size: 12.5px; }
 
-@media (min-width: 1180px) {
-  .lesson--with-takeaways { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; align-items: start; }
+@media (min-width: 1480px) {
+  .page--notes { max-width: 1384px; }
+  .lesson--with-takeaways { display: grid; grid-template-columns: minmax(0, 1120px) 240px; gap: 24px; align-items: start; }
   .lesson--with-takeaways > .takeaways { grid-column: 2; grid-row: 1; position: sticky; top: 24px; }
   .lesson--with-takeaways > .prose { grid-column: 1; grid-row: 1; }
 }

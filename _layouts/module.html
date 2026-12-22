@@ -14,7 +14,7 @@ layout: default
 {% assign next_i = i | plus: 1 %}
 {% assign level = course_levels | where: "id", page.level | first %}
 
-<div class="page">
+<div class="page{% if page.takeaways %} page--notes{% endif %}">
   <a class="back" href="{{ course.url | relative_url }}">← {{ course.title | escape }}</a>
 
   <div class="intro">
@@ -29,6 +29,14 @@ layout: default
   </div>
 
   <div class="lesson{% if page.takeaways %} lesson--with-takeaways{% endif %}">
+  <article class="card prose">
+    {{ content }}
+    {% if level.chapter %}
+    <p class="source">Based on chapter {{ level.chapter }} of <cite>{{ level.book | default: course.book | escape }}</cite> by {{ level.author | default: course.author | escape }} ({{ level.publisher | default: course.publisher | escape }}).</p>
+    {% elsif level.sources %}
+    <p class="source">Based on {{ level.sources }}, updated and extended.</p>
+    {% endif %}
+  </article>
   {% if page.takeaways %}
   <aside class="card takeaways" aria-label="Key points of this lesson">
     <h2>Remember</h2>
@@ -38,14 +46,6 @@ layout: default
     </ul>
   </aside>
   {% endif %}
-  <article class="card prose">
-    {{ content }}
-    {% if level.chapter %}
-    <p class="source">Based on chapter {{ level.chapter }} of <cite>{{ level.book | default: course.book | escape }}</cite> by {{ level.author | default: course.author | escape }} ({{ level.publisher | default: course.publisher | escape }}).</p>
-    {% elsif level.sources %}
-    <p class="source">Based on {{ level.sources }}, updated and extended.</p>
-    {% endif %}
-  </article>
   </div>
 
   <nav class="pager" aria-label="Modules">
