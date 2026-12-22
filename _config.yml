@@ -168,6 +168,30 @@ levels:
     publisher: Addison-Wesley
     title: Kernel source
     intro: Getting the source, building and booting your own kernel in a safe lab, and the rules of kernel code.
+  - id: processes
+    number: 20
+    chapter: 3
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Processes
+    intro: How the kernel represents a process, creates it with fork and clone, runs threads and kernel threads, and cleans up when it dies.
+  - id: scheduling
+    number: 21
+    chapter: 4
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: Scheduling
+    intro: How the kernel decides who runs next. Policies, priorities, the fair scheduler and EEVDF, preemption and real-time classes.
+  - id: system-calls
+    number: 22
+    chapter: 5
+    book: "Linux Kernel Development, 3rd edition"
+    author: Robert Love
+    publisher: Addison-Wesley
+    title: System calls
+    intro: The doorway from user space into the kernel. How a syscall is numbered, entered, checked and implemented, and when not to add one.
 
 perf_levels:
   - id: introduction
