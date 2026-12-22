@@ -74,6 +74,16 @@ courses:
     levels: tf_levels
     summary: Infrastructure as code from the first resource to many environments. The Terraform language, state, modules, testing and automation, then Terragrunt units and stacks.
 
+  - id: observability
+    title: Observability
+    url: /observability/
+    collection: obs
+    levels: obs_levels
+    book: Site Reliability Engineering
+    author: Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy
+    publisher: "O'Reilly, 2016"
+    summary: "Seeing inside running systems. SLOs and error budgets, OpenTelemetry, Prometheus, Grafana and its stack, then on-call, troubleshooting and incidents, up to date for 2026."
+
 collections:
   modules:
     output: true
@@ -99,6 +109,9 @@ collections:
   tf:
     output: true
     permalink: /terraform/:name/
+  obs:
+    output: true
+    permalink: /observability/:name/
 
 defaults:
   - scope:
@@ -139,6 +152,11 @@ defaults:
   - scope:
       path: ""
       type: tf
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: obs
     values:
       layout: module
 
@@ -1061,3 +1079,80 @@ tf_levels:
     title: Terragrunt in practice
     intro: "From a single Terraform root to a Terragrunt live repo step by step, repository layout, and running Terragrunt in CI."
     sources: "the <cite>Terragrunt documentation</cite> (Gruntwork, v1.2)"
+
+obs_levels:
+  - id: risk-budgets
+    number: 1
+    part: "Part I · Principles"
+    title: "Risk & error budgets"
+    intro: "What SRE is, why 100% is the wrong target, how to measure availability, and how an error budget turns risk into a number both teams accept."
+    sources: "chapters 1 and 3 of <cite>Site Reliability Engineering</cite> (Beyer, Jones, Petoff and Murphy, O'Reilly, 2016), <cite>The Site Reliability Workbook</cite> (O'Reilly, 2018) and current practice"
+  - id: slos
+    number: 2
+    title: "SLIs & SLOs"
+    intro: "Indicators, objectives and agreements: what to measure, how to aggregate it, how to pick targets, and how SLOs are written as code today."
+    sources: "chapter 4 of <cite>Site Reliability Engineering</cite> (Beyer, Jones, Petoff and Murphy, O'Reilly, 2016), <cite>The Site Reliability Workbook</cite> (O'Reilly, 2018) and current practice"
+  - id: monitoring
+    number: 3
+    title: "What to monitor"
+    intro: "Monitoring principles that still hold, from symptoms and golden signals to tail latency and resolution, plus RED, USE and high-cardinality events."
+    sources: "chapter 6 of <cite>Site Reliability Engineering</cite> (Beyer, Jones, Petoff and Murphy, O'Reilly, 2016), <cite>The Site Reliability Workbook</cite> (O'Reilly, 2018) and current practice"
+  - id: otel-concepts
+    number: 4
+    part: "Part II · OpenTelemetry"
+    title: "OpenTelemetry concepts"
+    intro: "What OpenTelemetry is and is not, the signals and their data models, context propagation, resources and semantic conventions, OTLP and sampling."
+    sources: "the <cite>OpenTelemetry documentation</cite> (opentelemetry.io, 2026)"
+  - id: instrumentation
+    number: 5
+    title: "Instrumentation"
+    intro: "Getting telemetry out of code: zero-code agents, eBPF instrumentation, manual traces, metrics and logs, SDK configuration and the Kubernetes Operator."
+    sources: "the <cite>OpenTelemetry documentation</cite> (opentelemetry.io, 2026)"
+  - id: collector
+    number: 6
+    title: "Collector"
+    intro: "The OpenTelemetry Collector end to end: pipelines, deployment patterns, processors and OTTL, tail sampling, connectors, Kubernetes, self-monitoring and custom builds."
+    sources: "the <cite>OpenTelemetry documentation</cite> (opentelemetry.io, 2026)"
+  - id: prometheus
+    number: 7
+    part: "Part III · Prometheus"
+    title: "Prometheus"
+    intro: "Prometheus 3 in depth: the data model and metric types, native histograms, scraping, service discovery and relabeling, exporters, instrumentation, OTLP and remote write."
+    sources: "the <cite>Prometheus documentation</cite> (prometheus.io, 2026) and chapter 10 of <cite>Site Reliability Engineering</cite> (O'Reilly, 2016)"
+  - id: promql
+    number: 8
+    title: "PromQL"
+    intro: "Querying time series: selectors and types, rate and increase, aggregation, vector matching, histogram quantiles, functions, subqueries and recording rules."
+    sources: "the <cite>Prometheus documentation</cite> (prometheus.io, 2026)"
+  - id: alerting
+    number: 9
+    title: "Alerting"
+    intro: "From time series to pages: alerting rules, Alertmanager routing, grouping, inhibition and silences, templates, high availability, SLO burn-rate alerts and testing."
+    sources: "the <cite>Prometheus documentation</cite> (prometheus.io, 2026), chapter 10 of <cite>Site Reliability Engineering</cite> (O'Reilly, 2016) and <cite>The Site Reliability Workbook</cite> (O'Reilly, 2018)"
+  - id: grafana
+    number: 10
+    part: "Part IV · Grafana"
+    title: "Grafana"
+    intro: "Grafana 13: data sources, panels, variables and transformations, dashboard design, dashboards as code, Grafana Alerting and access control."
+    sources: "the <cite>Grafana documentation</cite> (grafana.com, 2026)"
+  - id: lgtm
+    number: 11
+    title: "Logs, traces & profiles"
+    intro: "The rest of the Grafana stack: Alloy for collection, Loki and LogQL, Tempo and TraceQL, Mimir, Pyroscope, correlating signals and monitoring Kubernetes."
+    sources: "the <cite>Grafana documentation</cite> (grafana.com, 2026)"
+  - id: on-call
+    number: 12
+    part: "Part V · Operating"
+    title: "On-call"
+    intro: "Being on-call without burning out: what a shift looks like, balanced load, feeling safe, and keeping pages few and actionable."
+    sources: "chapter 11 of <cite>Site Reliability Engineering</cite> (Beyer, Jones, Petoff and Murphy, O'Reilly, 2016), <cite>The Site Reliability Workbook</cite> (O'Reilly, 2018) and current practice"
+  - id: troubleshooting
+    number: 13
+    title: "Troubleshooting"
+    intro: "A method for finding what broke: triage, examine, diagnose, test and treat, with telemetry that makes each step faster."
+    sources: "chapter 12 of <cite>Site Reliability Engineering</cite> (Beyer, Jones, Petoff and Murphy, O'Reilly, 2016), <cite>The Site Reliability Workbook</cite> (O'Reilly, 2018) and current practice"
+  - id: incidents
+    number: 14
+    title: "Incidents & postmortems"
+    intro: "When things break: emergency patterns, running an incident with clear roles, communicating, and learning afterwards with blameless postmortems."
+    sources: "chapters 13 to 16 of <cite>Site Reliability Engineering</cite> (Beyer, Jones, Petoff and Murphy, O'Reilly, 2016), <cite>The Site Reliability Workbook</cite> (O'Reilly, 2018) and current practice"
