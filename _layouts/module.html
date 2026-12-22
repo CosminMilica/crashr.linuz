@@ -38,13 +38,17 @@ layout: default
     {% endif %}
   </article>
   {% if page.takeaways %}
-  <aside class="card takeaways" aria-label="Key points of this lesson">
+  <aside class="card takeaways" id="notes" aria-label="Key points of this lesson">
     <h2>Remember</h2>
     <ul>
       {% for t in page.takeaways %}<li>{{ t | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>
       {% endfor %}
     </ul>
   </aside>
+  <button class="notes-toggle" type="button" data-notes-toggle aria-controls="notes" aria-expanded="false">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-2.6-4 2.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+    <span>Remember</span>
+  </button>
   {% endif %}
   </div>
 

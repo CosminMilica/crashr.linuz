@@ -65,6 +65,15 @@ function paintCourses() {
   })
 }
 
+function paintNav() {
+  const progress = load()
+  document.querySelectorAll('.sidenav-link[data-module]').forEach(link => {
+    const state = stateOf(progress, link)
+    link.classList.toggle('sidenav-link--doing', state === 'doing')
+    link.classList.toggle('sidenav-link--done', state === 'done')
+  })
+}
+
 function wireControl() {
   const control = document.querySelector('.progress-control[data-module]')
   if (!control) return
@@ -84,6 +93,7 @@ function wireControl() {
     else progress[idOf(control)] = button.dataset.state
     save(progress)
     paint()
+    paintNav()
   })
 
   control.hidden = false
@@ -93,3 +103,4 @@ function wireControl() {
 wireControl()
 window.addEventListener('pageshow', paintDashboard)
 window.addEventListener('pageshow', paintCourses)
+window.addEventListener('pageshow', paintNav)

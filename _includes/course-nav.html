@@ -1,0 +1,26 @@
+{% assign nav_levels = site[include.course.levels] %}
+{% assign nav_docs = site[page.collection] %}
+<nav class="sidenav" id="sidenav" aria-label="{{ include.course.title | escape }} modules">
+  <div class="sidenav-head">
+    <a class="sidenav-course" href="{{ include.course.url | relative_url }}">{{ include.course.title | escape }}</a>
+    <button class="sidenav-close" type="button" data-nav-toggle aria-controls="sidenav" aria-label="Hide modules">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+  </div>
+  <ol class="sidenav-sections">
+    {% for lvl in nav_levels %}
+    {% if lvl.part %}<li class="sidenav-part">{{ lvl.part | escape }}</li>{% endif %}
+    <li>
+      <details{% if lvl.id == page.level %} open{% endif %}>
+        <summary><span class="sidenav-num">{{ lvl.number }}</span><span>{{ lvl.title | escape }}</span></summary>
+        <ol>
+          {% assign lvl_docs = nav_docs | where: "level", lvl.id | sort: "order" %}
+          {% for m in lvl_docs %}
+          <li><a class="sidenav-link" href="{{ m.url | relative_url }}" data-module="{{ page.collection }}/{{ lvl.id }}/{{ m.slug }}"{% if m.url == page.url %} aria-current="page"{% endif %}><span class="sidenav-dot" aria-hidden="true"></span><span>{{ m.title | escape }}</span></a></li>
+          {% endfor %}
+        </ol>
+      </details>
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
