@@ -396,3 +396,13 @@ sec_levels:
     chapter: 24
     title: Copyright & DRM
     intro: Software licensing, free software, pay-TV, DVDs, DRM, watermarks, the copyright lobby and accessory control. Who controls what you bought.
+  - id: new-directions
+    number: 25
+    chapter: 25
+    title: New directions
+    intro: Drones and self-driving cars, attacks on machine learning, privacy tools and operational security, and electronic voting.
+  - id: surveillance
+    number: 26
+    chapter: 26
+    title: Surveillance & privacy
+    intro: Wiretaps, call records, the Five Eyes, the crypto wars, terrorism, censorship, digital forensics and data protection law.
