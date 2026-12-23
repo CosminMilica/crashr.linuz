@@ -1,0 +1,7 @@
+---
+layout: null
+permalink: /search/text.json
+---
+{
+{% assign first = true %}{% for course in site.courses %}{% assign docs = site[course.collection] %}{% for lvl in site[course.levels] %}{% assign ms = docs | where: "level", lvl.id %}{% for m in ms %}{% unless first %},{% endunless %}{% assign first = false %}{{ m.url | relative_url | jsonify }}:{{ m.content | strip_html | normalize_whitespace | jsonify }}{% endfor %}{% endfor %}{% endfor %}
+}

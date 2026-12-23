@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /search/index.json
+---
+{% assign first = true %}{"courses":[{% for course in site.courses %}{"t":{{ course.title | jsonify }},"u":{{ course.url | relative_url | jsonify }},"d":{{ course.summary | default: "" | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}],"lessons":[{% for course in site.courses %}{% assign ci = forloop.index0 %}{% assign docs = site[course.collection] %}{% for lvl in site[course.levels] %}{% assign ms = docs | where: "level", lvl.id | sort: "order" %}{% for m in ms %}{% unless first %},{% endunless %}{% assign first = false %}{"t":{{ m.title | jsonify }},"u":{{ m.url | relative_url | jsonify }},"c":{{ ci }},"s":{{ lvl.number | append: "." | append: m.order | append: " · " | append: lvl.title | jsonify }},"d":{{ m.summary | default: "" | jsonify }},"k":{{ m.topics | join: " · " | jsonify }}}{% endfor %}{% endfor %}{% endfor %}]}
