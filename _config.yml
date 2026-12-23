@@ -89,6 +89,18 @@ courses:
     author: Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy
     publisher: "O'Reilly, 2016"
     summary: "Seeing inside running systems. SLOs and error budgets, OpenTelemetry, Prometheus, Grafana and its stack, then on-call, troubleshooting and incidents, up to date for 2026."
+  - id: aws
+    title: AWS
+    url: /aws/
+    collection: aws
+    levels: aws_levels
+    summary: "Running real workloads on Amazon Web Services. Accounts and IAM, networking, compute, storage and databases, messaging, monitoring, security, deployment and recovery, from the official documentation."
+  - id: databases
+    title: SQL & Databases
+    url: /databases/
+    collection: db
+    levels: db_levels
+    summary: "PostgreSQL and MySQL for the people who run them. Enough SQL, then installing, configuring, securing, tuning, monitoring, backing up, replicating and upgrading, side by side."
 
 collections:
   modules:
@@ -121,6 +133,12 @@ collections:
   k8s:
     output: true
     permalink: /kubernetes/:name/
+  aws:
+    output: true
+    permalink: /aws/:name/
+  db:
+    output: true
+    permalink: /databases/:name/
 
 defaults:
   - scope:
@@ -171,6 +189,16 @@ defaults:
   - scope:
       path: ""
       type: k8s
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: aws
+    values:
+      layout: module
+  - scope:
+      path: ""
+      type: db
     values:
       layout: module
 
@@ -1320,3 +1348,209 @@ k8s_levels:
     title: Windows nodes
     intro: "Running Windows containers: what works, what differs, and networking, storage, resources and security on Windows nodes."
     sources: "the <cite>Kubernetes documentation</cite> (Concepts, v1.38)"
+aws_levels:
+  - id: aws-basics
+    number: 1
+    part: "Part I · Foundations"
+    title: How AWS works
+    intro: "Regions and Availability Zones, the shared responsibility model, accounts, the ways to drive AWS, pricing, quotas and ARNs."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: cli-and-sdks
+    number: 2
+    title: CLI & SDKs
+    intro: "The AWS CLI, profiles and credentials, signing in with IAM Identity Center, --query and pagination, and boto3 for Python scripts."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: iam
+    number: 3
+    title: IAM
+    intro: "Principals, policy documents, identity and resource policies, and how AWS decides whether a request is allowed."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: iam-in-practice
+    number: 4
+    title: Roles & federation
+    intro: "AssumeRole and temporary credentials, roles for workloads, cross-account access, OIDC for CI, permissions boundaries and Access Analyzer."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: organizations
+    number: 5
+    title: Accounts & Organizations
+    intro: "Why many accounts, an OU layout, service and resource control policies, consolidated billing and landing zones."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: vpc
+    number: 6
+    part: "Part II · Networking"
+    title: VPC basics
+    intro: "CIDR blocks, subnets, route tables, internet and NAT gateways, IPv6 and DNS inside a VPC."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: vpc-security
+    number: 7
+    title: Securing & connecting VPCs
+    intro: "Security groups and network ACLs, VPC endpoints, peering, Transit Gateway, VPN and flow logs."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: dns-and-load-balancing
+    number: 8
+    title: DNS & load balancing
+    intro: "Route 53 zones, records and routing policies, Application and Network Load Balancers, ACM certificates and CloudFront."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: ec2
+    number: 9
+    part: "Part III · Compute"
+    title: EC2
+    intro: "Instance types, AMIs, user data, the metadata service, the instance lifecycle and purchase options including Spot."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: scaling-and-fleet
+    number: 10
+    title: Auto Scaling & Systems Manager
+    intro: "Launch templates, Auto Scaling groups and policies, instance refresh, then Session Manager, Run Command, Parameter Store and patching."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: containers
+    number: 11
+    title: Containers
+    intro: "ECR repositories, ECS task definitions and services on Fargate or EC2, deployments, and EKS for Kubernetes."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: serverless
+    number: 12
+    title: Lambda & events
+    intro: "Lambda functions, invocation types, concurrency and versions, EventBridge rules and schedules, and API Gateway."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: s3
+    number: 13
+    part: "Part IV · Storage & data"
+    title: S3
+    intro: "Buckets and objects, storage classes, versioning and lifecycle, access control, encryption, presigned URLs and replication."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: block-and-file
+    number: 14
+    title: EBS, EFS & backups
+    intro: "EBS volume types and snapshots, EFS file systems and AWS Backup plans, vaults and restore tests."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: rds
+    number: 15
+    title: RDS & Aurora
+    intro: "Managed PostgreSQL and MySQL: Multi-AZ, read replicas, backups and point-in-time restore, parameter groups, upgrades and Aurora."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: caching-and-nosql
+    number: 16
+    title: ElastiCache & DynamoDB
+    intro: "Valkey and Redis OSS clusters with ElastiCache, caching patterns, and DynamoDB tables for an operator."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: messaging
+    number: 17
+    title: Queues & messaging
+    intro: "SQS queues and dead-letter queues, SNS fan-out, Amazon MQ for RabbitMQ, and how to choose between them."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: cloudwatch
+    number: 18
+    part: "Part V · Operations, security & delivery"
+    title: CloudWatch
+    intro: "Metrics, the CloudWatch agent, alarms, logs and Logs Insights, dashboards and Amazon Managed Grafana."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: audit-and-cost
+    number: 19
+    title: Audit & cost
+    intro: "CloudTrail, AWS Config, tagging, Cost Explorer, Budgets, anomaly detection and the usual cost traps."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: security-services
+    number: 20
+    title: Keys, secrets & threats
+    intro: "KMS keys and envelope encryption, Secrets Manager, GuardDuty, Security Hub, Inspector and WAF."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: deploying
+    number: 21
+    title: Deploying to AWS
+    intro: "CloudFormation stacks and change sets, CodeDeploy and ECS deployment strategies, and a keyless pipeline from CI."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+  - id: well-architected
+    number: 22
+    title: Well-Architected & recovery
+    intro: "The six pillars as a review checklist, reliability design, RTO and RPO, and the four disaster recovery strategies."
+    sources: "the <cite>AWS documentation</cite> (Amazon Web Services, December 2026)"
+db_levels:
+  - id: relational-basics
+    number: 1
+    part: "Part I · SQL for operators"
+    title: Relational basics
+    intro: "Tables and keys, databases and schemas in each engine, the psql and mysql clients, and the course's shop schema."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: querying
+    number: 2
+    title: Querying
+    intro: "SELECT, NULLs, joins, aggregates, subqueries, CTEs and window functions, with the queries an operator writes."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: changing-data
+    number: 3
+    title: Data & schema
+    intro: "INSERT, UPDATE, DELETE and upsert, data types, constraints, ALTER TABLE, views and character sets."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: transactions
+    number: 4
+    title: Transactions & locking
+    intro: "ACID, isolation levels and MVCC in each engine, row locks, deadlocks, timeouts and long transactions."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: installing
+    number: 5
+    part: "Part II · Running a server"
+    title: Installing
+    intro: "Choosing a version, vendor repositories, container images, initializing a data directory, systemd and first steps."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: configuration
+    number: 6
+    title: Configuration
+    intro: "postgresql.conf and ALTER SYSTEM, MySQL option files and SET PERSIST, reload vs restart, logging and a day-one checklist."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: access-control
+    number: 7
+    title: Users & access
+    intro: "Roles, accounts and privileges, pg_hba.conf, authentication methods, TLS and the standard set of users."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: storage-internals
+    number: 8
+    title: How data is stored
+    intro: "Pages, tuples and the WAL in PostgreSQL; the clustered index, buffer pool, redo and undo logs in InnoDB."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: maintenance
+    number: 9
+    title: Maintenance
+    intro: "VACUUM, autovacuum, bloat and wraparound, REINDEX, ANALYZE and OPTIMIZE TABLE, purge lag and log rotation."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: indexes
+    number: 10
+    part: "Part III · Performance"
+    title: Indexes
+    intro: "B-tree indexes and their cost, multi-column, covering, partial and expression indexes, other types and online builds."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: query-plans
+    number: 11
+    title: Query plans
+    intro: "EXPLAIN and EXPLAIN ANALYZE in both engines, reading plans, statistics and the usual slow-query fixes."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: monitoring
+    number: 12
+    title: Monitoring
+    intro: "Statistics views, pg_stat_statements, performance_schema, the slow query log, exporters for Prometheus and what to alert on."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: tuning
+    number: 13
+    title: Tuning
+    intro: "Memory, WAL and redo settings, durability trade-offs, connections and pooling, partitioning and the OS side."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: backup-restore
+    number: 14
+    part: "Part IV · Reliability"
+    title: Backups & PITR
+    intro: "Logical and physical backups, WAL archiving and binary logs, point-in-time recovery and restore testing."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: replication
+    number: 15
+    title: Replication
+    intro: "Streaming and logical replication in PostgreSQL, GTID replication in MySQL, replication slots, lag and its causes."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: high-availability
+    number: 16
+    title: High availability
+    intro: "Failover and switchover, promotion and pg_rewind, split brain, cluster managers, Group Replication and InnoDB Cluster."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
+  - id: upgrades-and-migrations
+    number: 17
+    title: Upgrades & migrations
+    intro: "Minor and major upgrades, pg_upgrade, MySQL upgrade paths, and schema migrations that never lock production."
+    sources: "the <cite>PostgreSQL 19 documentation</cite> and the <cite>MySQL 8.4 Reference Manual</cite>"
