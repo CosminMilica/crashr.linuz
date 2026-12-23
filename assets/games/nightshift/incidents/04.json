@@ -1,0 +1,143 @@
+{
+  "section": 4,
+  "incidents": [
+    {
+      "id": "04-forgotten-uprobe",
+      "title": "Ad server CPU doubled with no traffic change",
+      "host": "ads-edge-5",
+      "sev": 2,
+      "tier": 1,
+      "burn": 210,
+      "symptoms": [
+        "CPU went from 35% to 80% at about 22:15",
+        "Requests per second are flat",
+        "p99 up from 25 ms to 60 ms",
+        "The performance team studied memory allocation on this host this evening"
+      ],
+      "suspects": [
+        { "id": "uprobe", "name": "A tracer left running on malloc()", "fix": { "cmd": "kill 19304", "out": "" } },
+        { "id": "traffic", "name": "Traffic shifted from another region", "fix": { "cmd": "aws route53 change-resource-record-sets --hosted-zone-id Z0412 --change-batch file://weights-eu.json", "out": "{ \"ChangeInfo\": { \"Id\": \"/change/C0991\", \"Status\": \"PENDING\" } }" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=10", "out": "vm.swappiness = 10" } },
+        { "id": "disk", "name": "Logging stalls on a slow disk", "fix": { "cmd": "aws ec2 modify-volume --volume-id vol-0a9e31f0 --iops 8000", "out": "{ \"VolumeModification\": { \"VolumeId\": \"vol-0a9e31f0\", \"ModificationState\": \"modifying\", \"TargetIops\": 8000 } }" } }
+      ],
+      "cause": "uprobe",
+      "clues": {
+        "uptime": { "out": " 22:58:10 up 21 days,  2:14,  2 users,  load average: 6.92, 6.80, 5.11", "note": "Load 6.9 on 8 CPUs, up since about 22:15. Rules nothing out yet." },
+        "top": { "out": "%Cpu(s): 41.2 us, 36.4 sy,  0.0 wa, 22.1 id,  0.0 st\n  PID USER  %CPU COMMAND\n 2210 ads   512.0 ads-server\n19304 root   88.0 bpftrace", "note": "bpftrace from tonight's session is still running and busy: a uprobe on malloc() fires on every allocation.", "confirm": "uprobe" },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 2210  296.0   216.0   512.0  ads-server\n19304   12.0    76.0    88.0  bpftrace", "note": "ads-server's %system has jumped because each uprobe hit traps into the kernel, and bpftrace is busy with the events.", "confirm": "uprobe" },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   41.2   36.4      0.0    22.1", "note": "Sys time is far above normal for this app, and iowait is zero. Rules out the disk.", "rules": ["disk"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 7  0    0    0  41 36 22  0", "note": "No swapping and nobody blocked on I/O. Rules out memory and the disk.", "rules": ["swap", "disk"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    31890   9120   4410     120       18360      22011", "note": "22 GB available. Rules out memory pressure.", "rules": ["swap"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1   1.0  140.0     0.2      0.3    2.2", "note": "The disk is 2% busy. Rules out the disk.", "rules": ["disk"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    6.00   1820.00  41200.00  44810.00", "note": "Same new-connection rate as last night. Rules out a traffic shift.", "rules": ["traffic"] },
+        "sar dev": { "out": "IFACE   rxkB/s   txkB/s  %ifutil\neth0   18120.4  52004.1     4.16", "note": "Throughput matches the usual evening. Rules out a traffic shift.", "rules": ["traffic"] }
+      },
+      "fixed": "With bpftrace gone, ads-server drops back to 35% CPU and p99 to 25 ms.",
+      "why": "A uprobe costs about ten times a kprobe, and malloc() runs millions of times a second, so a forgotten one-liner doubled the app's CPU. Tracer overhead is cost times event rate. top shows it at once: bpftrace still running, and sys time far above normal.",
+      "lesson": "04-04-event-sources"
+    },
+    {
+      "id": "04-nfs-hang",
+      "title": "Report jobs hang, load average 46",
+      "host": "reports-3",
+      "sev": 2,
+      "tier": 1,
+      "burn": 200,
+      "symptoms": [
+        "Alert: load average 46 on an 8-CPU host",
+        "CPU dashboard shows 3% busy",
+        "Report jobs have made no progress for 25 minutes",
+        "Local disk dashboards show nothing"
+      ],
+      "suspects": [
+        { "id": "nfs", "name": "File server stopped answering", "fix": { "cmd": "ssh nas-1 systemctl restart nfs-server", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "renice -n 10 -u reports", "out": "998 (user ID) old priority 0, new priority 10" } },
+        { "id": "localdisk", "name": "Failing local disk", "fix": { "cmd": "mdadm /dev/md0 --fail /dev/sdb --remove /dev/sdb", "out": "mdadm: set /dev/sdb faulty in /dev/md0\nmdadm: hot removed /dev/sdb from /dev/md0" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=10", "out": "vm.swappiness = 10" } }
+      ],
+      "cause": "nfs",
+      "clues": {
+        "uptime": { "out": " 23:16:40 up 54 days,  8:09,  1 user,  load average: 46.12, 45.80, 39.66", "note": "Load 46 on 8 CPUs, but Linux load counts tasks blocked in D state too. Rules nothing out yet." },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 0 44    0    0   2  1 97  0", "note": "0 runnable and 44 blocked: the load is tasks in D state, and wa is 0 because no local disk I/O is pending. Rules out CPU and swapping.", "rules": ["cpu", "swap"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    1.8    1.1      0.0    97.1", "note": "97% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nsda       0.0    3.0     0.0      0.4    0.2\nsdb       0.0    3.0     0.0      0.5    0.2", "note": "The local disks are idle with normal latency. Rules out a failing local disk.", "rules": ["localdisk"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    31890   6210  12880      44       12800      24900\nSwap:    4095      0   4095", "note": "25 GB available and swap unused. Rules out memory pressure.", "rules": ["swap"] },
+        "dmesg": { "out": "[Wed Dec 23 22:51:09 2026] nfs: server nas-1 not responding, still trying\n[Wed Dec 23 22:53:30 2026] INFO: task report-gen:8812 blocked for more than 120 seconds.", "note": "The NFS server stopped answering at 22:51, and report jobs block waiting for it.", "confirm": "nfs" },
+        "top": { "out": "  PID USER     S  %CPU COMMAND\n 8812 reports  D   0.0 report-gen\n 8813 reports  D   0.0 report-gen\n 8820 reports  D   0.0 report-gen", "note": "Dozens of report-gen tasks in state D at 0% CPU: waiting, not working.", "rules": ["cpu"] },
+        "sar dev": { "out": "IFACE   rxkB/s   txkB/s  %ifutil\neth0       0.4      1.1     0.00", "note": "Almost no traffic: whatever the jobs wait for is not sending anything back. Rules nothing out by itself." }
+      },
+      "fixed": "nfsd on nas-1 comes back, the kernel logs 'server nas-1 OK', and the 44 blocked jobs carry on where they stopped.",
+      "why": "The NFS server stopped answering, so every report job blocked in D state. Load averages count D tasks, so load hit 46 with idle CPUs, and no dashboard tracked NFS latency: missing metrics are the hardest to notice. dmesg shows it at once: 'server not responding, still trying'.",
+      "lesson": "04-06-tracers-and-trust"
+    },
+    {
+      "id": "04-one-gig-link",
+      "title": "New node is three times slower than its twins",
+      "host": "kv-store-9",
+      "sev": 3,
+      "tier": 2,
+      "burn": 260,
+      "symptoms": [
+        "kv-store-9 joined the pool today; its p99 is 34 ms, the twins are at 11 ms",
+        "Same hardware, same image, same share of keys",
+        "Large values (1 MB) are the slowest",
+        "It was racked and cabled by hand after an automation failure"
+      ],
+      "suspects": [
+        { "id": "link", "name": "NIC running at the wrong speed", "fix": { "cmd": "ethtool -s eth0 speed 25000 duplex full autoneg on", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property kv-store.service CPUWeight=1000", "out": "" } },
+        { "id": "disk", "name": "Slower disk model", "fix": { "cmd": "echo none > /sys/block/nvme0n1/queue/scheduler", "out": "" } },
+        { "id": "skew", "name": "Load balancer sends it more traffic", "fix": { "cmd": "curl -s -X PUT http://lb-api.internal/pools/kv/members/kv-store-9 -d '{\"weight\": 50}'", "out": "{\"member\":\"kv-store-9\",\"weight\":50}" } }
+      ],
+      "cause": "link",
+      "clues": {
+        "uptime": { "out": " 22:44:12 up 9:02,  1 user,  load average: 1.12, 1.20, 1.18", "note": "Load 1.1 on 32 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    3.1    2.4      0.1    94.4", "note": "94% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 1  0    0    0   3  2 95  0", "note": "Nothing queued and nothing blocked on disk. Rules out CPU and the disk.", "rules": ["cpu", "disk"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1 412.0  120.0     0.1      0.2    3.9", "note": "Reads take 0.1 ms, the same as on the twins. Rules out the disk.", "rules": ["disk"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    2.00    840.00  10220.00  88410.00\nretrans/s\n   12.00", "note": "840 new connections a second, the same as each twin. Rules out a traffic skew.", "rules": ["skew"] },
+        "sar dev": { "out": "IFACE   rxkB/s     txkB/s  %ifutil\neth0    9412.0   121880.0    97.50", "note": "eth0 sends only 122 MB/s and sar calls that 97.5% busy, so the speed it divides by is low. The link is full, but this does not say why." },
+        "ethtool": { "out": "Settings for eth0:\n\tSpeed: 1000Mb/s\n\tDuplex: Full\n\tAuto-negotiation: on\n\tLink detected: yes", "note": "The 25 Gbit/s NIC negotiated 1000Mb/s: a static setting, not the load, caps this node.", "confirm": "link" },
+        "iperf3": { "out": "[ ID] Interval           Transfer     Bitrate\n[  5]   0.00-10.00  sec  1.10 GBytes   941 Mbits/sec   receiver", "note": "941 Mbit/s is what a 1 Gbit/s link gives after headers; the twins reach 23 Gbit/s.", "confirm": "link" }
+      },
+      "fixed": "After renegotiation the link runs at 25 Gbit/s. %ifutil falls to 4% and p99 matches the twins at 11 ms.",
+      "why": "The hand-patched port negotiated 1 Gbit/s, so large values queued on a full link. Check static configuration first: a surprising share of problems are one wrong setting. ethtool shows it at once: Speed: 1000Mb/s.",
+      "lesson": "04-01-tool-kit"
+    },
+    {
+      "id": "04-smaps-agent",
+      "title": "Trading gateway stalls for 200 ms every 10 seconds",
+      "host": "gw-jvm-1",
+      "sev": 2,
+      "tier": 3,
+      "burn": 330,
+      "symptoms": [
+        "Latency spikes of 150 to 250 ms every 10 s, like clockwork",
+        "The JVM heap is 180 GB; GC logs show only short pauses",
+        "A new monitoring agent version was rolled out yesterday",
+        "Average CPU 30%"
+      ],
+      "suspects": [
+        { "id": "smaps", "name": "Monitoring agent walking the JVM's memory map", "fix": { "cmd": "sed -i 's/^collect_smaps: true/collect_smaps: false/' /etc/node-agent/agent.yaml && systemctl restart node-agent", "out": "" } },
+        { "id": "swap", "name": "JVM pages swapped out", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "cpu", "name": "Bursts of CPU saturation", "fix": { "cmd": "systemctl set-property gateway.service CPUWeight=1000", "out": "" } },
+        { "id": "disk", "name": "GC log writes blocking on disk", "fix": { "cmd": "sed -i 's|-Xlog:gc:file=/var/log/gw/gc.log|-Xlog:gc:file=/dev/shm/gc.log|' /etc/gw/jvm.options && systemctl restart gateway", "out": "" } }
+      ],
+      "cause": "smaps",
+      "clues": {
+        "uptime": { "out": " 23:33:05 up 11 days,  5:40,  1 user,  load average: 9.80, 9.71, 9.66", "note": "Load 9.8 on 32 CPUs, steady. Rules nothing out yet." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   27.9    3.4      0.0    68.7\n 11    0.0   99.0      0.0     1.0", "note": "68% idle overall; only CPU 11 is busy, and it is all kernel time. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n10  0    0    0  28  3 69  0", "note": "No swapping and nothing blocked on I/O. Rules out swap and the disk.", "rules": ["swap", "disk"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:   257820 196210  21004      88       40606      58800\nSwap:       0      0      0", "note": "No swap configured. Rules out swapping.", "rules": ["swap"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1   0.0   38.0     0.0      0.2    0.6", "note": "GC log writes take 0.2 ms on an idle disk. Rules out the disk.", "rules": ["disk"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 5120    0.0    98.0    98.0  node-agent\n 2210  610.0    22.0   632.0  java", "note": "Every 10 s node-agent spends a whole CPU second in the kernel. Suspicious, but it does not say what the kernel is doing." },
+        "strace": { "out": "openat(AT_FDCWD, \"/proc/2210/status\", O_RDONLY) = 9\nopenat(AT_FDCWD, \"/proc/2210/smaps\", O_RDONLY) = 9\nread(9, \"55d0c2a00000-55d0c2a21000 r--p\"..., 4096) = 4096", "note": "The agent opens the JVM's smaps, and reading it makes the kernel walk every page table of a 180 GB process.", "confirm": "smaps" },
+        "opensnoop": { "out": "PID    COMM         FD ERR PATH\n5120   node-agent    9   0 /proc/2210/smaps\n5120   node-agent    9   0 /proc/2210/smaps", "note": "node-agent opens /proc/2210/smaps every 10 seconds, in step with the stalls.", "confirm": "smaps" },
+        "offcputime": { "out": "    rwsem_down_read_slowpath\n    do_user_addr_fault\n    exc_page_fault\n    -                java (2210)\n        2140118", "note": "JVM threads block on the memory map lock in page faults while the agent walks the address space.", "confirm": "smaps" }
+      },
+      "fixed": "Without smaps collection the agent reads only /proc/PID/status, and the 10-second spikes disappear.",
+      "why": "Reading /proc/PID/smaps makes the kernel walk every page table of the process. For a 180 GB JVM that takes about 200 ms and holds its memory map lock, so JVM threads that fault or map memory wait. Counter tools measure nothing themselves, they read /proc: strace -e openat on the agent shows which file at once.",
+      "lesson": "04-03-kernel-counters"
+    }
+  ]
+}

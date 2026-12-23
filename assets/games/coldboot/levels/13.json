@@ -1,0 +1,118 @@
+{
+  "section": 13,
+  "title": "User environment",
+  "story": "The startup files on linuz-01 print where they should not, skip what they should read and leak settings into every program.",
+  "levels": [
+    {
+      "id": "13.1",
+      "title": "Is your shell clean?",
+      "tagline": "A greeting that breaks rsync",
+      "story": "The office laptop syncs files to ana@linuz-01 with rsync every hour. Since yesterday it fails with:\nprotocol version mismatch -- is your shell clean?\nFind what your account prints, and keep any greeting only for people who log in.",
+      "lessons": ["13-06-pitfalls", "13-04-load-order"],
+      "hints": [
+        { "lesson": "13-06-pitfalls", "text": "Output from a startup file breaks `scp`, `sftp` and `rsync`, which run through your shell on the server." },
+        { "lesson": "13-06-pitfalls", "text": "Put anything that prints below the interactive test so non-interactive shells return early." }
+      ],
+      "goals": [
+        { "text": "Find what prints when a non-interactive shell starts", "check": { "saw": "authorized use only" } },
+        { "text": "Silence it for rsync, keep it for logins", "check": { "all": [{ "file_contains": ["/home/ana/.bashrc", "*) return;;"] }, { "not": { "file_matches": ["/home/ana/.bashrc", "^[^#\\n]*authorized use only[\\s\\S]*case \\$- in"] } }, { "any": [{ "file_matches": ["/home/ana/.bashrc", "case \\$- in[\\s\\S]*esac[\\s\\S]*^[^#\\n]*authorized use only"] }, { "file_contains": ["/home/ana/.profile", "authorized use only"] }, { "file_contains": ["/etc/motd", "authorized use only"] }] }] } }
+      ],
+      "par": ["head -5 .bashrc", "sed -i '/authorized use only/d' .bashrc", "echo 'echo \"linuz-01 - authorized use only\"' >> .bashrc"],
+      "why": "rsync and scp start a non-interactive bash on the server, which still reads ~/.bashrc. Anything above the `case $- in` test reaches them and corrupts their protocol; below it, only interactive shells see it.",
+      "win": "Sync is green.",
+      "panel": ["files"],
+      "watch": ["/home/ana/.bashrc"],
+      "fs": {
+        "/home/ana/.bashrc": "# ~/.bashrc: executed by bash(1) for non-login shells.\n\necho \"linuz-01 - authorized use only\"\n\n# If not running interactively, don't do anything\ncase $- in\n    *i*) ;;\n      *) return;;\nesac\n\nHISTCONTROL=ignoreboth\nHISTSIZE=1000\nalias ll='ls -l'\n",
+        "/home/ana/.profile": "# ~/.profile: executed by the command interpreter for login shells.\n# This file is not read by bash(1), if ~/.bash_profile or ~/.bash_login\n# exists.\n\n# if running bash\nif [ -n \"$BASH_VERSION\" ]; then\n    # include .bashrc if it exists\n    if [ -f \"$HOME/.bashrc\" ]; then\n\t. \"$HOME/.bashrc\"\n    fi\nfi\n\n# set PATH so it includes user's private bin if it exists\nif [ -d \"$HOME/bin\" ] ; then\n    PATH=\"$HOME/bin:$PATH\"\nfi\n",
+        "/etc/motd": "\nThe programs included with the Debian GNU/Linux system are free software;\nthe exact distribution terms for each program are described in the\nindividual files in /usr/share/doc/*/copyright.\n"
+      },
+      "commands": [
+        { "match": "^ssh (ana@)?(localhost|linuz-01|127\\.0\\.0\\.1) (true|:|exit)$", "when": { "file_matches": ["/home/ana/.bashrc", "^[^#\\n]*authorized use only[\\s\\S]*case \\$- in"] }, "out": "linuz-01 - authorized use only" },
+        { "match": "^ssh (ana@)?(localhost|linuz-01|127\\.0\\.0\\.1) (true|:|exit)$", "out": "" },
+        { "match": "^ssh (ana@)?(localhost|linuz-01|127\\.0\\.0\\.1) hostname$", "when": { "file_matches": ["/home/ana/.bashrc", "^[^#\\n]*authorized use only[\\s\\S]*case \\$- in"] }, "out": "linuz-01 - authorized use only\nlinuz-01" },
+        { "match": "^ssh (ana@)?(localhost|linuz-01|127\\.0\\.0\\.1) hostname$", "out": "linuz-01" },
+        { "match": "^rsync .*(ana@)?(localhost|linuz-01|127\\.0\\.0\\.1):\\S*$", "when": { "file_matches": ["/home/ana/.bashrc", "^[^#\\n]*authorized use only[\\s\\S]*case \\$- in"] }, "out": "protocol version mismatch -- is your shell clean?\n(see the rsync manpage for an explanation)\nrsync error: protocol incompatibility (code 2) at compat.c(626) [sender=3.4.1]", "err": true },
+        { "match": "^rsync .*(ana@)?(localhost|linuz-01|127\\.0\\.0\\.1):\\S*$", "out": "sending incremental file list\n\nsent 61 bytes  received 12 bytes  146.00 bytes/sec\ntotal size is 2,190  speedup is 30.00" }
+      ],
+      "help": "ssh localhost true, rsync file localhost:"
+    },
+    {
+      "id": "13.2",
+      "title": "Lost at login",
+      "tagline": "One new file, one lost PATH",
+      "story": "Your scripts in ~/bin stopped working when you log in over SSH: sysreport: command not found.\nThey worked last month. Make the next login find them again, without losing any of your settings.",
+      "lessons": ["13-04-load-order", "13-03-building-blocks"],
+      "hints": [
+        { "lesson": "13-04-load-order", "text": "Login shells read `/etc/profile` and the first of `.bash_profile`, `.bash_login`, `.profile`; non-login ones read `.bashrc`." },
+        { "lesson": "13-04-load-order", "text": "On Debian and Ubuntu, creating `~/.bash_profile` makes bash stop reading `~/.profile`." }
+      ],
+      "goals": [
+        { "text": "Find the file that changed what login shells read", "check": { "saw": ".bash_profile" } },
+        { "text": "Keep EDITOR=vim for logins", "check": { "any": [{ "file_matches": ["/home/ana/.bash_profile", "^\\s*(export\\s+)?EDITOR=vim"] }, { "file_matches": ["/home/ana/.profile", "^\\s*(export\\s+)?EDITOR=vim"] }, { "file_matches": ["/home/ana/.bashrc", "^\\s*(export\\s+)?EDITOR=vim"] }] } },
+        { "text": "Login shells read ~/.profile again", "check": { "all": [{ "any": [{ "file_absent": "/home/ana/.bash_profile" }, { "file_matches": ["/home/ana/.bash_profile", "(^|[;&|]\\s*|\\s)(\\.|source)\\s+\"?(~|\\$HOME|\\$\\{HOME\\}|/home/ana)/\\.profile\"?"] }] }, { "file_contains": ["/home/ana/.profile", "$HOME/bin"] }, { "any": [{ "file_matches": ["/home/ana/.bash_profile", "^\\s*(export\\s+)?EDITOR=vim"] }, { "file_matches": ["/home/ana/.profile", "^\\s*(export\\s+)?EDITOR=vim"] }, { "file_matches": ["/home/ana/.bashrc", "^\\s*(export\\s+)?EDITOR=vim"] }] }] } }
+      ],
+      "par": ["ls -a", "echo '. ~/.profile' >> .bash_profile"],
+      "why": "bash reads only the first of ~/.bash_profile, ~/.bash_login and ~/.profile. The new ~/.bash_profile hid ~/.profile and its PATH line; sourcing ~/.profile from it restores both.",
+      "win": "sysreport is back.",
+      "panel": ["files"],
+      "watch": ["/home/ana/.bash_profile", "/home/ana/.profile"],
+      "fs": {
+        "/home/ana/.bash_profile": "# set by the previous admin\nexport EDITOR=vim\n",
+        "/home/ana/.profile": "# ~/.profile: executed by the command interpreter for login shells.\n# This file is not read by bash(1), if ~/.bash_profile or ~/.bash_login\n# exists.\n\n# if running bash\nif [ -n \"$BASH_VERSION\" ]; then\n    # include .bashrc if it exists\n    if [ -f \"$HOME/.bashrc\" ]; then\n\t. \"$HOME/.bashrc\"\n    fi\nfi\n\n# set PATH so it includes user's private bin if it exists\nif [ -d \"$HOME/bin\" ] ; then\n    PATH=\"$HOME/bin:$PATH\"\nfi\n",
+        "/home/ana/.bashrc": "# ~/.bashrc: executed by bash(1) for non-login shells.\n\n# If not running interactively, don't do anything\ncase $- in\n    *i*) ;;\n      *) return;;\nesac\n\nHISTSIZE=1000\n",
+        "/home/ana/bin/sysreport": { "content": "#!/bin/sh\n# quick health summary\nuptime\ndf -h /\n", "mode": "755" }
+      },
+      "commands": [
+        { "match": "^bash (-l -c|-lc|--login -c) ['\"]?sysreport['\"]?$", "when": { "any": [{ "file_absent": "/home/ana/.bash_profile" }, { "file_matches": ["/home/ana/.bash_profile", "(^|[;&|]\\s*|\\s)(\\.|source)\\s+\"?(~|\\$HOME|\\$\\{HOME\\}|/home/ana)/\\.profile\"?"] }] }, "out": " 00:41:07 up 3 days,  2:14,  1 user,  load average: 0.08, 0.05, 0.01\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        39G  9.1G   30G  23% /" },
+        { "match": "^bash (-l -c|-lc|--login -c) ['\"]?sysreport['\"]?$", "out": "bash: line 1: sysreport: command not found", "err": true },
+        { "match": "^bash (-l -c|-lc|--login -c) ['\"]?echo \\$EDITOR['\"]?$", "when": { "any": [{ "file_matches": ["/home/ana/.bash_profile", "^\\s*(export\\s+)?EDITOR=vim"] }, { "file_matches": ["/home/ana/.profile", "^\\s*(export\\s+)?EDITOR=vim"] }, { "file_matches": ["/home/ana/.bashrc", "^\\s*(export\\s+)?EDITOR=vim"] }] }, "out": "vim" },
+        { "match": "^bash (-l -c|-lc|--login -c) ['\"]?echo \\$EDITOR['\"]?$", "out": "" },
+        { "match": "^shopt login_shell$", "out": "login_shell    \ton" }
+      ],
+      "help": "bash -lc cmd (a new login shell), shopt login_shell"
+    },
+    {
+      "id": "13.3",
+      "title": "Everyone gets the vendor libraries",
+      "tagline": "A global variable, a local fix",
+      "story": "Since a vendor installed acme-report, curl fails for every user with a symbol lookup error.\nFind what loads the vendor libraries into every program. Stop that, and keep acme-report working for the warehouse team as plain `acme-report`.",
+      "lessons": ["13-06-pitfalls", "13-02-when-to-change"],
+      "hints": [
+        { "lesson": "13-06-pitfalls", "text": "Don't set `LD_LIBRARY_PATH` globally, since it changes which libraries every program loads; use a wrapper script." },
+        { "lesson": "13-02-when-to-change", "text": "A wrapper sets its variable, then uses `exec` and `\"$@\"` to hand over to the real program; it needs `chmod 755`." }
+      ],
+      "goals": [
+        { "text": "Find which startup file sets it", "check": { "any": [{ "saw": "/etc/profile.d/acme.sh" }, { "saw": "# ACME report tool needs its bundled libraries" }] } },
+        { "text": "Nobody gets it at login, your shell included", "check": { "all": [{ "not": { "file_matches": ["/etc/profile.d/acme.sh", "^\\s*(export\\s+)?LD_LIBRARY_PATH="] } }, { "not": { "env": ["LD_LIBRARY_PATH", "/opt/acme/lib"] } }] } },
+        { "text": "acme-report runs through a wrapper in /usr/local/bin", "check": { "all": [{ "file_matches": ["/usr/local/bin/acme-report", "^#!\\s*/(usr/)?bin/(ba)?sh"] }, { "file_matches": ["/usr/local/bin/acme-report", "LD_LIBRARY_PATH=/opt/acme/lib"] }, { "file_matches": ["/usr/local/bin/acme-report", "exec /opt/acme/bin/acme-report \"\\$(@|\\{@\\})\""] }, { "any": [{ "file_mode": ["/usr/local/bin/acme-report", "755"] }, { "file_mode": ["/usr/local/bin/acme-report", "775"] }, { "file_mode": ["/usr/local/bin/acme-report", "555"] }] }] } }
+      ],
+      "par": ["grep -r LD_LIBRARY_PATH /etc", "sudo rm /etc/profile.d/acme.sh", "printf '#!/bin/sh\\nexport LD_LIBRARY_PATH=/opt/acme/lib\\nexec /opt/acme/bin/acme-report \"$@\"\\n' | sudo tee /usr/local/bin/acme-report", "sudo chmod 755 /usr/local/bin/acme-report", "unset LD_LIBRARY_PATH"],
+      "why": "A variable in /etc/profile.d reaches every program of every login, so curl loaded the vendor libssl. The wrapper sets it for acme-report alone, and `exec` with `\"$@\"` hands over the arguments unchanged.",
+      "win": "curl works again.",
+      "panel": ["files"],
+      "watch": ["/etc/profile.d/acme.sh", "/usr/local/bin/acme-report"],
+      "env": { "LD_LIBRARY_PATH": "/opt/acme/lib" },
+      "net": { "dns": { "example.org": "93.184.215.14", "example.com": "93.184.215.14" }, "http": { "http://example.org": { "body": "<!doctype html>\n<html>\n<head>\n    <title>Example Domain</title>" }, "https://example.org": { "body": "<!doctype html>\n<html>\n<head>\n    <title>Example Domain</title>" }, "http://example.com": { "body": "<!doctype html>\n<html>\n<head>\n    <title>Example Domain</title>" }, "https://example.com": { "body": "<!doctype html>\n<html>\n<head>\n    <title>Example Domain</title>" } } },
+      "fs": {
+        "/usr/local/bin/": { "dir": true },
+        "/etc/profile.d/acme.sh": "# ACME report tool needs its bundled libraries\nexport LD_LIBRARY_PATH=/opt/acme/lib\n",
+        "/etc/profile.d/bash_completion.sh": "# Check for interactive bash and that we haven't already been sourced.\n",
+        "/etc/profile": "# /etc/profile: system-wide .profile file for the Bourne shell (sh(1))\nfor i in /etc/profile.d/*.sh; do\n  . \"$i\"\ndone\n",
+        "/opt/acme/bin/acme-report": { "content": "ELF", "mode": "755", "size": 2384112 },
+        "/opt/acme/lib/libacmecore.so.2": { "content": "ELF", "size": 811520 },
+        "/opt/acme/lib/libssl.so.3": { "content": "ELF", "size": 699432 },
+        "/home/ana/notes.txt": "Vendor installed ACME in /opt/acme. Warehouse runs it as acme-report. - previous admin\n"
+      },
+      "commands": [
+        { "match": "^curl( .*)?$", "when": { "env": ["LD_LIBRARY_PATH", "/opt/acme/lib"] }, "out": "curl: symbol lookup error: /opt/acme/lib/libssl.so.3: undefined symbol: SSL_get0_group_name, version OPENSSL_3.2.0", "err": true },
+        { "match": "^(sudo )?(/usr/local/bin/)?acme-report( .*)?$", "when": { "all": [{ "file_matches": ["/usr/local/bin/acme-report", "^#!\\s*/(usr/)?bin/(ba)?sh"] }, { "file_matches": ["/usr/local/bin/acme-report", "LD_LIBRARY_PATH=/opt/acme/lib"] }, { "file_matches": ["/usr/local/bin/acme-report", "exec /opt/acme/bin/acme-report \"\\$(@|\\{@\\})\""] }, { "any": [{ "file_mode": ["/usr/local/bin/acme-report", "755"] }, { "file_mode": ["/usr/local/bin/acme-report", "775"] }, { "file_mode": ["/usr/local/bin/acme-report", "555"] }] }] }, "out": "ACME Report 4.2.1\nWarehouse   Items       Value\nMain          812   41,220.00\nAnnex         133    6,915.50" },
+        { "match": "^(sudo )?(/usr/local/bin/)?acme-report( .*)?$", "when": { "all": [{ "file_exists": "/usr/local/bin/acme-report" }, { "not": { "any": [{ "file_mode": ["/usr/local/bin/acme-report", "755"] }, { "file_mode": ["/usr/local/bin/acme-report", "775"] }, { "file_mode": ["/usr/local/bin/acme-report", "555"] }] } }] }, "out": "bash: /usr/local/bin/acme-report: Permission denied", "err": true },
+        { "match": "^(sudo )?(/usr/local/bin/)?acme-report( .*)?$", "when": { "file_exists": "/usr/local/bin/acme-report" }, "out": "/opt/acme/bin/acme-report: error while loading shared libraries: libacmecore.so.2: cannot open shared object file: No such file or directory", "err": true },
+        { "match": "^/opt/acme/bin/acme-report( .*)?$", "when": { "env": ["LD_LIBRARY_PATH", "/opt/acme/lib"] }, "out": "ACME Report 4.2.1\nWarehouse   Items       Value\nMain          812   41,220.00\nAnnex         133    6,915.50" },
+        { "match": "^(sudo )?/opt/acme/bin/acme-report( .*)?$", "out": "/opt/acme/bin/acme-report: error while loading shared libraries: libacmecore.so.2: cannot open shared object file: No such file or directory", "err": true }
+      ],
+      "help": "printf"
+    }
+  ]
+}

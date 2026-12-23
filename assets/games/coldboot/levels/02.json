@@ -1,0 +1,153 @@
+{
+  "section": 2,
+  "title": "Shell basics",
+  "story": "Every fix starts in the shell, and the previous admin left a trail of small shell mistakes.",
+  "levels": [
+    {
+      "id": "2.1",
+      "title": "Where is it set?",
+      "tagline": "An old hostname hides in a config",
+      "story": "The database moved to db-02.internal on Monday, and billing has been down since the last restart.\nFind where billing still points at the old server, fix it and get billing running.",
+      "lessons": ["02-05-everyday-tools", "02-15-error-messages"],
+      "hints": [
+        { "lesson": "02-15-error-messages", "text": "Read an error left to right: program, file, then problem." },
+        { "lesson": "02-05-everyday-tools", "text": "`grep` finds matching lines and `find` searches the tree live, while `locate` uses a fast index that can be stale." }
+      ],
+      "goals": [
+        { "text": "Find out why billing fails", "check": { "saw": "db-old.internal" } },
+        { "text": "Point the live config at db-02.internal", "check": { "all": [{ "file_matches": ["/srv/billing/app.ini", "^host\\s*=\\s*db-02\\.internal\\s*$"] }, { "file_lacks": ["/srv/billing/app.ini", "db-old"] }] } },
+        { "text": "Billing runs again", "check": { "unit_active": "billing" } }
+      ],
+      "par": ["journalctl -u billing", "sudo grep -r db-old /srv", "sudo sed -i 's/db-old/db-02/' /srv/billing/app.ini", "sudo systemctl restart billing"],
+      "panel": ["units", "files"],
+      "watch": ["/srv/billing/app.ini"],
+      "win": "Billing is talking to db-02. The backup copy can keep its old name.",
+      "why": "The journal names the program and the host it cannot resolve. grep -r finds every file that still holds that name, and systemctl cat shows which of them the service really reads. The config is readable only by root and the billing group, so grep and sed need sudo.",
+      "fs": {
+        "/srv/billing/": { "dir": true, "group": "billing", "mode": "750" },
+        "/srv/billing/app.ini": { "content": "[server]\nlisten = 127.0.0.1:9100\nworkers = 4\n\n[database]\nhost = db-old.internal\nport = 5432\nname = billing\nuser = billing\npassword = 7hR2-kq9x-Lw4e\n", "group": "billing", "mode": "640" },
+        "/srv/billing/app.ini.bak": { "content": "[server]\nlisten = 127.0.0.1:9100\nworkers = 4\n\n[database]\nhost = db-old.internal\nport = 5432\nname = billing\nuser = billing\npassword = 7hR2-kq9x-Lw4e\n", "group": "billing", "mode": "640" },
+        "/srv/billing/bin/billing": { "content": "#!/bin/sh\n", "mode": "755" },
+        "/etc/systemd/system/billing.service": "[Unit]\nDescription=Billing API\nAfter=network-online.target\n\n[Service]\nUser=billing\nExecStart=/srv/billing/bin/billing --config /srv/billing/app.ini\nRestart=no\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/etc/hosts": "127.0.0.1 localhost\n127.0.1.1 linuz-01\n10.0.2.40 db-02.internal db-02\n",
+        "/home/ana/notes.txt": "DB moved to db-02.internal. Updated the app configs. I think. - previous admin\n"
+      },
+      "users": [
+        { "name": "ana", "uid": 1000, "groups": ["ana", "sudo"] },
+        { "name": "billing", "uid": 997, "groups": ["billing"] }
+      ],
+      "units": [
+        { "name": "billing", "desc": "Billing API", "active": "failed", "exec": "/srv/billing/bin/billing --config /srv/billing/app.ini", "proc": { "cmd": "/srv/billing/bin/billing --config /srv/billing/app.ini", "user": "billing" }, "listen": "127.0.0.1:9100", "needs": { "all": [{ "file_matches": ["/srv/billing/app.ini", "^host\\s*=\\s*db-02\\.internal\\s*$"] }, { "file_lacks": ["/srv/billing/app.ini", "db-old"] }] }, "fail": ["FATAL: could not translate host name \"db-old.internal\" to address: Name or service not known", "billing.service: Main process exited, code=exited, status=1/FAILURE"] },
+        { "name": "nginx", "desc": "A high performance web server and a reverse proxy server", "exec": "/usr/sbin/nginx -g daemon on; master_process on;", "listen": "0.0.0.0:80" }
+      ],
+      "journal": [
+        { "unit": "billing", "pid": 1873, "time": "23:58:41", "msg": "loading config /srv/billing/app.ini" },
+        { "unit": "billing", "pid": 1873, "time": "23:58:41", "prio": 3, "msg": "FATAL: could not translate host name \"db-old.internal\" to address: Name or service not known" },
+        { "unit": "systemd", "pid": 1, "time": "23:58:41", "msg": "billing.service: Main process exited, code=exited, status=1/FAILURE" },
+        { "unit": "systemd", "pid": 1, "time": "23:58:41", "msg": "billing.service: Failed with result 'exit-code'." }
+      ],
+      "procs": [
+        { "pid": 521, "user": "root", "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups", "mem": 0.2 },
+        { "pid": 640, "user": "www-data", "cmd": "nginx: worker process", "cpu": 0.3, "mem": 0.9, "unit": "nginx" }
+      ]
+    },
+    {
+      "id": "2.2",
+      "title": "Broken pictures",
+      "tagline": "The shop shows no images",
+      "story": "The shop pages load, but every product image is missing.\nThe previous admin \"tightened the permissions\" on the site yesterday. Make the images load again.",
+      "lessons": ["02-17-permissions", "02-03-file-commands"],
+      "hints": [
+        { "lesson": "02-17-permissions", "text": "A mode is type plus user, group and other sets of `r`, `w`, `x`; `x` on a directory means you can enter it." },
+        { "lesson": "02-17-permissions", "text": "`chmod` takes symbolic changes like `go-r` or digits where r=4, w=2, x=1; `644` is normal files and `755` programs." }
+      ],
+      "goals": [
+        { "text": "Find what blocks the images", "check": { "any": [{ "saw": "drw-r--r--" }, { "saw": "(0644/drw-r--r--)" }] } },
+        { "text": "nginx can enter the folder; images stay plain 644 files", "check": { "all": [{ "any": [{ "file_mode": ["/srv/www/shop/images", "755"] }, { "file_mode": ["/srv/www/shop/images", "751"] }, { "file_mode": ["/srv/www/shop/images", "711"] }, { "file_mode": ["/srv/www/shop/images", "555"] }, { "file_mode": ["/srv/www/shop/images", "775"] }] }, { "file_mode": ["/srv/www/shop/images/logo.png", "644"] }, { "file_mode": ["/srv/www/shop/images/mug.jpg", "644"] }, { "file_mode": ["/srv/www/shop/images/shirt.jpg", "644"] }] } }
+      ],
+      "par": ["ls -l /srv/www/shop", "sudo chmod 755 /srv/www/shop/images"],
+      "panel": ["files", "units"],
+      "watch": ["/srv/www/shop/images", "/srv/www/shop/images/logo.png"],
+      "win": "Pictures are back. A directory needs x, a picture does not.",
+      "why": "Without x on a directory, nobody but root can reach the files inside, however readable the files are. 755 on the directory lets nginx in, and the images keep 644 because they are data, not programs.",
+      "users": [
+        { "name": "ana", "uid": 1000, "groups": ["ana", "sudo", "adm"] }
+      ],
+      "fs": {
+        "/srv/www/shop/": { "dir": true },
+        "/srv/www/shop/index.html": "<!doctype html>\n<title>Shop</title>\n<img src=\"/images/logo.png\" alt=\"logo\">\n<img src=\"/images/mug.jpg\" alt=\"Mug\">\n<img src=\"/images/shirt.jpg\" alt=\"Shirt\">\n",
+        "/srv/www/shop/style.css": "body { font-family: sans-serif; }\n",
+        "/srv/www/shop/images/": { "dir": true, "mode": "644" },
+        "/srv/www/shop/images/logo.png": { "content": "PNG", "size": 18233 },
+        "/srv/www/shop/images/mug.jpg": { "content": "JPG", "size": 84211 },
+        "/srv/www/shop/images/shirt.jpg": { "content": "JPG", "size": 96540 },
+        "/var/log/nginx/": { "dir": true },
+        "/var/log/nginx/error.log": { "content": "2026/12/23 00:31:12 [crit] 641#641: *41 stat() \"/srv/www/shop/images/logo.png\" failed (13: Permission denied), client: 10.0.2.50, server: shop, request: \"GET /images/logo.png HTTP/1.1\", host: \"shop.internal\"\n2026/12/23 00:31:12 [crit] 641#641: *42 stat() \"/srv/www/shop/images/mug.jpg\" failed (13: Permission denied), client: 10.0.2.50, server: shop, request: \"GET /images/mug.jpg HTTP/1.1\", host: \"shop.internal\"\n", "group": "adm", "mode": "640", "owner": "www-data" },
+        "/etc/nginx/sites-available/shop": "server {\n    listen 80;\n    server_name shop.internal;\n    root /srv/www/shop;\n    index index.html;\n}\n"
+      },
+      "units": [
+        { "name": "nginx", "desc": "A high performance web server and a reverse proxy server", "exec": "/usr/sbin/nginx -g daemon on; master_process on;", "listen": "0.0.0.0:80" }
+      ],
+      "procs": [
+        { "pid": 602, "user": "root", "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;", "unit": "nginx", "mem": 0.1 },
+        { "pid": 641, "user": "www-data", "cmd": "nginx: worker process", "cpu": 0.3, "mem": 0.9 }
+      ],
+      "net": { "http": { "http://localhost": { "body": "<!doctype html>\n<title>Shop</title>\n<img src=\"/images/logo.png\" alt=\"logo\">\n<img src=\"/images/mug.jpg\" alt=\"Mug\">\n<img src=\"/images/shirt.jpg\" alt=\"Shirt\">" }, "http://localhost/images/logo.png": { "needs": { "any": [{ "file_mode": ["/srv/www/shop/images", "755"] }, { "file_mode": ["/srv/www/shop/images", "751"] }, { "file_mode": ["/srv/www/shop/images", "711"] }, { "file_mode": ["/srv/www/shop/images", "555"] }, { "file_mode": ["/srv/www/shop/images", "775"] }] }, "body": "Warning: Binary output can mess up your terminal. Use \"--output -\" to tell curl to output it to your terminal anyway, or consider \"--output <FILE>\" to save to a file.", "down": "<html>\n<head><title>403 Forbidden</title></head>\n<body>\n<center><h1>403 Forbidden</h1></center>\n<hr><center>nginx</center>\n</body>\n</html>" } } }
+    },
+    {
+      "id": "2.3",
+      "title": "One > too many",
+      "tagline": "A config overwritten by accident",
+      "story": "nginx is down and the shop with it. The previous admin changed the shop config last night, then nginx would not start.\nThe nightly backups are in /var/backups. Bring the shop back without undoing today's change to nginx.conf.",
+      "lessons": ["02-14-redirection-and-pipes", "02-18-archives", "02-20-sudo"],
+      "hints": [
+        { "lesson": "02-14-redirection-and-pipes", "text": "`>` overwrites, `>>` appends, and `set -C` in bash makes `>` refuse to overwrite existing files." },
+        { "lesson": "02-18-archives", "text": "List an archive with `t` first, and extract into an empty directory if its files do not share one top directory." }
+      ],
+      "goals": [
+        { "text": "Find why nginx will not start", "check": { "any": [{ "saw": "is not allowed here" }, { "saw": "client_max_body_size 20m;" }] } },
+        { "text": "Restore the shop config, keep today's nginx.conf", "check": { "all": [{ "all": [{ "file_contains": ["/etc/nginx/sites-available/shop", "server_name shop.internal;"] }, { "file_contains": ["/etc/nginx/sites-available/shop", "proxy_pass http://127.0.0.1:8080;"] }, { "file_matches": ["/etc/nginx/sites-available/shop", "^server \\{"] }] }, { "file_contains": ["/etc/nginx/nginx.conf", "worker_connections 4096;"] }] } },
+        { "text": "The shop is back online", "check": { "unit_active": "nginx" } }
+      ],
+      "par": ["journalctl -u nginx", "sudo tar xzf /var/backups/nginx-2026-12-22.tar.gz -C /tmp", "sudo cp /tmp/etc/nginx/sites-available/shop /etc/nginx/sites-available/shop", "sudo systemctl start nginx"],
+      "panel": ["units", "files"],
+      "watch": ["/etc/nginx/sites-available/shop", "/etc/nginx/nginx.conf"],
+      "win": "The shop is back, and today's nginx.conf survived the restore.",
+      "why": "One > replaced the whole shop config with a single line that nginx rejects. The backup holds the old file, but it also holds an older nginx.conf, so extracting it over / would undo today's change. Extract it somewhere else and copy back only the file you need.",
+      "fs": {
+        "/etc/nginx/nginx.conf": "user www-data;\nworker_processes auto;\npid /run/nginx.pid;\n\nevents {\n    worker_connections 4096;\n}\n\nhttp {\n    include /etc/nginx/mime.types;\n    access_log /var/log/nginx/access.log;\n    error_log /var/log/nginx/error.log;\n    include /etc/nginx/conf.d/*.conf;\n    include /etc/nginx/sites-enabled/*;\n}\n",
+        "/etc/nginx/mime.types": "types {\n    text/html html;\n    image/png png;\n    image/jpeg jpg;\n}\n",
+        "/etc/nginx/sites-available/shop": "    client_max_body_size 20m;\n",
+        "/etc/nginx/sites-available/default": "server {\n    listen 80 default_server;\n    root /var/www/html;\n}\n",
+        "/etc/nginx/sites-enabled/shop": { "link": "/etc/nginx/sites-available/shop" },
+        "/etc/nginx/conf.d/": { "dir": true },
+        "/var/backups/nginx-2026-12-21.tar.gz": { "content": "TAR:[[\"/etc/nginx\",{\"type\":\"dir\",\"mode\":\"755\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/nginx.conf\",{\"type\":\"file\",\"content\":\"user www-data;\\nworker_processes auto;\\npid /run/nginx.pid;\\n\\nevents {\\n    worker_connections 768;\\n}\\n\\nhttp {\\n    include /etc/nginx/mime.types;\\n    access_log /var/log/nginx/access.log;\\n    error_log /var/log/nginx/error.log;\\n    include /etc/nginx/conf.d/*.conf;\\n    include /etc/nginx/sites-enabled/*;\\n}\\n\",\"mode\":\"644\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/mime.types\",{\"type\":\"file\",\"content\":\"types {\\n    text/html html;\\n    image/png png;\\n    image/jpeg jpg;\\n}\\n\",\"mode\":\"644\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-available\",{\"type\":\"dir\",\"mode\":\"755\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-available/shop\",{\"type\":\"file\",\"content\":\"server {\\n    listen 80;\\n    server_name shop.internal;\\n    root /srv/www/shop;\\n    index index.html;\\n\\n    location /api/ {\\n        proxy_pass http://127.0.0.1:8080;\\n    }\\n}\\n\",\"mode\":\"644\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-available/default\",{\"type\":\"file\",\"content\":\"server {\\n    listen 80 default_server;\\n    root /var/www/html;\\n}\\n\",\"mode\":\"644\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-enabled\",{\"type\":\"dir\",\"mode\":\"755\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-enabled/shop\",{\"type\":\"link\",\"target\":\"/etc/nginx/sites-available/shop\",\"mode\":\"777\",\"owner\":\"root\",\"group\":\"root\",\"content\":\"\"}]]", "mode": "600", "size": 20480 },
+        "/var/backups/nginx-2026-12-22.tar.gz": { "content": "TAR:[[\"/etc/nginx\",{\"type\":\"dir\",\"mode\":\"755\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/nginx.conf\",{\"type\":\"file\",\"content\":\"user www-data;\\nworker_processes auto;\\npid /run/nginx.pid;\\n\\nevents {\\n    worker_connections 768;\\n}\\n\\nhttp {\\n    include /etc/nginx/mime.types;\\n    access_log /var/log/nginx/access.log;\\n    error_log /var/log/nginx/error.log;\\n    include /etc/nginx/conf.d/*.conf;\\n    include /etc/nginx/sites-enabled/*;\\n}\\n\",\"mode\":\"644\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/mime.types\",{\"type\":\"file\",\"content\":\"types {\\n    text/html html;\\n    image/png png;\\n    image/jpeg jpg;\\n}\\n\",\"mode\":\"644\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-available\",{\"type\":\"dir\",\"mode\":\"755\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-available/shop\",{\"type\":\"file\",\"content\":\"server {\\n    listen 80;\\n    server_name shop.internal;\\n    root /srv/www/shop;\\n    index index.html;\\n\\n    location /api/ {\\n        proxy_pass http://127.0.0.1:8080;\\n    }\\n}\\n\",\"mode\":\"644\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-available/default\",{\"type\":\"file\",\"content\":\"server {\\n    listen 80 default_server;\\n    root /var/www/html;\\n}\\n\",\"mode\":\"644\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-enabled\",{\"type\":\"dir\",\"mode\":\"755\",\"owner\":\"root\",\"group\":\"root\"}],[\"/etc/nginx/sites-enabled/shop\",{\"type\":\"link\",\"target\":\"/etc/nginx/sites-available/shop\",\"mode\":\"777\",\"owner\":\"root\",\"group\":\"root\",\"content\":\"\"}]]", "mode": "600", "size": 20480 },
+        "/var/backups/dpkg.status.0": { "content": "Package: nginx\nStatus: install ok installed\n", "size": 1902211 },
+        "/root/.bash_history": { "content": "nano /etc/nginx/nginx.conf\nsystemctl reload nginx\necho \"    client_max_body_size 20m;\" > /etc/nginx/sites-available/shop\nsystemctl restart nginx\n", "mode": "600" },
+        "/home/ana/notes.txt": "Raised worker_connections to 4096 today, load test passed. Shop needs bigger uploads, adding client_max_body_size next. - previous admin\n",
+        "/srv/www/shop/index.html": "<!doctype html>\n<title>Shop</title>\n"
+      },
+      "units": [
+        { "name": "nginx", "desc": "A high performance web server and a reverse proxy server", "active": "failed", "exec": "/usr/sbin/nginx -g daemon on; master_process on;", "proc": { "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;", "user": "root" }, "listen": "0.0.0.0:80", "needs": { "all": [{ "file_contains": ["/etc/nginx/sites-available/shop", "server_name shop.internal;"] }, { "file_contains": ["/etc/nginx/sites-available/shop", "proxy_pass http://127.0.0.1:8080;"] }, { "file_matches": ["/etc/nginx/sites-available/shop", "^server \\{"] }] }, "fail": ["nginx: [emerg] \"client_max_body_size\" directive is not allowed here in /etc/nginx/sites-enabled/shop:1", "nginx: configuration file /etc/nginx/nginx.conf test failed", "nginx.service: Control process exited, code=exited, status=1/FAILURE"] },
+        { "name": "shopd", "desc": "Web shop backend", "exec": "/usr/local/bin/shopd --port 8080", "listen": "127.0.0.1:8080" }
+      ],
+      "journal": [
+        { "unit": "nginx", "pid": 2310, "time": "23:58:41", "prio": 3, "msg": "2026/12/22 23:58:41 [emerg] 2310#2310: \"client_max_body_size\" directive is not allowed here in /etc/nginx/sites-enabled/shop:1" },
+        { "unit": "nginx", "pid": 2310, "time": "23:58:41", "msg": "nginx: configuration file /etc/nginx/nginx.conf test failed" },
+        { "unit": "systemd", "pid": 1, "time": "23:58:41", "msg": "nginx.service: Control process exited, code=exited, status=1/FAILURE" },
+        { "unit": "systemd", "pid": 1, "time": "23:58:41", "msg": "nginx.service: Failed with result 'exit-code'." }
+      ],
+      "procs": [
+        { "pid": 521, "user": "root", "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups", "mem": 0.2 },
+        { "pid": 733, "user": "shop", "cmd": "/usr/local/bin/shopd --port 8080", "unit": "shopd", "mem": 3.1 }
+      ],
+      "commands": [
+        { "match": "^sudo nginx -t$", "sudo": true, "when": { "all": [{ "file_contains": ["/etc/nginx/sites-available/shop", "server_name shop.internal;"] }, { "file_contains": ["/etc/nginx/sites-available/shop", "proxy_pass http://127.0.0.1:8080;"] }, { "file_matches": ["/etc/nginx/sites-available/shop", "^server \\{"] }] }, "out": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful", "otherwise": "nginx: [emerg] \"client_max_body_size\" directive is not allowed here in /etc/nginx/sites-enabled/shop:1\nnginx: configuration file /etc/nginx/nginx.conf test failed", "otherwiseErr": true },
+        { "match": "^nginx -t$", "out": "nginx: [alert] could not open error log file: open() \"/var/log/nginx/error.log\" failed (13: Permission denied)\n2026/12/23 00:41:07 [emerg] 5011#5011: open() \"/run/nginx.pid\" failed (13: Permission denied)\nnginx: configuration file /etc/nginx/nginx.conf test failed", "err": true }
+      ],
+      "help": "nginx -t",
+      "net": { "http": { "http://localhost": { "needs": { "unit_active": "nginx" }, "body": "<!doctype html>\n<title>Shop</title>" }, "http://shop.internal": { "needs": { "unit_active": "nginx" }, "body": "<!doctype html>\n<title>Shop</title>" } } }
+    }
+  ]
+}

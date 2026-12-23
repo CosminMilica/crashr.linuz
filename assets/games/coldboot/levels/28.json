@@ -1,0 +1,348 @@
+{
+  "section": 28,
+  "title": "Timers",
+  "story": "The clocks lie: bills come out ten times too small, and a daemon pays a system call every time it asks the time.",
+  "levels": [
+    {
+      "id": "28.1",
+      "title": "Ten times too cheap",
+      "tagline": "CPU bills come out tiny",
+      "story": "Customer acme says render-0412 ran for over five minutes, but jobstat billed 31.81 CPU seconds.\nFix the bill for every job from now on.",
+      "lessons": [
+        "28-02-jiffies",
+        "28-01-the-tick"
+      ],
+      "hints": [
+        {
+          "lesson": "28-01-the-tick",
+          "text": "The tick fires `HZ` times per second per CPU; one tick is one jiffy, `1/HZ` seconds."
+        },
+        {
+          "lesson": "28-02-jiffies",
+          "text": "User space sees a fixed `USER_HZ` of 100, whatever the kernel `HZ`; `getconf CLK_TCK` shows it."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the tick rate /proc counts in",
+          "check": {
+            "flag": "clk"
+          }
+        },
+        {
+          "text": "Make jobstat divide by the right number",
+          "check": {
+            "file_matches": [
+              "/etc/jobstat/jobstat.conf",
+              "^ticks_per_second\\s*=\\s*100\\s*$"
+            ]
+          }
+        }
+      ],
+      "par": [
+        "cat /etc/jobstat/jobstat.conf",
+        "getconf CLK_TCK",
+        "sudo sed -i 's/= 1000/= 100/' /etc/jobstat/jobstat.conf"
+      ],
+      "panel": [
+        "files",
+        "procs"
+      ],
+      "watch": [
+        "/etc/jobstat/jobstat.conf"
+      ],
+      "help": "getconf, zcat",
+      "win": "Bills fixed.",
+      "why": "Every tick count in /proc/PID/stat is in USER_HZ, which is always 100 for programs. The kernel itself runs at CONFIG_HZ=250, but converts before it shows you anything: 31812 ticks are 318 seconds.",
+      "fs": {
+        "/home/ana/notes.txt": "jobstat bills customers by CPU time. It reads utime and stime from /proc/PID/stat\nand divides by the tick rate in its config. Config is in /etc/jobstat/. - previous admin\n",
+        "/etc/jobstat/jobstat.conf": "# jobstat: CPU billing per customer job\n# utime and stime come from /proc/PID/stat, in clock ticks\nticks_per_second = 1000\nreport_dir = /var/lib/jobstat\n",
+        "/var/lib/jobstat/2026-12-22.csv": "customer,job,cpu_seconds\nacme,render-0412,31.81\nbeta,thumbs-0098,4.02\nacme,render-0411,29.94\n",
+        "/proc/4810/stat": "4810 (render-job) R 1 4810 4810 0 -1 4194304 18934 0 0 0 31812 402 0 0 20 0 1 0 2683114 1203204096 61211 18446744073709551615 1 1 0 0 0 0 0 0 0 0 0 0 17 2 0 0 0 0 0\n",
+        "/boot/config-7.1.0-1-amd64": "#\n# Automatically generated file; DO NOT EDIT.\n# Linux/x86 7.1.0 Kernel Configuration\n#\nCONFIG_CC_VERSION_TEXT=\"x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0\"\nCONFIG_LOCALVERSION=\"\"\nCONFIG_NO_HZ_COMMON=y\n# CONFIG_HZ_PERIODIC is not set\nCONFIG_NO_HZ_IDLE=y\n# CONFIG_NO_HZ_FULL is not set\n# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250\nCONFIG_SCHED_HRTICK=y\n# CONFIG_IKCONFIG is not set\nCONFIG_MODULES=y\nCONFIG_MODULE_SIG=y\n# CONFIG_MODULE_SIG_FORCE is not set\nCONFIG_EXT4_FS=m\nCONFIG_XFS_FS=m\nCONFIG_DYNAMIC_DEBUG=y\nCONFIG_DEBUG_KERNEL=y\nCONFIG_KFENCE=y\n# CONFIG_KASAN is not set\n"
+      },
+      "commands": [
+        {
+          "match": "^getconf CLK_TCK$",
+          "out": "100",
+          "effects": [
+            {
+              "set": "clk"
+            }
+          ]
+        },
+        {
+          "match": "^getconf PAGE_?SIZE$",
+          "out": "4096"
+        },
+        {
+          "match": "^getconf LONG_BIT$",
+          "out": "64"
+        },
+        {
+          "match": "^zcat /proc/config\\.gz.*$",
+          "out": "gzip: /proc/config.gz: No such file or directory",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?grep (-E )?['\"]?\\^?CONFIG_HZ=['\"]? /boot/config-\\$\\(uname -r\\)$",
+          "out": "CONFIG_HZ=250"
+        },
+        {
+          "match": "^(sudo )?grep (-[a-zA-Z]+ )*['\"]?\\^?(CONFIG_)?HZ['\"]? /boot/config-\\$\\(uname -r\\)$",
+          "out": "# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250"
+        },
+        {
+          "match": "^(sudo )?grep (-[a-zA-Z]+ )*['\"]?[^'\"]*HZ[^'\"]*['\"]? /boot/config-\\$\\(uname -r\\)$",
+          "out": "CONFIG_NO_HZ_COMMON=y\n# CONFIG_HZ_PERIODIC is not set\nCONFIG_NO_HZ_IDLE=y\n# CONFIG_NO_HZ_FULL is not set\n# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 0.4,
+          "mem": 0.9
+        },
+        {
+          "pid": 4810,
+          "user": "render",
+          "cmd": "render-job --customer acme --job render-0413",
+          "cpu": 99.1,
+          "mem": 6.2,
+          "stat": "R"
+        },
+        {
+          "pid": 1120,
+          "user": "root",
+          "cmd": "/usr/local/bin/jobstat --daemon",
+          "mem": 0.3
+        }
+      ]
+    },
+    {
+      "id": "28.2",
+      "title": "Asking for the time",
+      "tagline": "A daemon burns a CPU on clocks",
+      "story": "metricsd has eaten a whole CPU since Monday, and its code did not change.\nMake it cheap again without touching metricsd.",
+      "lessons": [
+        "28-03-clocks",
+        "28-05-time-of-day"
+      ],
+      "hints": [
+        {
+          "lesson": "28-05-time-of-day",
+          "text": "The vDSO answers `clock_gettime()` in user space with no system call, when the clocksource is readable there."
+        },
+        {
+          "lesson": "28-03-clocks",
+          "text": "The highest `rating` wins (TSC 300, HPET 250, `acpi_pm` 200 on x86), and a watchdog demotes unstable sources."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find which clock source the kernel reads",
+          "check": {
+            "saw": "acpi_pm"
+          }
+        },
+        {
+          "text": "Switch to the best clock source",
+          "check": {
+            "file_matches": [
+              "/sys/devices/system/clocksource/clocksource0/current_clocksource",
+              "^tsc$"
+            ]
+          }
+        }
+      ],
+      "par": [
+        "cat /sys/devices/system/clocksource/clocksource0/current_clocksource",
+        "cat /sys/devices/system/clocksource/clocksource0/available_clocksource",
+        "echo tsc | sudo tee /sys/devices/system/clocksource/clocksource0/current_clocksource"
+      ],
+      "panel": [
+        "cpu",
+        "procs"
+      ],
+      "help": "strace",
+      "win": "metricsd is quiet.",
+      "why": "acpi_pm cannot be read from user space, so every clock_gettime() became a real system call. TSC has the highest rating and the vDSO reads it with no system call at all.",
+      "fs": {
+        "/home/ana/notes.txt": "NTP was jumpy on Monday, so I tried another clock source under /sys. Did not help,\nbut NTP is fine now anyway. - previous admin\n",
+        "/sys/devices/system/clocksource/clocksource0/current_clocksource": "acpi_pm\n",
+        "/sys/devices/system/clocksource/clocksource0/available_clocksource": "tsc hpet acpi_pm \n"
+      },
+      "commands": [
+        {
+          "match": "^dmesg( [^|]*)? \\|.*$",
+          "out": "dmesg: read kernel buffer failed: Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^echo ['\"]?tsc['\"]? \\| sudo tee( -a)? /sys/devices/system/clocksource/clocksource0/current_clocksource( ?> ?/dev/null)?$",
+          "out": "tsc",
+          "effects": [
+            {
+              "write": [
+                "/sys/devices/system/clocksource/clocksource0/current_clocksource",
+                "tsc\n"
+              ]
+            },
+            {
+              "dmesg": "[262143.118204] clocksource: Switched to clocksource tsc"
+            },
+            {
+              "kill": 2650
+            },
+            {
+              "proc": {
+                "pid": 2650,
+                "user": "metrics",
+                "cmd": "/usr/local/bin/metricsd --interval 10ms",
+                "cpu": 2.1,
+                "mem": 1.1,
+                "stat": "S"
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?tsc['\"]? >>? ?/sys/devices/system/clocksource/clocksource0/current_clocksource['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/devices/system/clocksource/clocksource0/current_clocksource",
+                "tsc\n"
+              ]
+            },
+            {
+              "dmesg": "[262143.118204] clocksource: Switched to clocksource tsc"
+            },
+            {
+              "kill": 2650
+            },
+            {
+              "proc": {
+                "pid": 2650,
+                "user": "metrics",
+                "cmd": "/usr/local/bin/metricsd --interval 10ms",
+                "cpu": 2.1,
+                "mem": 1.1,
+                "stat": "S"
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?hpet['\"]? \\| sudo tee( -a)? /sys/devices/system/clocksource/clocksource0/current_clocksource( ?> ?/dev/null)?$",
+          "out": "hpet",
+          "effects": [
+            {
+              "write": [
+                "/sys/devices/system/clocksource/clocksource0/current_clocksource",
+                "hpet\n"
+              ]
+            },
+            {
+              "dmesg": "[262143.118204] clocksource: Switched to clocksource hpet"
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?hpet['\"]? >>? ?/sys/devices/system/clocksource/clocksource0/current_clocksource['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/devices/system/clocksource/clocksource0/current_clocksource",
+                "hpet\n"
+              ]
+            },
+            {
+              "dmesg": "[262143.118204] clocksource: Switched to clocksource hpet"
+            }
+          ]
+        },
+        {
+          "match": "^sudo strace (-c -p ?2650|-p ?2650 -c|-c -f -p ?2650|-f -c -p ?2650|-cfp 2650)$",
+          "sudo": true,
+          "when": {
+            "file_matches": [
+              "/sys/devices/system/clocksource/clocksource0/current_clocksource",
+              "^tsc$"
+            ]
+          },
+          "out": "strace: Process 2650 attached\n^Cstrace: Process 2650 detached\n% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- ----------------\n 71.20    0.031944          14      2201           write\n 26.33    0.011813           5      2203           clock_nanosleep\n  2.47    0.001108           2       412           futex\n------ ----------- ----------- --------- --------- ----------------\n100.00    0.044865           9      4816           total"
+        },
+        {
+          "match": "^sudo strace (-c -p ?2650|-p ?2650 -c|-c -f -p ?2650|-f -c -p ?2650|-cfp 2650)$",
+          "sudo": true,
+          "when": {
+            "not": {
+              "file_matches": [
+                "/sys/devices/system/clocksource/clocksource0/current_clocksource",
+                "^tsc$"
+              ]
+            }
+          },
+          "out": "strace: Process 2650 attached\n^Cstrace: Process 2650 detached\n% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- ----------------\n 97.81    4.112094           2   1843210           clock_gettime\n  1.42    0.059741          13      4521           write\n  0.77    0.032377           7      4519           clock_nanosleep\n------ ----------- ----------- --------- --------- ----------------\n100.00    4.204212           2   1852250           total"
+        },
+        {
+          "match": "^strace .*-p ?2650.*$",
+          "out": "strace: attach: ptrace(PTRACE_SEIZE, 2650): Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?strace( .*)?$",
+          "out": "strace here: strace -c -p PID counts the system calls of a running process (stop with Ctrl-C).",
+          "err": true
+        }
+      ],
+      "dmesgRestrict": true,
+      "procs": [
+        {
+          "pid": 2650,
+          "user": "metrics",
+          "cmd": "/usr/local/bin/metricsd --interval 10ms",
+          "cpu": 97.4,
+          "mem": 1.1,
+          "stat": "R"
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 0.6,
+          "mem": 0.9
+        },
+        {
+          "pid": 812,
+          "user": "postgres",
+          "cmd": "postgres: checkpointer",
+          "cpu": 1.1,
+          "mem": 4.1
+        },
+        {
+          "pid": 733,
+          "user": "_chrony",
+          "cmd": "/usr/sbin/chronyd -F 1",
+          "mem": 0.1
+        }
+      ],
+      "dmesg": [
+        "[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)",
+        "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet",
+        "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2654K rwdata, 11288K rodata, 4128K init, 4552K bss, 386918K reserved, 0K cma-reserved)",
+        "[    0.000000] tsc: Detected 2894.562 MHz processor",
+        "[    0.204118] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 133484882848 ns",
+        "[    0.311452] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns",
+        "[    1.412904] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x29b8e3a1c5f, max_idle_ns: 440795302143 ns",
+        "[    1.413022] clocksource: Switched to clocksource tsc",
+        "[172811.551203] clocksource: Switched to clocksource acpi_pm"
+      ]
+    }
+  ]
+}

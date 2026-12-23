@@ -1,0 +1,144 @@
+{
+  "section": 6,
+  "incidents": [
+    {
+      "id": "06-one-hot-cpu",
+      "title": "Page renders top out at 180 a second",
+      "host": "render-node-2",
+      "sev": 2,
+      "tier": 1,
+      "burn": 200,
+      "symptoms": [
+        "Server-side render throughput flat at 180/s since the 22:00 peak; requests queue at the load balancer",
+        "CPU dashboard: 13% busy on 8 CPUs",
+        "Network and disk graphs look calm",
+        "The service was moved from a 1-CPU container to this VM yesterday"
+      ],
+      "suspects": [
+        { "id": "single", "name": "Single-threaded server", "fix": { "cmd": "pm2 scale ssr 8", "out": "[PM2] Scaling up application" } },
+        { "id": "cpu", "name": "All CPUs saturated", "fix": { "cmd": "aws autoscaling set-desired-capacity --auto-scaling-group-name render --desired-capacity 10", "out": "" } },
+        { "id": "net", "name": "Network bandwidth limit", "fix": { "cmd": "ip link set dev eth0 mtu 9001", "out": "" } },
+        { "id": "disk", "name": "Slow disk under the template cache", "fix": { "cmd": "mount -t tmpfs -o size=2g tmpfs /var/cache/ssr", "out": "" } }
+      ],
+      "cause": "single",
+      "clues": {
+        "uptime": { "out": " 22:24:17 up 1 day,  2:40,  1 user,  load average: 1.08, 1.05, 1.01", "note": "Load 1.0 on 8 CPUs, flat as a ruler: about one thread is ever running. Rules out saturation of all CPUs.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   12.6    0.4      0.0    87.0\n  0    3.1    0.5      0.0    96.4\n  3   99.2    0.8      0.0     0.0\n  5    1.0    0.3      0.0    98.7", "note": "CPU 3 is at 100% user while the others idle: one thread is the limit.", "rules": ["cpu"], "confirm": "single" },
+        "top": { "out": "  PID USER  %CPU COMMAND\n 4410 node  100.0 node /srv/ssr/server.js", "note": "One node process at exactly 100%, one CPU's worth, while seven CPUs idle.", "confirm": "single" },
+        "pidstat": { "out": "  PID    %usr %system    %CPU   CPU  Command\n 4410   99.0     1.0   100.0     3  node", "note": "The renderer uses exactly one CPU, always CPU 3.", "confirm": "single" },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 1  0    0    0  13  0 87  0", "note": "One runnable task and nothing blocked on I/O. Rules out all-CPU saturation and the disk.", "rules": ["cpu", "disk"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1   0.0    9.0     0.0      0.2    0.1", "note": "The disk is idle. Rules out the disk.", "rules": ["disk"] },
+        "sar dev": { "out": "IFACE   rxkB/s   txkB/s  %ifutil\neth0    1210.3  14420.8     1.15", "note": "1% of the link. Rules out the network.", "rules": ["net"] },
+        "profile": { "out": "    Builtins_InterpreterEntryTrampoline\n    renderToString\n    -                node (4410)\n        9811", "note": "All samples come from one thread of one node process, rendering.", "confirm": "single" }
+      },
+      "fixed": "pm2 starts 8 workers. Renders spread over all CPUs and throughput reaches 1,300 a second.",
+      "why": "Node runs JavaScript on one thread, so the server could use one CPU however many the VM had, and host-wide utilization looked low at 13%. Check utilization per CPU: mpstat -P ALL shows one CPU at 100% %usr at once.",
+      "lesson": "06-04-busy-and-waiting"
+    },
+    {
+      "id": "06-one-queue",
+      "title": "Load balancer drops packets at 2 Gbit/s",
+      "host": "lb-edge-1",
+      "sev": 2,
+      "tier": 1,
+      "burn": 210,
+      "symptoms": [
+        "Clients see connection timeouts and retries",
+        "Traffic is 2 Gbit/s on a 25 Gbit/s NIC",
+        "Host CPU dashboard: 9% busy on 16 CPUs",
+        "Kernel and NIC driver were updated last week"
+      ],
+      "suspects": [
+        { "id": "irq", "name": "All NIC interrupts land on one CPU", "fix": { "cmd": "ethtool -L eth0 combined 16", "out": "" } },
+        { "id": "link", "name": "Link saturated", "fix": { "cmd": "ip link set eth1 master bond0", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property haproxy.service CPUWeight=1000", "out": "" } },
+        { "id": "conntrack", "name": "Connection tracking table full", "fix": { "cmd": "sysctl -w net.netfilter.nf_conntrack_max=1048576", "out": "net.netfilter.nf_conntrack_max = 1048576" } }
+      ],
+      "cause": "irq",
+      "clues": {
+        "uptime": { "out": " 23:52:02 up 6 days,  4:11,  1 user,  load average: 1.40, 1.38, 1.36", "note": "Load 1.4 on 16 CPUs. Nothing stands out, so it rules nothing out." },
+        "mpstat": { "out": "CPU    %usr   %sys  %soft   %idle\nall    1.8    1.2    6.1    90.9\n  0    0.0    0.4   99.6     0.0\n  1    2.1    1.4    0.0    96.5\n  2    1.9    1.3    0.0    96.8", "note": "CPU 0 spends 99.6% in %soft while the others idle: all receive processing lands on one CPU.", "rules": ["cpu"], "confirm": "irq" },
+        "top": { "out": "%Cpu(s):  1.8 us,  1.2 sy,  0.0 wa, 90.9 id,  0.0 hi,  6.1 si\n  PID USER  %CPU COMMAND\n   12 root  98.7 ksoftirqd/0", "note": "ksoftirqd/0 at 99%: CPU 0 cannot keep up with network softirqs.", "confirm": "irq" },
+        "vmstat": { "out": " r  b   si   so    in     cs  us sy id wa\n 2  0    0    0 41220  18110   2  7 91  0", "note": "91% idle across the host. Rules out CPU saturation.", "rules": ["cpu"] },
+        "sar dev": { "out": "IFACE    rxkB/s    txkB/s   %ifutil\neth0   252100.4  248810.7      8.07", "note": "8% of a 25 Gbit/s link. Rules out link saturation.", "rules": ["link"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n  410.00   4120.00 210440.00 208110.00\nretrans/s\n  340.00", "note": "340 retransmits a second: packets are lost on this host or the path. It points at loss, not where." },
+        "dmesg": { "out": "[Wed Dec 16 10:12:40 2026] ice 0000:3b:00.0 eth0: NIC Link is up 25 Gbps Full Duplex, Flow Control: None", "note": "No 'nf_conntrack: table full, dropping packet' messages. Rules out the conntrack table.", "rules": ["conntrack"] },
+        "ethtool": { "out": "     rx_queue_0_packets: 41282091\n     rx_queue_1_packets: 0\n     rx_queue_2_packets: 0\n     rx_dropped: 182004", "note": "Every packet arrives on queue 0, and the NIC drops what CPU 0 cannot take.", "confirm": "irq" }
+      },
+      "fixed": "With 16 queues, RSS spreads flows over all CPUs. CPU 0 falls to 7% softirq and the drops stop.",
+      "why": "After the driver update the NIC ran with one queue, so every receive interrupt and its softirq work landed on CPU 0, which hit 100% %soft while the host looked idle. mpstat -P ALL shows it at once: one CPU with %soft near 100.",
+      "lesson": "06-08-classic-tools"
+    },
+    {
+      "id": "06-slow-clock",
+      "title": "New batch of hosts is 40% slower",
+      "host": "search-r7-14",
+      "sev": 3,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": [
+        "Query latency 40% higher on the 12 new hosts than on the old ones",
+        "Same CPU model, same image, same traffic share",
+        "The vendor updated the BIOS before delivery",
+        "CPU on the new hosts 70% busy, on the old ones 45%"
+      ],
+      "suspects": [
+        { "id": "clock", "name": "CPUs held at a low clock", "fix": { "cmd": "cpupower frequency-set -g performance", "out": "Setting cpu: 0\nSetting cpu: 1\n...\nSetting cpu: 31" } },
+        { "id": "traffic", "name": "More traffic than the old hosts", "fix": { "cmd": "curl -s -X PUT http://lb-api.internal/pools/search/members/search-r7-14 -d '{\"weight\": 50}'", "out": "{\"member\":\"search-r7-14\",\"weight\":50}" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=10", "out": "vm.swappiness = 10" } },
+        { "id": "disk", "name": "Slower index disk", "fix": { "cmd": "echo none > /sys/block/nvme0n1/queue/scheduler", "out": "" } }
+      ],
+      "cause": "clock",
+      "clues": {
+        "uptime": { "out": " 22:33:40 up 4 days,  1:12,  1 user,  load average: 22.10, 21.88, 21.40", "note": "Load 22 on 32 CPUs, higher than the old hosts. Rules nothing out yet." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   66.4    3.8      0.1    29.7", "note": "70% busy for the same work the old hosts do at 45%: each request costs more CPU time. No iowait, so not the disk.", "rules": ["disk"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n22  0    0    0  66  4 30  0", "note": "No swapping and nothing blocked on I/O. Rules out swap and the disk.", "rules": ["swap", "disk"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:   128780  41020   8120      88       79640      86300\nSwap:    8191      0   8191", "note": "86 GB available and swap unused. Rules out memory pressure.", "rules": ["swap"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1 310.0   44.0     0.1      0.2    3.2", "note": "Index reads take 0.1 ms, as on the old hosts. Rules out the disk.", "rules": ["disk"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    6.00    912.00  22410.00  24100.00", "note": "912 new connections a second, the same as each old host. Rules out more traffic.", "rules": ["traffic"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 2840 2120.0   120.0  2240.0  search-svc", "note": "search-svc uses 22 CPUs; the old hosts serve the same rate with 14. Same work, more time per request." },
+        "turbostat": { "out": "Core  CPU  Avg_MHz  Busy%  Bzy_MHz  TSC_MHz\n-     -       1120   70.1     1598     2900", "note": "Busy cores run at 1.6 GHz, far below the 2.9 GHz base clock in TSC_MHz: the CPUs are clocked down.", "confirm": "clock" },
+        "perf stat": { "out": " Performance counter stats for 'system wide':\n\n  1,612,345,001,223      cycles              #    1.598 GHz\n  2,451,004,889,102      instructions        #    1.52  insn per cycle", "note": "IPC 1.52 is healthy, but the cycles tick at 1.6 GHz: the code is fine, the clock is slow.", "confirm": "clock" },
+        "lscpu": { "out": "Model name:            Intel(R) Xeon(R) Gold 6326 CPU @ 2.90GHz\nCPU(s):                32\nCPU(s) scaling MHz:    46%\nCPU max MHz:           3500.0000\nCPU min MHz:           800.0000", "note": "The CPUs scale at 46% of their maximum clock under load.", "confirm": "clock" }
+      },
+      "fixed": "With the performance governor the busy cores run at 3.2 GHz. CPU falls to 44% and latency matches the old hosts.",
+      "why": "The new hosts ran a power-saving policy that held busy cores near 1.6 GHz, so every request needed more wall time and CPU looked busier for the same work. turbostat shows it at once: Bzy_MHz far below TSC_MHz.",
+      "lesson": "06-13-cpu-tuning"
+    },
+    {
+      "id": "06-false-sharing",
+      "title": "Ingest throughput fell 40% after the metrics refactor",
+      "host": "ingest-4",
+      "sev": 2,
+      "tier": 3,
+      "burn": 340,
+      "symptoms": [
+        "Events per second down from 2.1M to 1.25M after release 5.2 at 21:45",
+        "All 32 CPUs still at 100%",
+        "Input traffic unchanged",
+        "Release 5.2 refactored internal metrics with no logic changes"
+      ],
+      "suspects": [
+        { "id": "falseshare", "name": "Threads fighting over one cache line", "fix": { "cmd": "apt-get install -y ingest=5.1.4-1", "out": "Setting up ingest (5.1.4-1) ..." } },
+        { "id": "traffic", "name": "More input traffic", "fix": { "cmd": "kafka-configs --bootstrap-server kafka-1:9092 --alter --entity-type clients --entity-name ingest --add-config consumer_byte_rate=209715200", "out": "Completed updating config for client ingest." } },
+        { "id": "throttle", "name": "Container CPU limit", "fix": { "cmd": "systemctl set-property ingest.service CPUQuota=", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=10", "out": "vm.swappiness = 10" } }
+      ],
+      "cause": "falseshare",
+      "clues": {
+        "uptime": { "out": " 22:40:01 up 30 days,  2:02,  1 user,  load average: 33.10, 33.04, 32.98", "note": "Load 33 on 32 CPUs, the same as before the release. Rules nothing out." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   97.2    2.3      0.0     0.5", "note": "Every CPU on the host is busy, so nothing caps the group below the host. Rules out a CPU limit.", "rules": ["throttle"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n33  0    0    0  97  2  1  0", "note": "No swapping. Rules out memory pressure.", "rules": ["swap"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:   128780  22140  51120      40       55520     104200\nSwap:    8191      0   8191", "note": "104 GB available. Rules out memory pressure.", "rules": ["swap"] },
+        "sar dev": { "out": "IFACE    rxkB/s   txkB/s  %ifutil\neth0   412880.2  21004.4    13.21", "note": "The same 410 MB/s of input as last night. Rules out more traffic.", "rules": ["traffic"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 7712 3088.0    70.0  3158.0  ingest", "note": "ingest uses all 32 CPUs, as before the release, yet does 40% less work. Busy does not say what the cycles do." },
+        "perf stat": { "out": " Performance counter stats for process id '7712':\n\n  2,412,881,002,113      cycles\n    511,402,227,880      instructions        #    0.21  insn per cycle", "note": "IPC 0.21: the CPUs are busy but mostly stalled. Something makes memory access slow; this alone does not say what." },
+        "profile": { "out": "    stats_inc\n    process_event\n    worker_loop\n    -                ingest (7712)\n        41208", "note": "stats_inc, a one-line counter update, is the hottest stack. Suspicious for code that only adds one." },
+        "perf c2c": { "out": "  Index  Cacheline            Rmt Hitm   Lcl Hitm   Total records   Symbol\n      0  0x55d0c2a1c040         18.2%      79.1%         2412880   stats_inc", "note": "One cache line holds 97% of HITM events, all from stats_inc: threads on different cores write counters that share 64 bytes.", "confirm": "falseshare" }
+      },
+      "fixed": "Release 5.1.4 keeps one counter block per thread. IPC returns to 1.4 and throughput to 2.1M events a second.",
+      "why": "The refactor packed every thread's counters into one struct, so 32 cores kept writing the same 64-byte cache line and coherency bounced it between them. Utilization counts stall cycles as busy, so the CPUs looked fully used. perf stat shows the low IPC, and perf c2c names the contended line at once.",
+      "lesson": "06-05-cpu-hardware"
+    }
+  ]
+}

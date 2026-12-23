@@ -1,0 +1,375 @@
+{
+  "section": 20,
+  "title": "Processes",
+  "story": "Processes on linuz-01 are born fine, but some never finish dying.",
+  "levels": [
+    {
+      "id": "20.1",
+      "title": "Zombies",
+      "tagline": "The defunct pile grows every hour",
+      "story": "top reports zombies, and the count grows by one every hour.\nThe previous admin tried kill -9 on each of them. Clear them, and keep the job runner working.",
+      "lessons": ["20-07-exit-and-reaping", "20-04-family-tree"],
+      "hints": [
+        {
+          "lesson": "20-07-exit-and-reaping",
+          "text": "A zombie keeps only `task_struct`, `signal_struct` and the PID; it can't be killed, so fix the parent that doesn't call `wait()`."
+        },
+        {
+          "lesson": "20-04-family-tree",
+          "text": "Orphans go to another thread of the process, then the nearest child subreaper, then the namespace's PID 1."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find who should have reaped them",
+          "check": {
+            "any": [
+              {
+                "saw": "PPid:\t3100"
+              },
+              {
+                "saw": "   3100  0 21:14 ?        00:00:00 [report-gen] <defunct>"
+              },
+              {
+                "saw": "batch-runner(3100)"
+              },
+              {
+                "saw": "   3141    3100 Z"
+              }
+            ]
+          }
+        },
+        {
+          "text": "No zombies left, the runner still running",
+          "check": {
+            "all": [
+              {
+                "not": {
+                  "proc_stat": ["report-gen", "Z"]
+                }
+              },
+              {
+                "unit_active": "batch-runner"
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["ps -ef", "sudo systemctl restart batch-runner"],
+      "panel": ["procs", "units"],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": ["ana", "sudo"]
+        },
+        {
+          "name": "deploy",
+          "uid": 998,
+          "groups": ["deploy"],
+          "shell": "/usr/sbin/nologin"
+        }
+      ],
+      "units": [
+        {
+          "name": "batch-runner",
+          "desc": "Batch job runner",
+          "exec": "/usr/local/bin/batch-runner --queue /srv/jobs",
+          "proc": {
+            "cmd": "/usr/local/bin/batch-runner --queue /srv/jobs",
+            "user": "deploy",
+            "comm": "batch-runner",
+            "cpu": 0.4,
+            "mem": 1.1
+          }
+        },
+        {
+          "name": "nginx",
+          "desc": "A high performance web server and a reverse proxy server",
+          "exec": "/usr/sbin/nginx",
+          "proc": {
+            "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+            "user": "root",
+            "comm": "nginx"
+          }
+        }
+      ],
+      "procs": [
+        {
+          "pid": 3100,
+          "user": "deploy",
+          "cmd": "/usr/local/bin/batch-runner --queue /srv/jobs",
+          "comm": "batch-runner",
+          "unit": "batch-runner",
+          "cpu": 0.4,
+          "mem": 1.1,
+          "onExit": [
+            {
+              "kill": "report-gen"
+            }
+          ]
+        },
+        {
+          "pid": 640,
+          "user": "root",
+          "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+          "comm": "nginx",
+          "unit": "nginx"
+        },
+        {
+          "pid": 521,
+          "user": "root",
+          "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "comm": "sshd"
+        },
+        {
+          "pid": 3141,
+          "ppid": 3100,
+          "user": "deploy",
+          "cmd": "report-gen",
+          "comm": "report-gen",
+          "stat": "Z"
+        },
+        {
+          "pid": 3152,
+          "ppid": 3100,
+          "user": "deploy",
+          "cmd": "report-gen",
+          "comm": "report-gen",
+          "stat": "Z"
+        },
+        {
+          "pid": 3167,
+          "ppid": 3100,
+          "user": "deploy",
+          "cmd": "report-gen",
+          "comm": "report-gen",
+          "stat": "Z"
+        },
+        {
+          "pid": 3178,
+          "ppid": 3100,
+          "user": "deploy",
+          "cmd": "report-gen",
+          "comm": "report-gen",
+          "stat": "Z"
+        },
+        {
+          "pid": 3190,
+          "ppid": 3100,
+          "user": "deploy",
+          "cmd": "report-gen",
+          "comm": "report-gen",
+          "stat": "Z"
+        },
+        {
+          "pid": 3204,
+          "ppid": 3100,
+          "user": "deploy",
+          "cmd": "report-gen",
+          "comm": "report-gen",
+          "stat": "Z"
+        }
+      ],
+      "fs": {
+        "/home/ana/notes.txt": "report-gen children show up as <defunct>. kill -9 on them does nothing. The runner is ours, the fix to its code is pending review. - previous admin\n",
+        "/etc/systemd/system/batch-runner.service": "[Unit]\nDescription=Batch job runner\n\n[Service]\nUser=deploy\nExecStart=/usr/local/bin/batch-runner --queue /srv/jobs\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n"
+      },
+      "commands": [
+        {"match": "^pstree( -p| -pa| -ap| -a)?( -u)?$", "when": {"proc_stat": ["report-gen", "Z"]}, "out": "init(1)─┬─batch-runner(3100)─┬─report-gen(3141)\n        │                    ├─report-gen(3152)\n        │                    ├─report-gen(3167)\n        │                    ├─report-gen(3178)\n        │                    ├─report-gen(3190)\n        │                    └─report-gen(3204)\n        ├─nginx(640)\n        └─sshd(521)───bash(4310)───pstree(5001)"},
+        {"match": "^pstree( -p| -pa| -ap| -a)?( -u)?$", "out": "init(1)─┬─batch-runner(5000)\n        ├─nginx(640)\n        └─sshd(521)───bash(4310)───pstree(5001)"},
+        {"match": "^ps (-o \\S+ )?--ppid 3100( -o \\S+)?$", "when": {"proc_stat": ["report-gen", "Z"]}, "out": "    PID    PPID STAT CMD\n   3141    3100 Z    [report-gen] <defunct>\n   3152    3100 Z    [report-gen] <defunct>\n   3167    3100 Z    [report-gen] <defunct>\n   3178    3100 Z    [report-gen] <defunct>\n   3190    3100 Z    [report-gen] <defunct>\n   3204    3100 Z    [report-gen] <defunct>"},
+        {"match": "^ps (-o \\S+ )?--ppid 3100( -o \\S+)?$", "out": "    PID    PPID STAT CMD", "err": true}
+      ],
+      "help": "pstree",
+      "win": "The old runner exited, PID 1 adopted its zombies and reaped them. A fresh runner is up.",
+      "why": "A zombie is already dead, so signals do nothing to it; only its parent's wait() removes it. When the parent exits, its children are re-parented to PID 1, which reaps them at once."
+    },
+    {
+      "id": "20.2",
+      "title": "The PID file lies",
+      "tagline": "A watchdog trusts a recycled number",
+      "story": "The metrics collector died on Monday afternoon. Its watchdog runs every 5 minutes and keeps saying 'still running'.\nGet the collector running again without hurting anything else.",
+      "lessons": ["20-02-task-struct", "20-07-exit-and-reaping"],
+      "hints": [
+        {
+          "lesson": "20-02-task-struct",
+          "text": "PIDs are handed out cyclically up to `pid_max`, wrapping to 300; `struct pid` can carry a different number per PID namespace."
+        },
+        {
+          "lesson": "20-07-exit-and-reaping",
+          "text": "PIDs get reused, so hold a process with a pidfd: `pidfd_open()` or `CLONE_PIDFD`, then signal, `poll()` or reap it."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find out who really owns the PID in the PID file",
+          "check": {
+            "any": [
+              {
+                "saw": "Name:\tpostgres"
+              },
+              {
+                "saw": "USER         PID %CPU %MEM STAT COMMAND\npostgres    2290"
+              },
+              {
+                "saw": "postgres\u0000-D"
+              }
+            ]
+          }
+        },
+        {
+          "text": "The collector runs, its PID file tells the truth, postgres untouched",
+          "check": {
+            "all": [
+              {
+                "proc_present": "/usr/local/bin/collector"
+              },
+              {
+                "file_contains": ["/run/collector.pid", "5012"]
+              },
+              {
+                "not": {
+                  "flag": "pg-hit"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["cat /run/collector.pid", "cat /proc/2290/status", "sudo rm /run/collector.pid", "sudo /usr/local/bin/collector --daemon"],
+      "panel": ["procs"],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": ["ana", "sudo"]
+        },
+        {
+          "name": "postgres",
+          "uid": 112,
+          "groups": ["postgres", "ssl-cert"]
+        },
+        {
+          "name": "www-data",
+          "uid": 33,
+          "groups": ["www-data"]
+        }
+      ],
+      "units": [
+        {
+          "name": "postgresql",
+          "desc": "PostgreSQL Cluster 17-main",
+          "exec": "/usr/lib/postgresql/17/bin/postgres -D /var/lib/postgresql/17/main -c config_file=/etc/postgresql/17/main/postgresql.conf",
+          "proc": {
+            "cmd": "/usr/lib/postgresql/17/bin/postgres -D /var/lib/postgresql/17/main -c config_file=/etc/postgresql/17/main/postgresql.conf",
+            "user": "postgres",
+            "comm": "postgres",
+            "mem": 4.1
+          }
+        },
+        {
+          "name": "cron",
+          "desc": "Regular background program processing daemon",
+          "exec": "/usr/sbin/cron -f",
+          "proc": {
+            "cmd": "/usr/sbin/cron -f",
+            "user": "root",
+            "comm": "cron"
+          }
+        }
+      ],
+      "procs": [
+        {
+          "pid": 2290,
+          "user": "postgres",
+          "cmd": "/usr/lib/postgresql/17/bin/postgres -D /var/lib/postgresql/17/main -c config_file=/etc/postgresql/17/main/postgresql.conf",
+          "comm": "postgres",
+          "unit": "postgresql",
+          "mem": 4.1,
+          "onExit": [
+            {
+              "set": "pg-hit"
+            }
+          ]
+        },
+        {
+          "pid": 2291,
+          "ppid": 2290,
+          "user": "postgres",
+          "cmd": "postgres: 17/main: checkpointer",
+          "comm": "postgres",
+          "mem": 1.2
+        },
+        {
+          "pid": 2292,
+          "ppid": 2290,
+          "user": "postgres",
+          "cmd": "postgres: 17/main: walwriter",
+          "comm": "postgres",
+          "mem": 0.6
+        },
+        {
+          "pid": 690,
+          "user": "root",
+          "cmd": "/usr/sbin/cron -f",
+          "comm": "cron",
+          "unit": "cron"
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "comm": "nginx",
+          "cpu": 0.5
+        }
+      ],
+      "fs": {
+        "/run/collector.pid": "2290\n",
+        "/usr/local/bin/collector": {
+          "content": "ELF\n",
+          "mode": "755"
+        },
+        "/usr/local/bin/collector-watchdog": {
+          "content": "#!/bin/sh\n# start the collector if it is not running - previous admin\nPID=$(cat /run/collector.pid)\nif kill -0 \"$PID\" 2>/dev/null; then\n  echo \"collector still running ($PID)\"\nelse\n  /usr/local/bin/collector --daemon\nfi\n",
+          "mode": "755"
+        },
+        "/etc/cron.d/collector-watchdog": "*/5 * * * * root /usr/local/bin/collector-watchdog | logger -t watchdog\n",
+        "/var/log/collector.log": "2026-12-21 13:58:40 pushed 1840 metrics to statsd 10.0.2.40:8125\n2026-12-21 14:02:11 statsd 10.0.2.40:8125 unreachable for 600 s, giving up\n2026-12-21 14:02:11 exiting with status 1\n",
+        "/proc/sys/kernel/pid_max": "32768\n"
+      },
+      "time": "15:41:07",
+      "journal": [
+        {
+          "unit": "watchdog",
+          "pid": 7731,
+          "time": "15:30:01",
+          "msg": "collector still running (2290)"
+        },
+        {
+          "unit": "watchdog",
+          "pid": 7802,
+          "time": "15:35:01",
+          "msg": "collector still running (2290)"
+        },
+        {
+          "unit": "watchdog",
+          "pid": 7869,
+          "time": "15:40:01",
+          "msg": "collector still running (2290)"
+        }
+      ],
+      "commands": [
+        {"match": "^(/usr/local/bin/)?collector( --daemon)?$", "out": "collector: cannot open /run/collector.pid: Permission denied", "err": true},
+        {"match": "^sudo (/usr/local/bin/)?collector( --daemon)?$", "when": {"proc_present": "/usr/local/bin/collector"}, "out": "collector: already running (pid 5012, see /run/collector.pid)", "err": true},
+        {"match": "^sudo (/usr/local/bin/)?collector( --daemon)?$", "when": {"file_lacks": ["/run/collector.pid", "2290"]}, "otherwise": "collector: already running (pid 2290, see /run/collector.pid)", "otherwiseErr": true, "effects": [{"proc": {"pid": 5012, "user": "root", "cmd": "/usr/local/bin/collector --daemon", "comm": "collector", "cpu": 0.3, "mem": 0.4}}, {"write": ["/run/collector.pid", "5012\n"]}, {"journal": {"unit": "collector", "msg": "collector 2.3 started, pid 5012, pushing to statsd 10.0.2.40:8125", "pid": 5012}}], "out": ""},
+        {"match": "^sudo (/usr/local/bin/)?collector-watchdog$", "when": {"proc_present": "/usr/local/bin/collector"}, "out": "collector still running (5012)"},
+        {"match": "^sudo (/usr/local/bin/)?collector-watchdog$", "when": {"file_lacks": ["/run/collector.pid", "2290"]}, "otherwise": "collector still running (2290)", "effects": [{"proc": {"pid": 5012, "user": "root", "cmd": "/usr/local/bin/collector --daemon", "comm": "collector", "cpu": 0.3, "mem": 0.4}}, {"write": ["/run/collector.pid", "5012\n"]}, {"journal": {"unit": "collector", "msg": "collector 2.3 started, pid 5012, pushing to statsd 10.0.2.40:8125", "pid": 5012}}], "out": "cat: /run/collector.pid: No such file or directory"},
+        {"match": "^(/usr/local/bin/)?collector-watchdog$", "out": "collector: cannot open /run/collector.pid: Permission denied", "err": true}
+      ],
+      "help": "collector collector-watchdog",
+      "win": "The collector is back, and its PID file points at it, not at the database.",
+      "why": "The collector's PID was free after it died, and the kernel later handed 2290 to postgres. kill -0 only asks whether some process has that number. A pidfd, or a supervisor like systemd, holds the process itself."
+    }
+  ]
+}

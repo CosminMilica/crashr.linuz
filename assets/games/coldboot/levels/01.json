@@ -1,0 +1,122 @@
+{
+  "section": 1,
+  "title": "Introduction",
+  "story": "The previous admin blamed the kernel for everything. The trouble usually lives higher up.",
+  "levels": [
+    {
+      "id": "1.1",
+      "title": "Not the kernel",
+      "tagline": "One crash, one process",
+      "story": "The web shop is down. The previous admin's note says the kernel crashed again and the box needs a reboot.\nWork out which layer really failed, and bring the shop back without a reboot.",
+      "lessons": ["01-01-levels-and-layers", "01-06-recap"],
+      "hints": [
+        { "lesson": "01-01-levels-and-layers", "text": "To debug, check layer by layer, like car, driving, road, then dig deeper only into the layer at fault." },
+        { "lesson": "01-01-levels-and-layers", "text": "Kernel mode reaches everything, so a kernel bug can crash the system; a user-mode crash kills only that process." }
+      ],
+      "goals": [
+        { "text": "Check whether the kernel is still up", "check": { "saw": "up 3 days" } },
+        { "text": "Find what really crashed", "check": { "any": [{ "saw": "segfault at 0" }, { "saw": "status=11/SEGV" }, { "saw": "dumped core" }] } },
+        { "text": "The shop runs again", "check": { "unit_active": "shopd" } }
+      ],
+      "par": ["uptime", "journalctl -u shopd", "sudo systemctl start shopd"],
+      "panel": ["units", "procs"],
+      "win": "The kernel never blinked. One program fell over, and only that program.",
+      "why": "uptime proves the kernel has run for days, so it did not crash. The journal shows shopd died of a segmentation fault, a user-mode crash that took down only that process, so starting the service again is enough.",
+      "fs": { "/home/ana/notes.txt": "Shop = shopd.service. When it dies, the kernel is acting up again. Just reboot the box. - previous admin\n" },
+      "units": [
+        { "name": "nginx", "desc": "A high performance web server and a reverse proxy server", "exec": "/usr/sbin/nginx -g daemon on; master_process on;", "listen": "0.0.0.0:80" },
+        { "name": "shopd", "desc": "Web shop backend", "active": "failed", "exec": "/usr/local/bin/shopd --port 8080", "proc": { "cmd": "/usr/local/bin/shopd --port 8080", "user": "shop", "mem": 3.1 }, "listen": "127.0.0.1:8080" },
+        { "name": "cron", "desc": "Regular background program processing daemon", "exec": "/usr/sbin/cron -f" }
+      ],
+      "procs": [
+        { "pid": 521, "user": "root", "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups", "mem": 0.2 },
+        { "pid": 602, "user": "root", "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;", "unit": "nginx", "mem": 0.1 },
+        { "pid": 640, "user": "www-data", "cmd": "nginx: worker process", "cpu": 0.3, "mem": 0.9 },
+        { "pid": 655, "user": "root", "cmd": "/usr/sbin/cron -f", "unit": "cron", "mem": 0.1 }
+      ],
+      "journal": [
+        { "unit": "shopd", "pid": 2231, "time": "23:58:02", "msg": "GET /cart 200 12ms" },
+        { "unit": "shopd", "pid": 2231, "time": "23:58:39", "msg": "POST /cart/checkout session=8f2c1e" },
+        { "unit": "systemd", "pid": 1, "time": "23:58:41", "msg": "shopd.service: Main process exited, code=dumped, status=11/SEGV" },
+        { "unit": "systemd", "pid": 1, "time": "23:58:41", "msg": "shopd.service: Failed with result 'core-dump'." },
+        { "unit": "systemd-coredump", "pid": 5121, "time": "23:58:42", "msg": "Process 2231 (shopd) of user 998 dumped core." }
+      ],
+      "dmesg": ["[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (gcc-15 15.1.0) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)", "[    0.412331] Memory: 8001234K/8388152K available", "[    2.118250] EXT4-fs (sda1): mounted filesystem 2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 r/w with ordered data mode. Quota mode: none.", "[268102.551203] shopd[2231]: segfault at 0 ip 000055d1c0a4b2f4 sp 00007ffc8e1d2a30 error 4 in shopd[55d1c0a00000+5e000] likely on CPU 2 (core 2, socket 0)", "[268102.551219] Code: 48 8b 45 e8 48 89 c7 e8 c4 fd ff ff 48 8b 45 e8 <8b> 00 89 45 f4 eb 2a 48 8b 45 f0"]
+    },
+    {
+      "id": "1.2",
+      "title": "The ghost account",
+      "tagline": "A deleted user still runs",
+      "story": "The previous admin removed the account marek last week.\nSomething marek started still copies files all night. Stop everything that still runs as him.",
+      "lessons": ["01-05-users", "02-16-processes"],
+      "hints": [
+        { "lesson": "01-05-users", "text": "The kernel identifies users by a number, the UID, not by username." },
+        { "lesson": "01-05-users", "text": "root can stop any process and read any file on the local system, which is why it is the superuser." }
+      ],
+      "goals": [
+        { "text": "Find what still runs as marek", "check": { "saw": "1003" } },
+        { "text": "Stop all of it, and nothing else", "check": { "all": [{ "proc_absent": "/home/marek" }, { "proc_present": "nginx" }, { "proc_present": "postgres" }] } }
+      ],
+      "par": ["ps aux", "sudo kill 3817 3822"],
+      "panel": ["cpu", "procs", "users"],
+      "win": "Account gone, processes gone. The UID was the real owner all along.",
+      "why": "Deleting an account removes the name, not the UID that the kernel stores on processes and files, so ps shows the bare number 1003. Those processes belong to another user, so only root can signal them, and the child keeps running unless you stop it too.",
+      "users": [
+        { "name": "ana", "uid": 1000, "groups": ["ana", "sudo"] },
+        { "name": "dan", "uid": 1002, "groups": ["dan"] }
+      ],
+      "fs": {
+        "/home/marek/": { "dir": true, "owner": "1003", "group": "1003", "mode": "750" },
+        "/home/marek/bin/sync-loop": { "content": "#!/bin/sh\nwhile true; do rsync -a ~/photos/ /srv/share/marek/; sleep 1; done\n", "owner": "1003", "group": "1003", "mode": "755" },
+        "/home/ana/notes.txt": "Removed marek with userdel, he left in November. - previous admin\n"
+      },
+      "procs": [
+        { "pid": 521, "user": "root", "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups", "mem": 0.2 },
+        { "pid": 640, "user": "www-data", "cmd": "nginx: worker process", "cpu": 0.4, "mem": 0.9 },
+        { "pid": 812, "user": "postgres", "cmd": "postgres: checkpointer", "cpu": 0.8, "mem": 4.1 },
+        { "pid": 3817, "ppid": 1, "user": "1003", "cmd": "/bin/sh /home/marek/bin/sync-loop", "cpu": 0.1, "mem": 0.1 },
+        { "pid": 3822, "ppid": 3817, "user": "1003", "cmd": "rsync -a /home/marek/photos/ /srv/share/marek/", "cpu": 63.5, "mem": 1.4, "stat": "R" }
+      ],
+      "commands": [
+        { "match": "^(sudo )?pkill( -\\S+)* -u marek( .*)?$", "out": "pkill: invalid user name: marek", "err": true },
+        { "match": "^(sudo )?pgrep( -\\S+)* -u marek( .*)?$", "out": "pgrep: invalid user name: marek", "err": true },
+        { "match": "^(sudo )?ps( -?[a-zA-Z]+)* -u ?marek( .*)?$", "out": "error: user name does not exist\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).", "err": true },
+        { "match": "^sudo pkill( -(TERM|KILL|9|15))? -u 1003$", "out": "", "effects": [{ "kill": "/home/marek" }] },
+        { "match": "^pkill( -(TERM|KILL|9|15))? -u 1003$", "out": "pkill: killing pid 3817 failed: Operation not permitted\npkill: killing pid 3822 failed: Operation not permitted", "err": true }
+      ]
+    },
+    {
+      "id": "1.3",
+      "title": "Let dan in",
+      "tagline": "Share a folder the right way",
+      "story": "Dan from accounting cannot open /srv/reports, and mira from the same team can.\nGive dan the same access, without opening the folder to everyone else.",
+      "lessons": ["01-05-users", "02-17-permissions"],
+      "hints": [
+        { "lesson": "01-05-users", "text": "A group is a set of users, mainly used to share file access." },
+        { "lesson": "02-17-permissions", "text": "A mode is type plus user, group and other sets of `r`, `w`, `x`; `x` on a directory means you can enter it." }
+      ],
+      "goals": [
+        { "text": "Find which group may read /srv/reports", "check": { "any": [{ "saw": "root     reports" }, { "saw": "/ reports)" }] } },
+        { "text": "Dan can read it, nobody else gains access", "check": { "all": [{ "user_in_group": ["dan", "reports"] }, { "file_mode": ["/srv/reports", "750"] }, { "file_owner": ["/srv/reports", "root:reports"] }, { "not": { "user_in_group": ["dan", "sudo"] } }] } }
+      ],
+      "par": ["ls -l /srv", "sudo usermod -aG reports dan"],
+      "panel": ["files", "users"],
+      "watch": ["/srv/reports"],
+      "win": "Dan is in. The folder is as closed as it was.",
+      "why": "The directory is mode 750 with group reports, so members of that group may read it and everyone else may not. Adding dan to the group grants exactly that, and only root may change group membership.",
+      "users": [
+        { "name": "ana", "uid": 1000, "groups": ["ana", "sudo"] },
+        { "name": "mira", "uid": 1001, "groups": ["mira", "reports"] },
+        { "name": "dan", "uid": 1002, "groups": ["dan"] }
+      ],
+      "groups": ["reports"],
+      "fs": {
+        "/srv/reports/": { "dir": true, "owner": "root", "group": "reports", "mode": "750" },
+        "/srv/reports/2026-11.csv": { "content": "month,revenue,costs\n2026-11,48120,31877\n", "owner": "mira", "group": "reports", "mode": "640" },
+        "/srv/reports/2026-12.csv": { "content": "month,revenue,costs\n2026-12,51004,33012\n", "owner": "mira", "group": "reports", "mode": "640" },
+        "/srv/www/": { "dir": true },
+        "/home/ana/notes.txt": "Dan asked for the reports folder again. Maybe chmod 777 it? - previous admin\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,513 @@
+{
+  "section": 25,
+  "title": "Deferred work",
+  "story": "Work that the kernel puts off for later piles up in the wrong places.",
+  "levels": [
+    {
+      "id": "25.1",
+      "title": "ksoftirqd at full tilt",
+      "tagline": "A kernel thread eats a CPU",
+      "story": "Since yesterday the web pages on linuz-01 stall under light load, and top shows a kernel thread near 100%.\nFind what feeds that thread and stop it, without restarting nginx.",
+      "lessons": ["25-02-softirqs", "25-01-why-defer"],
+      "hints": [
+        {
+          "lesson": "25-01-why-defer",
+          "text": "`/proc/softirqs` has a row per softirq and a column per CPU; `ksoftirqd/N` and `kworker/...` do the deferred work."
+        },
+        {
+          "lesson": "25-02-softirqs",
+          "text": "After 2 ms or 10 passes the loop hands leftovers to `ksoftirqd` so users don't starve; `PREEMPT_RT` runs softirqs in threads."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find which softirq keeps ksoftirqd/1 busy",
+          "check": {
+            "saw": "NET_RX:      91233  981234877"
+          }
+        },
+        {
+          "text": "The flood is gone, nginx still running",
+          "check": {
+            "all": [
+              {
+                "proc_absent": "iperf3 -c 127.0.0.1 -u -b 0 -t 0"
+              },
+              {
+                "unit_active": "nginx"
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["top", "cat /proc/softirqs", "ps aux", "kill 7301"],
+      "panel": ["cpu", "procs"],
+      "time": "10:05:44",
+      "procs": [
+        {
+          "pid": 15,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/0]",
+          "comm": "ksoftirqd/0",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 22,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/1]",
+          "comm": "ksoftirqd/1",
+          "cpu": 97.3,
+          "mem": 0.0,
+          "stat": "R",
+          "term": "ignore"
+        },
+        {
+          "pid": 28,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/2]",
+          "comm": "ksoftirqd/2",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 34,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/3]",
+          "comm": "ksoftirqd/3",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 640,
+          "user": "root",
+          "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+          "comm": "nginx",
+          "unit": "nginx"
+        },
+        {
+          "pid": 641,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "comm": "nginx",
+          "cpu": 4.2
+        },
+        {
+          "pid": 7210,
+          "user": "ana",
+          "cmd": "tmux new -s nettest",
+          "comm": "tmux: server"
+        },
+        {
+          "pid": 7300,
+          "ppid": 7211,
+          "user": "ana",
+          "cmd": "iperf3 -s",
+          "comm": "iperf3",
+          "cpu": 38.0,
+          "stat": "S",
+          "onExit": [
+            {
+              "kill": 7301
+            },
+            {
+              "kill": 22
+            },
+            {
+              "proc": {
+                "pid": 22,
+                "ppid": 2,
+                "user": "root",
+                "cmd": "[ksoftirqd/1]",
+                "comm": "ksoftirqd/1",
+                "cpu": 0.3,
+                "mem": 0.0,
+                "stat": "S",
+                "term": "ignore"
+              }
+            }
+          ]
+        },
+        {
+          "pid": 7301,
+          "ppid": 7212,
+          "user": "ana",
+          "cmd": "iperf3 -c 127.0.0.1 -u -b 0 -t 0",
+          "comm": "iperf3",
+          "cpu": 99.1,
+          "stat": "R",
+          "onExit": [
+            {
+              "kill": 22
+            },
+            {
+              "proc": {
+                "pid": 22,
+                "ppid": 2,
+                "user": "root",
+                "cmd": "[ksoftirqd/1]",
+                "comm": "ksoftirqd/1",
+                "cpu": 0.3,
+                "mem": 0.0,
+                "stat": "S",
+                "term": "ignore"
+              }
+            },
+            {
+              "kill": 7300
+            },
+            {
+              "proc": {
+                "pid": 7300,
+                "ppid": 7211,
+                "user": "ana",
+                "cmd": "iperf3 -s",
+                "comm": "iperf3",
+                "cpu": 0.0
+              }
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "name": "nginx",
+          "desc": "A high performance web server and a reverse proxy server",
+          "exec": "/usr/sbin/nginx",
+          "proc": {
+            "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+            "user": "root",
+            "comm": "nginx"
+          }
+        }
+      ],
+      "fs": {
+        "/proc/softirqs": "                    CPU0       CPU1       CPU2       CPU3\n          HI:          1          0          0          2\n       TIMER:     812345     798234     801233     799321\n      NET_TX:        412   18233411        351        298\n      NET_RX:      91233  981234877      88412      90121\n       BLOCK:      61234      58123      60012      59544\n    IRQ_POLL:          0          0          0          0\n     TASKLET:        512        488        501        499\n       SCHED:     612345     598712     604431     601229\n     HRTIMER:          0          0          0          0\n         RCU:     712345     701234     708812     703321\n",
+        "/home/ana/.bash_history": "ssh db-02\ntmux new -s nettest\niperf3 -s\niperf3 -c 127.0.0.1 -u -b 0 -t 0\n"
+      },
+      "commands": [
+        {"match": "^sudo kill( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)? 22$", "out": ""},
+        {"match": "^sudo (pkill|killall)( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)?( -f)? ksoftirqd/1$", "out": ""},
+        {"match": "^(sudo )?ss( -[a-z]+)* -[a-z]*u[a-z]*( -[a-z]+)*$", "when": {"proc_present": "iperf3 -c 127.0.0.1 -u -b 0 -t 0"}, "out": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process\nUNCONN 0      0            0.0.0.0:68         0.0.0.0:*     users:((\"dhclient\",pid=488,fd=7))\nESTAB  212992 0          127.0.0.1:5201     127.0.0.1:41822 users:((\"iperf3\",pid=7300,fd=5))\nESTAB  0      0          127.0.0.1:41822    127.0.0.1:5201  users:((\"iperf3\",pid=7301,fd=5))"}
+      ],
+      "help": "",
+      "win": "ksoftirqd/1 is back to idle, and the pages load at once.",
+      "why": "A UDP flood on loopback raised NET_RX on CPU 1 faster than irq_exit could drain it, so the kernel handed the rest to ksoftirqd/1. The thread only runs work that others raise, so the cure is to stop the source: the forgotten iperf3 test."
+    },
+    {
+      "id": "25.2",
+      "title": "Kworkers on the quiet CPU",
+      "tagline": "Somebody else works on CPU 3",
+      "story": "The ticker service has CPU 3 to itself, yet it logs latency spikes of several milliseconds.\nEvery spike lines up with the nightly backup writing to disk. Keep the kernel's background work off CPU 3.",
+      "lessons": ["25-04-work-queues", "25-01-why-defer"],
+      "hints": [
+        {
+          "lesson": "25-04-work-queues",
+          "text": "Work queues are only labels with flags; the threads come from shared worker pools (two bound pools per CPU, plus unbound ones)."
+        },
+        {
+          "lesson": "25-01-why-defer",
+          "text": "`/proc/softirqs` has a row per softirq and a column per CPU; `ksoftirqd/N` and `kworker/...` do the deferred work."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find which worker shares CPU 3",
+          "check": {
+            "any": [
+              {
+                "saw": "    212   3 kworker/u8:3-writeback"
+              },
+              {
+                "saw": "pid 212's current affinity list: 0-3"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Unbound kernel work stays off CPU 3",
+          "check": {
+            "any": [
+              {
+                "file_matches": ["/sys/devices/virtual/workqueue/cpumask", "^0*[1-7]$"]
+              },
+              {
+                "file_matches": ["/sys/devices/virtual/workqueue/writeback/cpumask", "^0*[1-7]$"]
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["ps -eo pid,psr,comm", "cat /sys/devices/virtual/workqueue/cpumask", "echo 7 | sudo tee /sys/devices/virtual/workqueue/cpumask"],
+      "panel": ["cpu", "procs"],
+      "time": "02:14:09",
+      "procs": [
+        {
+          "pid": 15,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/0]",
+          "comm": "ksoftirqd/0",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 22,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/1]",
+          "comm": "ksoftirqd/1",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 28,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/2]",
+          "comm": "ksoftirqd/2",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 34,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/3]",
+          "comm": "ksoftirqd/3",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 101,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[kworker/3:1-events]",
+          "comm": "kworker/3:1-events",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "I",
+          "term": "ignore"
+        },
+        {
+          "pid": 212,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[kworker/u8:3-writeback]",
+          "comm": "kworker/u8:3-writeback",
+          "cpu": 6.2,
+          "mem": 0.0,
+          "stat": "R",
+          "term": "ignore"
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "comm": "nginx",
+          "cpu": 0.4
+        },
+        {
+          "pid": 3120,
+          "user": "ticker",
+          "cmd": "/opt/ticker/bin/ticker --cpu 3",
+          "comm": "ticker",
+          "cpu": 91.0,
+          "stat": "R",
+          "unit": "ticker"
+        },
+        {
+          "pid": 3301,
+          "user": "root",
+          "cmd": "tar -czf /srv/backup/home-2026-12-23.tar.gz /home",
+          "comm": "tar",
+          "cpu": 38.0,
+          "stat": "D"
+        }
+      ],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": ["ana", "sudo"]
+        },
+        {
+          "name": "ticker",
+          "uid": 1003,
+          "groups": ["ticker"]
+        }
+      ],
+      "units": [
+        {
+          "name": "ticker",
+          "desc": "Price ticker",
+          "exec": "/opt/ticker/bin/ticker --cpu 3",
+          "proc": {
+            "cmd": "/opt/ticker/bin/ticker --cpu 3",
+            "user": "ticker",
+            "comm": "ticker",
+            "cpu": 91.0,
+            "stat": "R"
+          }
+        }
+      ],
+      "journal": [
+        {
+          "unit": "ticker",
+          "pid": 3120,
+          "time": "02:13:19",
+          "msg": "last 10s: max latency 12 us"
+        },
+        {
+          "unit": "ticker",
+          "pid": 3120,
+          "time": "02:13:29",
+          "msg": "last 10s: max latency 4130 us"
+        },
+        {
+          "unit": "ticker",
+          "pid": 3120,
+          "time": "02:13:39",
+          "msg": "last 10s: max latency 3877 us"
+        },
+        {
+          "unit": "ticker",
+          "pid": 3120,
+          "time": "02:13:49",
+          "msg": "last 10s: max latency 11 us"
+        },
+        {
+          "unit": "ticker",
+          "pid": 3120,
+          "time": "02:13:59",
+          "msg": "last 10s: max latency 5210 us"
+        }
+      ],
+      "fs": {
+        "/sys/devices/virtual/workqueue/cpumask": "f\n",
+        "/sys/devices/virtual/workqueue/cpumask_requested": "f\n",
+        "/sys/devices/virtual/workqueue/cpumask_isolated": "0\n",
+        "/sys/devices/virtual/workqueue/uevent": "",
+        "/sys/devices/virtual/workqueue/blkcg_punt_bio/": {
+          "dir": true
+        },
+        "/sys/devices/virtual/workqueue/writeback/cpumask": "f\n",
+        "/sys/devices/virtual/workqueue/writeback/affinity_scope": "default\n",
+        "/sys/devices/virtual/workqueue/writeback/affinity_strict": "0\n",
+        "/sys/devices/virtual/workqueue/writeback/max_active": "256\n",
+        "/sys/devices/virtual/workqueue/writeback/nice": "0\n",
+        "/sys/devices/virtual/workqueue/writeback/per_cpu": "0\n",
+        "/sys/devices/virtual/workqueue/writeback/uevent": "",
+        "/proc/softirqs": "                    CPU0       CPU1       CPU2       CPU3\n          HI:          1          0          0          2\n       TIMER:     812345     798234     801233     799321\n      NET_TX:        412   512        351        298\n      NET_RX:      91233  88123      88412      90121\n       BLOCK:      61234      58123      60012      59544\n    IRQ_POLL:          0          0          0          0\n     TASKLET:        512        488        501        499\n       SCHED:     612345     598712     604431     601229\n     HRTIMER:          0          0          0          0\n         RCU:     712345     701234     708812     703321\n",
+        "/etc/cron.d/backup": "30 1 * * * root tar -czf /srv/backup/home-$(date +\\%F).tar.gz /home\n"
+      },
+      "commands": [
+        {"match": "^ps [^|]*\\bpsr\\b[^|]*\\| ?grep (-E )?[\"']?kworker[\"']?$", "out": "    101   3 kworker/3:1-events\n    212   1 kworker/u8:3-writeback", "when": {"any": [{"file_matches": ["/sys/devices/virtual/workqueue/cpumask", "^0*[1-7]$"]}, {"file_matches": ["/sys/devices/virtual/workqueue/writeback/cpumask", "^0*[1-7]$"]}]}},
+        {"match": "^ps [^|]*\\bpsr\\b[^|]*\\| ?grep (-E )?[\"']?kworker[\"']?$", "out": "    101   3 kworker/3:1-events\n    212   3 kworker/u8:3-writeback"},
+        {"match": "^ps [^|]*\\bpsr\\b[^|]*\\| ?grep (-E )?[\"']?writeback[\"']?$", "out": "    212   1 kworker/u8:3-writeback", "when": {"any": [{"file_matches": ["/sys/devices/virtual/workqueue/cpumask", "^0*[1-7]$"]}, {"file_matches": ["/sys/devices/virtual/workqueue/writeback/cpumask", "^0*[1-7]$"]}]}},
+        {"match": "^ps [^|]*\\bpsr\\b[^|]*\\| ?grep (-E )?[\"']?writeback[\"']?$", "out": "    212   3 kworker/u8:3-writeback"},
+        {"match": "^ps [^|]*\\bpsr\\b[^|]*\\| ?grep (-E )?[\"']?ticker[\"']?$", "out": "   3120   3 ticker", "when": {"any": [{"file_matches": ["/sys/devices/virtual/workqueue/cpumask", "^0*[1-7]$"]}, {"file_matches": ["/sys/devices/virtual/workqueue/writeback/cpumask", "^0*[1-7]$"]}]}},
+        {"match": "^ps [^|]*\\bpsr\\b[^|]*\\| ?grep (-E )?[\"']?ticker[\"']?$", "out": "   3120   3 ticker"},
+        {"match": "^ps [^|]*\\bpsr\\b[^|]*\\| ?grep (-E )?[\"']?ksoftirqd[\"']?$", "out": "     15   0 ksoftirqd/0\n     22   1 ksoftirqd/1\n     28   2 ksoftirqd/2\n     34   3 ksoftirqd/3", "when": {"any": [{"file_matches": ["/sys/devices/virtual/workqueue/cpumask", "^0*[1-7]$"]}, {"file_matches": ["/sys/devices/virtual/workqueue/writeback/cpumask", "^0*[1-7]$"]}]}},
+        {"match": "^ps [^|]*\\bpsr\\b[^|]*\\| ?grep (-E )?[\"']?ksoftirqd[\"']?$", "out": "     15   0 ksoftirqd/0\n     22   1 ksoftirqd/1\n     28   2 ksoftirqd/2\n     34   3 ksoftirqd/3"},
+        {"match": "^ps [^|]*\\bpsr\\b.*$", "when": {"any": [{"file_matches": ["/sys/devices/virtual/workqueue/cpumask", "^0*[1-7]$"]}, {"file_matches": ["/sys/devices/virtual/workqueue/writeback/cpumask", "^0*[1-7]$"]}]}, "out": "    PID PSR COMMAND\n     15   0 ksoftirqd/0\n     22   1 ksoftirqd/1\n     28   2 ksoftirqd/2\n     34   3 ksoftirqd/3\n    101   3 kworker/3:1-events\n    212   1 kworker/u8:3-writeback\n    640   1 nginx\n   3120   3 ticker\n   3301   0 tar"},
+        {"match": "^ps [^|]*\\bpsr\\b.*$", "out": "    PID PSR COMMAND\n     15   0 ksoftirqd/0\n     22   1 ksoftirqd/1\n     28   2 ksoftirqd/2\n     34   3 ksoftirqd/3\n    101   3 kworker/3:1-events\n    212   3 kworker/u8:3-writeback\n    640   1 nginx\n   3120   3 ticker\n   3301   0 tar"},
+        {"match": "^echo 0*1 \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "1\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "1\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "1"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*1 > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "1\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "1\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*2 \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "2\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "2\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "2"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*2 > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "2\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "2\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*3 \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "3\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "3\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "3"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*3 > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "3\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "3\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*4 \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "4\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "4\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "4"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*4 > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "4\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "4\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*5 \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "5\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "5\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "5"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*5 > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "5\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "5\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*6 \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "6\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "6\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "6"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*6 > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "6\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "6\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*7 \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "7\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "7\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "7"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*7 > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "7\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "7\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*8 \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "8\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "8\n"]}], "out": "8"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*8 > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "8\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "8\n"]}], "out": ""},
+        {"match": "^echo 0*9 \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "9\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "9\n"]}], "out": "9"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*9 > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "9\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "9\n"]}], "out": ""},
+        {"match": "^echo 0*a \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "a\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "a\n"]}], "out": "a"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*a > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "a\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "a\n"]}], "out": ""},
+        {"match": "^echo 0*b \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "b\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "b\n"]}], "out": "b"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*b > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "b\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "b\n"]}], "out": ""},
+        {"match": "^echo 0*c \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "c\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "c\n"]}], "out": "c"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*c > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "c\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "c\n"]}], "out": ""},
+        {"match": "^echo 0*d \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "d\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "d\n"]}], "out": "d"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*d > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "d\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "d\n"]}], "out": ""},
+        {"match": "^echo 0*e \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "e\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "e\n"]}], "out": "e"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*e > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "e\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "e\n"]}], "out": ""},
+        {"match": "^echo 0*f \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "f\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "f\n"]}], "out": "f"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*f > /sys/devices/virtual/workqueue/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/cpumask", "f\n"]}, {"write": ["/sys/devices/virtual/workqueue/cpumask_requested", "f\n"]}], "out": ""},
+        {"match": "^echo \\S+ \\| sudo tee /sys/devices/virtual/workqueue/cpumask( >/dev/null)?$", "out": "tee: /sys/devices/virtual/workqueue/cpumask: Invalid argument", "err": true},
+        {"match": "^sudo (sh|bash) -c [\"']echo \\S+ > /sys/devices/virtual/workqueue/cpumask[\"']$", "out": "sh: 1: echo: echo: I/O error", "err": true},
+        {"match": "^echo 0*1 \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "1\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "1"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*1 > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "1\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*2 \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "2\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "2"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*2 > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "2\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*3 \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "3\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "3"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*3 > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "3\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*4 \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "4\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "4"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*4 > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "4\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*5 \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "5\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "5"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*5 > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "5\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*6 \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "6\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "6"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*6 > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "6\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*7 \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "7\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": "7"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*7 > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "7\n"]}, {"journal": {"unit": "ticker", "pid": 3120, "time": "02:14:19", "msg": "last 10s: max latency 11 us"}}], "out": ""},
+        {"match": "^echo 0*8 \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "8\n"]}], "out": "8"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*8 > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "8\n"]}], "out": ""},
+        {"match": "^echo 0*9 \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "9\n"]}], "out": "9"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*9 > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "9\n"]}], "out": ""},
+        {"match": "^echo 0*a \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "a\n"]}], "out": "a"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*a > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "a\n"]}], "out": ""},
+        {"match": "^echo 0*b \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "b\n"]}], "out": "b"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*b > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "b\n"]}], "out": ""},
+        {"match": "^echo 0*c \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "c\n"]}], "out": "c"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*c > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "c\n"]}], "out": ""},
+        {"match": "^echo 0*d \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "d\n"]}], "out": "d"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*d > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "d\n"]}], "out": ""},
+        {"match": "^echo 0*e \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "e\n"]}], "out": "e"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*e > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "e\n"]}], "out": ""},
+        {"match": "^echo 0*f \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "f\n"]}], "out": "f"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 0*f > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "effects": [{"write": ["/sys/devices/virtual/workqueue/writeback/cpumask", "f\n"]}], "out": ""},
+        {"match": "^echo \\S+ \\| sudo tee /sys/devices/virtual/workqueue/writeback/cpumask( >/dev/null)?$", "out": "tee: /sys/devices/virtual/workqueue/writeback/cpumask: Invalid argument", "err": true},
+        {"match": "^sudo (sh|bash) -c [\"']echo \\S+ > /sys/devices/virtual/workqueue/writeback/cpumask[\"']$", "out": "sh: 1: echo: echo: I/O error", "err": true},
+        {"match": "^(sudo )?taskset (-a )?(-cp|-pc|-c -p|-p -c) 101$", "out": "pid 101's current affinity list: 3"},
+        {"match": "^(sudo )?taskset (-a )?(-p|-ap) 101$", "out": "pid 101's current affinity mask: 8"},
+        {"match": "^sudo taskset (-a )?(-cp|-pc|-c -p|-p -c|-p|-ap) \\S+ 101$", "out": "pid 101's current affinity list: 3\ntaskset: failed to set pid 101's affinity: Invalid argument", "err": true},
+        {"match": "^(sudo )?taskset (-a )?(-cp|-pc|-c -p|-p -c) 212$", "out": "pid 212's current affinity list: 0-3"},
+        {"match": "^(sudo )?taskset (-a )?(-p|-ap) 212$", "out": "pid 212's current affinity mask: f"},
+        {"match": "^sudo taskset (-a )?(-cp|-pc|-c -p|-p -c|-p|-ap) \\S+ 212$", "out": "pid 212's current affinity list: 0-3\ntaskset: failed to set pid 212's affinity: Invalid argument", "err": true},
+        {"match": "^sudo kill( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)? 212$", "out": ""},
+        {"match": "^sudo (pkill|killall)( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)?( -f)? kworker/u8:3-writeback$", "out": ""},
+        {"match": "^sudo kill( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)? 101$", "out": ""},
+        {"match": "^sudo (pkill|killall)( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)?( -f)? kworker/3:1-events$", "out": ""}
+      ],
+      "help": "",
+      "win": "The writeback workers stay on CPUs 0 to 2. The ticker logs 11 us.",
+      "why": "Writeback runs on an unbound workqueue, so its kworkers may run on any CPU in the workqueue cpumask, and you cannot taskset a kworker. Clearing CPU 3 from that hex mask (f to 7) keeps unbound work away from the ticker; per-CPU bound work still runs where it was queued."
+    }
+  ]
+}

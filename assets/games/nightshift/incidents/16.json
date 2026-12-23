@@ -1,0 +1,201 @@
+{
+  "section": 16,
+  "incidents": [
+    {
+      "id": "16-smt-siblings",
+      "title": "Risk batch 45% slower on one host",
+      "host": "risk-calc-2",
+      "sev": 2,
+      "tier": 3,
+      "burn": 330,
+      "symptoms": ["The risk batch runs 45% slower since Monday on one host", "Its 16 threads are pinned to CPUs 0-15, as always", "On Monday a video transcoder was added to this host, pinned to spare CPUs", "Same code and inputs as last week"],
+      "suspects": [
+        { "id": "smt", "name": "Transcoder on the sibling hyperthreads", "fix": { "cmd": "taskset -a -p -c 32-47 9120", "out": "pid 9120's current affinity list: 64-79\npid 9120's new affinity list: 32-47" } },
+        { "id": "cpu", "name": "Not enough CPUs for the threads", "fix": { "cmd": "taskset -a -p -c 0-31 4410", "out": "pid 4410's current affinity list: 0-15\npid 4410's new affinity list: 0-31" } },
+        { "id": "disk", "name": "Slow disk", "fix": { "cmd": "echo none > /sys/block/nvme0n1/queue/scheduler", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "smt",
+      "clues": {
+        "mpstat": { "out": "CPU    %usr   %sys   %idle\n  0    99.6    0.4     0.0\n 15    99.5    0.5     0.0\n 32     0.1    0.1    99.8\n 64    99.1    0.9     0.0\n 79    98.8    1.2     0.0", "note": "CPUs 0-15 and 64-79 are 100% busy, the rest idle. Busy says nothing about how much work each cycle does." },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n32  0    0    0  25  0 75  0", "note": "32 runnable threads on 128 CPUs, no swapping and no I/O wait: nothing queues for a CPU. Rules out CPU shortage, swap and disk.", "rules": ["cpu", "swap", "disk"] },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nnvme0n1    21.0     812.0     0.12    0.00    0.4", "note": "The disk is idle. Rules out the disk.", "rules": ["disk"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:          515840       88120      380210         210       47510      421880\nSwap:           8191           0        8191", "note": "420 GB available. Rules out memory pressure.", "rules": ["swap"] },
+        "lscpu": { "out": "CPU(s):                          128\nThread(s) per core:              2\nCore(s) per socket:              32\nSocket(s):                       2\nNUMA node0 CPU(s):               0-31,64-95", "note": "Two threads per core, and node 0 holds CPUs 0-31 plus 64-95: CPU 64 is the second hyperthread of core 0, so CPUs 64-79 share cores with 0-15.", "confirm": "smt" },
+        "taskset": { "out": "pid 9120's current affinity list: 64-79", "note": "The transcoder is pinned to 64-79, the hyperthread siblings of the risk job's CPUs: both share the same 16 physical cores.", "confirm": "smt" },
+        "pmcarch": { "out": "K_CYCLES   K_INSTR      IPC BR_RETIRED   BR_MISPRED  BMR% LLCREF      LLCMISS     LLC%\n57412880   41336272    0.72 6201244112   41208111  0.66 812004110   101200412  87.54", "note": "IPC 0.72 against 1.38 last week: each risk thread gets about half the work per cycle. A strong hint of a shared core, not proof." },
+        "perf stat": { "out": " Performance counter stats for process id '4410':\n\n  611,204,881,002      cycles\n  440,067,514,321      instructions        #    0.72  insn per cycle", "note": "IPC 0.72: busy CPUs doing half the work per cycle they used to." }
+      },
+      "fixed": "Moved to cores 32-47, whose sibling threads stay idle, the transcoder no longer shares cores with the risk job. IPC returns to 1.4 and the batch is back on time.",
+      "why": "CPUs 64-79 looked spare, but on this host they are the second hardware threads of cores 0-15, so the transcoder shared every execution unit and cache with the risk threads. mpstat showed both sets 100% busy; only IPC from PMCs shows each cycle doing half the work, and lscpu shows which CPUs share a core.",
+      "lesson": "16-03-cycles-and-switches"
+    },
+    {
+      "id": "16-hidden-threads",
+      "title": "Quote service p99 four times worse since the config push",
+      "host": "quote-svc-1",
+      "sev": 2,
+      "tier": 3,
+      "burn": 320,
+      "symptoms": ["Quote service p99 4x worse since Tuesday's config push", "pidstat -w on the JVM shows 12 context switches a second, so the team says nothing is switching", "Request rate unchanged", "The config push raised the worker pool to handle peaks"],
+      "suspects": [
+        { "id": "pool", "name": "Worker pool far bigger than the CPUs", "fix": { "cmd": "sed -i 's/^worker_threads=800/worker_threads=32/' /etc/quote-svc/server.properties && systemctl restart quote-svc", "out": "" } },
+        { "id": "traffic", "name": "More requests", "fix": { "cmd": "echo 'set weight quotes/quote-svc-1 50' | socat stdio /run/haproxy/admin.sock", "out": "" } },
+        { "id": "steal", "name": "Noisy neighbour on the hypervisor", "fix": { "cmd": "aws ec2 stop-instances --instance-ids i-0b7c6d5e4f3a2b1c0 && aws ec2 start-instances --instance-ids i-0b7c6d5e4f3a2b1c0", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "pool",
+      "clues": {
+        "uptime": { "out": " 23:05:12 up 41 days,  2:51,  1 user,  load average: 84.20, 81.10, 62.40", "note": "Load 84 on 16 vCPUs: far more runnable threads than CPUs. That is saturation; the question is why." },
+        "vmstat": { "out": " r  b   si   so       cs  us sy id wa st\n82  0    0    0  1812004  71 27  2  0  0", "note": "82 runnable threads, 1.8 million context switches a second, no steal and no swapping. Rules out a neighbour and memory pressure.", "rules": ["steal", "swap"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %steal   %idle\nall    71.2   26.8     0.0     2.0", "note": "Saturated, with 27% kernel time and zero steal. Rules out a noisy neighbour.", "rules": ["steal"] },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0   12040.00  11880.00   9120.40  14210.20      0.95", "note": "Traffic matches last week's baseline. Rules out more requests.", "rules": ["traffic"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           64216       24120       21880          40       18216       39120\nSwap:              0           0           0", "note": "39 GB available, no swap. Rules out memory pressure.", "rules": ["swap"] },
+        "pidstat": { "out": "  PID   cswch/s nvcswch/s  Command\n 4410     11.20      0.80  java", "note": "Without -t, pidstat shows only the JVM's main thread, which is nearly idle. It hides the workers and rules nothing out." },
+        "cpudist": { "out": "     usecs               : count     distribution\n         0 -> 1          : 120122   |*******                                 |\n         2 -> 3          : 410221   |************************                |\n         4 -> 7          : 688120   |****************************************|\n         8 -> 15         : 212004   |************                            |\n      2048 -> 4095       : 812      |                                        |", "note": "Threads run 2 to 8 µs before being switched out, far too short to warm the caches: too many threads share too few CPUs.", "confirm": "pool" },
+        "perf sched": { "out": " Task                  |   Runtime ms  | Switches | Avg delay ms    | Max delay ms    |\n http-worker:(800)     |  97210.412 ms |  9120044 | avg:   4.112 ms | max:   48.120 ms |\n GC Thread:(16)        |   1210.044 ms |    41220 | avg:   0.812 ms | max:    9.210 ms |", "note": "perf sched latency counts 800 http-worker threads, each waiting 4 ms on average for a CPU: the pool, not the load, fills the run queue.", "confirm": "pool" },
+        "runqlat": { "out": "     msecs               : count     distribution\n         0 -> 1          : 210410   |**********                              |\n         2 -> 3          : 512004   |************************                |\n         4 -> 7          : 841220   |****************************************|\n         8 -> 15         : 120044   |*****                                   |", "note": "Threads wait 2 to 8 ms in the run queue before each tiny slice." }
+      },
+      "fixed": "With 32 workers each thread runs for milliseconds at a time, context switches fall from 1.8 million to 20,000 a second and p99 drops below the old baseline.",
+      "why": "800 busy workers on 16 vCPUs saturated the run queue, so each thread got microsecond slices before preemption and every switch evicted the caches the last thread had warmed. pidstat -w without -t shows only the quiet main thread; cpudist and perf sched show the tiny slices and the 800 runnable workers.",
+      "lesson": "16-04-the-verdict"
+    },
+    {
+      "id": "16-boss-vm-vs-container",
+      "title": "The VM fleet is 3x slower than the container canary",
+      "host": "price-vm-07",
+      "sev": 1,
+      "boss": true,
+      "burn": 420,
+      "symptoms": ["Same service, same traffic share: 3 to 4 times slower on the VMs than on the container canary host", "Leadership wants to know by morning whether VMs are just slow", "The VMs have 48 vCPUs; the canary host has 64 CPUs and runs nothing else", "Some blame the disks, some the network, some virtualization"],
+      "suspects": [
+        { "id": "sat", "name": "VM CPUs saturated; the canary bursts into idle CPUs", "fix": { "cmd": "aws autoscaling set-desired-capacity --auto-scaling-group-name price-vm-asg --desired-capacity 18", "out": "" } },
+        { "id": "steal", "name": "Hypervisor steal from neighbours", "fix": { "cmd": "aws ec2 modify-instance-placement --instance-id i-0e1f2a3b4c5d6e7f8 --tenancy dedicated", "out": "{\n    \"Return\": true\n}" } },
+        { "id": "irq", "name": "Virtual NIC interrupt overhead", "fix": { "cmd": "ethtool -C eth0 adaptive-rx on rx-usecs 64", "out": "" } },
+        { "id": "disk", "name": "Slow cloud disks", "fix": { "cmd": "aws ec2 modify-volume --volume-id vol-0d1e2f3a4b5c6d7e8 --iops 16000", "out": "{\n    \"VolumeModification\": {\n        \"VolumeId\": \"vol-0d1e2f3a4b5c6d7e8\",\n        \"ModificationState\": \"modifying\",\n        \"TargetIops\": 16000\n    }\n}" } },
+        { "id": "net", "name": "Packet loss to clients", "fix": { "cmd": "sysctl -w net.ipv4.tcp_congestion_control=bbr", "out": "net.ipv4.tcp_congestion_control = bbr" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "sat",
+      "clues": {
+        "uptime": { "out": " 05:58:20 up 12 days,  3:02,  1 user,  load average: 86.12, 84.90, 83.40", "note": "Load 86 on 48 vCPUs, steady: saturated if the load is CPU. Read load against the CPU count, then check what it is made of." },
+        "vmstat": { "out": " r  b   si   so  us sy id wa st\n86  0    0    0  81 18  1  0  0", "note": "86 runnable, none blocked, no swapping, no steal: the CPUs are the saturated resource.", "rules": ["swap", "steal"], "confirm": "sat" },
+        "mpstat": { "out": "CPU    %usr   %sys   %irq   %soft  %steal   %idle\nall    80.8   18.1    0.0     0.6     0.0     0.5", "note": "99% busy with no steal and little softirq. Rules out steal and interrupt overhead.", "rules": ["steal", "irq"] },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nnvme1n1    41.0    1210.0     0.62    0.03    1.2", "note": "The disk is 1% busy. Rules out the disks.", "rules": ["disk"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    3.00    412.00  88120.00  91022.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      1.00      0.30      0.00      4.00", "note": "0.3 retransmits a second. Rules out packet loss.", "rules": ["net"] },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0   41220.00  44880.00  21880.40  77412.10      2.48", "note": "The link is 2.5% used. The network is not the bottleneck either." },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:          191842       61210       88120         410       42512      128110\nSwap:              0           0           0", "note": "128 GB available. Rules out memory pressure.", "rules": ["swap"] },
+        "lscpu": { "out": "Model name:                      Intel(R) Xeon(R) Platinum 8175M CPU @ 2.50GHz\nCPU(s):                          48\nL3 cache:                        33 MiB (1 instance)", "note": "33 MiB of L3 against 45 MiB on the canary host: a real difference, but too small to explain 3x on its own." },
+        "runqlat": { "out": "     msecs               : count     distribution\n         0 -> 1          : 120411   |*******                                 |\n         2 -> 3          : 412880   |************************                |\n         4 -> 7          : 688120   |****************************************|", "note": "Threads wait 2 to 8 ms in the run queue. Queueing explains about 1.8x, not all of the gap, so keep looking." },
+        "perf stat": { "out": " Performance counter stats for 'system wide':\n\n  1,804,113,220,412      cycles\n  1,046,385,667,839      instructions        #    0.58  insn per cycle\n         21,120,412      context-switches", "note": "IPC 0.58 here against 1.52 on the canary, and 2 million context switches a second: busy CPUs doing little work per cycle." },
+        "pmcarch": { "out": "K_CYCLES    K_INSTR      IPC BR_RETIRED   BR_MISPRED  BMR% LLCREF      LLCMISS     LLC%\n180411322  104638566    0.58 9120412004   81204411  0.89 2120412004  1482004112  30.11", "note": "Only 30% of last-level cache references hit, against 90% on the canary: the caches never stay warm." },
+        "cpudist": { "out": "     usecs               : count     distribution\n         0 -> 1          : 210411   |**********                              |\n         2 -> 3          : 512004   |************************                |\n         4 -> 7          : 841220   |****************************************|\n      2048 -> 4095       : 1210     |                                        |", "note": "VM threads run under 8 µs per slice before being switched out; on the canary they run 2 to 4 ms. Saturation shreds the time slices, and with them the caches.", "confirm": "sat" },
+        "pidstat": { "out": "   TGID       TID    cswch/s nvcswch/s  Command\n      -      7712     210.40   2810.20  |__java\n      -      7713     198.10   2766.90  |__java", "note": "Involuntary switches are over ten times the voluntary ones: threads are preempted, not waiting.", "confirm": "sat" }
+      },
+      "fixed": "With 18 VMs instead of 12, each runs below saturation, threads keep their slices, IPC climbs above 1.2 and latency matches the canary.",
+      "why": "The VMs ran at load 86 on 48 vCPUs while the canary host had 64 CPUs and no neighbours, so it could burst. Saturation preempted threads after microseconds, the caches never warmed, and IPC fell to 0.58. vmstat shows the saturation in seconds; cpudist and PMCs show why it cost 3x and not just 1.8x. None of it comes from containers versus VMs.",
+      "lesson": "16-04-the-verdict"
+    },
+    {
+      "id": "16-boss-launch-rings",
+      "title": "Launch night: checkout pages take 3 s and some requests fail",
+      "host": "web-edge-12",
+      "sev": 1,
+      "boss": true,
+      "burn": 450,
+      "symptoms": ["The product launch brought 6 times the usual traffic", "3 s page loads and timeouts, worst in bursts at the top of each minute", "Retransmit alerts on every web host", "Web hosts show 40% CPU and the 25 Gbit/s links are far from full", "Yesterday a launch tuning script ran on all web hosts"],
+      "suspects": [
+        { "id": "ring", "name": "NIC receive ring overflowing in bursts", "fix": { "cmd": "ethtool -G eth0 rx 4096", "out": "" } },
+        { "id": "bw", "name": "Link saturated", "fix": { "cmd": "tc qdisc replace dev eth0 root fq maxrate 5gbit", "out": "" } },
+        { "id": "conntrack", "name": "Connection tracking table full", "fix": { "cmd": "sysctl -w net.netfilter.nf_conntrack_max=2097152", "out": "net.netfilter.nf_conntrack_max = 2097152" } },
+        { "id": "app", "name": "Web workers saturating the CPUs", "fix": { "cmd": "systemctl set-property nginx.service CPUWeight=1000", "out": "" } },
+        { "id": "disk", "name": "Access logs saturating the disk", "fix": { "cmd": "sed -i 's|access_log /var/log/nginx/access.log;|access_log off;|' /etc/nginx/nginx.conf && nginx -s reload", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "ring",
+      "clues": {
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n   12.00  14210.00 812004.00 841220.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00     41.00   9120.00      0.00    210.00", "note": "9,120 retransmits a second, about 1% of segments: packets are being lost. Where, it does not say." },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s     rxkB/s      txkB/s   %ifutil\neth0  841220.00 902110.00  210412.20  1210440.80     38.73", "note": "1.2 GB/s out on a 25 Gbit/s link: 39% used. Rules out a full link.", "rules": ["bw"] },
+        "mpstat": { "out": "CPU    %usr   %sys   %soft  %iowait   %idle\nall    21.4    9.8     9.2      0.1    59.5\n  0    20.1   10.2    10.4      0.0    59.3\n 31    22.0    9.1     8.8      0.0    60.1", "note": "Softirq is spread evenly, every CPU is 60% idle and nothing waits on disk. Rules out the web workers and the disk.", "rules": ["app", "disk"] },
+        "dmesg": { "out": "[Mon Dec 21 14:12:41 2026] ice 0000:3b:00.0 eth0: NIC Link is Down\n[Mon Dec 21 14:12:44 2026] ice 0000:3b:00.0 eth0: NIC Link is up 25 Gbps Full Duplex, Requested FEC: RS-FEC, Negotiated FEC: RS-FEC, Autoneg Advertised: On, Autoneg Negotiated: False, Flow control: None", "note": "The link bounced yesterday at 14:12, when the tuning script ran; ring changes reset the NIC. No 'nf_conntrack: table full'. Rules out the conntrack table.", "rules": ["conntrack"] },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nnvme0n1   410.0   52110.0     0.18    0.07    7.4", "note": "Access logs write 52 MB/s at 0.18 ms: the disk has plenty of room. Rules out the disk.", "rules": ["disk"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           63882       18210       21120          80       24552       44310\nSwap:              0           0           0", "note": "44 GB available and no swap. Rules out memory pressure.", "rules": ["swap"] },
+        "vmstat": { "out": " r  b   si   so      in      cs  us sy id wa\n12  0    0    0  412880  210412  21 19 60  0", "note": "12 runnable on 32 CPUs, no swapping and no I/O wait. Rules out memory pressure and CPU saturation.", "rules": ["swap", "app"] },
+        "ip": { "out": "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP\n    RX:  bytes         packets  errors dropped   missed   mcast\n    4120044121881  18812004410      0       0  2210412       0", "note": "2.2 million packets missed: the NIC had nowhere to put them because the receive ring was full.", "confirm": "ring" },
+        "ethtool": { "out": "Ring parameters for eth0:\nPre-set maximums:\nRX:             8160\nTX:             8160\nCurrent hardware settings:\nRX:             256\nTX:             256", "note": "The receive ring was cut from the default to 256 slots, far below the 8,160 maximum: too few to absorb launch bursts.", "confirm": "ring" },
+        "nstat": { "out": "#kernel\nTcpRetransSegs                  91204              0.0\nTcpExtTCPSackRecovery           41220              0.0\nTcpExtTCPTimeouts               2810               0.0", "note": "Mostly fast SACK recovery plus some timeouts: losses happen in bursts. A symptom; it does not show where." },
+        "tcpretrans": { "out": "TIME     PID    IP LADDR:LPORT          T> RADDR:RPORT          STATE\n22:04:11 0      4  10.8.1.12:443        R> 198.51.100.24:52110  ESTABLISHED\n22:04:11 0      4  10.8.1.12:443        R> 203.0.113.81:61022   ESTABLISHED", "note": "Retransmits in ESTABLISHED usually point at path loss, but they hit every client at once: check your own NIC before blaming the network." }
+      },
+      "fixed": "With 4,096 ring slots the NIC absorbs the bursts, missed packets stop, retransmits fall to 0.01% and pages load in 300 ms again.",
+      "why": "The launch tuning script, copied from a blog, shrank the NIC's receive rings to 256 slots to cut latency. Under launch bursts the ring filled before NAPI could drain it, the NIC dropped packets and TCP retransmitted them. ip -s link counts the missed packets; ethtool -g shows the shrunken ring.",
+      "lesson": "10-12-network-tuning"
+    },
+    {
+      "id": "16-boss-leak-oom",
+      "title": "Order workers die every hour; the box crawls before each death",
+      "host": "orders-worker-3",
+      "sev": 1,
+      "boss": true,
+      "burn": 400,
+      "symptoms": ["Since the 7.3 release, order processing stalls for 10 minutes and then the worker restarts", "Before each restart the host is so slow that SSH takes 30 s", "Disk and swap alerts fire just before every restart", "Order volume is normal"],
+      "suspects": [
+        { "id": "leak", "name": "Memory leak in the order worker", "fix": { "cmd": "ansible-playbook deploy.yml -l orders-worker-3 -e order_worker_version=7.2.4", "out": "PLAY RECAP *********************************************************************\norders-worker-3            : ok=9    changed=2    unreachable=0    failed=0    skipped=0" } },
+        { "id": "disk", "name": "Slow disk", "fix": { "cmd": "echo mq-deadline > /sys/block/nvme0n1/queue/scheduler", "out": "" } },
+        { "id": "swappiness", "name": "Swappiness set too high", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "cache", "name": "Page cache crowding out the app", "fix": { "cmd": "sync && echo 1 > /proc/sys/vm/drop_caches", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property orders-worker.service CPUWeight=1000", "out": "" } },
+        { "id": "limit", "name": "Service memory limit too low", "fix": { "cmd": "systemctl set-property orders-worker.service MemoryMax=48G", "out": "" } }
+      ],
+      "cause": "leak",
+      "clues": {
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           31842       31104         148           6         590         212\nSwap:           8191        7902         289", "note": "RAM is used up with only 590 MB of cache, and swap is nearly full. There is no cache to drop, and the box swaps because it must, not by preference.", "rules": ["cache", "swappiness"] },
+        "vmstat": { "out": " r  b    swpd   free     si     so     bi     bo  us sy id wa\n 3 18 8091008 151200  41220  52880  44120  53010   4 12 38 46", "note": "18 tasks blocked and 50 MB/s in and out of swap: the host is paging hard. 38% idle rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall     4.1   12.2     45.8    37.9", "note": "The CPUs mostly wait on I/O. Rules out CPU saturation.", "rules": ["cpu"] },
+        "iostat": { "out": "Device       tps      kB/s    await  aqu-sz  %util\nnvme0n1  24120.0   97130.0     1.90   45.80  100.0", "note": "The disk answers in 1.9 ms but is flooded with swap I/O: busy, not slow. Rules out a slow disk.", "rules": ["disk"] },
+        "dmesg": { "out": "[Tue Dec 22 23:58:12 2026] Out of memory: Killed process 31337 (order-worker) total-vm:31402112kB, anon-rss:28912004kB, file-rss:1204kB, shmem-rss:0kB, UID:1001 pgtables:57412kB oom_score_adj:0", "note": "A global OOM kill, not a memory cgroup one, so no service limit was hit. The worker held 28 GB of anonymous memory.", "rules": ["limit"] },
+        "pidstat": { "out": "  PID  minflt/s  majflt/s       VSZ       RSS   %MEM  Command\n31337   41220.0     812.0  29120412  26880112   82.4  order-worker", "note": "order-worker holds 26 GB, 82% of RAM, and keeps touching new pages (minflt 41,000/s): one process eats the memory.", "confirm": "leak" },
+        "top": { "out": "MiB Swap:   8191.0 total,    289.1 free,   7902.0 used.    212.4 avail Mem\n  PID USER      RES  %MEM COMMAND\n31337 orders   25.6g  82.4 order-worker", "note": "One process holds 25.6 GB of a 31 GB box.", "confirm": "leak" },
+        "sar mem": { "out": "pgpgin/s pgpgout/s   fault/s  majflt/s  pgfree/s pgscank/s pgscand/s pgsteal/s    %vmeff\n44120.00  53010.00  41880.00    812.00  21004.00  88120.00  41220.00  52110.00     40.30", "note": "kswapd and direct reclaim scan hard and major faults run at 812 a second: pages go out to swap and come back." },
+        "pmap": { "out": "Address           Kbytes      RSS    Dirty Mode  Mapping\n00007f2a40000000  26214400 26210112 26210112 rw---   [ anon ]\n---------------- ---------- -------- --------\ntotal kB          29120412 26880112 26811204", "note": "One anonymous region of 25 GB, almost all dirty: heap growth, not files or code.", "confirm": "leak" },
+        "bpftrace": { "out": "# bpftrace -e 'tracepoint:syscalls:sys_enter_brk { @[ustack, comm] = count(); }'\n@[\n    __brk+11\n    __sbrk+111\n    _int_malloc+2210\n    malloc+378\n    OrderCache::put(Order const&)+87\n    OrderService::process(Order const&)+412\n, order-worker]: 41220", "note": "The heap grows from OrderCache::put: the new order cache keeps adding entries and never evicts.", "confirm": "leak" },
+        "drsnoop": { "out": "TIME(s)       COMM           PID     LAT(ms) PAGES\n0.000000      sshd           8812      412.20    32\n0.412004      order-worker   31337     188.10    32", "note": "Every task, even sshd, stalls hundreds of milliseconds in direct reclaim: memory is exhausted for everyone." }
+      },
+      "fixed": "Back on 7.2.4 the worker holds a steady 2 GB, swap drains, and the hourly stalls and OOM kills stop.",
+      "why": "Release 7.3 added an in-process order cache with no eviction, so the worker's heap grew until RAM ran out. The kernel swapped everything else out, which made the box crawl, and then the OOM killer ended the worker. free and vmstat show the swapping, pidstat -r and top show who holds the memory, and the bpftrace brk one-liner shows the code path that grows it.",
+      "lesson": "07-07-memory-methods"
+    },
+    {
+      "id": "16-boss-db-locks",
+      "title": "Payments: every transfer takes 8 s",
+      "host": "payments-db-1",
+      "sev": 1,
+      "boss": true,
+      "burn": 380,
+      "symptoms": ["Transfers that took 30 ms now take 5 to 8 s; some fail with lock wait timeouts", "The database host looks quiet: CPU 12%, disks idle", "A release at 05:00 added fee accounting to transfers", "Other queries on the same database are fast"],
+      "suspects": [
+        { "id": "rowlock", "name": "Every transfer locks the same row", "fix": { "cmd": "curl -s -X PUT localhost:8500/v1/kv/payments/flags/fee_mode -d batched", "out": "true" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property mysqld.service CPUWeight=1000", "out": "" } },
+        { "id": "disk", "name": "Slow redo log writes", "fix": { "cmd": "echo none > /sys/block/nvme0n1/queue/scheduler", "out": "" } },
+        { "id": "net", "name": "Packet loss to the app servers", "fix": { "cmd": "ip route replace 10.70.0.0/16 via 10.70.1.1 dev eth1", "out": "" } },
+        { "id": "swap", "name": "Buffer pool swapped out", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "scan", "name": "Missing index causing full scans", "fix": { "cmd": "mysql payments -e 'ALTER TABLE transfers ADD INDEX idx_created (created_at)'", "out": "" } }
+      ],
+      "cause": "rowlock",
+      "clues": {
+        "uptime": { "out": " 05:41:10 up 88 days,  4:20,  1 user,  load average: 1.10, 1.06, 1.02", "note": "Load 1 on 32 CPUs: the database is not busy. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall     9.8    2.1      0.2    87.9", "note": "88% idle with no iowait: no full scans burning CPU and no disk wait. Rules out CPU saturation and table scans.", "rules": ["cpu", "scan"] },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nnvme0n1   812.0    9120.0     0.11    0.10    6.2", "note": "The disk is 6% busy with 0.1 ms writes and almost no reads. Rules out slow log writes and full table scans.", "rules": ["disk", "scan"] },
+        "vmstat": { "out": " r  b   si   so     cs  us sy id wa\n 1  0    0    0  18120  10  2 88  0", "note": "Nothing runnable, nothing blocked on I/O and no swapping: the transfer threads are asleep, waiting on something.", "rules": ["swap"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:          257842      201120       21880         110       34842       54210\nSwap:           8191           0        8191", "note": "The buffer pool fits in RAM and swap is untouched. Rules out swapping.", "rules": ["swap"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    0.00     12.00  18120.00  18810.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      0.00      0.00      0.00      1.00", "note": "Zero retransmits to the app servers. Rules out packet loss.", "rules": ["net"] },
+        "offcputime": { "out": "    finish_task_switch\n    schedule\n    futex_wait_queue\n    futex_wait\n    __x64_sys_futex\n    pthread_cond_timedwait\n    os_event::timed_wait\n    lock_wait_suspend_thread\n    row_mysql_handle_errors\n    row_update_for_mysql\n    ha_innobase::update_row\n    -                mysqld (2840)\n        391220412", "note": "mysqld threads spend their blocked time in lock_wait_suspend_thread: InnoDB row lock waits, not I/O.", "confirm": "rowlock" },
+        "perf lock": { "out": " contended   total wait     max wait     avg wait         type   caller\n\n        41      0.21 ms     12.10 us      5.12 us    spinlock   try_to_wake_up+0x6b", "note": "Kernel locks are nearly idle: the waiting happens inside mysqld, on locks the kernel cannot see. Rules nothing out by itself." },
+        "bpftrace": { "out": "# bpftrace -e 'uprobe:/usr/sbin/mysqld:cpp:lock_wait_suspend_thread { @[comm] = count(); } interval:s:60 { exit(); }'\nAttaching 2 probes...\n@[connection]: 41220", "note": "41,000 row lock waits in a minute: transfers queue for a lock one behind another.", "confirm": "rowlock" },
+        "pidstat": { "out": "  PID    %usr %system   %CPU  Command\n 2840    98.1    21.2  119.3  mysqld", "note": "mysqld uses about one CPU of 32. Rules out CPU saturation.", "rules": ["cpu"] }
+      },
+      "fixed": "In batched mode fees are summed and posted once a minute; transfers stop queuing on the fee account's row and take 30 ms again.",
+      "why": "The release made every transfer update the same fee account row, so each transaction held that row's lock until commit and the rest queued behind it, one at a time. The host looked idle because waiting threads use no CPU. Off-CPU analysis shows where they sleep: offcputime puts them in InnoDB's lock_wait_suspend_thread.",
+      "lesson": "05-04-where-time-goes"
+    }
+  ]
+}

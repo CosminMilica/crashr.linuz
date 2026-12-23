@@ -1,0 +1,144 @@
+{
+  "section": 3,
+  "incidents": [
+    {
+      "id": "03-run-queue",
+      "title": "The artifact API crawls during the nightly build",
+      "host": "ci-shared-2",
+      "sev": 3,
+      "tier": 1,
+      "burn": 200,
+      "symptoms": [
+        "Artifact API p99 3.1 s (normally 90 ms)",
+        "Nightly full rebuild of the monorepo started at 22:50",
+        "16-CPU host shared by the build agent and the artifact API",
+        "No alerts on disk or network"
+      ],
+      "suspects": [
+        { "id": "runq", "name": "More runnable threads than CPUs", "fix": { "cmd": "renice -n 19 -g 41020", "out": "41020 (process group ID) old priority 0, new priority 19" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=10", "out": "vm.swappiness = 10" } },
+        { "id": "disk", "name": "Disk saturated by the build", "fix": { "cmd": "ionice -c 3 -P 41020", "out": "" } },
+        { "id": "net", "name": "Artifact uploads filling the link", "fix": { "cmd": "tc qdisc replace dev eth0 root tbf rate 2gbit burst 512kb latency 50ms", "out": "" } }
+      ],
+      "cause": "runq",
+      "clues": {
+        "uptime": { "out": " 23:08:44 up 17 days,  9:31,  2 users,  load average: 71.20, 58.33, 24.10", "note": "Load 71 on 16 CPUs and climbing since about 22:50. Load also counts tasks waiting on disk, so this rules nothing out yet." },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n68  1    0    0  88 11  1  0", "note": "68 runnable on 16 CPUs and almost nothing blocked: the load is a CPU queue, not I/O. No swapping.", "rules": ["swap", "disk"], "confirm": "runq" },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   88.2   10.9      0.1     0.8", "note": "Every CPU is busy and iowait is near zero. Rules out the disk.", "rules": ["disk"] },
+        "pidstat": { "out": "  PID    %usr %system   %wait    %CPU  Command\n41877   92.0     6.0    71.0    98.0  cc1plus\n41902   90.0     7.0    69.0    97.0  cc1plus\n 3301   31.0     4.0    64.0    35.0  artifact-api", "note": "artifact-api waits for a CPU 64% of the time (%wait): runnable, but queued behind dozens of compiler processes.", "confirm": "runq" },
+        "top": { "out": "Tasks: 412 total,  69 running, 343 sleeping\n  PID USER  %CPU COMMAND\n41877 ci    98.0 cc1plus\n41902 ci    97.0 cc1plus\n41020 ci     0.3 make -j64", "note": "69 tasks running at once, from make -j64 on a 16-CPU host.", "confirm": "runq" },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    64221  21004   9120     310       34097      42010\nSwap:    8191      0   8191", "note": "42 GB available and no swap used. Rules out memory pressure.", "rules": ["swap"] },
+        "iostat": { "out": "Device    r/s     w/s  r_await  w_await  %util\nnvme0n1  210.0  1820.0     0.2      0.4   18.3", "note": "The disk is 18% busy with sub-millisecond latency. Rules out the disk.", "rules": ["disk"] },
+        "sar dev": { "out": "IFACE   rxkB/s   txkB/s  %ifutil\neth0    2210.4   8120.7     0.67", "note": "Under 1% of the link. Rules out the network.", "rules": ["net"] },
+        "runqlat": { "out": "     usecs        : count  distribution\n  4096 -> 8191    : 9120   |******          |\n  8192 -> 16383   : 21044  |****************|\n 16384 -> 32767   : 15880  |************    |", "note": "Runnable threads wait 4 to 32 ms for a CPU: that wait is run queue latency.", "confirm": "runq" }
+      },
+      "fixed": "The build runs at nice 19, so the fair scheduler gives the API a CPU whenever it wants one. API p99 drops to 110 ms and the build takes a few minutes longer.",
+      "why": "make -j64 on 16 CPUs kept about 70 threads runnable, so the API waited in the run queue on every request. When more tasks are runnable than CPUs, the wait is run queue latency. vmstat shows it at once: r far above the CPU count while b stays near zero.",
+      "lesson": "03-03-kernel-subsystems"
+    },
+    {
+      "id": "03-strace-attached",
+      "title": "Payments API is ten times slower",
+      "host": "pay-api-1",
+      "sev": 2,
+      "tier": 1,
+      "burn": 220,
+      "symptoms": [
+        "p50 latency 85 ms (normally 8 ms)",
+        "Started around 21:40",
+        "Two engineers were on this host earlier tonight chasing another bug",
+        "Request rate unchanged"
+      ],
+      "suspects": [
+        { "id": "strace", "name": "A tracer attached to the API", "fix": { "cmd": "kill 28816", "out": "" } },
+        { "id": "kernel", "name": "New kernel made syscalls slower", "fix": { "cmd": "grub-reboot 'Advanced options for Ubuntu>Ubuntu, with Linux 6.8.0-47-generic' && reboot", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "aws autoscaling set-desired-capacity --auto-scaling-group-name pay-api --desired-capacity 8", "out": "" } },
+        { "id": "disk", "name": "Slow disk under the audit log", "fix": { "cmd": "aws ec2 modify-volume --volume-id vol-07c2b9e1 --iops 10000", "out": "{ \"VolumeModification\": { \"VolumeId\": \"vol-07c2b9e1\", \"ModificationState\": \"modifying\", \"TargetIops\": 10000 } }" } }
+      ],
+      "cause": "strace",
+      "clues": {
+        "uptime": { "out": " 23:20:03 up 92 days,  4:51,  2 users,  load average: 2.40, 2.38, 2.30", "note": "Up 92 days: no reboot, so no new kernel. Rules out a kernel change.", "rules": ["kernel"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    6.2   21.4      0.1    72.1", "note": "72% idle, but sys time is high for a web app: something makes the kernel work hard. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so    in      cs  us sy id wa\n 2  0    0    0 18210  412330   6 21 72  0", "note": "412,000 context switches a second with idle CPUs: something stops and restarts threads constantly. Nobody waits on disk.", "rules": ["cpu", "disk"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 4410    9.0    31.0    40.0  pay-api\n28816   11.0    52.0    63.0  strace", "note": "A strace process uses more CPU than the API itself: it is attached and stops pay-api at every syscall.", "confirm": "strace" },
+        "top": { "out": "  PID USER     %CPU COMMAND\n28816 dev-ana  63.0 strace -f -p 4410 -o /tmp/pay.trace\n 4410 pay      40.0 pay-api", "note": "strace -f -p 4410 is still running from tonight's debugging.", "confirm": "strace" },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1   0.0  210.0     0.0      0.3    3.1", "note": "The disk is 3% busy with fast writes. Rules out the disk.", "rules": ["disk"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    15842   4011   2210      18        9621      11402", "note": "Plenty of memory available. Nothing here, so it rules nothing out." },
+        "syscount": { "out": "SYSCALL           COUNT\nfutex            181220\nepoll_wait        90412\nread              88104\nwrite             87990", "note": "The syscall mix is normal for this API; the count alone does not explain the slowdown, so it rules nothing out." }
+      },
+      "fixed": "Killing strace detaches it from pay-api. Context switches fall to 9,000 a second and p50 is back at 8 ms.",
+      "why": "strace uses ptrace, which stops the target at every syscall and wakes the tracer, so a busy API ran about ten times slower. Cheaper syscall counters like syscount or perf trace -s exist for production. pidstat or top show it at once: a tracer using more CPU than its target.",
+      "lesson": "03-02-into-the-kernel"
+    },
+    {
+      "id": "03-fork-stall",
+      "title": "Redis stalls for a second every 15 minutes",
+      "host": "cache-redis-1",
+      "sev": 2,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": [
+        "Clients log 'timeout after 500 ms' in bursts at :00, :15, :30 and :45",
+        "Redis dataset is 58 GB on a 128 GB host",
+        "Redis SLOWLOG shows no slow commands",
+        "Snapshots are enabled on this instance"
+      ],
+      "suspects": [
+        { "id": "fork", "name": "fork() for the snapshot", "fix": { "cmd": "redis-cli CONFIG SET save \"\"", "out": "OK" } },
+        { "id": "swap", "name": "Redis pages swapped out", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "disk", "name": "Slow disk under the snapshot file", "fix": { "cmd": "redis-cli CONFIG SET appendfsync no", "out": "OK" } },
+        { "id": "net", "name": "Packet loss to the clients", "fix": { "cmd": "ethtool -G eth0 rx 4096", "out": "" } }
+      ],
+      "cause": "fork",
+      "clues": {
+        "uptime": { "out": " 23:15:20 up 40 days, 11:02,  1 user,  load average: 1.21, 0.88, 0.80", "note": "Low load. Nothing here, so it rules nothing out." },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 1  0    0    0   4  9 87  0", "note": "si and so are 0. Rules out swapping.", "rules": ["swap"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:   128780  62110   2890      12       63780      64210\nSwap:       0      0      0", "note": "No swap configured and 64 GB available. Rules out swapping.", "rules": ["swap"] },
+        "iostat": { "out": "Device    w/s      wkB/s  w_await  %util\nnvme0n1 1820.0  412000.0     0.4    41.0", "note": "The snapshot writes 400 MB/s, but each write takes 0.4 ms and the disk is 41% busy. Rules out a slow disk.", "rules": ["disk"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    0.00     22.00  88120.00  90433.00\nretrans/s\n    0.00", "note": "No retransmits. Rules out packet loss.", "rules": ["net"] },
+        "sar dev": { "out": "IFACE   rxkB/s   txkB/s  %ifutil\neth0   21004.1  48810.6     1.95", "note": "2% of the link. Rules out the network.", "rules": ["net"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 2077   18.0    96.0   114.0  redis-server\n31508   41.0    12.0    53.0  redis-rdb-bgsave", "note": "redis-server spent almost a second in the kernel just as a redis-rdb-bgsave child appeared. It points at the snapshot, not yet at why." },
+        "syscount": { "out": "SYSCALL           COUNT        TIME (us)\nclone                 1        912430.2\nepoll_wait        48120        410221.0\nwrite            101233         92004.1", "note": "One clone() took 912 ms: forking a 58 GB process copies its page tables while the parent waits.", "confirm": "fork" },
+        "perf trace": { "out": "   syscall      calls  errors   total(ms)    min(ms)    avg(ms)    max(ms)\n   clone            1       0     912.430    912.430    912.430    912.430\n   epoll_wait   48120       0     410.221      0.001      0.009      0.882", "note": "A single clone() call holds Redis for 912 ms.", "confirm": "fork" }
+      },
+      "fixed": "Snapshots move to the replica, where a fork stall hurts nobody. The 15-minute timeouts stop.",
+      "why": "Every snapshot forks Redis. fork() is copy-on-write for the pages, but the kernel still copies the page tables of all 58 GB while the single-threaded parent waits. syscount -L or perf trace -s shows it at once: one clone() taking most of a second.",
+      "lesson": "03-03-kernel-subsystems"
+    },
+    {
+      "id": "03-deep-sleep",
+      "title": "p99 is worse at 03:00 than at peak",
+      "host": "quote-svc-2",
+      "sev": 3,
+      "tier": 3,
+      "burn": 330,
+      "symptoms": [
+        "Quote service p99 is 2.1 ms at peak and 4.8 ms overnight at low load",
+        "Moved to new bare-metal hosts last week",
+        "SLO is p99 under 3 ms",
+        "The old hosts never showed this"
+      ],
+      "suspects": [
+        { "id": "cstate", "name": "Deep CPU idle states", "fix": { "cmd": "cpupower idle-set -D 10", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property quote-svc.service CPUWeight=1000", "out": "" } },
+        { "id": "net", "name": "Network retransmits", "fix": { "cmd": "ethtool -G eth0 rx 4096 tx 4096", "out": "" } },
+        { "id": "disk", "name": "Slow disk under the request log", "fix": { "cmd": "sed -i 's/^request_log = sync/request_log = async/' /etc/quote/quote.conf && systemctl reload quote-svc", "out": "" } }
+      ],
+      "cause": "cstate",
+      "clues": {
+        "uptime": { "out": " 03:02:51 up 6 days,  7:20,  1 user,  load average: 0.31, 0.28, 0.30", "note": "Load 0.3 on 32 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    1.1    0.6      0.0    98.3", "note": "98% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 0  0    0    0   1  1 98  0", "note": "Nothing runnable, nothing blocked. Rules out CPU and the disk.", "rules": ["cpu", "disk"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1   0.0   12.0     0.0      0.1    0.2", "note": "The disk is almost idle. Rules out the disk.", "rules": ["disk"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    1.00     40.00   1210.00   1288.00\nretrans/s\n    0.00", "note": "No retransmits. Rules out the network.", "rules": ["net"] },
+        "sar dev": { "out": "IFACE   rxkB/s   txkB/s  %ifutil\neth0     210.4    388.2     0.01", "note": "The link is idle. Rules out the network.", "rules": ["net"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 1702    18.0     9.0    27.0  quote-svc", "note": "quote-svc barely uses a CPU. Nothing looks wrong, so it rules nothing out." },
+        "cpupower": { "out": "Available idle states: POLL C1 C1E C6\nC6:\nFlags/Description: MWAIT 0x20\nLatency: 133\nUsage: 81231204\nDuration: 9381127440120", "note": "C6 is enabled with a 133 µs exit latency, and the CPUs spend most of the night there.", "confirm": "cstate" },
+        "turbostat": { "out": "Core  CPU  Avg_MHz  Busy%  Bzy_MHz  TSC_MHz   C1%    C6%\n-     -         22   0.92     2410     2900   1.20  97.81", "note": "The CPUs sit 98% of the time in C6, so every request first waits for a core to wake from deep sleep.", "confirm": "cstate" }
+      },
+      "fixed": "With idle states over 10 µs disabled, the cores wake in about 2 µs. Night p99 drops to 1.9 ms, at the cost of more power.",
+      "why": "At low load the CPUs sleep in C6, and each request first waits about 133 µs for a core to wake, several times per request. At peak the cores never sleep that deep. cpupower idle-info or turbostat shows it at once: high C6 residency and its exit latency.",
+      "lesson": "03-02-into-the-kernel"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "section": 9,
+  "incidents": [
+    {
+      "id": "09-backup-flood",
+      "title": "Checkout is slow",
+      "host": "checkout-db-2",
+      "sev": 2,
+      "tier": 1,
+      "burn": 240,
+      "symptoms": ["p99 latency 6.2 s (normally 300 ms)", "Load average 14 on a 4-CPU box", "CPU use looks low on the dashboard", "The nightly backup started at 23:50"],
+      "suspects": [
+        { "id": "disk", "name": "Slow disk", "fix": { "cmd": "ionice -c 3 -p 4121", "out": "pid 4121: class idle" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "taskset -c 0-1 -p 4121", "out": "pid 4121's current affinity list: 0-1" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=10", "out": "vm.swappiness = 10" } },
+        { "id": "net", "name": "Network retransmits", "fix": { "cmd": "ethtool -G eth0 rx 4096", "out": "" } }
+      ],
+      "cause": "disk",
+      "clues": {
+        "uptime": { "out": " 00:12:41 up 41 days,  load average: 14.08, 11.92, 6.40", "note": "Load is high and rising, but load counts tasks waiting on disk too. Rules nothing out yet." },
+        "mpstat": { "out": "CPU  %usr  %sys  %iowait  %idle\nall  18.2   4.1    61.3    16.4", "note": "CPUs mostly wait on I/O. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so   wa\n 2 12    0    0   58", "note": "No swapping. 12 tasks blocked (b): the load is waiting, not running.", "rules": ["swap", "cpu"] },
+        "top": { "out": "%Cpu(s): 18.2 us,  4.1 sy, 61.3 wa, 16.4 id\n  PID USER  %CPU COMMAND\n 4121 root   3.1 backup-tar", "note": "61% iowait and nothing hot on CPU. Rules out CPU saturation.", "rules": ["cpu"] },
+        "free": { "out": "       total   used   free  available\nMem:   31Gi   12Gi   2.1Gi     17Gi\nSwap:  4.0Gi     0B  4.0Gi", "note": "17 GiB available and no swap in use. Rules out memory pressure.", "rules": ["swap"] },
+        "sar tcp": { "out": "active/s passive/s  retrans/s\n    2.00    310.00       0.00", "note": "No retransmits. Rules out the network.", "rules": ["net"] },
+        "sar dev": { "out": "IFACE  rxkB/s  txkB/s  %ifutil\neth0   812.4   640.1     0.66", "note": "The link is nearly idle. Rules out the network.", "rules": ["net"] },
+        "iostat": { "out": "Device   r_await  w_await  aqu-sz  %util\nnvme0n1     4.1    182.3    31.0   99.8", "note": "Writes take 182 ms and the queue is 31 deep. The disk is the bottleneck.", "confirm": "disk" },
+        "pidstat": { "out": "  PID  kB_rd/s   kB_wr/s  Command\n 4121     0.0  412800.0  backup-tar\n  812   120.0    3100.0  postgres", "note": "backup-tar writes 400 MB/s, far more than anything else.", "confirm": "disk" },
+        "biolatency": { "out": "     usecs        : count  distribution\n 65536 -> 131071  : 3120   |****************|\n131072 -> 262143  : 2904   |**************  |", "note": "Most disk I/O takes 65 to 260 ms. The disk is the bottleneck.", "confirm": "disk" },
+        "dmesg": { "out": "[3541201.88] INFO: task postgres:812 blocked for more than 120 seconds.", "note": "Postgres is stuck waiting in the kernel, which points at I/O.", "rules": ["cpu"] }
+      },
+      "fixed": "The backup now only gets the disk when it is idle. Latency drops to 280 ms within a minute.",
+      "why": "The backup filled the disk queue with writes. Load average counts tasks blocked on I/O, so the box looked busy while the CPUs sat waiting. iostat shows it at once: high w_await, a deep queue, %util near 100.",
+      "lesson": "09-09-iostat-and-friends"
+    },
+    {
+      "id": "09-failing-member",
+      "title": "Search queries time out at random",
+      "host": "search-data-3",
+      "sev": 2,
+      "tier": 1,
+      "burn": 210,
+      "symptoms": ["Search p99 at 4.8 s since about 20:00, normally 120 ms", "Only some queries are slow; others return at normal speed", "md0 (RAID-10 over sda to sdd) reports state clean", "No deploy or config change today"],
+      "suspects": [
+        { "id": "member", "name": "One failing disk in the mirror", "fix": { "cmd": "mdadm /dev/md0 --fail /dev/sdc --remove /dev/sdc", "out": "mdadm: set /dev/sdc faulty in /dev/md0\nmdadm: hot removed /dev/sdc from /dev/md0" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property opensearch.service CPUWeight=1000", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "noisy", "name": "Log shipper re-reading old logs", "fix": { "cmd": "ionice -c 3 -p 3318", "out": "" } }
+      ],
+      "cause": "member",
+      "clues": {
+        "uptime": { "out": " 23:14:02 up 63 days,  4:51,  1 user,  load average: 9.12, 8.80, 7.95", "note": "Load 9 on 16 CPUs and rising since the evening. Load counts tasks waiting on disk too, so it rules nothing out yet." },
+        "dmesg": { "out": "[Tue Dec 22 23:12:51 2026] ata3.00: failed command: READ FPDMA QUEUED\n[Tue Dec 22 23:12:51 2026] sd 2:0:0:0: [sdc] tag#10 Add. Sense: Unrecovered read error - auto reallocate failed\n[Tue Dec 22 23:12:52 2026] ata3: hard resetting link", "note": "sdc keeps failing reads and resetting its link. md retries and recovers, so the array stays clean, just slow.", "confirm": "member" },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 1  8    0    0   9  3 63 25", "note": "8 tasks blocked (b), 1 running, and no swapping. Rules out CPU saturation and memory pressure.", "rules": ["cpu", "swap"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall     9.1    3.0     24.8    63.1", "note": "63% idle with 25% iowait: the CPUs wait on I/O. Rules out CPU saturation.", "rules": ["cpu"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           64216       31120        2210         410       30886       32280\nSwap:           4095           0        4095", "note": "32 GB available and swap untouched. Rules out memory pressure.", "rules": ["swap"] },
+        "iostat": { "out": "Device      tps      kB/s   rqm/s    await  aqu-sz  areq-sz  %util\nmd0       610.0   19520.0    0.00    96.40   58.80    32.00   99.6\nsda       152.0    4864.0    0.00     5.90    0.90    32.00   61.2\nsdb       149.0    4768.0    0.00     6.10    0.91    32.00   60.8\nsdc        38.0    1216.0    0.00   912.40   34.67    32.00  100.0\nsdd       151.0    4832.0    0.00     6.00    0.91    32.00   61.0", "note": "Three disks answer in 6 ms; sdc takes 912 ms with a queue of 35. One sick member drags the whole array.", "confirm": "member" },
+        "pidstat": { "out": "  PID   kB_rd/s   kB_wr/s  iodelay  Command\n 2210  18840.0     610.0     1840  java\n 3318     12.0       0.0        0  filebeat", "note": "The search JVM does the reading; the log shipper reads almost nothing. Rules out the log shipper.", "rules": ["noisy"] },
+        "sar disk": { "out": "              DEV       tps     await     %util\n07:50:01 PM   sdc    151.20      6.10      60.4\n08:10:01 PM   sdc     61.40    288.30      99.1\n11:10:01 PM   sdc     38.10    905.70     100.0", "note": "sdc's await jumped from 6 ms to 288 ms at 20:10 and kept growing. Only that disk changed.", "confirm": "member" },
+        "biolatency": { "out": "     msecs           : count     distribution\n         4 -> 7      : 2841     |****************************************|\n         8 -> 15     : 402      |*****                                   |\n       512 -> 1023   : 96       |*                                       |\n      1024 -> 2047   : 21       |                                        |", "note": "Two groups: normal I/O at 4 to 15 ms and a cluster near one second, the retries. biolatency -D would split it by disk; this alone rules nothing out." }
+      },
+      "fixed": "With sdc out of the mirror, md serves reads from its healthy partner. Search p99 drops back to 130 ms; the array rebuilds onto a spare in the morning.",
+      "why": "A dying disk retried failed reads for up to a second each, and md kept waiting on it, because mirrors hide errors and stay clean. Checking errors first finds it: dmesg shows the read errors, and iostat shows one member at 912 ms await next to healthy twins at 6 ms.",
+      "lesson": "09-08-disk-methods"
+    },
+    {
+      "id": "09-discard-batches",
+      "title": "Kafka produce latency spikes every hour",
+      "host": "kafka-broker-4",
+      "sev": 2,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": ["Producers see 2 to 4 s acks for about a minute at the top of every hour", "Between spikes produce p99 is 15 ms", "Retention was cut from 7 days to 1 day last week", "CPU and network graphs stay flat through the spikes"],
+      "suspects": [
+        { "id": "discard", "name": "Discard commands from deleted segments", "fix": { "cmd": "mount -o remount,nodiscard /var/lib/kafka && systemctl enable --now fstrim.timer", "out": "Created symlink /etc/systemd/system/timers.target.wants/fstrim.timer → /usr/lib/systemd/system/fstrim.timer." } },
+        { "id": "writeback", "name": "Dirty page writeback burst", "fix": { "cmd": "sysctl -w vm.dirty_background_bytes=268435456", "out": "vm.dirty_background_bytes = 268435456" } },
+        { "id": "replay", "name": "A consumer replaying old data from disk", "fix": { "cmd": "kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group audit-replay --reset-offsets --to-latest --all-topics --execute", "out": "GROUP          TOPIC   PARTITION  NEW-OFFSET\naudit-replay   orders  0          88412093" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property kafka.service CPUWeight=1000", "out": "" } }
+      ],
+      "cause": "discard",
+      "clues": {
+        "uptime": { "out": " 23:00:41 up 9 days,  2:14,  0 users,  load average: 6.20, 2.10, 1.40", "note": "The 1-minute load jumped from about 1 to 6: something started blocking just now. Rules nothing out yet." },
+        "vmstat": { "out": " r  b   si   so    bi    bo  us sy id wa\n 1  9    0    0   210 43120   6  3 62 29", "note": "9 tasks blocked, but writes (bo) stay at the usual 42 MB/s, reads (bi) are near zero and the CPUs are 62% idle: no write burst, no replay, no CPU limit.", "rules": ["writeback", "replay", "cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall     6.2    3.1     28.7    62.0", "note": "The CPUs are mostly idle and waiting on I/O. Rules out CPU saturation.", "rules": ["cpu"] },
+        "iostat": { "out": "Device       tps    await  aqu-sz  %util\nnvme0n1   1980.0   381.20   64.10  100.0", "note": "The queue is full and requests wait 381 ms, though vmstat shows no extra reads or writes. The disk is busy with something else." },
+        "pidstat": { "out": "  PID   kB_rd/s   kB_wr/s  iodelay  Command\n 1412       0.0   42880.0      412  java\n  611       0.0       0.0      980  jbd2/nvme0n1p1-8", "note": "Only the broker writes, at its usual rate, and nothing reads. The journal thread jbd2 is stuck waiting. Rules out a replaying consumer.", "rules": ["replay"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           63882       14210        1904          12       47768       48911\nSwap:              0           0           0", "note": "No swap and plenty available; the page cache holds recent segments, which is normal for Kafka. Rules nothing out." },
+        "biolatency": { "out": "operation = Write\n     msecs           : count     distribution\n         0 -> 1      : 41022    |****************************************|\n\noperation = Discard\n     msecs           : count     distribution\n       256 -> 511    : 1310     |****************************************|\n       512 -> 1023   : 402      |************                            |", "note": "Writes finish in under a millisecond, but 1,700 discards take 256 ms to 1 s each and fill the queue.", "confirm": "discard" },
+        "biosnoop": { "out": "TIME(s)    COMM              PID    DISK     T  SECTOR      BYTES      LAT(ms)\n0.000000   jbd2/nvme0n1p1-8  611    nvme0n1  D  884736000   134217728   412.80\n0.000412   java              1412   nvme0n1  W  12880312    16384       398.10", "note": "jbd2 issues discards (T = D) of 128 MiB at a time; a normal 16 KB write queued behind them waits 398 ms.", "confirm": "discard" }
+      },
+      "fixed": "With online discard off, deleting segments costs only metadata. The hourly spikes vanish, and the weekly fstrim run trims free space in one quiet pass.",
+      "why": "The data file system was mounted with the discard option, so deleting an hour of segments sent hundreds of large discard commands at journal commit. They move no data but keep the SSD busy, and normal writes queue behind them. biolatency -F splits latency by I/O type and shows the slow Discard operations at once.",
+      "lesson": "09-04-busy-disks"
+    },
+    {
+      "id": "09-write-through",
+      "title": "Order commits went from 1 ms to 15 ms tonight",
+      "host": "orders-db-1",
+      "sev": 2,
+      "tier": 3,
+      "burn": 330,
+      "symptoms": ["Commit latency 15 ms since 21:40, normally under 1 ms", "Dashboard: about 1,200 disk I/O a second, the same as every night", "Product page reads are as fast as ever", "Six SAS disks in one hardware RAID-10 virtual disk; the RAID health check is green"],
+      "suspects": [
+        { "id": "wcache", "name": "Controller cache switched to write-through", "fix": { "cmd": "storcli /c0/v0 set wrcache=awb", "out": "Controller = 0\nStatus = Success\nDescription = None\n\nVD Property Value Status  ErrCd ErrMsg\n 0 wrCache  AWB   Success     0 -" } },
+        { "id": "noisy", "name": "Another process writing to the array", "fix": { "cmd": "ionice -c 3 -p 5120", "out": "" } },
+        { "id": "growth", "name": "More writes than usual", "fix": { "cmd": "systemctl stop order-import.timer", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "wcache",
+      "clues": {
+        "uptime": { "out": " 23:52:10 up 118 days,  6:02,  2 users,  load average: 3.40, 3.32, 3.10", "note": "Load 3 on 32 CPUs. Nothing looks saturated; rules nothing out." },
+        "dmesg": { "out": "[Tue Dec 22 21:40:07 2026] megaraid_sas 0000:03:00.0: 6302 (756510007s/0x0008/info) - Battery relearn started", "note": "The controller started a battery learn cycle at 21:40, the minute latency changed. Suspicious timing, but by itself it proves nothing." },
+        "vmstat": { "out": " r  b   si   so    bi    bo  us sy id wa\n 2  4    0    0  2210 14480   8  2 84  6", "note": "No swapping, and writes (bo) are the usual 14 MB/s. Rules out memory pressure.", "rules": ["swap"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:          257842      164210        4120         880       89512       90220\nSwap:           8191           0        8191", "note": "90 GB available and swap unused. Rules out memory pressure.", "rules": ["swap"] },
+        "iostat": { "out": "Device      tps      kB/s   rqm/s    await  aqu-sz  areq-sz  %util\nsda      1240.0   16660.0    0.00    10.80   13.39    13.44   98.7", "note": "1,240 I/O a second, the usual load, but each now takes 11 ms on average. The rate did not grow; the device got slower.", "rules": ["growth"] },
+        "pidstat": { "out": "  PID   kB_rd/s   kB_wr/s  iodelay  Command\n 2840    2190.0   14110.0     3912  mysqld\n 5120       0.0     120.0        2  binlog-backup", "note": "mysqld does nearly all the I/O; the binlog backup writes 120 kB/s. Rules out another writer.", "rules": ["noisy"] },
+        "sar disk": { "out": "              DEV       tps     await     %util\n09:30:01 PM   sda   1231.40      0.41      31.20\n09:50:01 PM   sda   1238.10     10.70      98.40", "note": "The same I/O rate before and after 21:40, but await went from 0.4 ms to 10.7 ms. Rules out more writes.", "rules": ["growth"] },
+        "biolatency": { "out": "operation = Read\n     msecs           : count     distribution\n         2 -> 3      : 2210     |*************                           |\n         4 -> 7      : 6402     |****************************************|\n\noperation = Write\n     msecs           : count     distribution\n         8 -> 15     : 9180     |****************************************|\n        16 -> 31     : 1440     |******                                  |", "note": "Reads take 4 to 7 ms, as spinning disks do. Writes now take 8 to 31 ms: nothing absorbs them, so the controller is no longer caching writes.", "confirm": "wcache" },
+        "ext4slower": { "out": "TIME     COMM           PID    T BYTES   OFF_KB   LAT(ms) FILENAME\n23:52:11 mysqld         2840   S 0       0          16.42 ib_logfile0\n23:52:11 mysqld         2840   S 0       0          15.88 binlog.004112", "note": "Every fsync (T = S) of the redo log and binlog takes 16 ms: commits wait on writes, not on locks or CPU. Rules nothing out by itself." }
+      },
+      "fixed": "With write-back forced on, writes land in the controller cache again and commits drop to 0.6 ms. A ticket to replace the aging battery is filed, since forced write-back risks the cache on a power cut.",
+      "why": "During a battery learn cycle the controller cannot trust its battery, so it switches the virtual disk from write-back to write-through, and every write waits for the spinning disks. biolatency -F shows it: reads unchanged at 4 to 7 ms, writes jumped from under a millisecond to 8 to 31 ms.",
+      "lesson": "09-02-disk-models"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "section": 12,
+  "incidents": [
+    {
+      "id": "12-forgotten-fio",
+      "title": "Replica lag grew to 40 minutes",
+      "host": "pg-replica-3",
+      "sev": 3,
+      "tier": 1,
+      "burn": 200,
+      "symptoms": ["Replica lag grew from 0 to 40 minutes since 18:00", "Read queries on the replica are slow", "The performance team tried new storage settings on this fleet this afternoon", "No deploys today"],
+      "suspects": [
+        { "id": "fio", "name": "A leftover benchmark still running", "fix": { "cmd": "kill 22101", "out": "" } },
+        { "id": "backup", "name": "Base backup reading the data disk", "fix": { "cmd": "ionice -c 3 -p 3410", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property postgresql.service CPUWeight=1000", "out": "" } }
+      ],
+      "cause": "fio",
+      "clues": {
+        "top": { "out": "%Cpu(s):  9.1 us, 11.2 sy,  0.0 ni, 22.4 id, 57.0 wa\n  PID USER      %CPU COMMAND\n22101 perfteam  38.2 fio\n 1812 postgres   6.1 postgres", "note": "A fio process from the perf team is the busiest task, and the CPUs mostly wait on I/O.", "rules": ["cpu"], "confirm": "fio" },
+        "pidstat": { "out": "  PID    kB_rd/s    kB_wr/s  iodelay  Command\n22101   412880.0   402110.0     4120  fio\n 1812     4210.0     1880.0      912  postgres", "note": "fio reads and writes 400 MB/s each, a hundred times the replica's own I/O, and no backup process is running.", "rules": ["backup"], "confirm": "fio" },
+        "iostat": { "out": "Device       tps       kB/s   rqm/s   await  aqu-sz  areq-sz  %util\nnvme1n1  51220.0   814990.0    0.00    2.48  127.10    15.91  100.0", "note": "The data disk has 127 requests in flight at all times: something drives it at a deep queue depth." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall     9.1   11.2     57.0    22.4", "note": "The CPUs wait on I/O more than they work. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 2 14    0    0   9 11 22 57", "note": "14 tasks blocked on I/O and no swapping. Rules out memory pressure and CPU saturation.", "rules": ["swap", "cpu"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           64216       18210        3120        8410       42886       37120\nSwap:           4095           0        4095", "note": "37 GB available, swap untouched. Rules out memory pressure.", "rules": ["swap"] }
+      },
+      "fixed": "With fio stopped, the disk queue drains, the replica catches up within 20 minutes and read latency returns to normal.",
+      "why": "A random read/write fio test at queue depth 128 was started in a tmux session with a 24-hour runtime and never stopped: fire-and-forget, passive benchmarking. It kept the replica's disk saturated for hours. top and pidstat name it at once.",
+      "lesson": "12-04-active-benchmarking"
+    },
+    {
+      "id": "12-one-thread-loadgen",
+      "title": "Load test tops out at a third of the launch target",
+      "host": "loadgen-1",
+      "sev": 3,
+      "tier": 1,
+      "burn": 180,
+      "symptoms": ["The pre-launch load test tops out at 9,800 requests a second", "The launch needs 30,000; the team wants to order more servers", "Target servers report 25% CPU during the test", "The test runs wrk from this one machine"],
+      "suspects": [
+        { "id": "client", "name": "The load generator itself is the limit", "fix": { "cmd": "wrk -t16 -c800 -d120s https://launch-stage.internal/checkout", "out": "Running 2m test @ https://launch-stage.internal/checkout\n  16 threads and 800 connections\nRequests/sec:  31244.08\nTransfer/sec:     98.12MB" } },
+        { "id": "target", "name": "Target servers saturated", "fix": { "cmd": "kubectl scale deployment/checkout --replicas=24", "out": "deployment.apps/checkout scaled" } },
+        { "id": "link", "name": "Network link saturated", "fix": { "cmd": "ethtool -L eth0 combined 16", "out": "" } }
+      ],
+      "cause": "client",
+      "clues": {
+        "uptime": { "out": " 22:31:50 up 2 days,  4:12,  2 users,  load average: 1.04, 1.01, 0.62", "note": "Load 1 on 16 CPUs: one thread does all the work. A hint; rules nothing out." },
+        "mpstat": { "out": "CPU    %usr   %sys   %idle\nall     7.9    4.3    87.8\n  0     2.1    1.2    96.7\n  5    68.2   31.8     0.0\n  9     1.8    0.9    97.3", "note": "One CPU at 100% while 15 others idle: the load generator's single thread is the bottleneck, not the target.", "confirm": "client" },
+        "top": { "out": "%Cpu(s):  7.9 us,  4.3 sy, 87.8 id\n  PID USER      %CPU COMMAND\n 7120 qa         99.9 wrk", "note": "wrk uses exactly one CPU: it was started with -t1.", "confirm": "client" },
+        "pidstat": { "out": "  PID    %usr %system   %CPU   CPU  Command\n 7120    68.1    31.8   99.9     5  wrk", "note": "wrk is pinned at 100% of CPU 5.", "confirm": "client" },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0   29410.00  21880.00  30880.40   3210.20      2.53", "note": "The 10 Gbit/s link is 2.5% used. Rules out the network.", "rules": ["link"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 1  0    0    0   8  4 88  0", "note": "One runnable task on 16 CPUs. The client has spare CPUs it is not using." }
+      },
+      "fixed": "With 16 threads the same machine drives 31,000 requests a second and the target servers still have headroom. No new servers needed.",
+      "why": "wrk ran with one thread, so the load generator hit 100% of a single CPU at 9,800 requests a second and could push no harder. Apply USE to every resource, the client included: mpstat -P ALL shows one hot CPU on the load generator, not on the target.",
+      "lesson": "12-02-how-benchmarks-fail"
+    },
+    {
+      "id": "12-single-flow",
+      "title": "DR copy will miss its window by three hours",
+      "host": "archive-sync-1",
+      "sev": 3,
+      "tier": 2,
+      "burn": 260,
+      "symptoms": ["The nightly 9 TB copy to the DR region will take 4 hours; the window is 1 hour", "Both hosts have 25 Gbit/s links", "The copy runs at a steady 600 MB/s", "The vendor sheet says the storage writes 3 GB/s"],
+      "suspects": [
+        { "id": "flow", "name": "One TCP flow is capped", "fix": { "cmd": "rclone copy /srv/archive dr:/srv/archive --transfers 16 --multi-thread-streams 8", "out": "Transferred:   412.004 GiB / 9.000 TiB, 4%, 2.812 GiB/s, ETA 52m10s" } },
+        { "id": "disk", "name": "Source disks too slow", "fix": { "cmd": "echo 4096 > /sys/block/nvme0n1/queue/read_ahead_kb", "out": "" } },
+        { "id": "cpu", "name": "Encryption saturating a CPU", "fix": { "cmd": "sed -i 's/^Ciphers .*/Ciphers aes128-gcm@openssh.com/' /etc/ssh/ssh_config", "out": "" } },
+        { "id": "loss", "name": "Packet loss on the WAN path", "fix": { "cmd": "sysctl -w net.ipv4.tcp_congestion_control=bbr", "out": "net.ipv4.tcp_congestion_control = bbr" } }
+      ],
+      "cause": "flow",
+      "clues": {
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s     txkB/s   %ifutil\neth0   21140.00 412880.00   1380.20  614220.10     19.66", "note": "614 MB/s out is about 5 Gbit/s, 20% of the 25 Gbit/s link. The link has room; something else caps the copy." },
+        "iostat": { "out": "Device      tps       kB/s    await  aqu-sz  %util\nnvme0n1   4810.0   615680.0     0.31    1.49   38.0", "note": "The source disks read 615 MB/s at 0.3 ms with a queue under 2: they could give much more. Rules out the disks.", "rules": ["disk"] },
+        "mpstat": { "out": "CPU    %usr   %sys   %soft   %idle\nall     3.8    4.1     2.2    89.9\n  7    21.2   14.9     6.1    57.8", "note": "The busiest CPU is 42% used, so encryption is not maxing a core. Rules out the CPU.", "rules": ["cpu"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    0.00      1.00  21120.00 412810.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      0.00      0.40      0.00      0.00", "note": "0.4 retransmits a second out of 400,000 segments. Rules out path loss.", "rules": ["loss"] },
+        "ss": { "out": "ESTAB 0 4194304 10.8.1.21:41220 10.9.1.30:22 users:((\"ssh\",pid=8120,fd=3))\n     cubic rtt:11.2/0.3 mss:8948 cwnd:4410 delivery_rate 4.98Gbps busy:3600000ms", "note": "One connection carries the whole copy at a steady 4.98 Gbit/s with no loss. Suspiciously round; a hint, not proof." },
+        "iperf3": { "out": "$ iperf3 -c dr-sync-1 -t 10\n[  5]   0.00-10.00  sec  5.78 GBytes  4.97 Gbits/sec    0   sender\n$ iperf3 -c dr-sync-1 -t 10 -P 8\n[SUM]   0.00-10.00  sec  28.1 GBytes  24.1 Gbits/sec    0   sender", "note": "One stream stops at 4.97 Gbit/s; eight parallel streams reach 24.1. The path caps each flow, not the link.", "confirm": "flow" },
+        "netperf": { "out": "MIGRATED TCP STREAM TEST from 0.0.0.0 to dr-sync-1\nRecv   Send    Send\nSocket Socket  Message  Elapsed\nSize   Size    Size     Time     Throughput\nbytes  bytes   bytes    secs.    10^6bits/sec\n131072 16384   16384    10.00    4968.12", "note": "A single netperf stream also stops near 5,000 Mbit/s: a per-flow ceiling on the path.", "confirm": "flow" }
+      },
+      "fixed": "Sixteen parallel transfers fill 23 Gbit/s of the link and the copy finishes in 55 minutes.",
+      "why": "Between regions the provider limits each TCP flow to about 5 Gbit/s, so a single-stream copy can never fill a 25 Gbit/s link. iperf3 with and without -P proves it in 20 seconds: one stream stops at 5 Gbit/s, parallel streams reach line rate.",
+      "lesson": "12-03-benchmark-types"
+    },
+    {
+      "id": "12-working-set",
+      "title": "New search nodes are twice as slow as the benchmark promised",
+      "host": "search-new-04",
+      "sev": 3,
+      "tier": 3,
+      "burn": 320,
+      "symptoms": ["The new search nodes benchmarked 30% faster than the old ones last week", "In production they are twice as slow at p99", "New nodes: faster CPUs, NVMe disks and a lower monthly price", "Query mix and rate are the same as on the old nodes"],
+      "suspects": [
+        { "id": "wss", "name": "Working set larger than the page cache", "fix": { "cmd": "curl -s -XPUT localhost:9200/_cluster/settings -H 'Content-Type: application/json' -d '{\"persistent\":{\"cluster.routing.allocation.exclude._name\":\"search-new-*\"}}'", "out": "{\"acknowledged\":true,\"persistent\":{\"cluster\":{\"routing\":{\"allocation\":{\"exclude\":{\"_name\":\"search-new-*\"}}}}},\"transient\":{}}" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property opensearch.service CPUWeight=1000", "out": "" } },
+        { "id": "swap", "name": "JVM heap swapped out", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "net", "name": "Slow network between nodes", "fix": { "cmd": "ethtool -C eth0 adaptive-rx on", "out": "" } },
+        { "id": "noisy", "name": "Another process using the disk", "fix": { "cmd": "ionice -c 3 -p 6120", "out": "" } }
+      ],
+      "cause": "wss",
+      "clues": {
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    22.4    4.1     18.2    55.3", "note": "55% idle with 18% iowait. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so      bi    bo  us sy id wa\n 3 11    0    0  412880  2210  22  4 55 18", "note": "No swapping, but 412 MB/s of reads (bi) and 11 blocked tasks: the node reads its index from disk constantly.", "rules": ["swap"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:          128740       34210        1210          88       93320       92980\nSwap:              0           0           0", "note": "The page cache is full at 93 GB and free memory is near zero. Normal for a busy cache, so it rules nothing out." },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0   18120.00  17410.00  21020.40  38110.20      2.38", "note": "The link is 2% used. Rules out the network.", "rules": ["net"] },
+        "pidstat": { "out": "  PID    kB_rd/s   kB_wr/s  iodelay  Command\n 4120   411020.0    2100.0     8120  java", "note": "All the reads come from the search JVM. Rules out another process.", "rules": ["noisy"] },
+        "iostat": { "out": "Device       tps       kB/s    await  aqu-sz  %util\nnvme0n1  51420.0   412110.0     0.22   11.30   99.0", "note": "51,000 reads a second at 0.2 ms each. The NVMe is fast, but even 0.2 ms is a hundred times a cached read." },
+        "cachestat": { "out": "    HITS   MISSES  DIRTIES HITRATIO   BUFFERS_MB  CACHED_MB\n  148210    92880      410   61.47%          112      93204", "note": "Only 61% of page lookups hit the cache: the index the queries touch is bigger than 93 GB of cache. The old nodes, with 512 GB of RAM, ran near 99%.", "confirm": "wss" }
+      },
+      "fixed": "Shards move back to the 512 GB nodes, the cache hit ratio returns to 99% and p99 drops below the old baseline. The new nodes get more RAM before the next try.",
+      "why": "The benchmark used a 20 GB sample index that fit in any node's page cache, so it measured CPU speed. Production's hot set is several times larger than 128 GB of RAM, so every miss became an NVMe read. cachestat shows the hit ratio at once; always ask what working set a benchmark used and where it was cached.",
+      "lesson": "12-06-questions-to-ask"
+    }
+  ]
+}

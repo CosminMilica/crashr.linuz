@@ -1,0 +1,170 @@
+{
+  "section": 4,
+  "title": "Disks",
+  "story": "Disks, filesystems and swap: everything the machine stores sits on something half set up.",
+  "levels": [
+    {
+      "id": "4.1",
+      "title": "A home for backups",
+      "tagline": "New disk, no filesystem",
+      "story": "A new 20G disk for backups is attached, and the previous admin even partitioned it.\nGive it an ext4 filesystem and make it usable at /srv/backup. The 100G archive disk from the old server is attached too: leave it alone.",
+      "lessons": ["04-01-partitions", "04-02-filesystems"],
+      "hints": [
+        { "lesson": "04-01-partitions", "text": "`parted -l`, `fdisk -l` and `lsblk` show the table; `lsblk` is the quick way to find your device name." },
+        { "lesson": "04-02-filesystems", "text": "`mkfs -t ext4 /dev/sdf2` creates a filesystem once, and it destroys any data already on that partition." }
+      ],
+      "goals": [
+        { "text": "Find the new partition", "check": { "saw": "sdb1" } },
+        { "text": "Give it an ext4 filesystem, and only it", "check": { "all": [{ "fstype": ["/dev/sdb1", "ext4"] }, { "fstype": ["/dev/sdc1", "xfs"] }] } },
+        { "text": "Mount it on /srv/backup", "check": { "all": [{ "mounted": ["/srv/backup", "/dev/sdb1"] }, { "fstype": ["/dev/sdc1", "xfs"] }] } }
+      ],
+      "par": ["lsblk -f", "sudo mkfs -t ext4 /dev/sdb1", "sudo mount /dev/sdb1 /srv/backup"],
+      "panel": ["disks"],
+      "help": "fdisk -l, parted -l",
+      "win": "20G of fresh ext4 on /srv/backup, and the archive untouched.",
+      "why": "lsblk -f shows sdb1 with no FSTYPE, which is the new, empty partition; sdc1 already holds xfs with data. mkfs writes the filesystem once, and mount attaches it to the existing /srv/backup directory.",
+      "disks": [
+        { "name": "sda", "size": "40G", "parts": [{ "name": "sda1", "size": "39G", "used": "9.1G", "fstype": "ext4", "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11" }] },
+        { "name": "sdb", "size": "20G", "parts": [{ "name": "sdb1", "size": "20G", "newUuid": "8e3b5c71-4f0a-4d2e-9b6c-1a7d0e5f2c38" }] },
+        { "name": "sdc", "size": "100G", "parts": [{ "name": "sdc1", "size": "100G", "used": "61G", "fstype": "xfs", "label": "archive", "uuid": "f07a3e19-52c4-4b8d-a9e1-6d2c8b4f0a57" }] }
+      ],
+      "fs": {
+        "/srv/backup/": { "dir": true },
+        "/srv/archive/": { "dir": true },
+        "/home/ana/notes.txt": "Backup disk is in and partitioned. Filesystem and mount still to do. Archive disk from the old box is attached for now, do not touch it. - previous admin\n"
+      },
+      "commands": [
+        { "match": "^sudo mount( -t ext4)? (/dev/sdb1|UUID=8e3b5c71-4f0a-4d2e-9b6c-1a7d0e5f2c38|LABEL=\\S+) /srv/backup/?$", "when": { "all": [{ "fstype": ["/dev/sdb1", "ext4"] }, { "unmounted": "/srv/backup" }] }, "out": "", "effects": [{ "part": ["sdb1", { "used": "0.1G" }] }, { "mount": ["/dev/sdb1", "/srv/backup", "ext4"] }, { "write": ["/srv/backup/lost+found/.keep", ""] }] },
+        { "match": "^sudo fdisk -l$", "out": "Disk /dev/sda: 40 GiB, 42949672960 bytes, 83886080 sectors\nDisk model: QEMU HARDDISK   \nUnits: sectors of 1 * 512 = 512 bytes\nDisklabel type: gpt\n\nDevice     Start      End  Sectors Size Type\n/dev/sda1   2048 83884031 83881984  40G Linux filesystem\n\n\nDisk /dev/sdb: 20 GiB, 21474836480 bytes, 41943040 sectors\nDisk model: QEMU HARDDISK   \nUnits: sectors of 1 * 512 = 512 bytes\nDisklabel type: gpt\n\nDevice     Start      End  Sectors Size Type\n/dev/sdb1   2048 41940991 41938944  20G Linux filesystem\n\n\nDisk /dev/sdc: 100 GiB, 107374182400 bytes, 209715200 sectors\nDisk model: QEMU HARDDISK   \nUnits: sectors of 1 * 512 = 512 bytes\nDisklabel type: gpt\n\nDevice     Start       End   Sectors  Size Type\n/dev/sdc1   2048 209713151 209711104  100G Linux filesystem" },
+        { "match": "^sudo fdisk -l /dev/sd([abc])$", "out": "Use fdisk -l without a device here: it lists every disk.", "err": true },
+        { "match": "^fdisk -l( /dev/\\S+)?$", "out": "fdisk: cannot open /dev/sda: Permission denied\nfdisk: cannot open /dev/sdb: Permission denied\nfdisk: cannot open /dev/sdc: Permission denied", "err": true },
+        { "match": "^sudo parted -l$", "out": "Model: ATA QEMU HARDDISK (scsi)\nDisk /dev/sda: 42.9GB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\n\nNumber  Start   End     Size    File system  Name  Flags\n 1      1049kB  42.9GB  42.9GB  ext4\n\nModel: ATA QEMU HARDDISK (scsi)\nDisk /dev/sdb: 21.5GB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\n\nNumber  Start   End     Size    File system  Name    Flags\n 1      1049kB  21.5GB  21.5GB               backup\n\nModel: ATA QEMU HARDDISK (scsi)\nDisk /dev/sdc: 107GB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\n\nNumber  Start   End    Size   File system  Name     Flags\n 1      1049kB  107GB  107GB  xfs          archive" },
+        { "match": "^parted -l$", "out": "Error: Could not stat device /dev/sda - Permission denied.", "err": true },
+        { "match": "^sudo (mkfs(\\.ext[234])?|mke2fs)( -t ext[234])?( -L \\S+)? /dev/sdb$", "out": "mke2fs 1.47.2 (1-Jan-2025)\nFound a gpt partition table in /dev/sdb\nProceed anyway? (y,N) n", "err": true },
+        { "match": "^sudo (?=.* -F( |$))(mkfs(\\.ext[234])?|mke2fs)( -t ext[234])?( -F| -L \\S+)* /dev/sdc1$", "out": "mke2fs 1.47.2 (1-Jan-2025)\n/dev/sdc1 contains a xfs file system labelled 'archive'\nCreating filesystem with 26213888 4k blocks and 6553600 inodes\nFilesystem UUID: 3d9e1b70-6a2f-4c85-b1e4-07f9a5c3d261\nWriting superblocks and filesystem accounting information: done", "effects": [{ "part": ["sdc1", { "fstype": "ext4", "label": "", "used": "24K", "uuid": "3d9e1b70-6a2f-4c85-b1e4-07f9a5c3d261" }] }] },
+        { "match": "^sudo (mkfs(\\.ext[234])?|mke2fs)( -t ext[234])?( -L \\S+)? /dev/sdc1$", "out": "mke2fs 1.47.2 (1-Jan-2025)\n/dev/sdc1 contains a xfs file system labelled 'archive'\nProceed anyway? (y,N) n", "err": true },
+        { "match": "^sudo mkfs(\\.xfs| -t xfs)( -L \\S+)? /dev/sdc1$", "out": "mkfs.xfs: /dev/sdc1 appears to contain an existing filesystem (xfs).\nmkfs.xfs: Use the -f option to force overwrite.", "err": true }
+      ]
+    },
+    {
+      "id": "4.2",
+      "title": "After the power cut",
+      "tagline": "A filesystem that will not mount",
+      "story": "A power cut just after midnight hit the external disk box. The server rode it out on its UPS, but /srv/data did not come back.\nThe team says their files are gone. Bring them back without losing anything.",
+      "lessons": ["04-02-filesystems", "02-15-error-messages"],
+      "hints": [
+        { "lesson": "04-02-filesystems", "text": "`fsck` repairs only unmounted filesystems; `fsck -n` checks without changing anything and `fsck -b` uses a backup superblock." },
+        { "lesson": "04-02-filesystems", "text": "`mkfs -t ext4 /dev/sdf2` creates a filesystem once, and it destroys any data already on that partition." }
+      ],
+      "goals": [
+        { "text": "Find out why /srv/data is not mounted", "check": { "any": [{ "saw": "group descriptors corrupted" }, { "saw": "UNEXPECTED INCONSISTENCY" }, { "saw": "Group descriptor 12 checksum" }] } },
+        { "text": "Repair the filesystem, keep the data", "check": { "all": [{ "flag": "fscked" }, { "not": { "flag": "wiped" } }] } },
+        { "text": "Mount /srv/data again", "check": { "all": [{ "mounted": ["/srv/data", "/dev/sdb1"] }, { "not": { "flag": "wiped" } }] } }
+      ],
+      "par": ["dmesg", "sudo fsck -y /dev/sdb1", "sudo mount /srv/data"],
+      "panel": ["disks"],
+      "win": "The files were never gone, only out of reach.",
+      "why": "The kernel refused to mount a filesystem with corrupted group descriptors, and fsck -p gives up on damage like that because it only fixes routine problems. A manual fsck on the unmounted partition repairs it, and mount then finds it through /etc/fstab. mkfs would also give you something mountable, but empty.",
+      "disks": [
+        { "name": "sda", "size": "40G", "parts": [{ "name": "sda1", "size": "39G", "used": "9.1G", "fstype": "ext4", "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11" }] },
+        { "name": "sdb", "size": "100G", "parts": [{ "name": "sdb1", "size": "100G", "used": "35G", "fstype": "ext4", "label": "data", "uuid": "7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804", "dirty": true }] }
+      ],
+      "fs": { "/etc/fstab": "# /etc/fstab: static file system information.\nUUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 /         ext4 errors=remount-ro 0 1\nUUID=7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804 /srv/data ext4 defaults,nofail    0 2\n", "/srv/data/": { "dir": true } },
+      "journal": [
+        { "unit": "kernel", "time": "00:09:42", "msg": "usb 2-1: USB disconnect, device number 2" },
+        { "unit": "kernel", "time": "00:09:42", "prio": 3, "msg": "EXT4-fs (sdb1): shut down requested (2)" },
+        { "unit": "kernel", "time": "00:11:15", "msg": "sd 6:0:0:0: [sdb] 209715200 512-byte logical blocks: (107 GB/100 GiB)" },
+        { "unit": "systemd", "pid": 1, "time": "00:11:17", "msg": "Mounting srv-data.mount - /srv/data..." },
+        { "unit": "kernel", "time": "00:11:17", "prio": 3, "msg": "EXT4-fs error (device sdb1): ext4_check_descriptors:4231: comm mount: Checksum for group 12 failed (31744!=8996)" },
+        { "unit": "kernel", "time": "00:11:17", "prio": 3, "msg": "EXT4-fs (sdb1): group descriptors corrupted!" },
+        { "unit": "systemd", "pid": 1, "time": "00:11:17", "prio": 3, "msg": "srv-data.mount: Mount process exited, code=exited, status=32/n/a" },
+        { "unit": "systemd", "pid": 1, "time": "00:11:17", "prio": 3, "msg": "srv-data.mount: Failed with result 'exit-code'." },
+        { "unit": "systemd", "pid": 1, "time": "00:11:17", "prio": 3, "msg": "Failed to mount srv-data.mount - /srv/data." }
+      ],
+      "dmesg": ["[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (gcc-15 15.1.0) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)", "[    0.412331] Memory: 8001234K/8388152K available", "[    2.118250] EXT4-fs (sda1): mounted filesystem 2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 r/w with ordered data mode. Quota mode: none.", "[    9.774310] EXT4-fs (sdb1): mounted filesystem 7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804 r/w with ordered data mode. Quota mode: none.", "[266993.120414] usb 2-1: USB disconnect, device number 2", "[266993.120988] EXT4-fs (sdb1): shut down requested (2)", "[267086.502117] usb 2-1: new SuperSpeed USB device number 3 using xhci_hcd", "[267086.733201] sd 6:0:0:0: [sdb] 209715200 512-byte logical blocks: (107 GB/100 GiB)", "[267086.741552]  sdb: sdb1", "[267088.231552] EXT4-fs error (device sdb1): ext4_check_descriptors:4231: comm mount: Checksum for group 12 failed (31744!=8996)", "[267088.231601] EXT4-fs (sdb1): group descriptors corrupted!"],
+      "commands": [
+        { "match": "^sudo (fsck|e2fsck|fsck\\.ext4)( -[a-zA-Z]+)* (/dev/sdb1|UUID=7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/dev/disk/by-uuid/7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/srv/data)$", "when": { "mounted": ["/srv/data"] }, "out": "/dev/sdb1 is mounted.\ne2fsck: Cannot continue, aborting.", "err": true },
+        { "match": "^sudo (fsck|e2fsck|fsck\\.ext4)(?=.* -[a-zA-Z]*n)( -[a-zA-Z]+)* (/dev/sdb1|UUID=7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/dev/disk/by-uuid/7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/srv/data)$", "when": { "flag": "fscked" }, "out": "e2fsck 1.47.2 (1-Jan-2025)\n/dev/sdb1: clean, 48211/6553600 files, 9124012/26214144 blocks", "otherwise": "e2fsck 1.47.2 (1-Jan-2025)\nOne or more block group descriptor checksums are invalid.  Fix? no\n\nGroup descriptor 12 checksum is 0x7c00, should be 0x2334.  IGNORED.\n/dev/sdb1 contains a file system with errors, check forced.\nPass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nBlock bitmap differences:  -(393216--393279)\nFix? no\n\n\n/dev/sdb1: ********** WARNING: Filesystem still has errors **********\n\n/dev/sdb1: 48211/6553600 files (0.4% non-contiguous), 9124076/26214144 blocks", "otherwiseErr": true },
+        { "match": "^sudo (fsck|e2fsck|fsck\\.ext4)(?=.* -[a-zA-Z]*y)( -[a-zA-Z]+)* (/dev/sdb1|UUID=7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/dev/disk/by-uuid/7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/srv/data)$", "when": { "flag": "fscked" }, "out": "e2fsck 1.47.2 (1-Jan-2025)\n/dev/sdb1: clean, 48211/6553600 files, 9124012/26214144 blocks" },
+        { "match": "^sudo (fsck|e2fsck|fsck\\.ext4)(?=.* -[a-zA-Z]*y)( -[a-zA-Z]+)* (/dev/sdb1|UUID=7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/dev/disk/by-uuid/7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/srv/data)$", "out": "e2fsck 1.47.2 (1-Jan-2025)\nOne or more block group descriptor checksums are invalid.  Fix? yes\n\nGroup descriptor 12 checksum is 0x7c00, should be 0x2334.  FIXED.\n/dev/sdb1 contains a file system with errors, check forced.\nPass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nBlock bitmap differences:  -(393216--393279)\nFix? yes\n\nFree blocks count wrong for group #12 (31744, counted=31808).\nFix? yes\n\n\n/dev/sdb1: ***** FILE SYSTEM WAS MODIFIED *****\n/dev/sdb1: 48211/6553600 files (0.4% non-contiguous), 9124012/26214144 blocks", "effects": [{ "part": ["sdb1", { "dirty": false }] }, { "set": "fscked" }] },
+        { "match": "^sudo (fsck|e2fsck|fsck\\.ext4)(?=.* -[a-zA-Z]*[pa])( -[a-zA-Z]+)* (/dev/sdb1|UUID=7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/dev/disk/by-uuid/7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/srv/data)$", "when": { "flag": "fscked" }, "out": "/dev/sdb1: clean, 48211/6553600 files, 9124012/26214144 blocks", "otherwise": "/dev/sdb1 contains a file system with errors, check forced.\n/dev/sdb1: Group descriptor 12 checksum is 0x7c00, should be 0x2334.  \n\n/dev/sdb1: UNEXPECTED INCONSISTENCY; RUN fsck MANUALLY.\n\t(i.e., without -a or -p options)", "otherwiseErr": true },
+        { "match": "^sudo (fsck|e2fsck|fsck\\.ext4)( -f)? (/dev/sdb1|UUID=7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/dev/disk/by-uuid/7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/srv/data)$", "when": { "flag": "fscked" }, "out": "e2fsck 1.47.2 (1-Jan-2025)\n/dev/sdb1: clean, 48211/6553600 files, 9124012/26214144 blocks", "otherwise": "e2fsck 1.47.2 (1-Jan-2025)\nOne or more block group descriptor checksums are invalid.  Fix<y>? \nThis terminal cannot answer prompts: run it again with -y to fix every problem, or -n to only look.", "otherwiseErr": true },
+        { "match": "^(fsck|e2fsck|fsck\\.ext4)( -[a-zA-Z]+)* (/dev/sdb1|UUID=7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/dev/disk/by-uuid/7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804|/srv/data)$", "out": "fsck from util-linux 2.41\ne2fsck 1.47.2 (1-Jan-2025)\nfsck.ext4: Permission denied while trying to open /dev/sdb1\nYou must have r/w access to the filesystem or be root", "err": true },
+        { "match": "^sudo (mount /srv/data|mount /dev/sdb1 /srv/data|mount UUID=7c1e40a2-0d5b-4f39-8e6a-25b9c3f1d804 /srv/data|mount -a)$", "when": { "all": [{ "flag": "fscked" }, { "unmounted": "/srv/data" }, { "not": { "flag": "wiped" } }] }, "out": "", "effects": [{ "mount": ["/dev/sdb1", "/srv/data", "ext4"] }, { "write": ["/srv/data/projects/q1-plan.odt", "odt"] }, { "write": ["/srv/data/finance/budget-2027.ods", "ods"] }, { "write": ["/srv/data/photos/team-2026.jpg", "jpg"] }, { "write": ["/srv/data/lost+found/.keep", ""] }] },
+        { "match": "^sudo (?=.* -F( |$))(mkfs(\\.ext[234])?|mke2fs)( -t ext[234])?( -F| -L \\S+)* /dev/sdb1$", "out": "mke2fs 1.47.2 (1-Jan-2025)\n/dev/sdb1 contains a ext4 file system labelled 'data'\n\tlast mounted on /srv/data on Tue Dec 22 23:41:03 2026\nCreating filesystem with 26214144 4k blocks and 6553600 inodes\nFilesystem UUID: 0b6f2d94-7e31-4a58-9c0d-e4a1b7f63c25\nWriting superblocks and filesystem accounting information: done", "effects": [{ "part": ["sdb1", { "dirty": false, "used": "24K", "uuid": "0b6f2d94-7e31-4a58-9c0d-e4a1b7f63c25" }] }, { "set": "wiped" }] },
+        { "match": "^sudo (mkfs(\\.ext[234])?|mke2fs)( -t ext[234])?( -L \\S+)? /dev/sdb1$", "out": "mke2fs 1.47.2 (1-Jan-2025)\n/dev/sdb1 contains a ext4 file system labelled 'data'\n\tlast mounted on /srv/data on Tue Dec 22 23:41:03 2026\nProceed anyway? (y,N) n", "err": true }
+      ]
+    },
+    {
+      "id": "4.3",
+      "title": "Where did the swap go?",
+      "tagline": "A swap partition nobody uses",
+      "story": "The OOM killer has taken out postgres twice since midnight. The server has a 2G swap partition, yet free shows no swap at all.\nGet the swap working now and after every reboot.",
+      "lessons": ["04-03-swap", "04-02-filesystems"],
+      "hints": [
+        { "lesson": "04-03-swap", "text": "Set up a swap partition with `mkswap dev` then `swapon dev`, and add it to `/etc/fstab` for boot." },
+        { "lesson": "04-02-filesystems", "text": "Device names can change, so use the UUID from `blkid`, which never changes; `/etc/fstab` uses them to mount at boot." }
+      ],
+      "goals": [
+        { "text": "Find the swap partition's real UUID", "check": { "any": [{ "saw": "e81b07d3-2c4f-4a19-8d5e-3b6f0a9c7e24" }, { "saw": "9a4e6c12-0b7d-4f3a-b2e8-c5d1f7a03b69" }] } },
+        { "text": "Turn the swap on", "check": { "flag": "swap-on" } },
+        { "text": "Make it come back after a reboot", "check": { "all": [{ "any": [{ "all": [{ "not": { "flag": "remade" } }, { "file_matches": ["/etc/fstab", "^UUID=e81b07d3-2c4f-4a19-8d5e-3b6f0a9c7e24\\s+\\S+\\s+swap\\s"] }] }, { "all": [{ "flag": "remade" }, { "file_matches": ["/etc/fstab", "^UUID=9a4e6c12-0b7d-4f3a-b2e8-c5d1f7a03b69\\s+\\S+\\s+swap\\s"] }] }] }, { "file_contains": ["/etc/fstab", "UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 /"] }] } }
+      ],
+      "par": ["sudo blkid", "sudo sed -i 's/5f2a9c41-7d3e-4b8a-a6c2-91e0d4b7f356/e81b07d3-2c4f-4a19-8d5e-3b6f0a9c7e24/' /etc/fstab", "sudo swapon -a"],
+      "panel": ["disks", "cpu"],
+      "help": "swapon swapoff mkswap",
+      "win": "2G of swap, and fstab finds it by the UUID it really has.",
+      "why": "Running mkswap again writes a new swap signature with a new UUID, so the fstab line still named the old one and boot never found the swap. Put the UUID from blkid in fstab, and swapon -a uses the same line that boot uses, which also proves it works.",
+      "mem": {
+        "total": 3911,
+        "used": 3702,
+        "free": 96,
+        "cache": 113,
+        "avail": 118,
+        "swap": 0,
+        "swapUsed": 0
+      },
+      "disks": [
+        { "name": "sda", "size": "40G", "parts": [{ "name": "sda1", "size": "38G", "used": "12G", "fstype": "ext4", "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11" }, { "name": "sda2", "size": "2G", "fstype": "swap", "uuid": "e81b07d3-2c4f-4a19-8d5e-3b6f0a9c7e24" }] }
+      ],
+      "fs": {
+        "/etc/fstab": "# /etc/fstab: static file system information.\nUUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 /    ext4 errors=remount-ro 0 1\n# swap was on /dev/sda2 during installation\nUUID=5f2a9c41-7d3e-4b8a-a6c2-91e0d4b7f356 none swap sw              0 0\n",
+        "/proc/swaps": "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n",
+        "/root/.bash_history": { "content": "free -h\nswapoff -a\nmkswap /dev/sda2\nswapon /dev/sda2\nfree -h\napt full-upgrade\nreboot\n", "mode": "600" }
+      },
+      "units": [
+        { "name": "postgresql@17-main", "desc": "PostgreSQL Cluster 17-main", "exec": "/usr/lib/postgresql/17/bin/postgres -D /var/lib/postgresql/17/main", "listen": "127.0.0.1:5432" }
+      ],
+      "procs": [
+        { "pid": 1902, "user": "postgres", "cmd": "/usr/lib/postgresql/17/bin/postgres -D /var/lib/postgresql/17/main -c config_file=/etc/postgresql/17/main/postgresql.conf", "unit": "postgresql@17-main", "mem": 38.2, "cpu": 4.1 },
+        { "pid": 1907, "user": "postgres", "cmd": "postgres: 17/main: checkpointer", "mem": 6.1 },
+        { "pid": 2410, "user": "www-data", "cmd": "php-fpm: pool www", "mem": 21.7, "cpu": 2.2 },
+        { "pid": 2411, "user": "www-data", "cmd": "php-fpm: pool www", "mem": 20.9, "cpu": 1.8 }
+      ],
+      "journal": [
+        { "unit": "kernel", "time": "00:03:17", "msg": "Out of memory: Killed process 812 (postgres) total-vm:3512340kB, anon-rss:2871224kB, file-rss:0kB, shmem-rss:20480kB, UID:105 pgtables:6200kB oom_score_adj:0" },
+        { "unit": "systemd", "pid": 1, "time": "00:03:17", "msg": "postgresql@17-main.service: A process of this unit has been killed by the OOM killer." },
+        { "unit": "kernel", "time": "00:22:51", "msg": "Out of memory: Killed process 1541 (postgres) total-vm:3498112kB, anon-rss:2855010kB, file-rss:0kB, shmem-rss:20480kB, UID:105 pgtables:6188kB oom_score_adj:0" },
+        { "unit": "systemd", "pid": 1, "time": "00:22:51", "msg": "postgresql@17-main.service: A process of this unit has been killed by the OOM killer." }
+      ],
+      "dmesg": ["[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (gcc-15 15.1.0) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)", "[    0.412331] Memory: 8001234K/8388152K available", "[    1.904112] Adding 0k swap", "[266187.118225] postgres invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=0", "[266187.118301] Free swap  = 0kB", "[266187.118302] Total swap = 0kB", "[266187.118512] Out of memory: Killed process 812 (postgres) total-vm:3512340kB, anon-rss:2871224kB, file-rss:0kB, shmem-rss:20480kB, UID:105 pgtables:6200kB oom_score_adj:0", "[267371.902117] Out of memory: Killed process 1541 (postgres) total-vm:3498112kB, anon-rss:2855010kB, file-rss:0kB, shmem-rss:20480kB, UID:105 pgtables:6188kB oom_score_adj:0"],
+      "commands": [
+        { "match": "^(sudo )?swapon( --show)?$", "when": { "flag": "swap-on" }, "out": "NAME      TYPE      SIZE USED PRIO\n/dev/sda2 partition   2G   0B   -2", "otherwise": "" },
+        { "match": "^(sudo )?swapon (-s|--summary)$", "when": { "flag": "swap-on" }, "out": "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n/dev/sda2                               partition\t2097148\t\t0\t\t-2", "otherwise": "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority" },
+        { "match": "^sudo swapon (-a|-av|-va|-a -v|-v -a)$", "when": { "flag": "swap-on" }, "out": "" },
+        { "match": "^sudo swapon (-a|-av|-va|-a -v|-v -a)$", "when": { "any": [{ "all": [{ "any": [{ "all": [{ "not": { "flag": "remade" } }, { "file_matches": ["/etc/fstab", "^UUID=e81b07d3-2c4f-4a19-8d5e-3b6f0a9c7e24\\s+\\S+\\s+swap\\s"] }] }, { "all": [{ "flag": "remade" }, { "file_matches": ["/etc/fstab", "^UUID=9a4e6c12-0b7d-4f3a-b2e8-c5d1f7a03b69\\s+\\S+\\s+swap\\s"] }] }] }, { "file_contains": ["/etc/fstab", "UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 /"] }] }, { "file_matches": ["/etc/fstab", "^/dev/sda2\\s+\\S+\\s+swap\\s"] }] }, "out": "", "effects": [{ "mem": { "swap": 2047, "swapUsed": 0 } }, { "write": ["/proc/swaps", "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n/dev/sda2                               partition\t2097148\t\t0\t\t-2\n"] }, { "set": "swap-on" }] },
+        { "match": "^sudo swapon (-a|-av|-va|-a -v|-v -a)$", "out": "swapon: cannot find the device for UUID=5f2a9c41-7d3e-4b8a-a6c2-91e0d4b7f356", "err": true },
+        { "match": "^swapon (-a|-av|-va|-a -v|-v -a)$", "out": "swapon: cannot find the device for UUID=5f2a9c41-7d3e-4b8a-a6c2-91e0d4b7f356", "err": true },
+        { "match": "^sudo swapon (/dev/sda2|UUID=(e81b07d3-2c4f-4a19-8d5e-3b6f0a9c7e24|9a4e6c12-0b7d-4f3a-b2e8-c5d1f7a03b69)|/dev/disk/by-uuid/(e81b07d3-2c4f-4a19-8d5e-3b6f0a9c7e24|9a4e6c12-0b7d-4f3a-b2e8-c5d1f7a03b69))$", "when": { "flag": "swap-on" }, "out": "swapon: /dev/sda2: swapon failed: Device or resource busy", "err": true },
+        { "match": "^sudo swapon (/dev/sda2|UUID=(e81b07d3-2c4f-4a19-8d5e-3b6f0a9c7e24|9a4e6c12-0b7d-4f3a-b2e8-c5d1f7a03b69)|/dev/disk/by-uuid/(e81b07d3-2c4f-4a19-8d5e-3b6f0a9c7e24|9a4e6c12-0b7d-4f3a-b2e8-c5d1f7a03b69))$", "out": "", "effects": [{ "mem": { "swap": 2047, "swapUsed": 0 } }, { "write": ["/proc/swaps", "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n/dev/sda2                               partition\t2097148\t\t0\t\t-2\n"] }, { "set": "swap-on" }] },
+        { "match": "^sudo swapon UUID=5f2a9c41-7d3e-4b8a-a6c2-91e0d4b7f356$", "out": "swapon: cannot find the device for UUID=5f2a9c41-7d3e-4b8a-a6c2-91e0d4b7f356", "err": true },
+        { "match": "^swapon \\S+$", "out": "swapon: /dev/sda2: swapon failed: Operation not permitted", "err": true },
+        { "match": "^sudo swapoff (-a|/dev/sda2)$", "when": { "flag": "swap-on" }, "out": "", "effects": [{ "mem": { "swap": 0, "swapUsed": 0 } }, { "write": ["/proc/swaps", "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n"] }, { "unset": "swap-on" }], "otherwise": "swapoff: /dev/sda2: swapoff failed: Invalid argument", "otherwiseErr": true },
+        { "match": "^swapoff \\S+$", "out": "swapoff: /dev/sda2: swapoff failed: Operation not permitted", "err": true },
+        { "match": "^sudo mkswap( -f)? /dev/sda2$", "when": { "flag": "swap-on" }, "out": "mkswap: error: /dev/sda2 is mounted; will not make swapspace", "err": true },
+        { "match": "^sudo mkswap( -f)? /dev/sda2$", "out": "mkswap: /dev/sda2: warning: wiping old swap signature.\nSetting up swapspace version 1, size = 2 GiB (2147479552 bytes)\nno label, UUID=9a4e6c12-0b7d-4f3a-b2e8-c5d1f7a03b69", "effects": [{ "part": ["sda2", { "uuid": "9a4e6c12-0b7d-4f3a-b2e8-c5d1f7a03b69" }] }, { "set": "remade" }] },
+        { "match": "^mkswap( -f)? \\S+$", "out": "mkswap: cannot open /dev/sda2: Permission denied", "err": true }
+      ]
+    }
+  ]
+}

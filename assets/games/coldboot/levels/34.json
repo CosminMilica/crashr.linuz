@@ -1,0 +1,681 @@
+{
+  "section": 34,
+  "title": "Devices & modules",
+  "story": "A disk the kernel cannot read and a network card whose driver will not load.",
+  "levels": [
+    {
+      "id": "34.1",
+      "title": "Unknown filesystem",
+      "tagline": "The archive disk will not mount",
+      "story": "The archive disk will not mount: unknown filesystem type 'xfs'. It mounted fine in the old server.\nMount it at /srv/archive without weakening the rest of the hardening.",
+      "lessons": [
+        "34-04-loading",
+        "30-09-mounts-and-types"
+      ],
+      "hints": [
+        {
+          "lesson": "30-09-mounts-and-types",
+          "text": "A `file_system_type` is a recipe registered by name with `register_filesystem()`; the list is `/proc/filesystems`."
+        },
+        {
+          "lesson": "34-04-loading",
+          "text": "`blacklist x` only stops autoloading by alias, while `install x /bin/true` blocks the module for good."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what keeps xfs out",
+          "check": {
+            "any": [
+              {
+                "saw": "install xfs /bin/true"
+              },
+              {
+                "saw": "install /bin/true"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Allow xfs, keep the other filesystems blocked",
+          "check": {
+            "all": [
+              {
+                "file_lacks": [
+                  "/etc/modprobe.d/cis-hardening.conf",
+                  "install xfs"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/modprobe.d/cis-hardening.conf",
+                  "install cramfs /bin/true"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Mount the archive",
+          "check": {
+            "mounted": [
+              "/srv/archive"
+            ]
+          }
+        }
+      ],
+      "par": [
+        "grep -r xfs /etc/modprobe.d",
+        "sudo sed -i '/install xfs/d' /etc/modprobe.d/cis-hardening.conf",
+        "sudo modprobe xfs",
+        "sudo mount /srv/archive"
+      ],
+      "panel": [
+        "disks"
+      ],
+      "help": "lsmod, modprobe, modinfo",
+      "win": "Archive online.",
+      "why": "The kernel only knows xfs once the module registers it in /proc/filesystems. The \"install xfs /bin/true\" line made every modprobe of xfs run /bin/true instead, which succeeds and loads nothing.",
+      "fs": {
+        "/home/ana/notes.txt": "Hardened the new server with the CIS benchmark. Moved the archive disk over, will mount it later. - previous admin\n",
+        "/etc/modprobe.d/cis-hardening.conf": "# CIS 1.1.1: disable unused filesystems\ninstall cramfs /bin/true\ninstall freevxfs /bin/true\ninstall hfs /bin/true\ninstall hfsplus /bin/true\ninstall jffs2 /bin/true\ninstall udf /bin/true\ninstall xfs /bin/true\n",
+        "/etc/fstab": "# /etc/fstab: static file system information.\nUUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 /            ext4 errors=remount-ro 0 1\nUUID=7d1e44a0-3b9c-4f6e-8a21-5c0d9e8f1b2a /srv/archive xfs  defaults,nofail   0 2\n",
+        "/srv/archive/": {
+          "dir": true
+        },
+        "/proc/filesystems": "nodev\tsysfs\nnodev\ttmpfs\nnodev\tbdev\nnodev\tproc\nnodev\tcgroup\nnodev\tcgroup2\nnodev\tdevtmpfs\nnodev\tdebugfs\nnodev\tsecurityfs\nnodev\tsockfs\nnodev\tpipefs\nnodev\tdevpts\nnodev\tmqueue\nnodev\tbpf\n\text4\n"
+      },
+      "commands": [
+        {
+          "match": "^dmesg( [^|]*)? \\|.*$",
+          "out": "dmesg: read kernel buffer failed: Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^sudo modprobe xfs$",
+          "when": {
+            "file_contains": [
+              "/etc/modprobe.d/cis-hardening.conf",
+              "install xfs /bin/true"
+            ]
+          },
+          "out": ""
+        },
+        {
+          "match": "^sudo modprobe (-v|--verbose) xfs$",
+          "when": {
+            "file_contains": [
+              "/etc/modprobe.d/cis-hardening.conf",
+              "install xfs /bin/true"
+            ]
+          },
+          "out": "install /bin/true "
+        },
+        {
+          "match": "^(sudo )?modprobe (-nv|-vn|-n -v|-v -n|--dry-run -v|-v --dry-run|--show-depends) xfs$",
+          "when": {
+            "file_contains": [
+              "/etc/modprobe.d/cis-hardening.conf",
+              "install xfs /bin/true"
+            ]
+          },
+          "out": "install /bin/true ",
+          "otherwise": "insmod /lib/modules/7.1.0-1-amd64/kernel/fs/xfs/xfs.ko.xz "
+        },
+        {
+          "match": "^(sudo )?modprobe (-c|--showconfig) \\| grep (-\\w+ )?['\"]?xfs['\"]?$",
+          "when": {
+            "file_contains": [
+              "/etc/modprobe.d/cis-hardening.conf",
+              "install xfs /bin/true"
+            ]
+          },
+          "out": "install xfs /bin/true",
+          "otherwise": "",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^sudo insmod \\S*xfs\\.ko(\\.xz)?$",
+          "out": "insmod: ERROR: could not insert module /lib/modules/7.1.0-1-amd64/kernel/fs/xfs/xfs.ko.xz: Unknown symbol in module",
+          "err": true
+        },
+        {
+          "match": "^sudo mount( -t xfs)?( (/dev/sdb1|UUID=7d1e44a0-3b9c-4f6e-8a21-5c0d9e8f1b2a|LABEL=archive))? /srv/archive/?$",
+          "when": {
+            "mounted": [
+              "/srv/archive"
+            ]
+          },
+          "out": "mount: /srv/archive: /dev/sdb1 already mounted on /srv/archive.",
+          "err": true
+        },
+        {
+          "match": "^sudo mount( -t xfs)?( (/dev/sdb1|UUID=7d1e44a0-3b9c-4f6e-8a21-5c0d9e8f1b2a|LABEL=archive))? /srv/archive/?$",
+          "when": {
+            "flag": "xfs"
+          },
+          "out": "",
+          "effects": [
+            {
+              "mount": [
+                "/dev/sdb1",
+                "/srv/archive",
+                "xfs"
+              ]
+            },
+            {
+              "dmesg": "[52131.902114] XFS (sdb1): Mounting V5 Filesystem 7d1e44a0-3b9c-4f6e-8a21-5c0d9e8f1b2a"
+            },
+            {
+              "dmesg": "[52132.004871] XFS (sdb1): Ending clean mount"
+            }
+          ],
+          "otherwise": "mount: /srv/archive: unknown filesystem type 'xfs'.\n       dmesg(1) may have more information after failed mount system call.",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^sudo mount -a$",
+          "when": {
+            "not": {
+              "flag": "xfs"
+            }
+          },
+          "out": "mount: /srv/archive: unknown filesystem type 'xfs'.\n       dmesg(1) may have more information after failed mount system call.",
+          "err": true
+        },
+        {
+          "match": "^sudo mount -a$",
+          "when": {
+            "all": [
+              {
+                "flag": "xfs"
+              },
+              {
+                "unmounted": "/srv/archive"
+              }
+            ]
+          },
+          "out": "",
+          "effects": [
+            {
+              "mount": [
+                "/dev/sdb1",
+                "/srv/archive",
+                "xfs"
+              ]
+            }
+          ]
+        }
+      ],
+      "dmesgRestrict": true,
+      "disks": [
+        {
+          "name": "sda",
+          "size": "40G",
+          "parts": [
+            {
+              "name": "sda1",
+              "size": "39G",
+              "used": "9.1G",
+              "fstype": "ext4",
+              "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11"
+            }
+          ]
+        },
+        {
+          "name": "sdb",
+          "size": "1.8T",
+          "parts": [
+            {
+              "name": "sdb1",
+              "size": "1.8T",
+              "used": "1.1T",
+              "fstype": "xfs",
+              "uuid": "7d1e44a0-3b9c-4f6e-8a21-5c0d9e8f1b2a",
+              "label": "archive"
+            }
+          ]
+        }
+      ],
+      "modules": [
+        {
+          "name": "xfs",
+          "loaded": false,
+          "size": 3047424,
+          "desc": "SGI XFS with ACLs, security attributes, realtime, scrub, repair, quota, no debug enabled",
+          "path": "fs/xfs/xfs.ko.xz",
+          "onLoad": [
+            {
+              "set": "xfs"
+            },
+            {
+              "append": [
+                "/proc/filesystems",
+                "\txfs\n"
+              ]
+            },
+            {
+              "dmesg": "[52118.330417] SGI XFS with ACLs, security attributes, realtime, scrub, repair, quota, no debug enabled"
+            }
+          ]
+        },
+        {
+          "name": "ext4",
+          "loaded": true,
+          "used": 1,
+          "size": 1105920,
+          "desc": "Fourth Extended Filesystem",
+          "path": "fs/ext4/ext4.ko.xz"
+        },
+        {
+          "name": "cramfs",
+          "loaded": false,
+          "size": 24576,
+          "desc": "Compressed ROM file system support",
+          "path": "fs/cramfs/cramfs.ko.xz"
+        }
+      ]
+    },
+    {
+      "id": "34.2",
+      "title": "Built for another kernel",
+      "tagline": "The office NIC lost its driver",
+      "story": "Since the kernel upgrade the office network card has no driver: eth1 is gone.\nIt uses the vendor driver r8168. Get it loaded on the running kernel.",
+      "lessons": [
+        "34-03-building-and-installing",
+        "34-04-loading"
+      ],
+      "hints": [
+        {
+          "lesson": "34-03-building-and-installing",
+          "text": "A module only loads into the kernel it was built for: `vermagic` in `.modinfo` must match."
+        },
+        {
+          "lesson": "34-03-building-and-installing",
+          "text": "Out of tree, build with `make -C KDIR M=$PWD` and a one-line `obj-m := x.o` Makefile."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find why the kernel refuses r8168",
+          "check": {
+            "saw": "version magic"
+          }
+        },
+        {
+          "text": "Install a build for 7.1.0-1-amd64, so it loads at boot",
+          "check": {
+            "file_contains": [
+              "/lib/modules/7.1.0-1-amd64/updates/r8168.ko",
+              "vermagic=7.1.0-1-amd64"
+            ]
+          }
+        },
+        {
+          "text": "Load it",
+          "check": {
+            "flag": "r8168"
+          }
+        }
+      ],
+      "par": [
+        "sudo dmesg | grep r8168",
+        "cd ~/r8168-8.055.00/src",
+        "make -C /lib/modules/$(uname -r)/build M=$PWD",
+        "sudo make -C /lib/modules/$(uname -r)/build M=$PWD modules_install",
+        "sudo modprobe r8168"
+      ],
+      "panel": [
+        "files"
+      ],
+      "watch": [
+        "/lib/modules/7.1.0-1-amd64/updates/r8168.ko"
+      ],
+      "help": "make, depmod, modinfo, insmod",
+      "win": "eth1 is back.",
+      "why": "The old .ko carried vermagic 7.0.0-2-amd64, so the 7.1 kernel refused it with \"Exec format error\". Rebuilding against /lib/modules/$(uname -r)/build stamps the running version, and modules_install puts it in updates/ and runs depmod.",
+      "fs": {
+        "/home/ana/notes.txt": "Upgraded the kernel to 7.1. The office NIC (eth1) needs the vendor driver r8168,\nso I copied the old r8168.ko into the new kernel's updates/ dir and ran depmod.\nVendor source is in ~/r8168-8.055.00. - previous admin\n",
+        "/lib/modules/7.1.0-1-amd64/updates/r8168.ko": {
+          "content": "ELF r8168.ko version=8.055.00-NAPI vermagic=7.0.0-2-amd64 SMP preempt mod_unload modversions\n",
+          "size": 1183744
+        },
+        "/lib/modules/7.0.0-2-amd64/updates/r8168.ko": {
+          "content": "ELF r8168.ko version=8.055.00-NAPI vermagic=7.0.0-2-amd64 SMP preempt mod_unload modversions\n",
+          "size": 1183744
+        },
+        "/lib/modules/7.1.0-1-amd64/build": {
+          "link": "/usr/src/linux-headers-7.1.0-1-amd64"
+        },
+        "/usr/src/linux-headers-7.1.0-1-amd64/Makefile": "include /usr/src/linux-headers-7.1.0-1-common/Makefile\n",
+        "/home/ana/r8168-8.055.00/Makefile": "all: modules\n\nmodules:\n\t$(MAKE) -C src/ modules\n\ninstall:\n\t$(MAKE) -C src/ install\n",
+        "/home/ana/r8168-8.055.00/README": "Build:   make\nInstall: sudo make install\nThe driver builds against /lib/modules/$(uname -r)/build.\n",
+        "/home/ana/r8168-8.055.00/src/Makefile": "obj-m := r8168.o\nr8168-objs := r8168_n.o r8168_asf.o rtl_eeprom.o rtltool.o\n",
+        "/home/ana/r8168-8.055.00/src/r8168_n.c": "/* Realtek r8168 vendor driver */\n",
+        "/home/ana/r8168-8.055.00/src/r8168_asf.c": "/* Realtek r8168 vendor driver */\n",
+        "/home/ana/r8168-8.055.00/src/rtl_eeprom.c": "/* Realtek r8168 vendor driver */\n",
+        "/home/ana/r8168-8.055.00/src/rtltool.c": "/* Realtek r8168 vendor driver */\n",
+        "/home/ana/r8168-8.055.00/src/r8168.h": "/* Realtek r8168 vendor driver */\n"
+      },
+      "commands": [
+        {
+          "match": "^dmesg( [^|]*)? \\|.*$",
+          "out": "dmesg: read kernel buffer failed: Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?make -C (/lib/modules/(\\$\\(uname -r\\)|7\\.1\\.0-1-amd64)/build/?|/usr/src/linux-headers-7\\.1\\.0-1-amd64/?) M=(/home/ana|~)/r8168-8\\.055\\.00/src/?( modules)?$",
+          "out": "make: Entering directory '/usr/src/linux-headers-7.1.0-1-amd64'\n  CC [M]  /home/ana/r8168-8.055.00/src/r8168_n.o\n  CC [M]  /home/ana/r8168-8.055.00/src/r8168_asf.o\n  CC [M]  /home/ana/r8168-8.055.00/src/rtl_eeprom.o\n  CC [M]  /home/ana/r8168-8.055.00/src/rtltool.o\n  LD [M]  /home/ana/r8168-8.055.00/src/r8168.o\n  MODPOST /home/ana/r8168-8.055.00/src/Module.symvers\n  CC [M]  /home/ana/r8168-8.055.00/src/r8168.mod.o\n  LD [M]  /home/ana/r8168-8.055.00/src/r8168.ko\n  BTF [M] /home/ana/r8168-8.055.00/src/r8168.ko\nmake: Leaving directory '/usr/src/linux-headers-7.1.0-1-amd64'",
+          "effects": [
+            {
+              "set": "built"
+            },
+            {
+              "write": [
+                "/home/ana/r8168-8.055.00/src/r8168.ko",
+                "ELF r8168.ko version=8.055.00-NAPI vermagic=7.1.0-1-amd64 SMP preempt mod_unload modversions\n"
+              ]
+            },
+            {
+              "write": [
+                "/home/ana/r8168-8.055.00/src/Module.symvers",
+                "0x00000000\tr8168_dummy\t/home/ana/r8168-8.055.00/src/r8168\tEXPORT_SYMBOL\t\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?make -C (/lib/modules/(\\$\\(uname -r\\)|7\\.1\\.0-1-amd64)/build/?|/usr/src/linux-headers-7\\.1\\.0-1-amd64/?) M=(\\$PWD|\\$\\{PWD\\}|\\$\\(pwd\\)|\"\\$PWD\"|\"\\$\\(pwd\\)\")( modules)?$",
+          "when": {
+            "cwd": "/home/ana/r8168-8.055.00/src"
+          },
+          "out": "make: Entering directory '/usr/src/linux-headers-7.1.0-1-amd64'\n  CC [M]  /home/ana/r8168-8.055.00/src/r8168_n.o\n  CC [M]  /home/ana/r8168-8.055.00/src/r8168_asf.o\n  CC [M]  /home/ana/r8168-8.055.00/src/rtl_eeprom.o\n  CC [M]  /home/ana/r8168-8.055.00/src/rtltool.o\n  LD [M]  /home/ana/r8168-8.055.00/src/r8168.o\n  MODPOST /home/ana/r8168-8.055.00/src/Module.symvers\n  CC [M]  /home/ana/r8168-8.055.00/src/r8168.mod.o\n  LD [M]  /home/ana/r8168-8.055.00/src/r8168.ko\n  BTF [M] /home/ana/r8168-8.055.00/src/r8168.ko\nmake: Leaving directory '/usr/src/linux-headers-7.1.0-1-amd64'",
+          "effects": [
+            {
+              "set": "built"
+            },
+            {
+              "write": [
+                "/home/ana/r8168-8.055.00/src/r8168.ko",
+                "ELF r8168.ko version=8.055.00-NAPI vermagic=7.1.0-1-amd64 SMP preempt mod_unload modversions\n"
+              ]
+            },
+            {
+              "write": [
+                "/home/ana/r8168-8.055.00/src/Module.symvers",
+                "0x00000000\tr8168_dummy\t/home/ana/r8168-8.055.00/src/r8168\tEXPORT_SYMBOL\t\n"
+              ]
+            }
+          ],
+          "otherwise": "make: Entering directory '/usr/src/linux-headers-7.1.0-1-amd64'\nmake[2]: *** No rule to make target 'modules'.  Stop.\nmake[1]: *** [Makefile:248: __sub-make] Error 2\nmake: Leaving directory '/usr/src/linux-headers-7.1.0-1-amd64'",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^(sudo )?make( modules| all)?$",
+          "when": {
+            "any": [
+              {
+                "cwd": "/home/ana/r8168-8.055.00/src"
+              },
+              {
+                "cwd": "/home/ana/r8168-8.055.00"
+              }
+            ]
+          },
+          "out": "make: Entering directory '/usr/src/linux-headers-7.1.0-1-amd64'\n  CC [M]  /home/ana/r8168-8.055.00/src/r8168_n.o\n  CC [M]  /home/ana/r8168-8.055.00/src/r8168_asf.o\n  CC [M]  /home/ana/r8168-8.055.00/src/rtl_eeprom.o\n  CC [M]  /home/ana/r8168-8.055.00/src/rtltool.o\n  LD [M]  /home/ana/r8168-8.055.00/src/r8168.o\n  MODPOST /home/ana/r8168-8.055.00/src/Module.symvers\n  CC [M]  /home/ana/r8168-8.055.00/src/r8168.mod.o\n  LD [M]  /home/ana/r8168-8.055.00/src/r8168.ko\n  BTF [M] /home/ana/r8168-8.055.00/src/r8168.ko\nmake: Leaving directory '/usr/src/linux-headers-7.1.0-1-amd64'",
+          "effects": [
+            {
+              "set": "built"
+            },
+            {
+              "write": [
+                "/home/ana/r8168-8.055.00/src/r8168.ko",
+                "ELF r8168.ko version=8.055.00-NAPI vermagic=7.1.0-1-amd64 SMP preempt mod_unload modversions\n"
+              ]
+            },
+            {
+              "write": [
+                "/home/ana/r8168-8.055.00/src/Module.symvers",
+                "0x00000000\tr8168_dummy\t/home/ana/r8168-8.055.00/src/r8168\tEXPORT_SYMBOL\t\n"
+              ]
+            }
+          ],
+          "otherwise": "make: *** No targets specified and no makefile found.  Stop.",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^sudo make -C (/lib/modules/(\\$\\(uname -r\\)|7\\.1\\.0-1-amd64)/build/?|/usr/src/linux-headers-7\\.1\\.0-1-amd64/?) M=(/home/ana|~)/r8168-8\\.055\\.00/src/? modules_install$",
+          "when": {
+            "flag": "built"
+          },
+          "out": "make: Entering directory '/usr/src/linux-headers-7.1.0-1-amd64'\n  INSTALL /lib/modules/7.1.0-1-amd64/updates/r8168.ko\n  SIGN    /lib/modules/7.1.0-1-amd64/updates/r8168.ko\n  DEPMOD  /lib/modules/7.1.0-1-amd64\nmake: Leaving directory '/usr/src/linux-headers-7.1.0-1-amd64'",
+          "effects": [
+            {
+              "write": [
+                "/lib/modules/7.1.0-1-amd64/updates/r8168.ko",
+                "ELF r8168.ko version=8.055.00-NAPI vermagic=7.1.0-1-amd64 SMP preempt mod_unload modversions\n"
+              ]
+            }
+          ],
+          "otherwise": "make: Entering directory '/usr/src/linux-headers-7.1.0-1-amd64'\nmake[3]: *** No rule to make target '/home/ana/r8168-8.055.00/src/r8168.ko', needed by '/lib/modules/7.1.0-1-amd64/updates/r8168.ko'.  Stop.\nmake: Leaving directory '/usr/src/linux-headers-7.1.0-1-amd64'",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^sudo make -C (/lib/modules/(\\$\\(uname -r\\)|7\\.1\\.0-1-amd64)/build/?|/usr/src/linux-headers-7\\.1\\.0-1-amd64/?) M=(\\$PWD|\\$\\{PWD\\}|\\$\\(pwd\\)|\"\\$PWD\"|\"\\$\\(pwd\\)\") modules_install$",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/r8168-8.055.00/src"
+              },
+              {
+                "flag": "built"
+              }
+            ]
+          },
+          "out": "make: Entering directory '/usr/src/linux-headers-7.1.0-1-amd64'\n  INSTALL /lib/modules/7.1.0-1-amd64/updates/r8168.ko\n  SIGN    /lib/modules/7.1.0-1-amd64/updates/r8168.ko\n  DEPMOD  /lib/modules/7.1.0-1-amd64\nmake: Leaving directory '/usr/src/linux-headers-7.1.0-1-amd64'",
+          "effects": [
+            {
+              "write": [
+                "/lib/modules/7.1.0-1-amd64/updates/r8168.ko",
+                "ELF r8168.ko version=8.055.00-NAPI vermagic=7.1.0-1-amd64 SMP preempt mod_unload modversions\n"
+              ]
+            }
+          ],
+          "otherwise": "make: Entering directory '/usr/src/linux-headers-7.1.0-1-amd64'\nmake[3]: *** No rule to make target '/home/ana/r8168-8.055.00/src/r8168.ko', needed by '/lib/modules/7.1.0-1-amd64/updates/r8168.ko'.  Stop.\nmake: Leaving directory '/usr/src/linux-headers-7.1.0-1-amd64'",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^sudo make install$",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "cwd": "/home/ana/r8168-8.055.00/src"
+                  },
+                  {
+                    "cwd": "/home/ana/r8168-8.055.00"
+                  }
+                ]
+              },
+              {
+                "flag": "built"
+              }
+            ]
+          },
+          "out": "install -m 644 r8168.ko /lib/modules/7.1.0-1-amd64/updates/\ndepmod -a",
+          "effects": [
+            {
+              "write": [
+                "/lib/modules/7.1.0-1-amd64/updates/r8168.ko",
+                "ELF r8168.ko version=8.055.00-NAPI vermagic=7.1.0-1-amd64 SMP preempt mod_unload modversions\n"
+              ]
+            }
+          ],
+          "otherwise": "make: *** No rule to make target 'install'.  Stop.",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^make (-C .* modules_)?install$",
+          "out": "  INSTALL /lib/modules/7.1.0-1-amd64/updates/r8168.ko\ncp: cannot create regular file '/lib/modules/7.1.0-1-amd64/updates/r8168.ko': Permission denied\nmake[2]: *** [scripts/Makefile.modinst:126: /lib/modules/7.1.0-1-amd64/updates/r8168.ko] Error 1",
+          "err": true
+        },
+        {
+          "match": "^sudo depmod( -a)?( 7\\.1\\.0-1-amd64)?$",
+          "out": ""
+        },
+        {
+          "match": "^depmod( -a)?( \\S+)?$",
+          "out": "depmod: ERROR: openat(/lib/modules/7.1.0-1-amd64, modules.dep.21522.tmp, 301, 644): Permission denied",
+          "err": true
+        },
+        {
+          "match": "^sudo modprobe r8168$",
+          "when": {
+            "not": {
+              "file_contains": [
+                "/lib/modules/7.1.0-1-amd64/updates/r8168.ko",
+                "vermagic=7.1.0-1-amd64"
+              ]
+            }
+          },
+          "out": "modprobe: ERROR: could not insert 'r8168': Exec format error",
+          "err": true,
+          "effects": [
+            {
+              "dmesg": "[ 6011.204118] r8168: version magic '7.0.0-2-amd64 SMP preempt mod_unload modversions ' should be '7.1.0-1-amd64 SMP preempt mod_unload modversions '"
+            }
+          ]
+        },
+        {
+          "match": "^sudo insmod /lib/modules/(\\$\\(uname -r\\)|7\\.1\\.0-1-amd64)/updates/r8168\\.ko$",
+          "when": {
+            "not": {
+              "file_contains": [
+                "/lib/modules/7.1.0-1-amd64/updates/r8168.ko",
+                "vermagic=7.1.0-1-amd64"
+              ]
+            }
+          },
+          "out": "insmod: ERROR: could not insert module /lib/modules/7.1.0-1-amd64/updates/r8168.ko: Invalid module format",
+          "err": true,
+          "effects": [
+            {
+              "dmesg": "[ 6011.204118] r8168: version magic '7.0.0-2-amd64 SMP preempt mod_unload modversions ' should be '7.1.0-1-amd64 SMP preempt mod_unload modversions '"
+            }
+          ]
+        },
+        {
+          "match": "^sudo insmod /lib/modules/7\\.0\\.0-2-amd64/updates/r8168\\.ko$",
+          "out": "insmod: ERROR: could not insert module /lib/modules/7.0.0-2-amd64/updates/r8168.ko: Invalid module format",
+          "err": true,
+          "effects": [
+            {
+              "dmesg": "[ 6011.204118] r8168: version magic '7.0.0-2-amd64 SMP preempt mod_unload modversions ' should be '7.1.0-1-amd64 SMP preempt mod_unload modversions '"
+            }
+          ]
+        },
+        {
+          "match": "^sudo insmod (\\./)?r8168\\.ko$",
+          "when": {
+            "not": {
+              "all": [
+                {
+                  "cwd": "/home/ana/r8168-8.055.00/src"
+                },
+                {
+                  "flag": "built"
+                }
+              ]
+            }
+          },
+          "out": "insmod: ERROR: could not load module r8168.ko: No such file or directory",
+          "err": true
+        },
+        {
+          "match": "^modinfo r8168$",
+          "when": {
+            "file_contains": [
+              "/lib/modules/7.1.0-1-amd64/updates/r8168.ko",
+              "vermagic=7.1.0-1-amd64"
+            ]
+          },
+          "out": "filename:       /lib/modules/7.1.0-1-amd64/updates/r8168.ko\nversion:        8.055.00-NAPI\nlicense:        GPL\ndescription:    RealTek RTL-8168 Gigabit Ethernet driver\nauthor:         Realtek and the Linux r8168 crew <netdev@vger.kernel.org>\nalias:          pci:v000010ECd00008168sv*sd*bc*sc*i*\ndepends:        \nretpoline:      Y\nname:           r8168\nvermagic:       7.1.0-1-amd64 SMP preempt mod_unload modversions \nparm:           speed:force phy operation. Deprecated by ethtool (8). (ushort)",
+          "otherwise": "filename:       /lib/modules/7.1.0-1-amd64/updates/r8168.ko\nversion:        8.055.00-NAPI\nlicense:        GPL\ndescription:    RealTek RTL-8168 Gigabit Ethernet driver\nauthor:         Realtek and the Linux r8168 crew <netdev@vger.kernel.org>\nalias:          pci:v000010ECd00008168sv*sd*bc*sc*i*\ndepends:        \nretpoline:      Y\nname:           r8168\nvermagic:       7.0.0-2-amd64 SMP preempt mod_unload modversions \nparm:           speed:force phy operation. Deprecated by ethtool (8). (ushort)"
+        },
+        {
+          "match": "^modinfo (\\./)?r8168\\.ko$",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/r8168-8.055.00/src"
+              },
+              {
+                "flag": "built"
+              }
+            ]
+          },
+          "out": "filename:       /home/ana/r8168-8.055.00/src/r8168.ko\nversion:        8.055.00-NAPI\nlicense:        GPL\ndescription:    RealTek RTL-8168 Gigabit Ethernet driver\nauthor:         Realtek and the Linux r8168 crew <netdev@vger.kernel.org>\nalias:          pci:v000010ECd00008168sv*sd*bc*sc*i*\ndepends:        \nretpoline:      Y\nname:           r8168\nvermagic:       7.1.0-1-amd64 SMP preempt mod_unload modversions \nparm:           speed:force phy operation. Deprecated by ethtool (8). (ushort)",
+          "otherwise": "modinfo: ERROR: Module r8168.ko not found.",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^modinfo (-F vermagic )?\\S*/updates/r8168\\.ko$",
+          "when": {
+            "file_contains": [
+              "/lib/modules/7.1.0-1-amd64/updates/r8168.ko",
+              "vermagic=7.1.0-1-amd64"
+            ]
+          },
+          "out": "7.1.0-1-amd64 SMP preempt mod_unload modversions ",
+          "otherwise": "7.0.0-2-amd64 SMP preempt mod_unload modversions "
+        },
+        {
+          "match": "^ls /lib/modules/\\$\\(uname -r\\)(/updates)?/?$",
+          "out": "build  kernel  modules.alias  modules.builtin  modules.dep  modules.symbols  source  updates"
+        }
+      ],
+      "dmesgRestrict": true,
+      "modules": [
+        {
+          "name": "r8168",
+          "loaded": false,
+          "size": 1183744,
+          "desc": "RealTek RTL-8168 Gigabit Ethernet driver",
+          "path": "../updates/r8168.ko",
+          "onLoad": [
+            {
+              "set": "r8168"
+            },
+            {
+              "dmesg": "[ 6020.118204] r8168: loading out-of-tree module taints kernel."
+            },
+            {
+              "dmesg": "[ 6020.121933] r8168 Gigabit Ethernet driver 8.055.00-NAPI loaded"
+            },
+            {
+              "dmesg": "[ 6020.204411] r8168 0000:03:00.0 eth1: RTL8168h/8111h, 00:e0:4c:68:01:22, IRQ 131"
+            },
+            {
+              "dmesg": "[ 6023.551072] r8168: eth1: link up"
+            }
+          ]
+        },
+        {
+          "name": "e1000e",
+          "loaded": true,
+          "used": 0,
+          "size": 364544,
+          "desc": "Intel(R) PRO/1000 Network Driver"
+        }
+      ],
+      "dmesg": [
+        "[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)",
+        "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet",
+        "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2654K rwdata, 11288K rodata, 4128K init, 4552K bss, 386918K reserved, 0K cma-reserved)",
+        "[    3.412881] r8168: version magic '7.0.0-2-amd64 SMP preempt mod_unload modversions ' should be '7.1.0-1-amd64 SMP preempt mod_unload modversions '",
+        "[    3.611204] e1000e 0000:00:19.0 eth0: (PCI Express:2.5GT/s:Width x1) 52:54:00:12:34:56"
+      ]
+    }
+  ]
+}

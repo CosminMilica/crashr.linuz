@@ -1,0 +1,531 @@
+{
+  "section": 30,
+  "title": "VFS",
+  "story": "Files land in a tree nobody else can see, and a read-only view writes just fine.",
+  "levels": [
+    {
+      "id": "30.1",
+      "title": "A view that writes",
+      "tagline": "Read-only, except it is not",
+      "story": "Mira from the design agency logs in over SFTP and may only read the web root, through /srv/sftp/web.\nYesterday she deleted half the images. Make her view read-only, now and after a reboot. Deploys to /srv/www must keep working.",
+      "lessons": [
+        "30-09-mounts-and-types",
+        "30-04-superblocks"
+      ],
+      "hints": [
+        {
+          "lesson": "30-09-mounts-and-types",
+          "text": "Each mount is a `struct mount` (wrapping a `vfsmount`) that grafts a superblock onto a dentry; one superblock can have many."
+        },
+        {
+          "lesson": "30-09-mounts-and-types",
+          "text": "Mount flags are per mount, so a read-only bind mount of a read-write filesystem is possible."
+        }
+      ],
+      "goals": [
+        {
+          "text": "See what /srv/sftp/web really is",
+          "check": {
+            "any": [
+              {
+                "saw": "/dev/sda1[/srv/www]"
+              },
+              {
+                "saw": "8:1 /srv/www /srv/sftp/web"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Make that mount read-only now",
+          "check": {
+            "all": [
+              {
+                "flag": "bind-ro"
+              },
+              {
+                "mounted": [
+                  "/srv/sftp/web"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Keep it read-only after a reboot",
+          "check": {
+            "file_matches": [
+              "/etc/fstab",
+              "^/srv/www\\s+/srv/sftp/web/?\\s+none\\s+(?=\\S*\\bbind\\b)(?=\\S*\\bro\\b)\\S+"
+            ]
+          }
+        }
+      ],
+      "par": [
+        "findmnt",
+        "sudo mount -o remount,bind,ro /srv/sftp/web",
+        "sudo sed -i 's/ bind / bind,ro /' /etc/fstab"
+      ],
+      "panel": [
+        "disks"
+      ],
+      "help": "findmnt",
+      "win": "Mira can look, not touch.",
+      "why": "A bind mount is a second struct mount on the same superblock, with its own flags. remount,bind,ro changes only that mount; a plain remount,ro would try to make the whole root filesystem read-only.",
+      "fs": {
+        "/home/ana/notes.txt": "Mira (design agency) gets the web root over SFTP, chrooted in /srv/sftp.\nI bind-mounted /srv/www into the jail so she always sees the live site. - previous admin\n",
+        "/etc/fstab": "# /etc/fstab: static file system information.\nUUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 /             ext4  errors=remount-ro 0 1\n/srv/www                                  /srv/sftp/web none  bind              0 0\n",
+        "/srv/www/index.html": "<!doctype html><title>linuz</title>\n",
+        "/srv/www/img/logo.svg": "<svg/>\n",
+        "/srv/sftp/web/index.html": "<!doctype html><title>linuz</title>\n",
+        "/srv/sftp/web/img/logo.svg": "<svg/>\n"
+      },
+      "commands": [
+        {
+          "match": "^sudo mount (?=.*remount)(?=.*bind)(?=.*(-o ?|--options[ =]|,)ro(,| ))(-o ?[\\w,]+|--options[ =][\\w,]+|--bind|-B| )+ ?/srv/sftp/web/?$",
+          "out": "",
+          "effects": [
+            {
+              "set": "bind-ro"
+            }
+          ]
+        },
+        {
+          "match": "^sudo mount (?=.*remount)(?=.*bind)(?=.*(-o ?|--options[ =]|,)rw(,| ))(-o ?[\\w,]+|--options[ =][\\w,]+|--bind|-B| )+ ?/srv/sftp/web/?$",
+          "out": "",
+          "effects": [
+            {
+              "unset": "bind-ro"
+            }
+          ]
+        },
+        {
+          "match": "^sudo mount (?=.*remount)(?!.*bind)(-o ?|--options[ =])[\\w,]*\\bro\\b[\\w,]* /srv/sftp/web/?$",
+          "out": "mount: /srv/sftp/web: mount point is busy.",
+          "err": true
+        },
+        {
+          "match": "^sudo mount (?=.*remount)(?!.*bind)(-o ?|--options[ =])[\\w,]*\\bro\\b[\\w,]* /$",
+          "out": "mount: /: mount point is busy.",
+          "err": true
+        },
+        {
+          "match": "^sudo mount (?=.*remount)(-o ?|--options[ =])[\\w,]* /srv/www/?$",
+          "out": "mount: /srv/www: mount point not mounted or bad option.",
+          "err": true
+        },
+        {
+          "match": "^sudo mount (/srv/sftp/web/?|(--bind|-B|-o ?bind|-o ?bind,ro|-o ?ro,bind) /srv/www/? /srv/sftp/web/?)$",
+          "when": {
+            "mounted": [
+              "/srv/sftp/web"
+            ]
+          },
+          "out": "mount: /srv/sftp/web: /srv/www already mounted on /srv/sftp/web.",
+          "err": true
+        },
+        {
+          "match": "^sudo mount /srv/sftp/web/?$",
+          "when": {
+            "file_matches": [
+              "/etc/fstab",
+              "^/srv/www\\s+/srv/sftp/web/?\\s+none\\s+(?=\\S*\\bbind\\b)(?=\\S*\\bro\\b)\\S+"
+            ]
+          },
+          "out": "",
+          "effects": [
+            {
+              "mount": [
+                "/dev/sda1[/srv/www]",
+                "/srv/sftp/web",
+                "ext4"
+              ]
+            },
+            {
+              "set": "bind-ro"
+            }
+          ]
+        },
+        {
+          "match": "^sudo mount /srv/sftp/web/?$",
+          "out": "",
+          "effects": [
+            {
+              "mount": [
+                "/dev/sda1[/srv/www]",
+                "/srv/sftp/web",
+                "ext4"
+              ]
+            },
+            {
+              "unset": "bind-ro"
+            }
+          ]
+        },
+        {
+          "match": "^sudo mount (-o ?bind,ro|-o ?ro,bind|--bind -o ?ro|-o ?ro --bind) /srv/www/? /srv/sftp/web/?$",
+          "out": "",
+          "effects": [
+            {
+              "mount": [
+                "/dev/sda1[/srv/www]",
+                "/srv/sftp/web",
+                "ext4"
+              ]
+            },
+            {
+              "set": "bind-ro"
+            }
+          ]
+        },
+        {
+          "match": "^sudo mount (--bind|-B|-o ?bind) /srv/www/? /srv/sftp/web/?$",
+          "out": "",
+          "effects": [
+            {
+              "mount": [
+                "/dev/sda1[/srv/www]",
+                "/srv/sftp/web",
+                "ext4"
+              ]
+            },
+            {
+              "unset": "bind-ro"
+            }
+          ]
+        },
+        {
+          "match": "^mount (-o|--options|--bind|-B).*$",
+          "out": "mount: only root can use \"--options\" option (effective UID is 1000)",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?findmnt( -[a-zA-Z]+)*( /srv/sftp/web/?| /)?$",
+          "when": {
+            "flag": "bind-ro"
+          },
+          "out": "TARGET  SOURCE     FSTYPE OPTIONS\n/       /dev/sda1  ext4   rw,relatime\n/srv/sftp/web /dev/sda1[/srv/www] ext4   ro,relatime"
+        },
+        {
+          "match": "^(sudo )?mount( -l)?$",
+          "when": {
+            "flag": "bind-ro"
+          },
+          "out": "/dev/sda1 on / type ext4 (rw,relatime)\n/dev/sda1 on /srv/sftp/web type ext4 (ro,relatime)",
+          "otherwise": "/dev/sda1 on / type ext4 (rw,relatime)\n/dev/sda1 on /srv/sftp/web type ext4 (rw,relatime)"
+        },
+        {
+          "match": "^(sudo )?cat /proc/(self/)?mounts$",
+          "when": {
+            "flag": "bind-ro"
+          },
+          "out": "/dev/sda1 / ext4 rw,relatime 0 0\n/dev/sda1 /srv/sftp/web ext4 ro,relatime 0 0",
+          "otherwise": "/dev/sda1 / ext4 rw,relatime 0 0\n/dev/sda1 /srv/sftp/web ext4 rw,relatime 0 0"
+        },
+        {
+          "match": "^(sudo )?cat /proc/(self|1)/mountinfo$",
+          "when": {
+            "flag": "bind-ro"
+          },
+          "out": "22 28 0:21 / /sys rw,nosuid,nodev,noexec,relatime shared:7 - sysfs sysfs rw\n23 28 0:22 / /proc rw,nosuid,nodev,noexec,relatime shared:12 - proc proc rw\n28 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw,errors=remount-ro\n87 28 8:1 /srv/www /srv/sftp/web ro,relatime shared:1 - ext4 /dev/sda1 rw,errors=remount-ro",
+          "otherwise": "22 28 0:21 / /sys rw,nosuid,nodev,noexec,relatime shared:7 - sysfs sysfs rw\n23 28 0:22 / /proc rw,nosuid,nodev,noexec,relatime shared:12 - proc proc rw\n28 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw,errors=remount-ro\n87 28 8:1 /srv/www /srv/sftp/web rw,relatime shared:1 - ext4 /dev/sda1 rw,errors=remount-ro"
+        },
+        {
+          "match": "^sudo touch /srv/sftp/web/\\S+$",
+          "when": {
+            "flag": "bind-ro"
+          },
+          "out": "touch: cannot touch: Read-only file system",
+          "err": true
+        }
+      ],
+      "mounts": [
+        {
+          "dev": "/dev/sda1",
+          "mnt": "/",
+          "fstype": "ext4",
+          "opts": "rw,relatime"
+        },
+        {
+          "dev": "/dev/sda1[/srv/www]",
+          "mnt": "/srv/sftp/web",
+          "fstype": "ext4",
+          "opts": "rw,relatime"
+        }
+      ],
+      "units": [
+        {
+          "name": "ssh",
+          "desc": "OpenBSD Secure Shell server",
+          "exec": "/usr/sbin/sshd -D"
+        }
+      ],
+      "journal": [
+        {
+          "unit": "sshd",
+          "msg": "Accepted password for mira from 203.0.113.44 port 51022 ssh2",
+          "time": "16:02:11",
+          "pid": 4402
+        },
+        {
+          "unit": "sshd",
+          "msg": "subsystem request for sftp by user mira",
+          "time": "16:02:11",
+          "pid": 4402
+        },
+        {
+          "unit": "sshd",
+          "msg": "remove name \"/web/img/hero.jpg\"",
+          "time": "16:07:40",
+          "pid": 4410
+        },
+        {
+          "unit": "sshd",
+          "msg": "remove name \"/web/img/team.jpg\"",
+          "time": "16:07:41",
+          "pid": 4410
+        }
+      ]
+    },
+    {
+      "id": "30.2",
+      "title": "Uploads into nowhere",
+      "tagline": "Files stored, directory empty",
+      "story": "Customers send invoices to uploadd. Its log says every file was stored in /srv/upload,\nbut the directory is empty. Make new uploads land where everyone else can see them.",
+      "lessons": [
+        "30-10-per-process",
+        "30-02-unix-filesystem-model",
+        "30-09-mounts-and-types"
+      ],
+      "hints": [
+        {
+          "lesson": "30-10-per-process",
+          "text": "A task reaches the VFS through three pointers: `files` (descriptors), `fs` (root, cwd, umask) and `nsproxy` (mount namespace)."
+        },
+        {
+          "lesson": "30-02-unix-filesystem-model",
+          "text": "Mounting grafts one filesystem's root onto a directory, giving one tree; each mount namespace can have its own."
+        }
+      ],
+      "goals": [
+        {
+          "text": "See the tree uploadd sees",
+          "check": {
+            "saw": "0:96 / /srv/upload"
+          }
+        },
+        {
+          "text": "Stop giving uploadd a private /srv/upload",
+          "check": {
+            "file_lacks": [
+              "/etc/systemd/system/uploadd.service",
+              "TemporaryFileSystem"
+            ]
+          }
+        },
+        {
+          "text": "Run uploadd on the new unit file",
+          "check": {
+            "all": [
+              {
+                "flag": "fixed"
+              },
+              {
+                "unit_active": "uploadd"
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "systemctl status uploadd",
+        "cat /proc/2240/mountinfo",
+        "sudo sed -i '/TemporaryFileSystem/d' /etc/systemd/system/uploadd.service",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart uploadd"
+      ],
+      "panel": [
+        "procs",
+        "units"
+      ],
+      "help": "readlink",
+      "win": "Invoices visible.",
+      "why": "systemd gave uploadd its own mount namespace with a tmpfs over /srv/upload. Every file went into that tmpfs, which nobody else can see and which vanishes on restart. Without the line, uploadd shares the host tree again.",
+      "fs": {
+        "/home/ana/notes.txt": "Hardened uploadd with the sandbox lines from the wiki. Works fine. - previous admin\n",
+        "/etc/systemd/system/uploadd.service": "[Unit]\nDescription=Customer upload receiver\nAfter=network-online.target\n\n[Service]\nUser=uploadd\nExecStart=/usr/local/bin/uploadd --dir /srv/upload\nPrivateTmp=yes\nNoNewPrivileges=yes\nTemporaryFileSystem=/srv/upload\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/srv/upload/": {
+          "dir": true,
+          "owner": "uploadd"
+        },
+        "/proc/1/mountinfo": "22 28 0:21 / /sys rw,nosuid,nodev,noexec,relatime shared:7 - sysfs sysfs rw\n23 28 0:22 / /proc rw,nosuid,nodev,noexec,relatime shared:12 - proc proc rw\n24 28 0:5 / /dev rw,nosuid,relatime shared:2 - devtmpfs udev rw,size=3982120k,mode=755\n28 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw,errors=remount-ro\n31 28 0:27 / /run rw,nosuid,nodev,noexec,relatime shared:5 - tmpfs tmpfs rw,size=801292k,mode=755\n",
+        "/proc/2240/mountinfo": "701 700 8:1 / / rw,relatime master:1 - ext4 /dev/sda1 rw,errors=remount-ro\n702 701 0:21 / /sys rw,nosuid,nodev,noexec,relatime master:7 - sysfs sysfs rw\n703 701 0:22 / /proc rw,nosuid,nodev,noexec,relatime master:12 - proc proc rw\n704 701 0:5 / /dev rw,nosuid,relatime master:2 - devtmpfs udev rw,size=3982120k,mode=755\n728 701 0:94 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,inode64\n731 701 0:96 / /srv/upload rw,nosuid,nodev,relatime - tmpfs tmpfs rw,size=4096k,mode=755,inode64\n",
+        "/proc/2240/ns/mnt": {
+          "link": "mnt:[4026532611]"
+        },
+        "/proc/1/ns/mnt": {
+          "link": "mnt:[4026531841]"
+        }
+      },
+      "commands": [
+        {
+          "match": "^sudo systemctl daemon-reload$",
+          "when": {
+            "file_lacks": [
+              "/etc/systemd/system/uploadd.service",
+              "TemporaryFileSystem"
+            ]
+          },
+          "out": "",
+          "effects": [
+            {
+              "set": "reloaded"
+            },
+            {
+              "set": "daemon-reload"
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl (re)?start uploadd(\\.service)?$",
+          "when": {
+            "flag": "reloaded"
+          },
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "uploadd",
+                "inactive"
+              ]
+            },
+            {
+              "unit": [
+                "uploadd",
+                "active"
+              ]
+            },
+            {
+              "set": "fixed"
+            },
+            {
+              "write": [
+                "/proc/5000/mountinfo",
+                "22 28 0:21 / /sys rw,nosuid,nodev,noexec,relatime shared:7 - sysfs sysfs rw\n23 28 0:22 / /proc rw,nosuid,nodev,noexec,relatime shared:12 - proc proc rw\n24 28 0:5 / /dev rw,nosuid,relatime shared:2 - devtmpfs udev rw,size=3982120k,mode=755\n28 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw,errors=remount-ro\n31 28 0:27 / /run rw,nosuid,nodev,noexec,relatime shared:5 - tmpfs tmpfs rw,size=801292k,mode=755\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/5001/mountinfo",
+                "22 28 0:21 / /sys rw,nosuid,nodev,noexec,relatime shared:7 - sysfs sysfs rw\n23 28 0:22 / /proc rw,nosuid,nodev,noexec,relatime shared:12 - proc proc rw\n24 28 0:5 / /dev rw,nosuid,relatime shared:2 - devtmpfs udev rw,size=3982120k,mode=755\n28 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw,errors=remount-ro\n31 28 0:27 / /run rw,nosuid,nodev,noexec,relatime shared:5 - tmpfs tmpfs rw,size=801292k,mode=755\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/5002/mountinfo",
+                "22 28 0:21 / /sys rw,nosuid,nodev,noexec,relatime shared:7 - sysfs sysfs rw\n23 28 0:22 / /proc rw,nosuid,nodev,noexec,relatime shared:12 - proc proc rw\n24 28 0:5 / /dev rw,nosuid,relatime shared:2 - devtmpfs udev rw,size=3982120k,mode=755\n28 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw,errors=remount-ro\n31 28 0:27 / /run rw,nosuid,nodev,noexec,relatime shared:5 - tmpfs tmpfs rw,size=801292k,mode=755\n"
+              ]
+            },
+            {
+              "write": [
+                "/srv/upload/acme/invoice-0412.pdf",
+                "%PDF-1.7\n"
+              ]
+            },
+            {
+              "journal": {
+                "unit": "uploadd",
+                "msg": "stored /srv/upload/acme/invoice-0412.pdf (184 KiB)",
+                "time": "00:43:12"
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl restart uploadd(\\.service)?$",
+          "when": {
+            "file_lacks": [
+              "/etc/systemd/system/uploadd.service",
+              "TemporaryFileSystem"
+            ]
+          },
+          "out": "Warning: The unit file, source configuration file or drop-ins of uploadd.service changed on disk. Run 'systemctl daemon-reload' to reload units.",
+          "effects": [
+            {
+              "unit": [
+                "uploadd",
+                "inactive"
+              ]
+            },
+            {
+              "unit": [
+                "uploadd",
+                "active"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?readlink /proc/2240/ns/mnt /proc/1/ns/mnt$",
+          "out": "mnt:[4026532611]\nmnt:[4026531841]"
+        },
+        {
+          "match": "^(sudo )?readlink /proc/1/ns/mnt /proc/2240/ns/mnt$",
+          "out": "mnt:[4026531841]\nmnt:[4026532611]"
+        },
+        {
+          "match": "^(sudo )?findmnt -N ?2240( .*)?$",
+          "out": "TARGET      SOURCE    FSTYPE OPTIONS\n/           /dev/sda1 ext4   rw,relatime\n/tmp        tmpfs     tmpfs  rw,nosuid,nodev,relatime,inode64\n/srv/upload tmpfs     tmpfs  rw,nosuid,nodev,relatime,size=4096k,mode=755,inode64"
+        }
+      ],
+      "units": [
+        {
+          "name": "uploadd",
+          "desc": "Customer upload receiver",
+          "exec": "/usr/local/bin/uploadd --dir /srv/upload",
+          "proc": {
+            "cmd": "/usr/local/bin/uploadd --dir /srv/upload",
+            "user": "uploadd",
+            "mem": 0.6
+          }
+        }
+      ],
+      "procs": [
+        {
+          "pid": 2240,
+          "user": "uploadd",
+          "cmd": "/usr/local/bin/uploadd --dir /srv/upload",
+          "unit": "uploadd",
+          "mem": 0.6
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 0.3,
+          "mem": 0.9
+        }
+      ],
+      "journal": [
+        {
+          "unit": "uploadd",
+          "msg": "stored /srv/upload/acme/invoice-0410.pdf (171 KiB)",
+          "time": "22:41:03",
+          "pid": 2240
+        },
+        {
+          "unit": "uploadd",
+          "msg": "stored /srv/upload/acme/invoice-0411.pdf (166 KiB)",
+          "time": "23:12:50",
+          "pid": 2240
+        },
+        {
+          "unit": "uploadd",
+          "msg": "stored /srv/upload/beta/po-7781.pdf (92 KiB)",
+          "time": "23:58:19",
+          "pid": 2240
+        }
+      ]
+    }
+  ]
+}

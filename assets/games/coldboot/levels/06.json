@@ -1,0 +1,1251 @@
+{
+  "section": 6,
+  "title": "Startup",
+  "story": "After every reboot something is missing, extra, or set back to the vendor default.",
+  "levels": [
+    {
+      "id": "6.1",
+      "title": "Gone after the reboot",
+      "tagline": "Everything came back but one",
+      "story": "linuz-01 rebooted after a power cut last night. Everything came back except the office wiki.\nBring it back now, and make sure it survives the next reboot by itself.",
+      "lessons": [
+        "06-03-systemd",
+        "06-01-meet-init"
+      ],
+      "hints": [
+        {
+          "lesson": "06-01-meet-init",
+          "text": "Its job is to start and stop services, from low-level ones like `udevd` up to login prompts and servers."
+        },
+        {
+          "lesson": "06-03-systemd",
+          "text": "After editing a unit file run `systemctl daemon-reload`, then restart; `enable` alone does not start it, `enable --now` does."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find out why it did not start at boot",
+          "check": {
+            "saw": "disabled"
+          }
+        },
+        {
+          "text": "Wiki running now",
+          "check": {
+            "unit_active": "wiki"
+          }
+        },
+        {
+          "text": "Wiki starts at boot",
+          "check": {
+            "unit_enabled": "wiki"
+          }
+        }
+      ],
+      "par": [
+        "systemctl list-unit-files",
+        "sudo systemctl enable --now wiki"
+      ],
+      "panel": [
+        "units",
+        "procs"
+      ],
+      "units": [
+        {
+          "name": "wiki",
+          "desc": "Internal wiki",
+          "active": "inactive",
+          "enabled": false,
+          "exec": "/usr/local/bin/wiki web --config /etc/wiki/app.ini",
+          "proc": {
+            "cmd": "/usr/local/bin/wiki web --config /etc/wiki/app.ini",
+            "user": "wiki",
+            "mem": 3.1
+          },
+          "listen": "0.0.0.0:3000"
+        },
+        {
+          "name": "nginx",
+          "desc": "A high performance web server and a reverse proxy server",
+          "exec": "/usr/sbin/nginx -g daemon on; master_process on;",
+          "listen": "0.0.0.0:80"
+        },
+        {
+          "name": "ssh",
+          "desc": "OpenBSD Secure Shell server",
+          "exec": "/usr/sbin/sshd -D",
+          "listen": "0.0.0.0:22"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 521,
+          "user": "root",
+          "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "unit": "ssh",
+          "mem": 0.2
+        },
+        {
+          "pid": 640,
+          "user": "root",
+          "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+          "unit": "nginx",
+          "mem": 0.1
+        },
+        {
+          "pid": 641,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "unit": "nginx",
+          "cpu": 0.3,
+          "mem": 0.4
+        }
+      ],
+      "fs": {
+        "/home/ana/notes.txt": "Installed the wiki from the tarball, wrote a unit for it and started it. Works fine. - previous admin\n",
+        "/etc/systemd/system/wiki.service": "[Unit]\nDescription=Internal wiki\nAfter=network.target\n\n[Service]\nType=simple\nUser=wiki\nExecStart=/usr/local/bin/wiki web --config /etc/wiki/app.ini\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/etc/wiki/app.ini": "[server]\nHTTP_ADDR = 0.0.0.0\nHTTP_PORT = 3000\nDOMAIN = wiki.office\n"
+      },
+      "journal": [
+        {
+          "unit": "systemd",
+          "msg": "Started nginx.service - A high performance web server and a reverse proxy server.",
+          "time": "21:14:06",
+          "pid": 1
+        },
+        {
+          "unit": "systemd",
+          "msg": "Reached target multi-user.target - Multi-User System.",
+          "time": "21:14:07",
+          "pid": 1
+        },
+        {
+          "unit": "nginx",
+          "msg": "2026/12/23 00:38:12 [error] 641#641: *87 connect() failed (111: Connection refused) while connecting to upstream, client: 10.0.2.31, server: wiki.office, request: \"GET / HTTP/1.1\", upstream: \"http://127.0.0.1:3000/\", host: \"wiki.office\"",
+          "prio": 3,
+          "time": "00:38:12",
+          "pid": 641
+        }
+      ],
+      "net": {
+        "http": {
+          "http://localhost:3000": {
+            "needs": {
+              "unit_active": "wiki"
+            },
+            "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>Home - Office wiki</title></head>"
+          },
+          "http://localhost": {
+            "needs": {
+              "unit_active": "wiki"
+            },
+            "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>Home - Office wiki</title></head>",
+            "down": "<html>\n<head><title>502 Bad Gateway</title></head>\n<body>\n<center><h1>502 Bad Gateway</h1></center>\n<hr><center>nginx/1.26.3</center>\n</body>\n</html>"
+          }
+        }
+      },
+      "win": "The wiki is back, and it will come back on its own.",
+      "why": "`enable` only adds the unit to what multi-user.target pulls in at boot; `--now` also starts it, so one command covers today and every reboot."
+    },
+    {
+      "id": "6.2",
+      "title": "A desktop nobody sees",
+      "tagline": "A login screen with no monitor",
+      "story": "linuz-01 has no monitor, yet a graphical login screen runs on it and holds 600 MB of RAM.\nMake it boot to plain text mode, and get that memory back now, without a reboot.",
+      "lessons": [
+        "06-04-runlevels",
+        "06-03-systemd"
+      ],
+      "hints": [
+        {
+          "lesson": "06-04-runlevels",
+          "text": "systemd replaces runlevels with targets: `multi-user.target` is the old 3 and `graphical.target` the old 5."
+        },
+        {
+          "lesson": "06-04-runlevels",
+          "text": "`systemctl isolate multi-user.target` replaces `telinit 3`, and `systemctl set-default` replaces `/etc/inittab`."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find which target the machine boots into",
+          "check": {
+            "saw": "graphical.target"
+          }
+        },
+        {
+          "text": "Boot to text mode from now on",
+          "check": {
+            "flag": "multi-default"
+          }
+        },
+        {
+          "text": "Stop the login screen now, no reboot",
+          "check": {
+            "unit_inactive": "gdm"
+          }
+        }
+      ],
+      "par": [
+        "systemctl get-default",
+        "sudo systemctl set-default multi-user.target",
+        "sudo systemctl isolate multi-user.target"
+      ],
+      "panel": [
+        "units",
+        "procs"
+      ],
+      "mem": {
+        "total": 3916,
+        "used": 2690,
+        "free": 212,
+        "cache": 1014,
+        "avail": 1002
+      },
+      "units": [
+        {
+          "name": "gdm",
+          "desc": "GNOME Display Manager",
+          "exec": "/usr/sbin/gdm3",
+          "proc": {
+            "cmd": "/usr/sbin/gdm3",
+            "user": "root",
+            "mem": 0.3
+          }
+        },
+        {
+          "name": "nginx",
+          "desc": "A high performance web server and a reverse proxy server",
+          "exec": "/usr/sbin/nginx -g daemon on; master_process on;",
+          "listen": "0.0.0.0:80"
+        },
+        {
+          "name": "ssh",
+          "desc": "OpenBSD Secure Shell server",
+          "exec": "/usr/sbin/sshd -D",
+          "listen": "0.0.0.0:22"
+        },
+        {
+          "name": "postgresql@17-main",
+          "desc": "PostgreSQL Cluster 17-main",
+          "exec": "/usr/bin/pg_ctlcluster --skip-systemctl-redirect 17-main start"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 521,
+          "user": "root",
+          "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "unit": "ssh",
+          "mem": 0.2
+        },
+        {
+          "pid": 640,
+          "user": "root",
+          "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+          "unit": "nginx",
+          "mem": 0.1
+        },
+        {
+          "pid": 641,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "unit": "nginx",
+          "cpu": 0.3,
+          "mem": 0.4
+        },
+        {
+          "pid": 1001,
+          "user": "root",
+          "cmd": "/usr/sbin/gdm3",
+          "unit": "gdm",
+          "mem": 0.3
+        },
+        {
+          "pid": 1172,
+          "user": "Debian-gdm",
+          "cmd": "/usr/bin/Xwayland :1024 -rootless -noreset",
+          "unit": "gdm",
+          "cpu": 0.4,
+          "mem": 1.6
+        },
+        {
+          "pid": 1188,
+          "user": "Debian-gdm",
+          "cmd": "/usr/bin/gnome-shell",
+          "unit": "gdm",
+          "cpu": 1.8,
+          "mem": 7.9
+        },
+        {
+          "pid": 1230,
+          "user": "Debian-gdm",
+          "cmd": "/usr/libexec/gsd-color",
+          "unit": "gdm",
+          "mem": 0.8
+        },
+        {
+          "pid": 1241,
+          "user": "Debian-gdm",
+          "cmd": "/usr/bin/pipewire",
+          "unit": "gdm",
+          "mem": 0.4
+        },
+        {
+          "pid": 1252,
+          "user": "Debian-gdm",
+          "cmd": "/usr/libexec/ibus-daemon --panel disable",
+          "unit": "gdm",
+          "mem": 0.5
+        },
+        {
+          "pid": 1204,
+          "user": "postgres",
+          "cmd": "/usr/lib/postgresql/17/bin/postgres -D /var/lib/postgresql/17/main",
+          "unit": "postgresql@17-main",
+          "cpu": 0.6,
+          "mem": 6.1
+        }
+      ],
+      "fs": {
+        "/home/ana/notes.txt": "Installed Debian from the full DVD with the default choices. - previous admin\n",
+        "/usr/lib/systemd/system/graphical.target": "[Unit]\nDescription=Graphical Interface\nRequires=multi-user.target\nWants=display-manager.service\nAfter=multi-user.target rescue.service rescue.target display-manager.service\nAllowIsolate=yes\n",
+        "/usr/lib/systemd/system/multi-user.target": "[Unit]\nDescription=Multi-User System\nRequires=basic.target\nConflicts=rescue.service rescue.target\nAfter=basic.target rescue.service rescue.target\nAllowIsolate=yes\n"
+      },
+      "commands": [
+        {
+          "match": "^(sudo )?systemctl get-default$",
+          "when": {
+            "flag": "multi-default"
+          },
+          "out": "multi-user.target"
+        },
+        {
+          "match": "^(sudo )?systemctl get-default$",
+          "out": "graphical.target"
+        },
+        {
+          "match": "^(sudo )?systemctl set-default multi-user(\\.target)?$",
+          "sudo": true,
+          "denied": "Failed to set default target: Interactive authentication required.",
+          "out": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.",
+          "effects": [
+            {
+              "set": "multi-default"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?systemctl set-default (graphical|rescue|emergency)(\\.target)?$",
+          "sudo": true,
+          "denied": "Failed to set default target: Interactive authentication required.",
+          "out": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'.",
+          "effects": [
+            {
+              "unset": "multi-default"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?systemctl set-default \\S+$",
+          "sudo": true,
+          "denied": "Failed to set default target: Interactive authentication required.",
+          "out": "Failed to set default target: Unit file does not exist.",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?systemctl isolate multi-user(\\.target)?$",
+          "sudo": true,
+          "denied": "Failed to start multi-user.target: Interactive authentication required.\nSee system logs and 'systemctl status multi-user.target' for details.",
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "gdm",
+                "inactive"
+              ]
+            },
+            {
+              "mem": {
+                "used": 2080,
+                "free": 822,
+                "avail": 1612
+              }
+            },
+            {
+              "set": "isolated-text"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?systemctl isolate graphical(\\.target)?$",
+          "sudo": true,
+          "denied": "Failed to start graphical.target: Interactive authentication required.\nSee system logs and 'systemctl status graphical.target' for details.",
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "gdm",
+                "active"
+              ]
+            },
+            {
+              "mem": {
+                "total": 3916,
+                "used": 2690,
+                "free": 212,
+                "cache": 1014,
+                "avail": 1002
+              }
+            },
+            {
+              "unset": "isolated-text"
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl stop (gdm3?|display-manager)(\\.service)?$",
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "gdm",
+                "inactive"
+              ]
+            },
+            {
+              "mem": {
+                "used": 2080,
+                "free": 822,
+                "avail": 1612
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?systemctl list-units (--type[= ]target|-t target)( --all)?$",
+          "when": {
+            "flag": "isolated-text"
+          },
+          "out": "  UNIT                   LOAD   ACTIVE SUB    DESCRIPTION\n  basic.target           loaded active active Basic System\n  getty.target           loaded active active Login Prompts\n  local-fs.target        loaded active active Local File Systems\n  multi-user.target      loaded active active Multi-User System\n  network-online.target  loaded active active Network is Online\n  network.target         loaded active active Network\n  sysinit.target         loaded active active System Initialization\n  timers.target          loaded active active Timer Units\n\n8 loaded units listed."
+        },
+        {
+          "match": "^(sudo )?systemctl list-units (--type[= ]target|-t target)( --all)?$",
+          "out": "  UNIT                   LOAD   ACTIVE SUB    DESCRIPTION\n  basic.target           loaded active active Basic System\n  getty.target           loaded active active Login Prompts\n  graphical.target       loaded active active Graphical Interface\n  local-fs.target        loaded active active Local File Systems\n  multi-user.target      loaded active active Multi-User System\n  network-online.target  loaded active active Network is Online\n  network.target         loaded active active Network\n  sysinit.target         loaded active active System Initialization\n  timers.target          loaded active active Timer Units\n\n9 loaded units listed."
+        }
+      ],
+      "win": "Text mode, and 600 MB back.",
+      "why": "set-default changes the default.target link that boot activates; isolate switches to that target now and stops every unit it does not need, the display manager included."
+    },
+    {
+      "id": "6.3",
+      "title": "Out of file handles",
+      "tagline": "A setting the upgrade ate",
+      "story": "At peak hours the shop drops customers. The previous admin had fixed this once,\nbut an upgrade undid his fix. Fix it so the next upgrade cannot undo it.",
+      "lessons": [
+        "06-03-systemd",
+        "07-02-etc"
+      ],
+      "hints": [
+        {
+          "lesson": "06-03-systemd",
+          "text": "Put your own units in `/etc/systemd/system`, which wins over `/usr/lib`, and use `systemctl edit` drop-ins instead of copying."
+        },
+        {
+          "lesson": "06-03-systemd",
+          "text": "After editing a unit file run `systemctl daemon-reload`, then restart; `enable` alone does not start it, `enable --now` does."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find why the shop drops customers",
+          "check": {
+            "saw": "Too many open files"
+          }
+        },
+        {
+          "text": "Raise the limit where upgrades leave it alone",
+          "check": {
+            "any": [
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/override.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/override.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limits.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limits.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/nofile.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/nofile.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "file_contains": [
+                      "/etc/systemd/system/shop.service",
+                      "ExecStart=/usr/bin/shop-api"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Shop running with the new limit",
+          "check": {
+            "all": [
+              {
+                "flag": "limit-applied"
+              },
+              {
+                "unit_active": "shop"
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "journalctl -u shop -p 3",
+        "sudo mkdir -p /etc/systemd/system/shop.service.d",
+        "echo -e '[Service]\\nLimitNOFILE=65536' | sudo tee /etc/systemd/system/shop.service.d/override.conf",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart shop"
+      ],
+      "panel": [
+        "units",
+        "procs",
+        "files"
+      ],
+      "watch": [
+        "/usr/lib/systemd/system/shop.service",
+        "/etc/systemd/system/shop.service.d/override.conf"
+      ],
+      "units": [
+        {
+          "name": "shop",
+          "desc": "Shop API",
+          "exec": "/usr/bin/shop-api --listen 0.0.0.0:8080",
+          "proc": {
+            "cmd": "/usr/bin/shop-api --listen 0.0.0.0:8080",
+            "user": "shop",
+            "cpu": 3.8,
+            "mem": 6.2
+          },
+          "listen": "0.0.0.0:8080"
+        },
+        {
+          "name": "nginx",
+          "desc": "A high performance web server and a reverse proxy server",
+          "exec": "/usr/sbin/nginx -g daemon on; master_process on;",
+          "listen": "0.0.0.0:80"
+        },
+        {
+          "name": "ssh",
+          "desc": "OpenBSD Secure Shell server",
+          "exec": "/usr/sbin/sshd -D",
+          "listen": "0.0.0.0:22"
+        },
+        {
+          "name": "postgresql@17-main",
+          "desc": "PostgreSQL Cluster 17-main",
+          "exec": "/usr/bin/pg_ctlcluster --skip-systemctl-redirect 17-main start"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 521,
+          "user": "root",
+          "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "unit": "ssh",
+          "mem": 0.2
+        },
+        {
+          "pid": 640,
+          "user": "root",
+          "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+          "unit": "nginx",
+          "mem": 0.1
+        },
+        {
+          "pid": 641,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "unit": "nginx",
+          "cpu": 0.3,
+          "mem": 0.4
+        },
+        {
+          "pid": 2188,
+          "user": "shop",
+          "cmd": "/usr/bin/shop-api --listen 0.0.0.0:8080",
+          "unit": "shop",
+          "cpu": 11.4,
+          "mem": 6.2
+        },
+        {
+          "pid": 1204,
+          "user": "postgres",
+          "cmd": "/usr/lib/postgresql/17/bin/postgres -D /var/lib/postgresql/17/main",
+          "unit": "postgresql@17-main",
+          "cpu": 2.6,
+          "mem": 6.1
+        }
+      ],
+      "fs": {
+        "/home/ana/notes.txt": "The shop runs out of file handles at peak. LimitNOFILE=65536 fixes it.\nAdded it to /usr/lib/systemd/system/shop.service. - previous admin\n",
+        "/usr/lib/systemd/system/shop.service": "[Unit]\nDescription=Shop API\nAfter=network-online.target postgresql.service\nWants=network-online.target\n\n[Service]\nUser=shop\nExecStart=/usr/bin/shop-api --listen 0.0.0.0:8080\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/etc/systemd/system/multi-user.target.wants/shop.service": {
+          "link": "/usr/lib/systemd/system/shop.service"
+        },
+        "/var/log/apt/history.log": "\nStart-Date: 2026-12-20  06:25:02\nCommandline: /usr/bin/unattended-upgrade\nUpgrade: shop-api:amd64 (3.4.1-1, 3.5.0-1)\nEnd-Date: 2026-12-20  06:25:09\n"
+      },
+      "journal": [
+        {
+          "unit": "shop",
+          "msg": "shop-api 3.5.0 listening on 0.0.0.0:8080 (open files limit: 1024)",
+          "time": "06:25:09",
+          "pid": 2188
+        },
+        {
+          "unit": "shop",
+          "msg": "pool: 1019 of 1024 file descriptors in use",
+          "prio": 4,
+          "time": "00:31:55",
+          "pid": 2188
+        },
+        {
+          "unit": "shop",
+          "msg": "accept4() failed: Too many open files (os error 24)",
+          "prio": 3,
+          "time": "00:32:07",
+          "pid": 2188
+        },
+        {
+          "unit": "shop",
+          "msg": "accept4() failed: Too many open files (os error 24)",
+          "prio": 3,
+          "time": "00:32:07",
+          "pid": 2188
+        },
+        {
+          "unit": "shop",
+          "msg": "accept4() failed: Too many open files (os error 24)",
+          "prio": 3,
+          "time": "00:35:41",
+          "pid": 2188
+        },
+        {
+          "unit": "shop",
+          "msg": "accept4() failed: Too many open files (os error 24)",
+          "prio": 3,
+          "time": "00:39:12",
+          "pid": 2188
+        }
+      ],
+      "commands": [
+        {
+          "match": "^(sudo )?systemctl edit (--full )?shop(\\.service)?$",
+          "out": "systemctl edit needs a full-screen editor, which this terminal lacks.\nIts drop-in would be /etc/systemd/system/shop.service.d/override.conf: write that file yourself.",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?systemctl daemon-reload$",
+          "sudo": true,
+          "denied": "Failed to reload daemon: Interactive authentication required.",
+          "when": {
+            "any": [
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/override.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/override.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limits.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limits.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/nofile.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/nofile.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "file_contains": [
+                      "/etc/systemd/system/shop.service",
+                      "ExecStart=/usr/bin/shop-api"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "out": "",
+          "effects": [
+            {
+              "set": "reloaded-ok"
+            },
+            {
+              "set": "daemon-reload"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?systemctl daemon-reload$",
+          "sudo": true,
+          "denied": "Failed to reload daemon: Interactive authentication required.",
+          "out": "",
+          "effects": [
+            {
+              "unset": "reloaded-ok"
+            },
+            {
+              "set": "daemon-reload"
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl (restart|try-restart|reload-or-restart) shop(\\.service)?$",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/override.conf",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/override.conf",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/limits.conf",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/limits.conf",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/nofile.conf",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/nofile.conf",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "file_matches": [
+                              "/etc/systemd/system/shop.service",
+                              "^\\[Service\\]"
+                            ]
+                          },
+                          {
+                            "file_matches": [
+                              "/etc/systemd/system/shop.service",
+                              "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "file_contains": [
+                          "/etc/systemd/system/shop.service",
+                          "ExecStart=/usr/bin/shop-api"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "flag": "reloaded-ok"
+              }
+            ]
+          },
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "shop",
+                "inactive"
+              ]
+            },
+            {
+              "unit": [
+                "shop",
+                "active"
+              ]
+            },
+            {
+              "journal": {
+                "unit": "shop",
+                "msg": "shop-api 3.5.0 listening on 0.0.0.0:8080 (open files limit: 65536)",
+                "time": "00:41:07",
+                "pid": 5000
+              }
+            },
+            {
+              "set": "limit-applied"
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl (restart|try-restart|reload-or-restart) shop(\\.service)?$",
+          "when": {
+            "any": [
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/override.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/override.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limits.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limits.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/nofile.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/nofile.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                      "^\\[Service\\]"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                      "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "file_contains": [
+                      "/etc/systemd/system/shop.service",
+                      "ExecStart=/usr/bin/shop-api"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "out": "Warning: The unit file, source configuration file or drop-ins of shop.service changed on disk. Run 'systemctl daemon-reload' to reload units.",
+          "effects": [
+            {
+              "unit": [
+                "shop",
+                "inactive"
+              ]
+            },
+            {
+              "unit": [
+                "shop",
+                "active"
+              ]
+            },
+            {
+              "journal": {
+                "unit": "shop",
+                "msg": "shop-api 3.5.0 listening on 0.0.0.0:8080 (open files limit: 1024)",
+                "time": "00:41:07",
+                "pid": 5000
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl (restart|try-restart|reload-or-restart) shop(\\.service)?$",
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "shop",
+                "inactive"
+              ]
+            },
+            {
+              "unit": [
+                "shop",
+                "active"
+              ]
+            },
+            {
+              "journal": {
+                "unit": "shop",
+                "msg": "shop-api 3.5.0 listening on 0.0.0.0:8080 (open files limit: 1024)",
+                "time": "00:41:07",
+                "pid": 5000
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl start shop(\\.service)?$",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/override.conf",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/override.conf",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/limits.conf",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/limits.conf",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/nofile.conf",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/nofile.conf",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                          "^\\[Service\\]"
+                        ]
+                      },
+                      {
+                        "file_matches": [
+                          "/etc/systemd/system/shop.service.d/limitnofile.conf",
+                          "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "file_matches": [
+                              "/etc/systemd/system/shop.service",
+                              "^\\[Service\\]"
+                            ]
+                          },
+                          {
+                            "file_matches": [
+                              "/etc/systemd/system/shop.service",
+                              "^LimitNOFILE=(65536|[1-9][0-9]{4,})\\s*$"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "file_contains": [
+                          "/etc/systemd/system/shop.service",
+                          "ExecStart=/usr/bin/shop-api"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "flag": "reloaded-ok"
+              },
+              {
+                "unit_inactive": "shop"
+              }
+            ]
+          },
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "shop",
+                "active"
+              ]
+            },
+            {
+              "set": "limit-applied"
+            },
+            {
+              "journal": {
+                "unit": "shop",
+                "msg": "shop-api 3.5.0 listening on 0.0.0.0:8080 (open files limit: 65536)",
+                "time": "00:41:07",
+                "pid": 5000
+              }
+            }
+          ]
+        }
+      ],
+      "win": "The shop keeps its customers, and the next upgrade keeps the fix.",
+      "why": "The package owns /usr/lib/systemd/system and replaces it on every upgrade; a drop-in in /etc changes only LimitNOFILE and wins over it. systemd reads unit files only on daemon-reload, and the limit applies when the service starts again."
+    }
+  ]
+}

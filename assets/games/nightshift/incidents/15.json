@@ -1,0 +1,117 @@
+{
+  "section": 15,
+  "incidents": [
+    {
+      "id": "15-missing-files",
+      "title": "Wiki pages render 4 times slower since the plugin update",
+      "host": "wiki-web-2",
+      "sev": 3,
+      "tier": 1,
+      "burn": 200,
+      "symptoms": ["Wiki pages render 4 times slower since the plugin update", "CPU %sys doubled on the web hosts", "Traffic is normal for a Tuesday", "The plugin added autoload support for themes"],
+      "suspects": [
+        { "id": "misses", "name": "Autoloader probing missing files", "fix": { "cmd": "composer dump-autoload --optimize --classmap-authoritative", "out": "Generating optimized autoload files (authoritative)\nGenerated optimized autoload files (authoritative) containing 4120 classes" } },
+        { "id": "traffic", "name": "More traffic", "fix": { "cmd": "echo 'set weight wiki/wiki-web-2 50' | socat stdio /run/haproxy/admin.sock", "out": "" } },
+        { "id": "disk", "name": "Slow disk", "fix": { "cmd": "echo mq-deadline > /sys/block/sda/queue/scheduler", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "misses",
+      "clues": {
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    31.2   38.9      0.0    29.9", "note": "More kernel time than user time and no iowait: PHP makes many system calls but never waits on disk. Rules out the disk.", "rules": ["disk"] },
+        "top": { "out": "%Cpu(s): 31.2 us, 38.9 sy,  0.0 ni, 29.9 id,  0.0 wa\n  PID USER      %CPU COMMAND\n18120 www-data   41.2 php-fpm8.2\n18122 www-data   40.8 php-fpm8.2", "note": "Many PHP workers, each busy, mostly in the kernel. A hint, not a cause." },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nsda        12.0     210.0     0.80    0.01    0.9", "note": "The disk is idle. Rules out the disk.", "rules": ["disk"] },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0    8810.00  12040.00   2120.40  18820.10      0.18", "note": "8,800 packets a second in, the same as last Tuesday. Rules out more traffic.", "rules": ["traffic"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           15842        5410        3120         610        7312        9640\nSwap:           2047           0        2047", "note": "9.6 GB available, swap unused. Rules out memory pressure.", "rules": ["swap"] },
+        "opensnoop": { "out": "PID    COMM               FD ERR PATH\n18120  php-fpm8.2         -1   2 /srv/wiki/themes/default/src/Skin/Header.php\n18120  php-fpm8.2         -1   2 /srv/wiki/plugins/src/Skin/Header.php\n18120  php-fpm8.2         -1   2 /srv/wiki/lib/src/Skin/Header.php\n18120  php-fpm8.2         -1   2 /usr/share/php/src/Skin/Header.php", "note": "Each class is looked for in a dozen directories before it is found, and every miss is a failed open with ENOENT (2).", "confirm": "misses" },
+        "strace": { "out": "% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- ----------------\n 61.20    2.812004           3    941220    938112 openat\n 18.40    0.845210           2    412880    412010 newfstatat", "note": "Almost every openat and stat fails: 1.35 million failed lookups in this run.", "confirm": "misses" },
+        "syscount": { "out": "SYSCALL                   COUNT\nopenat                  4120884\nnewfstatat              1810220\nread                     212004", "note": "openat outnumbers read 20 to 1: the workers open far more files than they read. A hint; it does not show the errors." }
+      },
+      "fixed": "With an authoritative class map, PHP finds each class in one lookup, failed opens drop to zero and pages render at their old speed.",
+      "why": "The plugin registered a fallback autoloader that tried every theme and plugin directory in turn, so each class load cost a dozen failed open() and stat() calls. opensnoop -x shows only failed opens, and a wall of ENOENT for the same file name in different directories gives it away.",
+      "lesson": "15-01-bcc-tools"
+    },
+    {
+      "id": "15-killed-workers",
+      "title": "Long report jobs vanish mid-run",
+      "host": "reports-3",
+      "sev": 3,
+      "tier": 1,
+      "burn": 190,
+      "symptoms": ["Long report jobs vanish mid-run and restart from scratch", "Workers die after about 30 s on a big report; small reports finish", "No OOM alerts and no crash logs", "Ops tightened a few health checks last week"],
+      "suspects": [
+        { "id": "watchdog", "name": "A watchdog killing busy workers", "fix": { "cmd": "sed -i 's/^TIMEOUT=30/TIMEOUT=900/' /etc/default/worker-watchdog && systemctl restart worker-watchdog", "out": "" } },
+        { "id": "oom", "name": "Kernel OOM killer", "fix": { "cmd": "swapon /swapfile", "out": "" } },
+        { "id": "memcg", "name": "Service memory limit", "fix": { "cmd": "systemctl set-property report-worker.service MemoryMax=16G", "out": "" } },
+        { "id": "crash", "name": "Worker crashing on big reports", "fix": { "cmd": "apt-get install -y --allow-downgrades report-worker=3.8.1-1", "out": "The following packages will be DOWNGRADED:\n  report-worker\n0 upgraded, 0 newly installed, 1 downgraded, 0 to remove and 0 not upgraded." } }
+      ],
+      "cause": "watchdog",
+      "clues": {
+        "dmesg": { "out": "[Mon Dec 21 06:02:11 2026] systemd-journald[412]: Received client request to flush runtime journal.\n[Mon Dec 21 06:02:14 2026] EXT4-fs (nvme0n1p2): re-mounted. Quota mode: none.", "note": "No 'Out of memory', no 'Memory cgroup' and no segfault lines: the kernel neither killed nor crashed the workers.", "rules": ["oom", "memcg", "crash"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           31842        8120       12210          40       11512       23110\nSwap:              0           0           0", "note": "23 GB available. Rules out a memory shortage.", "rules": ["oom"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 4  0    0    0  48  3 49  0", "note": "Busy CPUs, plenty of memory, no swapping. Rules out the OOM killer.", "rules": ["oom"] },
+        "top": { "out": "  PID USER      %CPU   TIME+ COMMAND\n41388 reports  100.0 0:24.81 report-worker\n41392 reports  100.0 0:11.02 report-worker", "note": "Workers run flat out on big reports, and none lives past about 30 s of CPU. A hint, not a cause." },
+        "bpftrace": { "out": "# bpftrace -e 't:syscalls:sys_enter_kill { printf(\"%s -> PID %d SIG %d\\n\", comm, args.pid, args.sig); }'\nAttaching 1 probe...\nworker-watchdog -> PID 41220 SIG 9\nworker-watchdog -> PID 41388 SIG 9", "note": "The signal one-liner catches worker-watchdog sending SIGKILL (9) to the busy workers.", "confirm": "watchdog" },
+        "trace": { "out": "PID     TID     COMM            FUNC             -\n51220   51220   worker-watchdog __x64_sys_kill   pid=41220 sig=9", "note": "Tracing the kill syscall shows the same thing: the watchdog sends signal 9.", "confirm": "watchdog" },
+        "execsnoop": { "out": "PCOMM            PID    PPID   RET ARGS\nworker-watchdog  51220  1        0 /usr/local/bin/worker-watchdog --check\nps               51224  51220    0 /bin/ps -o pid,etimes,stat -C report-worker", "note": "Every 10 s the watchdog lists the workers and their elapsed times. Suspicious, but it does not show the kill." }
+      },
+      "fixed": "With a 15-minute timeout the watchdog leaves long reports alone, and they finish on the first try.",
+      "why": "The new watchdog treated any worker busy for more than 30 s as stuck and sent it SIGKILL. A kill leaves no OOM or segfault trace in dmesg, so the deaths looked mysterious. The bpftrace one-liner on sys_enter_kill, or killsnoop, shows who sent which signal to whom.",
+      "lesson": "15-02-bpftrace-one-liners"
+    },
+    {
+      "id": "15-dead-resolver",
+      "title": "Webhooks to partners take 5 or 10 seconds",
+      "host": "webhook-sender-1",
+      "sev": 2,
+      "tier": 2,
+      "burn": 260,
+      "symptoms": ["About one webhook in three takes 5 s, a few take 10 s", "Partners say their endpoints answer in under 100 ms", "CPU and memory look normal", "The network team made changes in the data center this evening"],
+      "suspects": [
+        { "id": "dns", "name": "First DNS server not answering", "fix": { "cmd": "sed -i '/^nameserver 10.0.0.53$/d' /etc/resolv.conf", "out": "" } },
+        { "id": "loss", "name": "Packet loss on the path to partners", "fix": { "cmd": "ip route replace default via 10.0.4.2 dev eth0", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property webhook-sender.service CPUWeight=1000", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "dns",
+      "clues": {
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall     4.2    1.8      0.0    94.0", "note": "94% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:            7842        1210        4120          10        2512        6310\nSwap:           1023           0        1023", "note": "6 GB available. Rules out memory pressure.", "rules": ["swap"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 0  0    0    0   4  2 94  0", "note": "Idle, no swapping. Rules out CPU saturation and memory pressure.", "rules": ["cpu", "swap"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n  210.00      2.00   4120.00   4310.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      1.00      0.10      0.00      2.00", "note": "Connections open at the usual rate and almost nothing is retransmitted. Rules out path loss.", "rules": ["loss"] },
+        "funclatency": { "out": "# funclatency -m c:getaddrinfo\n     msecs               : count     distribution\n         0 -> 1          : 412      |****************************************|\n         2 -> 3          : 18       |*                                       |\n      4096 -> 8191       : 201      |*******************                     |\n      8192 -> 16383      : 12       |*                                       |", "note": "getaddrinfo() is bimodal: most lookups take under 1 ms, but a third take 4 to 8 s and a few 8 to 16 s: the resolver's 5 s timeout, once or twice.", "confirm": "dns" },
+        "bpftrace": { "out": "# bpftrace gethostlatency.bt\nAttaching 7 probes...\nTIME      PID    COMM              LATms HOST\n22:41:07  3120   webhook-sender     5004 hooks.partner-a.example\n22:41:07  3120   webhook-sender        1 api.partner-b.example", "note": "gethostlatency.bt shows a lookup of 5,004 ms: a full resolver timeout before the answer.", "confirm": "dns" },
+        "tcpdump": { "out": "22:41:02.110 IP 10.0.4.21.41220 > 10.0.0.53.53: 4411+ A? hooks.partner-a.example. (41)\n22:41:07.115 IP 10.0.4.21.41220 > 10.0.0.54.53: 4411+ A? hooks.partner-a.example. (41)\n22:41:07.116 IP 10.0.0.54.53 > 10.0.4.21.41220: 4411 1/0/0 A 203.0.113.40 (57)", "note": "The query to 10.0.0.53 gets no answer; 5 s later the same query to 10.0.0.54 is answered in 1 ms.", "confirm": "dns" }
+      },
+      "fixed": "With only the working resolver listed, lookups take 1 ms and webhooks go out in 90 ms.",
+      "why": "The first nameserver in resolv.conf was retired tonight but still listed, so every uncached lookup waited the libc resolver's 5 s timeout before trying the second server. funclatency on getaddrinfo, or gethostlatency, shows the 5 s mode at once, while TCP counters look perfectly healthy.",
+      "lesson": "15-01-bcc-tools"
+    },
+    {
+      "id": "15-udp-rcvbuf",
+      "title": "Dashboards show 20% fewer requests than the load balancer",
+      "host": "statsd-1",
+      "sev": 3,
+      "tier": 3,
+      "burn": 320,
+      "symptoms": ["At peak, dashboards show about 20% fewer requests than the load balancer logs", "Metrics arrive over UDP from 300 hosts", "statsd reports no errors", "The gap grows with traffic"],
+      "suspects": [
+        { "id": "rcvbuf", "name": "Socket receive buffer overflowing", "fix": { "cmd": "sysctl -w net.core.rmem_max=33554432 && sed -i 's/^udp_rcvbuf = .*/udp_rcvbuf = 33554432/' /etc/statsd/statsd.conf && systemctl restart statsd", "out": "net.core.rmem_max = 33554432" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property statsd.service CPUWeight=1000", "out": "" } },
+        { "id": "link", "name": "Link saturated", "fix": { "cmd": "tc qdisc replace dev eth0 root fq_codel", "out": "" } },
+        { "id": "loss", "name": "Loss on the network path", "fix": { "cmd": "ip route replace 10.0.0.0/8 via 10.60.0.2 dev eth0", "out": "" } }
+      ],
+      "cause": "rcvbuf",
+      "clues": {
+        "mpstat": { "out": "CPU    %usr   %sys   %soft   %idle\nall    11.2    4.1     3.2    81.5\n  5    41.2   12.0     0.8    46.0", "note": "The busiest CPU, where statsd runs, is 54% used on average. Rules out CPU saturation.", "rules": ["cpu"] },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0  182120.00    410.00  21410.20     88.10      1.75", "note": "182,000 packets a second but under 2% of the link. Rules out a saturated link.", "rules": ["link"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    1.00     12.00    410.00    402.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      0.00      0.00      0.00      0.00", "note": "TCP flows over the same switches retransmit nothing, so the network is not dropping packets. Rules out path loss.", "rules": ["loss"] },
+        "ip": { "out": "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP\n    RX:  bytes      packets  errors dropped  missed   mcast\n    9120044121    88120412      0       0       0       0", "note": "No drops or misses on the interface: the packets reach the host and are lost later, in the stack.", "rules": ["loss", "link"] },
+        "nstat": { "out": "#kernel\nUdpInDatagrams                  1782110            0.0\nUdpInErrors                     412881             0.0\nUdpRcvbufErrors                 412881             0.0", "note": "Every UDP input error is a receive buffer error: the kernel had the datagram, but statsd's socket buffer was full, so it was dropped.", "confirm": "rcvbuf" },
+        "bpftrace": { "out": "# bpftrace -e 'tracepoint:skb:kfree_skb { @[args.reason] = count(); }'\nAttaching 1 probe...\n^C\n@[SKB_DROP_REASON_NOT_SPECIFIED]: 1210\n@[SKB_DROP_REASON_SOCKET_RCVBUFF]: 41288", "note": "The kernel's own drop reasons name the socket receive buffer: SOCKET_RCVBUFF.", "confirm": "rcvbuf" }
+      },
+      "fixed": "With a 32 MB receive buffer, statsd's socket absorbs the bursts between reads, UdpRcvbufErrors stays at zero and the dashboards match the load balancer.",
+      "why": "UDP has no flow control: when statsd's single reader fell behind during bursts, its 208 KB default socket buffer filled and the kernel silently dropped datagrams. nstat's UdpRcvbufErrors counts exactly these drops, and a bpftrace one-liner on kfree_skb names the drop reason.",
+      "lesson": "15-02-bpftrace-one-liners"
+    }
+  ]
+}

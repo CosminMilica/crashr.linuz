@@ -1,0 +1,433 @@
+{
+  "section": 19,
+  "title": "Kernel source",
+  "story": "The previous admin treated the production box as a kernel lab.",
+  "levels": [
+    {
+      "id": "19.1",
+      "title": "Limping after an oops",
+      "tagline": "The kernel crashed and kept going",
+      "story": "Since 23:40 the database hangs, and nothing in its own log explains why.\nFind what happened, then make sure that next time the kernel stops instead of limping on, now and after every reboot.",
+      "lessons": ["19-05-kernel-c", "18-02-enter-linux"],
+      "hints": [
+        {
+          "lesson": "19-05-kernel-c",
+          "text": "There is no memory protection: a bad kernel pointer is an oops that taints the kernel, not a `SIGSEGV` for one process."
+        },
+        {
+          "lesson": "18-02-enter-linux",
+          "text": "A proprietary module taints the kernel (flag `P`) and developers usually won't debug it; see `/proc/sys/kernel/tainted`."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what happened in the kernel",
+          "check": {
+            "saw": "BUG: kernel NULL pointer dereference"
+          }
+        },
+        {
+          "text": "The next oops stops the machine, starting now",
+          "check": {
+            "file_matches": ["/proc/sys/kernel/panic_on_oops", "^1$"]
+          }
+        },
+        {
+          "text": "and after every reboot",
+          "check": {
+            "all": [
+              {
+                "file_matches": ["/etc/sysctl.d/99-linuz.conf", "^\\s*kernel\\.panic_on_oops\\s*=\\s*1\\s*$"]
+              },
+              {
+                "not": {
+                  "file_matches": ["/etc/sysctl.d/99-linuz.conf", "^\\s*kernel\\.panic_on_oops\\s*=\\s*0\\s*$"]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["sudo dmesg", "sudo sed -i 's/panic_on_oops = 0/panic_on_oops = 1/' /etc/sysctl.d/99-linuz.conf", "sudo sysctl -p /etc/sysctl.d/99-linuz.conf"],
+      "panel": ["cpu", "procs"],
+      "load": [3.02, 2.98, 2.71],
+      "fs": {
+        "/etc/sysctl.d/99-linuz.conf": "# local tuning - previous admin\nvm.swappiness = 10\n# keep the box up after an oops, a panic would lose the logs\nkernel.panic_on_oops = 0\n",
+        "/usr/lib/sysctl.d/50-pid-max.conf": "# Bump the numeric PID range to its maximum of 2^22 (from the in-kernel default\n# of 2^16), to make PID collisions less likely.\nkernel.pid_max = 4194304\n",
+        "/proc/sys/kernel/panic_on_oops": "0\n",
+        "/proc/sys/kernel/tainted": "128\n",
+        "/proc/sys/kernel/panic": "0\n",
+        "/proc/sys/kernel/printk": "4\t4\t1\t7\n",
+        "/proc/2210/stack": {
+          "content": "[<0>] jbd2_log_wait_commit+0xc1/0x140 [jbd2]\n[<0>] ext4_sync_file+0x1b8/0x390 [ext4]\n[<0>] __x64_sys_fdatasync+0x4f/0x90\n[<0>] do_syscall_64+0x82/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n",
+          "mode": "400"
+        }
+      },
+      "sysctl": {
+        "kernel.panic_on_oops": "0",
+        "kernel.panic": "0",
+        "kernel.tainted": "128",
+        "vm.swappiness": "10",
+        "kernel.printk": "4\t4\t1\t7"
+      },
+      "procs": [
+        {
+          "pid": 611,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[jbd2/sda1-8]",
+          "comm": "jbd2/sda1-8",
+          "stat": "D",
+          "term": "ignore"
+        },
+        {
+          "pid": 2210,
+          "user": "postgres",
+          "cmd": "postgres: 17/main: walwriter",
+          "comm": "postgres",
+          "stat": "D",
+          "mem": 3.1
+        },
+        {
+          "pid": 2215,
+          "user": "postgres",
+          "cmd": "postgres: 17/main: checkpointer",
+          "comm": "postgres",
+          "stat": "D",
+          "mem": 4.0
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "comm": "nginx",
+          "cpu": 0.3,
+          "mem": 0.9
+        }
+      ],
+      "dmesgRestrict": true,
+      "dmesg": ["[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.2.0-4) 15.2.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)", "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet", "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2671K rwdata, 11992K rodata, 4232K init, 5216K bss, 386918K reserved, 0K cma-reserved)", "[ 8412.330157] BUG: kernel NULL pointer dereference, address: 0000000000000010", "[ 8412.330171] #PF: supervisor read access in kernel mode", "[ 8412.330176] #PF: error_code(0x0000) - not-present page", "[ 8412.330181] PGD 0 P4D 0", "[ 8412.330189] Oops: Oops: 0000 [#1] SMP NOPTI", "[ 8412.330196] CPU: 2 UID: 0 PID: 611 Comm: jbd2/sda1-8 Not tainted 7.1.0-1-amd64 #1 Debian 7.1.0-1", "[ 8412.330203] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.16.3-debian-1.16.3-2 04/01/2014", "[ 8412.330215] RIP: 0010:jbd2_journal_commit_transaction+0x6b1/0x1c40 [jbd2]", "[ 8412.330301] Call Trace:", "[ 8412.330304]  <TASK>", "[ 8412.330322]  kjournald2+0xb1/0x2a0 [jbd2]", "[ 8412.330341]  kthread+0xf2/0x120", "[ 8412.330352]  ret_from_fork+0x3c/0x60", "[ 8412.330361]  </TASK>", "[ 8412.330390] ---[ end trace 0000000000000000 ]---", "[ 8535.118902] INFO: task postgres:2210 blocked for more than 122 seconds.", "[ 8535.118915]       Tainted: G      D            7.1.0-1-amd64 #1 Debian 7.1.0-1", "[ 8535.118920] \"echo 0 > /proc/sys/kernel/hung_task_timeout_secs\" disables this message."],
+      "commands": [
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.panic_on_oops=1$", "effects": [{"write": ["/proc/sys/kernel/panic_on_oops", "1\n"]}], "out": "kernel.panic_on_oops = 1"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 1 > /proc/sys/kernel/panic_on_oops[\"']$", "effects": [{"write": ["/proc/sys/kernel/panic_on_oops", "1\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.panic_on_oops$", "when": {"file_matches": ["/proc/sys/kernel/panic_on_oops", "^1$"]}, "out": "kernel.panic_on_oops = 1"},
+        {"match": "^(sudo )?sysctl -n kernel\\.panic_on_oops$", "when": {"file_matches": ["/proc/sys/kernel/panic_on_oops", "^1$"]}, "out": "1"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/99-linuz\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/99-linuz.conf", "^\\s*kernel\\.panic_on_oops\\s*=\\s*1\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/panic_on_oops", "1\n"]}], "out": "vm.swappiness = 10\nkernel.panic_on_oops = 1"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/99-linuz.conf", "^\\s*kernel\\.panic_on_oops\\s*=\\s*1\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/panic_on_oops", "1\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/99-linuz.conf ...\nvm.swappiness = 10\nkernel.panic_on_oops = 1"},
+        {"match": "^sudo sysctl --system$", "effects": [{"write": ["/proc/sys/kernel/panic_on_oops", "0\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/99-linuz.conf ...\nvm.swappiness = 10\nkernel.panic_on_oops = 0"}
+      ],
+      "help": "sysctl",
+      "win": "The next oops will stop the machine instead of letting it limp on with half-held locks.",
+      "why": "After an oops the kernel may still hold locks and half-written structures, so everything that touches them hangs. panic_on_oops turns the next oops into a clean stop, and the file in /etc/sysctl.d makes it survive reboots."
+    },
+    {
+      "id": "19.2",
+      "title": "The 03:00 build",
+      "tagline": "Someone compiles on production",
+      "story": "It is 03:12. The load is over 60 and the web shop times out, like every night at this hour.\nFind what runs, stop it, and make sure it never runs on this machine again.",
+      "lessons": ["19-04-your-lab", "19-01-getting-the-source", "19-03-building"],
+      "hints": [
+        {
+          "lesson": "19-04-your-lab",
+          "text": "Never test kernel code on a machine you need: build in a disposable lab VM and snapshot it once the tools are installed."
+        },
+        {
+          "lesson": "19-01-getting-the-source",
+          "text": "Build as a normal user in your home directory; root is only for installing, and `/usr/src` holds packaged headers."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what loads the machine",
+          "check": {
+            "saw": "make -j64 bindeb-pkg"
+          }
+        },
+        {
+          "text": "Stop the build before it installs and reboots",
+          "check": {
+            "all": [
+              {
+                "proc_absent": "make -j64"
+              },
+              {
+                "proc_absent": "cc1"
+              }
+            ]
+          }
+        },
+        {
+          "text": "It never starts here again",
+          "check": {
+            "not": {
+              "file_matches": ["/etc/cron.d/kernel-build", "^\\s*[^#\\s].*make -j64"]
+            }
+          }
+        }
+      ],
+      "par": ["ps -ef", "sudo kill 6100", "ls /etc/cron.d", "sudo rm /etc/cron.d/kernel-build"],
+      "panel": ["cpu", "procs"],
+      "time": "03:12:40",
+      "load": [61.84, 47.2, 21.93],
+      "fs": {
+        "/etc/cron.d/kernel-build": "# nightly mainline build and install, so we always run the newest kernel - previous admin\nSHELL=/bin/sh\n0 3 * * * root cd /usr/src/linux-7.4 && make -j64 bindeb-pkg && dpkg -i ../linux-image-7.4.0_*.deb && reboot\n",
+        "/etc/cron.d/e2scrub_all": "30 3 * * 0 root test -e /run/systemd/system || SERVICE_MODE=1 /usr/lib/x86_64-linux-gnu/e2fsprogs/e2scrub_all_cron\n10 3 * * * root test -e /run/systemd/system || SERVICE_MODE=1 /sbin/e2scrub_all -A -r\n",
+        "/etc/cron.d/php": "09,39 * * * * root [ -x /usr/lib/php/sessionclean ] && if [ ! -d /run/systemd/system ]; then /usr/lib/php/sessionclean; fi\n",
+        "/usr/src/linux-7.4/Makefile": "# SPDX-License-Identifier: GPL-2.0\nVERSION = 7\nPATCHLEVEL = 4\nSUBLEVEL = 0\nEXTRAVERSION =\nNAME = Baby Opossum Posse\n",
+        "/usr/src/linux-7.4/.config": "#\n# Automatically generated file; DO NOT EDIT.\n# Linux/x86 7.4.0 Kernel Configuration\n#\nCONFIG_LOCALVERSION=\"\"\nCONFIG_HZ=1000\n"
+      },
+      "procs": [
+        {
+          "pid": 690,
+          "user": "root",
+          "cmd": "/usr/sbin/cron -f",
+          "comm": "cron"
+        },
+        {
+          "pid": 6097,
+          "ppid": 690,
+          "user": "root",
+          "cmd": "/usr/sbin/CRON -f",
+          "comm": "cron"
+        },
+        {
+          "pid": 6098,
+          "ppid": 6097,
+          "user": "root",
+          "cmd": "/bin/sh -c cd /usr/src/linux-7.4 && make -j64 bindeb-pkg && dpkg -i ../linux-image-7.4.0_*.deb && reboot",
+          "comm": "sh"
+        },
+        {
+          "pid": 6100,
+          "ppid": 6098,
+          "user": "root",
+          "cmd": "make -j64 bindeb-pkg",
+          "comm": "make",
+          "cpu": 0.8,
+          "mem": 0.3,
+          "onExit": [
+            {
+              "kill": "cc1 -quiet"
+            },
+            {
+              "kill": "/bin/sh -c cd /usr/src"
+            },
+            {
+              "kill": "/usr/sbin/CRON -f"
+            }
+          ]
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "comm": "nginx",
+          "cpu": 0.4,
+          "mem": 0.9
+        },
+        {
+          "pid": 812,
+          "user": "www-data",
+          "cmd": "php-fpm: pool www",
+          "comm": "php-fpm8.4",
+          "cpu": 0.9,
+          "mem": 2.2
+        },
+        {
+          "pid": 9101,
+          "ppid": 6100,
+          "user": "root",
+          "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include fs/ext4/inode.c -o /tmp/ccXa00.s",
+          "comm": "cc1",
+          "cpu": 48.9,
+          "mem": 1.4,
+          "stat": "R",
+          "onExit": [
+            {
+              "proc": {
+                "pid": 9301,
+                "ppid": 6100,
+                "user": "root",
+                "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include fs/xfs/xfs_inode.c -o /tmp/ccXa00.s",
+                "comm": "cc1",
+                "cpu": 48.9,
+                "mem": 1.4,
+                "stat": "R"
+              }
+            }
+          ]
+        },
+        {
+          "pid": 9102,
+          "ppid": 6100,
+          "user": "root",
+          "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include mm/page_alloc.c -o /tmp/ccXa01.s",
+          "comm": "cc1",
+          "cpu": 48.6,
+          "mem": 1.4,
+          "stat": "R",
+          "onExit": [
+            {
+              "proc": {
+                "pid": 9302,
+                "ppid": 6100,
+                "user": "root",
+                "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include mm/vmscan.c -o /tmp/ccXa01.s",
+                "comm": "cc1",
+                "cpu": 48.6,
+                "mem": 1.4,
+                "stat": "R"
+              }
+            }
+          ]
+        },
+        {
+          "pid": 9103,
+          "ppid": 6100,
+          "user": "root",
+          "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include kernel/sched/fair.c -o /tmp/ccXa02.s",
+          "comm": "cc1",
+          "cpu": 48.3,
+          "mem": 1.4,
+          "stat": "R",
+          "onExit": [
+            {
+              "proc": {
+                "pid": 9303,
+                "ppid": 6100,
+                "user": "root",
+                "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include kernel/sched/core.c -o /tmp/ccXa02.s",
+                "comm": "cc1",
+                "cpu": 48.3,
+                "mem": 1.4,
+                "stat": "R"
+              }
+            }
+          ]
+        },
+        {
+          "pid": 9104,
+          "ppid": 6100,
+          "user": "root",
+          "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include net/ipv4/tcp_input.c -o /tmp/ccXa03.s",
+          "comm": "cc1",
+          "cpu": 48.0,
+          "mem": 1.4,
+          "stat": "R",
+          "onExit": [
+            {
+              "proc": {
+                "pid": 9304,
+                "ppid": 6100,
+                "user": "root",
+                "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include net/core/dev.c -o /tmp/ccXa03.s",
+                "comm": "cc1",
+                "cpu": 48.0,
+                "mem": 1.4,
+                "stat": "R"
+              }
+            }
+          ]
+        },
+        {
+          "pid": 9105,
+          "ppid": 6100,
+          "user": "root",
+          "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include drivers/gpu/drm/amd/display/dc/core/dc.c -o /tmp/ccXa04.s",
+          "comm": "cc1",
+          "cpu": 47.699999999999996,
+          "mem": 1.4,
+          "stat": "R",
+          "onExit": [
+            {
+              "proc": {
+                "pid": 9305,
+                "ppid": 6100,
+                "user": "root",
+                "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include drivers/gpu/drm/i915/display/intel_display.c -o /tmp/ccXa04.s",
+                "comm": "cc1",
+                "cpu": 47.699999999999996,
+                "mem": 1.4,
+                "stat": "R"
+              }
+            }
+          ]
+        },
+        {
+          "pid": 9106,
+          "ppid": 6100,
+          "user": "root",
+          "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include fs/btrfs/extent-tree.c -o /tmp/ccXa05.s",
+          "comm": "cc1",
+          "cpu": 47.4,
+          "mem": 1.4,
+          "stat": "R",
+          "onExit": [
+            {
+              "proc": {
+                "pid": 9306,
+                "ppid": 6100,
+                "user": "root",
+                "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include fs/nfs/write.c -o /tmp/ccXa05.s",
+                "comm": "cc1",
+                "cpu": 47.4,
+                "mem": 1.4,
+                "stat": "R"
+              }
+            }
+          ]
+        },
+        {
+          "pid": 9107,
+          "ppid": 6100,
+          "user": "root",
+          "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include kernel/fork.c -o /tmp/ccXa06.s",
+          "comm": "cc1",
+          "cpu": 47.1,
+          "mem": 1.4,
+          "stat": "R",
+          "onExit": [
+            {
+              "proc": {
+                "pid": 9307,
+                "ppid": 6100,
+                "user": "root",
+                "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include kernel/signal.c -o /tmp/ccXa06.s",
+                "comm": "cc1",
+                "cpu": 47.1,
+                "mem": 1.4,
+                "stat": "R"
+              }
+            }
+          ]
+        },
+        {
+          "pid": 9108,
+          "ppid": 6100,
+          "user": "root",
+          "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include drivers/net/ethernet/intel/ice/ice_main.c -o /tmp/ccXa07.s",
+          "comm": "cc1",
+          "cpu": 46.8,
+          "mem": 1.4,
+          "stat": "R",
+          "onExit": [
+            {
+              "proc": {
+                "pid": 9308,
+                "ppid": 6100,
+                "user": "root",
+                "cmd": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1 -quiet -nostdinc -I./arch/x86/include -I./include drivers/scsi/sd.c -o /tmp/ccXa07.s",
+                "comm": "cc1",
+                "cpu": 46.8,
+                "mem": 1.4,
+                "stat": "R"
+              }
+            }
+          ]
+        }
+      ],
+      "win": "The build is gone and so is the cron line. Tomorrow at 03:00 the shop stays up.",
+      "why": "Killing make stops new compile jobs; the cc1 jobs already running finish their file and exit, and the && chain never reaches dpkg or reboot. Removing the cron line stops the next run."
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "section": 8,
+  "incidents": [
+    {
+      "id": "08-sync-every-write",
+      "title": "Event appends 20 times slower since the upgrade",
+      "host": "events-db-1",
+      "sev": 2,
+      "tier": 1,
+      "burn": 220,
+      "symptoms": [
+        "Append latency 4 ms (normally 0.2 ms)",
+        "The event store was upgraded to 3.0 at 21:00",
+        "Event rate is the same as yesterday",
+        "Disk dashboard: 18,000 writes a second, normally 600"
+      ],
+      "suspects": [
+        { "id": "osync", "name": "The app now syncs after every write", "fix": { "cmd": "sed -i 's/^sync_mode = every_write/sync_mode = checkpoint/' /etc/eventstore/store.conf && systemctl restart eventstore", "out": "" } },
+        { "id": "faildisk", "name": "A failing disk", "fix": { "cmd": "mdadm /dev/md0 --fail /dev/nvme1n1 --remove /dev/nvme1n1", "out": "mdadm: set /dev/nvme1n1 faulty in /dev/md0\nmdadm: hot removed /dev/nvme1n1 from /dev/md0" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "aws autoscaling set-desired-capacity --auto-scaling-group-name events --desired-capacity 6", "out": "" } },
+        { "id": "backup", "name": "A backup writing to the same disk", "fix": { "cmd": "ionice -c 3 -p 5120", "out": "" } }
+      ],
+      "cause": "osync",
+      "clues": {
+        "uptime": { "out": " 22:19:44 up 61 days,  2:18,  1 user,  load average: 6.20, 6.11, 5.90", "note": "Load 6.2 on 8 CPUs. Load counts tasks waiting on disk too, so it rules nothing out." },
+        "iostat": { "out": "Device       w/s     wkB/s  wareq-sz  w_await  aqu-sz  %util\nnvme0n1  18120.0   72480.0       4.0     0.21     3.9   96.2", "note": "18,000 small 4 KB writes a second, each fast at 0.21 ms: the disk is healthy, but it receives 30 times more writes than yesterday.", "rules": ["faildisk"] },
+        "pidstat": { "out": "  PID   kB_rd/s   kB_wr/s  Command\n 2120      0.00  72310.00  eventstore\n  412      0.00    120.00  jbd2/nvme0n1p1-8", "note": "eventstore writes all of it; no backup or other writer is running.", "rules": ["backup"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    5.1    6.8     11.9    76.2", "note": "76% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 1  6    0    0   5  7 76 12", "note": "6 tasks blocked and 1 runnable: threads wait on I/O, not on CPU.", "rules": ["cpu"] },
+        "dmesg": { "out": "[Wed Dec 23 21:00:14 2026] systemd[1]: Started eventstore.service - Event Store 3.0.", "note": "No I/O errors, resets or timeouts. Rules out a failing disk.", "rules": ["faildisk"] },
+        "top": { "out": "  PID USER   %CPU COMMAND\n 2120 events 61.0 eventstore", "note": "eventstore uses little CPU and nothing else runs. It does not say why the writes multiplied." },
+        "syscount": { "out": "SYSCALL           COUNT\npwrite64          18120\nfdatasync         18120\nepoll_wait          610", "note": "One fdatasync for every pwrite64: each append pays a device flush on its own.", "confirm": "osync" },
+        "strace": { "out": "% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- --------\n 88.10    4.012211         221     18120           fdatasync\n 10.20    0.464520          25     18120           pwrite64", "note": "fdatasync takes 88% of syscall time and runs once per write.", "confirm": "osync" },
+        "ext4slower": { "out": "TIME     COMM        PID    T BYTES   OFF_KB   LAT(ms) FILENAME\n22:20:02 eventstore  2120   S 0       0           3.91 seg-000412.log\n22:20:02 eventstore  2120   S 0       0           3.87 seg-000412.log", "note": "A sync (S) on the segment file after every append, each about 4 ms.", "confirm": "osync" }
+      },
+      "fixed": "Back on checkpoint syncs, one fdatasync covers hundreds of appends. Writes fall to 700 a second and append latency to 0.2 ms.",
+      "why": "Version 3.0 synced after every append, so each event paid a device flush instead of sharing one at a checkpoint. fsync at checkpoints beats a sync on every write. iostat shows the tiny writes multiply; syscount or strace -c shows one fdatasync per write at once.",
+      "lesson": "08-03-latency-and-caching"
+    },
+    {
+      "id": "08-drop-caches",
+      "title": "Wiki pages slow every ten minutes",
+      "host": "wiki-app-1",
+      "sev": 3,
+      "tier": 1,
+      "burn": 200,
+      "symptoms": [
+        "p95 jumps from 150 ms to 2 s at :00, :10, :20 and so on, then recovers",
+        "Disk read graph has a matching sawtooth",
+        "The free memory graph jumps to 85% free at the same moments",
+        "An admin cleaned up memory usage on this host last week"
+      ],
+      "suspects": [
+        { "id": "drop", "name": "Page cache thrown away on a timer", "fix": { "cmd": "sed -i '/drop_caches/d' /etc/crontab", "out": "" } },
+        { "id": "hog", "name": "A process grabbing memory", "fix": { "cmd": "systemctl restart php8.3-fpm", "out": "" } },
+        { "id": "faildisk", "name": "A failing disk", "fix": { "cmd": "mdadm /dev/md0 --fail /dev/sdb --remove /dev/sdb", "out": "mdadm: set /dev/sdb faulty in /dev/md0\nmdadm: hot removed /dev/sdb from /dev/md0" } },
+        { "id": "backup", "name": "Backup reading the disk", "fix": { "cmd": "ionice -c 3 -p 7120", "out": "" } }
+      ],
+      "cause": "drop",
+      "clues": {
+        "uptime": { "out": " 23:01:09 up 120 days,  4:02,  1 user,  load average: 5.10, 2.20, 1.80", "note": "Load jumped in the last minute. Rules nothing out yet." },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    32001   4120  26880      90        1001      27310", "note": "27 GB free and only 1 GB of cache on a busy wiki host: something emptied the cache, and no process holds the memory. Rules out a memory hog.", "rules": ["hog"] },
+        "iostat": { "out": "Device     r/s     rkB/s  r_await  aqu-sz  %util\nsda      3410.0   54560.0     4.2     14.3   88.0", "note": "Lots of reads at normal latency for this disk: the cache misses go to disk, and the disk serves them fine. Rules out a failing disk.", "rules": ["faildisk"] },
+        "dmesg": { "out": "[Wed Dec 23 22:50:01 2026] sh (40211): drop_caches: 3\n[Wed Dec 23 23:00:01 2026] sh (40877): drop_caches: 3", "note": "The kernel logs each drop_caches: something writes 3 to it every ten minutes, throwing away the page cache.", "confirm": "drop" },
+        "pidstat": { "out": "  PID   kB_rd/s   kB_wr/s  Command\n 1880  51200.00     12.00  php-fpm8.3\n 1882   3100.00      8.00  php-fpm8.3", "note": "Only the wiki's own workers read; no backup is running.", "rules": ["backup"] },
+        "vmstat": { "out": " r  b   free  buff  cache   si   so     bi    bo  us sy id wa\n 2  6  26880     8    993    0    0  54560   210  12  4 61 23", "note": "The cache column is under 1 GB and reads (bi) are high: the app reads from disk what it used to read from memory." },
+        "top": { "out": "MiB Mem :  32001 total,  26880 free,   4120 used,   1001 buff/cache\n  PID USER     RES  %CPU COMMAND\n 1880 www-data 0.3g   8.0 php-fpm8.3", "note": "No process is large. Rules out a memory hog.", "rules": ["hog"] },
+        "cachestat": { "out": "    HITS   MISSES  DIRTIES  HITRATIO   BUFFERS_MB  CACHED_MB\n    8120     6910        4    54.03%            8        993\n   12044     4410        6    73.20%            8       1180", "note": "Hit ratio 54% right after the drop, climbing as the cache refills.", "confirm": "drop" },
+        "execsnoop": { "out": "PCOMM  PID    PPID   RET ARGS\nsh     40877  40876    0 /bin/sh -c sync; echo 3 > /proc/sys/vm/drop_caches", "note": "Cron runs 'echo 3 > /proc/sys/vm/drop_caches' on the dot.", "confirm": "drop" }
+      },
+      "fixed": "Without the cron line the page cache grows to 25 GB and stays. The ten-minute spikes stop.",
+      "why": "A cron job wrote 3 to /proc/sys/vm/drop_caches every ten minutes to free memory, throwing away the page cache, so every page had to be read from disk again. Free memory is not wasted, it is the file cache; drop_caches is for cold-cache benchmarks, never for production. dmesg logs each drop with the process that did it.",
+      "lesson": "08-10-fs-benchmarks"
+    },
+    {
+      "id": "08-full-fs",
+      "title": "Ingest batches get slower every week",
+      "host": "ingest-store-2",
+      "sev": 3,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": [
+        "Batch write time grew from 4 to 19 minutes over three weeks",
+        "Nothing deployed in that time",
+        "The retention cleanup job was disabled for the holiday freeze",
+        "Write volume per batch is flat"
+      ],
+      "suspects": [
+        { "id": "full", "name": "File system nearly full", "fix": { "cmd": "find /data/ingest -name '*.parquet' -mtime +30 -delete", "out": "" } },
+        { "id": "faildisk", "name": "A failing disk", "fix": { "cmd": "mdadm /dev/md0 --fail /dev/nvme2n1 --remove /dev/nvme2n1", "out": "mdadm: set /dev/nvme2n1 faulty in /dev/md0\nmdadm: hot removed /dev/nvme2n1 from /dev/md0" } },
+        { "id": "cpu", "name": "CPU saturation from compression", "fix": { "cmd": "sed -i 's/^compression = zstd:19/compression = zstd:3/' /etc/ingest/ingest.conf", "out": "" } },
+        { "id": "mem", "name": "Page cache too small for write-back", "fix": { "cmd": "sysctl -w vm.dirty_ratio=40", "out": "vm.dirty_ratio = 40" } }
+      ],
+      "cause": "full",
+      "clues": {
+        "uptime": { "out": " 23:30:55 up 78 days,  1:44,  1 user,  load average: 4.10, 3.90, 3.20", "note": "Load 4 on 16 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "iostat": { "out": "Device       w/s     wkB/s  wareq-sz  w_await  %util\nnvme1n1   6210.0   99360.0      16.0      1.8   94.0", "note": "Writes arrive in 16 KB pieces where this job used to send 512 KB: the file system no longer finds long free extents. A hint, not proof." },
+        "dmesg": { "out": "[Mon Dec 21 03:00:02 2026] EXT4-fs (nvme1n1): mounted filesystem with ordered data mode", "note": "No I/O errors or timeouts. Rules out a failing disk.", "rules": ["faildisk"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   12.0    4.1     18.2    65.7", "note": "66% idle and the rest mostly iowait. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 2  5    0    0  12  4 66 18", "note": "Tasks block on I/O, not on CPU.", "rules": ["cpu"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    64221   7110   2880      40       54231      55900", "note": "56 GB available for cache and write-back. Rules out a memory shortage.", "rules": ["mem"] },
+        "pidstat": { "out": "  PID   kB_rd/s   kB_wr/s  Command\n 7712      0.00  99120.00  ingest", "note": "Only the ingest job writes, at the usual volume. Nothing new competes for the disk." },
+        "df": { "out": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme1n1    3.5T  3.4T   71G  98% /data", "note": "/data is 98% full: the allocator must stitch new files out of small scattered gaps.", "confirm": "full" },
+        "tune2fs": { "out": "Block count:              939524096\nFree blocks:              18612480\nBlock size:               4096", "note": "Only 2% of blocks are free.", "confirm": "full" },
+        "ext4slower": { "out": "TIME     COMM     PID    T BYTES    OFF_KB   LAT(ms) FILENAME\n23:31:10 ingest   7712   W 1048576  0          42.10 part-0041.parquet", "note": "A 1 MB write takes 42 ms in the file system. It shows the slowness, not its cause." }
+      },
+      "fixed": "Deleting files older than 30 days frees 900 GB. Writes go out in 512 KB pieces again and the batch takes 4 minutes.",
+      "why": "With cleanup paused, the file system reached 98% full, so the allocator built each file from small scattered free extents and every large write became many small I/Os. Keep 10 to 20% free. df -h shows it at once.",
+      "lesson": "08-04-logical-vs-physical"
+    },
+    {
+      "id": "08-backup-evicts",
+      "title": "Photo API p99 tripled overnight",
+      "host": "photo-api-5",
+      "sev": 2,
+      "tier": 3,
+      "burn": 330,
+      "symptoms": [
+        "p99 650 ms from 23:00 (normally 200 ms)",
+        "Disk reads five times higher than usual",
+        "The nightly backup runs 23:00 to 03:00 on this host, as it has for a year",
+        "The photo store grew 20% this month"
+      ],
+      "suspects": [
+        { "id": "evict", "name": "Backup pushing hot files out of the page cache", "fix": { "cmd": "sed -i 's|^ExecStart=/usr/bin/rsync|ExecStart=/usr/bin/nocache /usr/bin/rsync|' /etc/systemd/system/photo-backup.service && systemctl daemon-reload && systemctl restart photo-backup", "out": "" } },
+        { "id": "diskbw", "name": "Backup saturating the disk", "fix": { "cmd": "ionice -c 3 -p 6612", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "renice -n 19 -p 6612", "out": "6612 (process ID) old priority 0, new priority 19" } },
+        { "id": "hog", "name": "A process grabbing memory", "fix": { "cmd": "systemctl restart photo-thumbnailer", "out": "" } }
+      ],
+      "cause": "evict",
+      "clues": {
+        "uptime": { "out": " 23:48:20 up 33 days,  6:10,  1 user,  load average: 3.10, 2.90, 2.40", "note": "Load 3 on 16 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    64000   5210    410      40       58380      57900", "note": "The page cache is full at 58 GB and no process took the memory. Rules out a memory hog.", "rules": ["hog"] },
+        "iostat": { "out": "Device       r/s      rkB/s  r_await  aqu-sz  %util\nnvme0n1   4120.0   391000.0     1.1      4.5   63.0", "note": "The disk is 63% busy and reads take a normal 1.1 ms: it has headroom. Rules out disk saturation.", "rules": ["diskbw"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    9.8    5.2      6.1    78.9", "note": "79% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 2  4    0    0  10  5 79  6", "note": "Few runnable and some blocked on I/O. Rules out CPU saturation.", "rules": ["cpu"] },
+        "pidstat": { "out": "  PID   kB_rd/s   kB_wr/s  Command\n 6612 310400.00      0.00  rsync\n 2210  81200.00      0.00  photo-api", "note": "rsync reads 310 MB/s, and photo-api now reads 80 MB/s from disk where it used to read almost nothing. It shows who reads, not why the API misses." },
+        "top": { "out": "MiB Mem :  64000 total,    410 free,   5210 used,  58380 buff/cache\n  PID USER   RES  %CPU COMMAND\n 2210 photo  3.1g  42.0 photo-api\n 6612 backup 0.1g  31.0 rsync", "note": "No process is large. Rules out a memory hog.", "rules": ["hog"] },
+        "cachestat": { "out": "    HITS   MISSES  DIRTIES  HITRATIO   BUFFERS_MB  CACHED_MB\n   21044     9120       12    69.76%          210      58120\n   20872     9411       10    68.92%          210      58122", "note": "Hit ratio 70%, against 99% before 23:00, while the cache size stays the same: hot pages are being replaced by cold ones.", "confirm": "evict" },
+        "filetop": { "out": "TID     COMM       READS  WRITES  R_Kb     W_Kb  T FILE\n6612    rsync       2410       0  309120      0  R 2019-04-11-0042.jpg\n2210    photo-api    812       0   79810      0  R 2026-12-22-1180.jpg", "note": "rsync reads years-old photos once each, and every page it reads evicts one the API will want again.", "confirm": "evict" }
+      },
+      "fixed": "Under nocache, rsync tells the kernel it will not need its pages again (DONTNEED). The hit ratio returns to 98% and p99 to 210 ms.",
+      "why": "The backup read the whole photo store through the page cache, and each cold page it pulled in pushed out a hot one the API needed, so API reads went to disk. As the store grew, the backup began to flush the hot set. cachestat shows the hit ratio drop with a full cache, and filetop shows who reads.",
+      "lesson": "08-11-fs-tuning"
+    }
+  ]
+}

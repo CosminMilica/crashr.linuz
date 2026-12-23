@@ -1,0 +1,347 @@
+{
+  "section": 9,
+  "title": "Networking",
+  "story": "linuz-01 sees too little of the network, or sees it wrong.",
+  "levels": [
+    {
+      "id": "9.1",
+      "title": "Only the office",
+      "tagline": "The LAN works, the internet does not",
+      "story": "linuz-01 can print and look up names, but apt and everything outside the office fail.\nGet it back on the internet without a reboot.",
+      "lessons": [
+        "09-06-default-route",
+        "09-05-routes",
+        "09-11-manual-setup"
+      ],
+      "hints": [
+        {
+          "lesson": "09-06-default-route",
+          "text": "A LAN that works while the internet fails, with \"Network is unreachable\", points to a missing default route."
+        },
+        {
+          "lesson": "09-11-manual-setup",
+          "text": "By hand: `ip link set DEV up`, `ip address add ADDR/PREFIX dev DEV`, then `ip route add default via GW dev DEV`."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Read the kernel's routing table",
+          "check": {
+            "saw": "scope link src 10.0.2.15"
+          }
+        },
+        {
+          "text": "Reach deb.debian.org through the router",
+          "check": {
+            "all": [
+              {
+                "route_default": "10.0.2.2"
+              },
+              {
+                "reachable": "deb.debian.org"
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "ip route",
+        "sudo ip route add default via 10.0.2.2"
+      ],
+      "panel": [
+        "net"
+      ],
+      "net": {
+        "dns": {
+          "deb.debian.org": "151.101.2.132",
+          "security.debian.org": "151.101.66.132",
+          "printer.office": "10.0.2.40",
+          "git.internal": "10.0.2.50"
+        },
+        "dnsServers": [
+          "10.0.2.3"
+        ],
+        "http": {
+          "http://deb.debian.org/debian": {
+            "body": "<html><head><title>Index of /debian</title></head>"
+          }
+        },
+        "routes": []
+      },
+      "fs": {
+        "/home/ana/notes.txt": "Office LAN is 10.0.2.0/24. Router 10.0.2.2, DNS 10.0.2.3, printer 10.0.2.40, linuz-01 is 10.0.2.15. - previous admin\n"
+      },
+      "commands": [
+        {
+          "match": "^(sudo )?apt(-get)? update$",
+          "sudo": true,
+          "denied": "E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)\nE: Unable to lock directory /var/lib/apt/lists/",
+          "when": {
+            "all": [
+              {
+                "route_default": "10.0.2.2"
+              },
+              {
+                "reachable": "deb.debian.org"
+              }
+            ]
+          },
+          "out": "Hit:1 http://deb.debian.org/debian trixie InRelease\nHit:2 http://deb.debian.org/debian trixie-updates InRelease\nHit:3 http://security.debian.org/debian-security trixie-security InRelease\nReading package lists... Done\nBuilding dependency tree... Done\nReading state information... Done\nAll packages are up to date."
+        },
+        {
+          "match": "^(sudo )?apt(-get)? update$",
+          "sudo": true,
+          "denied": "E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)\nE: Unable to lock directory /var/lib/apt/lists/",
+          "out": "Ign:1 http://deb.debian.org/debian trixie InRelease\nIgn:2 http://security.debian.org/debian-security trixie-security InRelease\nErr:1 http://deb.debian.org/debian trixie InRelease\n  Cannot initiate the connection to deb.debian.org:80 (151.101.2.132). - connect (101: Network is unreachable)\nErr:2 http://security.debian.org/debian-security trixie-security InRelease\n  Cannot initiate the connection to security.debian.org:80 (151.101.66.132). - connect (101: Network is unreachable)\nReading package lists... Done\nW: Failed to fetch http://deb.debian.org/debian/dists/trixie/InRelease  Cannot initiate the connection to deb.debian.org:80 (151.101.2.132). - connect (101: Network is unreachable)\nW: Some index files failed to download. They have been ignored, or old ones used instead.",
+          "err": true
+        }
+      ],
+      "win": "linuz-01 sees the internet again.",
+      "why": "Without a default route the kernel knows only its own subnet, so anything else is \"Network is unreachable\". The default route sends every other address to the router."
+    },
+    {
+      "id": "9.2",
+      "title": "A subnet of one",
+      "tagline": "Not even the router answers",
+      "story": "The previous admin set linuz-01's address by hand last night. Since then it reaches nothing, not even the router.\nFix it without a reboot.",
+      "lessons": [
+        "09-04-addresses-and-subnets",
+        "09-11-manual-setup"
+      ],
+      "hints": [
+        {
+          "lesson": "09-04-addresses-and-subnets",
+          "text": "The mask's 1 bits mark what all addresses in a subnet share; `255.255.255.0` is `/24`."
+        },
+        {
+          "lesson": "09-11-manual-setup",
+          "text": "Adding an address also creates the route to its subnet, and the gateway must be on a subnet you are attached to."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what is wrong with eth0's address",
+          "check": {
+            "saw": "10.0.2.15/32"
+          }
+        },
+        {
+          "text": "Put eth0 on the office /24",
+          "check": {
+            "iface_addr": [
+              "eth0",
+              "10.0.2.15/24"
+            ]
+          }
+        },
+        {
+          "text": "Reach deb.debian.org through the router",
+          "check": {
+            "all": [
+              {
+                "route_default": "10.0.2.2"
+              },
+              {
+                "reachable": "deb.debian.org"
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "ip -br address",
+        "sudo ip address del 10.0.2.15/32 dev eth0",
+        "sudo ip address add 10.0.2.15/24 dev eth0",
+        "sudo ip route add default via 10.0.2.2"
+      ],
+      "panel": [
+        "net"
+      ],
+      "net": {
+        "dns": {
+          "deb.debian.org": "151.101.2.132",
+          "security.debian.org": "151.101.66.132",
+          "printer.office": "10.0.2.40",
+          "git.internal": "10.0.2.50"
+        },
+        "dnsServers": [
+          "10.0.2.3"
+        ],
+        "http": {
+          "http://deb.debian.org/debian": {
+            "body": "<html><head><title>Index of /debian</title></head>"
+          }
+        },
+        "ifaces": [
+          {
+            "name": "lo",
+            "up": true,
+            "addr": "127.0.0.1/8"
+          },
+          {
+            "name": "eth0",
+            "up": true,
+            "addr": "10.0.2.15/32",
+            "mac": "52:54:00:12:34:56"
+          }
+        ],
+        "routes": []
+      },
+      "fs": {
+        "/home/ana/notes.txt": "Office LAN is 10.0.2.0/24. Router 10.0.2.2, DNS 10.0.2.3, printer 10.0.2.40, linuz-01 is 10.0.2.15. - previous admin\nDec 22: set the address by hand, the DHCP lease kept changing. - previous admin\n"
+      },
+      "commands": [
+        {
+          "match": "^(sudo )?apt(-get)? update$",
+          "sudo": true,
+          "denied": "E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)\nE: Unable to lock directory /var/lib/apt/lists/",
+          "when": {
+            "all": [
+              {
+                "route_default": "10.0.2.2"
+              },
+              {
+                "reachable": "deb.debian.org"
+              }
+            ]
+          },
+          "out": "Hit:1 http://deb.debian.org/debian trixie InRelease\nHit:2 http://deb.debian.org/debian trixie-updates InRelease\nHit:3 http://security.debian.org/debian-security trixie-security InRelease\nReading package lists... Done\nBuilding dependency tree... Done\nReading state information... Done\nAll packages are up to date."
+        },
+        {
+          "match": "^(sudo )?apt(-get)? update$",
+          "sudo": true,
+          "denied": "E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)\nE: Unable to lock directory /var/lib/apt/lists/",
+          "out": "Ign:1 http://deb.debian.org/debian trixie InRelease\nIgn:2 http://security.debian.org/debian-security trixie-security InRelease\nErr:1 http://deb.debian.org/debian trixie InRelease\n  Cannot initiate the connection to deb.debian.org:80 (151.101.2.132). - connect (101: Network is unreachable)\nErr:2 http://security.debian.org/debian-security trixie-security InRelease\n  Cannot initiate the connection to security.debian.org:80 (151.101.66.132). - connect (101: Network is unreachable)\nReading package lists... Done\nW: Failed to fetch http://deb.debian.org/debian/dists/trixie/InRelease  Cannot initiate the connection to deb.debian.org:80 (151.101.2.132). - connect (101: Network is unreachable)\nW: Some index files failed to download. They have been ignored, or old ones used instead.",
+          "err": true
+        }
+      ],
+      "win": "Back on the office LAN, and through it the internet.",
+      "why": "A /32 is a subnet of one address, so even the router at 10.0.2.2 looked remote and no route led to it. With /24 the kernel adds the route to the LAN, and only then accepts 10.0.2.2 as a gateway."
+    },
+    {
+      "id": "9.3",
+      "title": "Two answers for one name",
+      "tagline": "Fine everywhere except here",
+      "story": "git.internal times out from linuz-01, but works from every laptop in the office.\nMake it work here too.",
+      "lessons": [
+        "09-15-name-lookups",
+        "09-08-ping-and-dns"
+      ],
+      "hints": [
+        {
+          "lesson": "09-08-ping-and-dns",
+          "text": "`host` and `dig` skip `/etc/hosts`; `getent hosts name` shows what your programs actually get."
+        },
+        {
+          "lesson": "09-15-name-lookups",
+          "text": "`/etc/hosts` holds a few manual overrides and is checked before DNS; keep it short."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the address linuz-01 uses for git.internal",
+          "check": {
+            "saw": "10.0.2.99"
+          }
+        },
+        {
+          "text": "Reach git.internal again",
+          "check": {
+            "all": [
+              {
+                "reachable": "git.internal"
+              },
+              {
+                "file_contains": [
+                  "/etc/hosts",
+                  "localhost"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/hosts",
+                  "linuz-01"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "getent hosts git.internal",
+        "dig +short git.internal",
+        "sudo sed -i '/git.internal/d' /etc/hosts"
+      ],
+      "panel": [
+        "net"
+      ],
+      "net": {
+        "dns": {
+          "deb.debian.org": "151.101.2.132",
+          "security.debian.org": "151.101.66.132",
+          "printer.office": "10.0.2.40",
+          "git.internal": "10.0.2.50"
+        },
+        "dnsServers": [
+          "10.0.2.3"
+        ],
+        "http": {
+          "http://git.internal": {
+            "body": "<!DOCTYPE html>\n<html lang=\"en-US\">\n<head><title>Gitea: git.internal</title></head>"
+          },
+          "https://git.internal": {
+            "body": "<!DOCTYPE html>\n<html lang=\"en-US\">\n<head><title>Gitea: git.internal</title></head>"
+          }
+        },
+        "down": [
+          "10.0.2.99"
+        ]
+      },
+      "fs": {
+        "/home/ana/notes.txt": "Moved git to a new VM in November and updated DNS. Everyone is happy. - previous admin\n",
+        "/etc/hosts": "127.0.0.1\tlocalhost\n127.0.1.1\tlinuz-01\n10.0.2.99\tgit.internal\n\n# The following lines are desirable for IPv6 capable hosts\n::1     localhost ip6-localhost ip6-loopback\nff02::1 ip6-allnodes\nff02::2 ip6-allrouters\n",
+        "/etc/nsswitch.conf": "# /etc/nsswitch.conf\n#\n# Example configuration of GNU Name Service Switch functionality.\n# If you have the `glibc-doc-reference' and `info' packages installed, try:\n# `info libc \"Name Service Switch\"' for information about this file.\n\npasswd:         files\ngroup:          files\nshadow:         files\ngshadow:        files\n\nhosts:          files dns\nnetworks:       files\n\nprotocols:      db files\nservices:       db files\nethers:         db files\nrpc:            db files\n\nnetgroup:       nis\n"
+      },
+      "commands": [
+        {
+          "match": "^dig (\\+short git\\.internal|git\\.internal \\+short)( A)?$|^dig \\+short git\\.internal A$",
+          "out": "10.0.2.50"
+        },
+        {
+          "match": "^dig git\\.internal( A)?$",
+          "out": "; <<>> DiG 9.20.11-4-Debian <<>> git.internal\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 40312\n;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; QUESTION SECTION:\n;git.internal.\t\t\tIN\tA\n\n;; ANSWER SECTION:\ngit.internal.\t\t300\tIN\tA\t10.0.2.50\n\n;; Query time: 1 msec\n;; SERVER: 10.0.2.3#53(10.0.2.3) (UDP)\n;; WHEN: Wed Dec 23 00:41:07 UTC 2026\n;; MSG SIZE  rcvd: 57"
+        },
+        {
+          "match": "^host git\\.internal$",
+          "out": "git.internal has address 10.0.2.50"
+        },
+        {
+          "match": "^nslookup git\\.internal$",
+          "out": "Server:\t\t10.0.2.3\nAddress:\t10.0.2.3#53\n\nName:\tgit.internal\nAddress: 10.0.2.50"
+        },
+        {
+          "match": "^getent (hosts|ahostsv4) git\\.internal$",
+          "when": {
+            "file_matches": [
+              "/etc/hosts",
+              "^\\s*10\\.0\\.2\\.99\\s.*git\\.internal"
+            ]
+          },
+          "out": "10.0.2.99       git.internal"
+        },
+        {
+          "match": "^getent (hosts|ahostsv4) git\\.internal$",
+          "out": "10.0.2.50       git.internal"
+        },
+        {
+          "match": "^(dig|host|nslookup|getent)( |$)",
+          "out": "Only git.internal is looked up in this level.",
+          "err": true
+        }
+      ],
+      "help": "dig host nslookup getent",
+      "win": "git.internal answers on its new address.",
+      "why": "nsswitch.conf says files before dns, so a forgotten /etc/hosts line wins over DNS for every program. dig asks DNS directly, which is why it disagreed with getent."
+    }
+  ]
+}

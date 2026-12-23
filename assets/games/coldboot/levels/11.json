@@ -1,0 +1,114 @@
+{
+  "section": 11,
+  "title": "Shell scripts",
+  "story": "The previous admin's scripts run every night and fail every night.",
+  "levels": [
+    {
+      "id": "11.1",
+      "title": "Exit status 126",
+      "tagline": "A script that never ran",
+      "story": "Nobody got the morning disk report today, and /srv/reports/disk.txt is empty.\nFind out why the report job failed, fix it and run the job again.",
+      "lessons": ["11-04-exit-status", "11-01-first-script", "07-01-logs"],
+      "hints": [
+        { "lesson": "11-04-exit-status", "text": "`126` means not executable, `127` command not found, and `128+N` killed by signal N (`130` after `Ctrl-C`)." },
+        { "lesson": "11-01-first-script", "text": "Give it `r` and `x` bits (`chmod +rx`), then run it as `./myscript`, by full path, or by name if its directory is in `PATH`." }
+      ],
+      "goals": [
+        { "text": "Find how the job ended", "check": { "saw": "status=126" } },
+        { "text": "Make the script runnable", "check": { "all": [{ "file_contains": ["/usr/local/bin/disk-report", "df -h"] }, { "any": [{ "file_mode": ["/usr/local/bin/disk-report", "755"] }, { "file_mode": ["/usr/local/bin/disk-report", "744"] }, { "file_mode": ["/usr/local/bin/disk-report", "754"] }, { "file_mode": ["/usr/local/bin/disk-report", "750"] }, { "file_mode": ["/usr/local/bin/disk-report", "700"] }, { "file_mode": ["/usr/local/bin/disk-report", "775"] }, { "file_mode": ["/usr/local/bin/disk-report", "711"] }, { "file_mode": ["/usr/local/bin/disk-report", "705"] }, { "file_mode": ["/usr/local/bin/disk-report", "555"] }, { "file_mode": ["/usr/local/bin/disk-report", "500"] }] }] } },
+        { "text": "Run the job again so the report is written", "check": { "file_contains": ["/srv/reports/disk.txt", "Filesystem"] } }
+      ],
+      "par": ["journalctl -u disk-report -n 3", "sudo chmod +x /usr/local/bin/disk-report", "sudo systemctl start disk-report"],
+      "why": "The shell returns 126 when it finds the file but may not execute it. The script lost its `x` bit, so `chmod +x` is the whole fix.",
+      "win": "Report delivered.",
+      "panel": ["units", "files"],
+      "watch": ["/usr/local/bin/disk-report", "/srv/reports/disk.txt"],
+      "fs": {
+        "/usr/local/bin/disk-report": { "content": "#!/bin/sh\n# disk usage for the morning mail - previous admin\ndf -h\n", "mode": "644" },
+        "/etc/systemd/system/disk-report.service": "[Unit]\nDescription=Daily disk report\n\n[Service]\nType=oneshot\nExecStart=/bin/sh -c '/usr/local/bin/disk-report > /srv/reports/disk.txt'\n",
+        "/etc/systemd/system/disk-report.timer": "[Unit]\nDescription=Daily disk report\n\n[Timer]\nOnCalendar=*-*-* 06:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n",
+        "/srv/reports/disk.txt": "",
+        "/home/ana/notes.txt": "Cleaned up /usr/local/bin with a chmod -R last night, it was a mess. - previous admin\n"
+      },
+      "units": [
+        { "name": "disk-report", "desc": "Daily disk report", "active": "failed", "enabled": false, "exec": "/bin/sh -c '/usr/local/bin/disk-report > /srv/reports/disk.txt'", "restart": false, "needs": { "any": [{ "file_mode": ["/usr/local/bin/disk-report", "755"] }, { "file_mode": ["/usr/local/bin/disk-report", "744"] }, { "file_mode": ["/usr/local/bin/disk-report", "754"] }, { "file_mode": ["/usr/local/bin/disk-report", "750"] }, { "file_mode": ["/usr/local/bin/disk-report", "700"] }, { "file_mode": ["/usr/local/bin/disk-report", "775"] }, { "file_mode": ["/usr/local/bin/disk-report", "711"] }, { "file_mode": ["/usr/local/bin/disk-report", "705"] }, { "file_mode": ["/usr/local/bin/disk-report", "555"] }, { "file_mode": ["/usr/local/bin/disk-report", "500"] }] }, "fail": ["/bin/sh: 1: /usr/local/bin/disk-report: Permission denied", "disk-report.service: Main process exited, code=exited, status=126/n/a", "disk-report.service: Failed with result 'exit-code'."], "onStart": [{ "write": ["/srv/reports/disk.txt", "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        39G  9.1G   30G  23% /\n"] }, { "journal": { "unit": "systemd", "pid": 1, "msg": "disk-report.service: Deactivated successfully." } }, { "unit": ["disk-report", "inactive"] }] }
+      ],
+      "journal": [
+        { "unit": "systemd", "pid": 1, "time": "06:00:03", "msg": "Starting disk-report.service - Daily disk report..." },
+        { "unit": "disk-report", "pid": 2201, "time": "06:00:03", "prio": 3, "msg": "/bin/sh: 1: /usr/local/bin/disk-report: Permission denied" },
+        { "unit": "disk-report", "pid": 2201, "time": "06:00:03", "msg": "disk-report.service: Main process exited, code=exited, status=126/n/a" },
+        { "unit": "disk-report", "pid": 2201, "time": "06:00:03", "prio": 4, "msg": "disk-report.service: Failed with result 'exit-code'." },
+        { "unit": "systemd", "pid": 1, "time": "06:00:03", "prio": 3, "msg": "Failed to start disk-report.service - Daily disk report." }
+      ]
+    },
+    {
+      "id": "11.2",
+      "title": "source: not found",
+      "tagline": "sh is not bash here",
+      "story": "The shop backup runs from cron every night, but /backup/shop has been empty since the move to Debian.\nFix the script so cron can run it, then take tonight's backup by hand.",
+      "lessons": ["11-01-first-script", "11-12-sourcing", "07-06-recurring-jobs"],
+      "hints": [
+        { "lesson": "11-01-first-script", "text": "`/bin/sh` is not always bash (Debian and Ubuntu use `dash`), so use `#!/bin/bash` for `[[ ]]`, arrays or `source`." },
+        { "lesson": "11-12-sourcing", "text": "`source` is bash's name for `.`; only source files you trust and only trusted users can write." }
+      ],
+      "goals": [
+        { "text": "Find what the backup says each night", "check": { "saw": "source: not found" } },
+        { "text": "Fix the script so its shell understands it", "check": { "all": [{ "file_matches": ["/opt/shop/backup.sh", "^\\s*(source|\\.) /etc/shop/backup\\.conf\\s*$"] }, { "not": { "all": [{ "file_matches": ["/opt/shop/backup.sh", "^#!/bin/sh"] }, { "file_matches": ["/opt/shop/backup.sh", "^\\s*source "] }] } }] } },
+        { "text": "Take tonight's backup", "check": { "file_contains": ["/backup/shop/db.sql", "MariaDB dump"] } }
+      ],
+      "par": ["cat /var/log/shop-backup.log", "sudo sed -i 's|^#!/bin/sh|#!/bin/bash|' /opt/shop/backup.sh", "sudo /opt/shop/backup.sh"],
+      "why": "On Debian `/bin/sh` is dash, which has no `source`, so the config was never read and `cp` got empty arguments. `#!/bin/bash` works, and so does the portable `. /etc/shop/backup.conf`.",
+      "win": "Backup taken.",
+      "panel": ["files"],
+      "watch": ["/opt/shop/backup.sh", "/backup/shop/db.sql"],
+      "fs": {
+        "/opt/shop/backup.sh": { "content": "#!/bin/sh\n# nightly shop backup - previous admin\nsource /etc/shop/backup.conf\ncp $DB_DUMP $BACKUP_DIR/\n", "mode": "755" },
+        "/etc/shop/backup.conf": "DB_DUMP=/srv/shop/db.sql\nBACKUP_DIR=/backup/shop\n",
+        "/srv/shop/db.sql": { "content": "-- MariaDB dump 10.19  Distrib 11.8.3-MariaDB, for debian-linux-gnu (x86_64)\n--\n-- Host: localhost    Database: shop\n", "size": 48211337 },
+        "/backup/shop/": { "dir": true },
+        "/etc/cron.d/shop-backup": "# m h dom mon dow user command\n30 2 * * * root /opt/shop/backup.sh >> /var/log/shop-backup.log 2>&1\n",
+        "/var/log/shop-backup.log": "/opt/shop/backup.sh: 3: source: not found\ncp: missing destination file operand after '/'\nTry 'cp --help' for more information.\n/opt/shop/backup.sh: 3: source: not found\ncp: missing destination file operand after '/'\nTry 'cp --help' for more information.\n"
+      },
+      "commands": [
+        { "match": "^(sudo )?/opt/shop/backup\\.sh$", "when": { "all": [{ "file_matches": ["/opt/shop/backup.sh", "^#!/bin/sh"] }, { "file_matches": ["/opt/shop/backup.sh", "^\\s*source "] }] }, "out": "/opt/shop/backup.sh: 3: source: not found\ncp: missing destination file operand after '/'\nTry 'cp --help' for more information.", "err": true },
+        { "match": "^(sudo )?\\./backup\\.sh$", "when": { "all": [{ "cwd": "/opt/shop" }, { "all": [{ "file_matches": ["/opt/shop/backup.sh", "^#!/bin/sh"] }, { "file_matches": ["/opt/shop/backup.sh", "^\\s*source "] }] }] }, "out": "/opt/shop/backup.sh: 3: source: not found\ncp: missing destination file operand after '/'\nTry 'cp --help' for more information.", "err": true },
+        { "match": "^(sudo )?(sh|dash) (/opt/shop/|\\./)?backup\\.sh$", "when": { "file_matches": ["/opt/shop/backup.sh", "^\\s*source "] }, "out": "/opt/shop/backup.sh: 3: source: not found\ncp: missing destination file operand after '/'\nTry 'cp --help' for more information.", "err": true },
+        { "match": "^sudo bash /opt/shop/backup\\.sh$", "when": { "file_matches": ["/opt/shop/backup.sh", "^\\s*(source|\\.) /etc/shop/backup\\.conf\\s*$"] }, "effects": [{ "write": ["/backup/shop/db.sql", "-- MariaDB dump 10.19  Distrib 11.8.3-MariaDB, for debian-linux-gnu (x86_64)\n--\n-- Host: localhost    Database: shop\n"] }], "out": "" },
+        { "match": "^sudo bash \\./backup\\.sh$", "when": { "all": [{ "cwd": "/opt/shop" }, { "file_matches": ["/opt/shop/backup.sh", "^\\s*(source|\\.) /etc/shop/backup\\.conf\\s*$"] }] }, "effects": [{ "write": ["/backup/shop/db.sql", "-- MariaDB dump 10.19  Distrib 11.8.3-MariaDB, for debian-linux-gnu (x86_64)\n--\n-- Host: localhost    Database: shop\n"] }], "out": "" }
+      ]
+    },
+    {
+      "id": "11.3",
+      "title": "Weekly Sales",
+      "tagline": "Spaces in the wrong places",
+      "story": "Monday's sales export was not archived, again. A cron job runs archive-export.sh in your home and logs what it prints.\nFix the script, then archive this week's export with it.",
+      "lessons": ["11-02-quotes", "02-08-variables", "07-06-recurring-jobs"],
+      "hints": [
+        { "lesson": "02-08-variables", "text": "Set a shell variable with `STUFF=blah` and read it with `$STUFF`; spaces around `=` are an error." },
+        { "lesson": "11-02-quotes", "text": "Write `\"$var\"` by default; unquoted, `rm $file` on `my notes.txt` tries to remove two files." }
+      ],
+      "goals": [
+        { "text": "Read what the script printed on Monday", "check": { "saw": "missing destination file operand" } },
+        { "text": "Fix the assignment and the quoting", "check": { "all": [{ "file_matches": ["/home/ana/archive-export.sh", "^\\s*EXPORT=(\"/srv/exports/Weekly Sales\\.csv\"|'/srv/exports/Weekly Sales\\.csv'|/srv/exports/Weekly\\\\ Sales\\.csv)\\s*$"] }, { "file_matches": ["/home/ana/archive-export.sh", "^\\s*mv\\s+\"\\$\\{?EXPORT\\}?\"\\s+\"?/srv/archive/?\"?\\s*$"] }] } },
+        { "text": "Archive this week's export with the script", "check": { "all": [{ "file_exists": "/srv/archive/Weekly Sales.csv" }, { "file_absent": "/srv/exports/Weekly Sales.csv" }] } }
+      ],
+      "par": ["tail -n 2 archive-export.log", "sed -i 's/^EXPORT = /EXPORT=/' archive-export.sh", "sed -i 's/mv \\$EXPORT/mv \"$EXPORT\"/' archive-export.sh", "./archive-export.sh"],
+      "why": "`EXPORT = value` runs a command called EXPORT. Once the variable is set, an unquoted `$EXPORT` splits on the space into two file names, so it needs double quotes.",
+      "win": "Archived.",
+      "panel": ["files"],
+      "watch": ["/home/ana/archive-export.sh"],
+      "fs": {
+        "/home/ana/archive-export.sh": { "content": "#!/bin/bash\n# move the weekly sales export into the archive - previous admin\nEXPORT = \"/srv/exports/Weekly Sales.csv\"\nmv $EXPORT /srv/archive/\n", "mode": "755" },
+        "/home/ana/archive-export.log": "/home/ana/archive-export.sh: line 3: EXPORT: command not found\nmv: missing destination file operand after '/srv/archive/'\nTry 'mv --help' for more information.\n",
+        "/var/spool/cron/crontabs/ana": { "content": "# m h dom mon dow command\n0 6 * * 1 /home/ana/archive-export.sh >> /home/ana/archive-export.log 2>&1\n", "owner": "ana", "mode": "600" },
+        "/srv/exports/": { "dir": true, "owner": "ana", "group": "ana" },
+        "/srv/exports/Weekly Sales.csv": { "content": "week,region,orders,revenue\n2026-51,north,412,18220.40\n2026-51,south,377,16904.10\n", "owner": "ana" },
+        "/srv/archive/": { "dir": true, "owner": "ana", "group": "ana" }
+      },
+      "commands": [
+        { "match": "^sed -i '(s([/|#,])(?:mv \\\\?\\$\\{?EXPORT\\}?\\2mv \"\\$\\{?EXPORT\\}?\"|\\\\?\\$\\{?EXPORT\\}?\\2\"\\$\\{?EXPORT\\}?\")\\2g?)' (\\./|/home/ana/|~/)?archive-export\\.sh$", "when": { "file_matches": ["/home/ana/archive-export.sh", "^EXPORT = \"/srv/exports/Weekly Sales\\.csv\"$"] }, "effects": [{ "write": ["/home/ana/archive-export.sh", "#!/bin/bash\n# move the weekly sales export into the archive - previous admin\nEXPORT = \"/srv/exports/Weekly Sales.csv\"\nmv \"$EXPORT\" /srv/archive/\n"] }], "out": "" },
+        { "match": "^sed -i '(s([/|#,])(?:mv \\\\?\\$\\{?EXPORT\\}?\\2mv \"\\$\\{?EXPORT\\}?\"|\\\\?\\$\\{?EXPORT\\}?\\2\"\\$\\{?EXPORT\\}?\")\\2g?)' (\\./|/home/ana/|~/)?archive-export\\.sh$", "when": { "file_matches": ["/home/ana/archive-export.sh", "^EXPORT=\"/srv/exports/Weekly Sales\\.csv\"$"] }, "effects": [{ "write": ["/home/ana/archive-export.sh", "#!/bin/bash\n# move the weekly sales export into the archive - previous admin\nEXPORT=\"/srv/exports/Weekly Sales.csv\"\nmv \"$EXPORT\" /srv/archive/\n"] }], "out": "" }
+      ]
+    }
+  ]
+}

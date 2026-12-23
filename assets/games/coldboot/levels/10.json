@@ -1,0 +1,138 @@
+{
+  "section": 10,
+  "title": "Network services",
+  "story": "Old services listen where they should not, and SSH does not do what its config says.",
+  "levels": [
+    {
+      "id": "10.1",
+      "title": "Passwords in clear text",
+      "tagline": "An old door left open",
+      "story": "An office scan flagged linuz-01: something here takes logins in clear text.\nFind it and switch it off for good. Everyone logs in with SSH, so keep that running.",
+      "lessons": ["10-05-probing", "10-01-clients-and-servers", "06-03-systemd"],
+      "hints": [
+        { "lesson": "10-05-probing", "text": "`ss -tlnp` lists listening sockets with processes; `0.0.0.0` and `[::]` are reachable from the network, `127.0.0.1` only locally." },
+        { "lesson": "06-03-systemd", "text": "After editing a unit file run `systemctl daemon-reload`, then restart; `enable` alone does not start it, `enable --now` does." }
+      ],
+      "goals": [
+        { "text": "Find what listens on the network besides SSH and the web server", "check": { "saw": "0.0.0.0:23" } },
+        { "text": "Switch it off now and at every boot, SSH untouched", "check": { "all": [{ "unit_inactive": "inetutils-inetd" }, { "unit_disabled": "inetutils-inetd" }, { "unit_active": "ssh" }] } }
+      ],
+      "par": ["ss -tlnp", "sudo systemctl disable --now inetutils-inetd"],
+      "why": "inetd answers on port 23 and starts telnetd for each connection. Killing the process is not enough, because systemd restarts it; `disable --now` stops it and removes it from boot.",
+      "win": "Port 23 is closed.",
+      "panel": ["net", "units", "procs"],
+      "fs": {
+        "/home/ana/notes.txt": "The label printer in the office only spoke telnet. It was replaced in March. - previous admin\n",
+        "/etc/inetd.conf": "# /etc/inetd.conf: see inetd(8) for further informations.\n#:STANDARD: These are standard services.\ntelnet\tstream\ttcp\tnowait\troot\t/usr/sbin/tcpd\t/usr/sbin/telnetd\n"
+      },
+      "units": [
+        { "name": "ssh", "desc": "OpenBSD Secure Shell server", "exec": "/usr/sbin/sshd -D", "listen": "0.0.0.0:22", "proc": { "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups" } },
+        { "name": "inetutils-inetd", "desc": "Internet superserver", "exec": "/usr/sbin/inetutils-inetd", "listen": "0.0.0.0:23", "proc": { "cmd": "/usr/sbin/inetutils-inetd" } },
+        { "name": "nginx", "desc": "A high performance web server and a reverse proxy server", "exec": "/usr/sbin/nginx", "listen": "0.0.0.0:80", "proc": { "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;" } }
+      ],
+      "procs": [
+        { "pid": 521, "user": "root", "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups", "unit": "ssh", "mem": 0.2 },
+        { "pid": 640, "user": "root", "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;", "unit": "nginx", "mem": 0.3 },
+        { "pid": 641, "user": "www-data", "cmd": "nginx: worker process", "cpu": 0.4, "mem": 0.9 },
+        { "pid": 688, "user": "root", "cmd": "/usr/sbin/inetutils-inetd", "unit": "inetutils-inetd", "mem": 0.1 }
+      ]
+    },
+    {
+      "id": "10.2",
+      "title": "Key refused",
+      "tagline": "sshd is picky about modes",
+      "story": "Radu's SSH key is refused and he cannot log in.\nThe previous admin swears the key is in Radu's authorized_keys. Find out what sshd does not like, and fix it.",
+      "lessons": ["10-03-ssh", "07-01-logs"],
+      "hints": [
+        { "lesson": "07-01-logs", "text": "Combine filters: `-u` for a unit, `-b` for this boot, `-p 3` for errors and worse, `-S -4h` for recent, `-f` to follow." },
+        { "lesson": "10-03-ssh", "text": "Set up keys with `ssh-keygen -t ed25519` and `ssh-copy-id`, keep `~/.ssh` at `700` and private keys at `600`." }
+      ],
+      "goals": [
+        { "text": "Find why sshd refuses the key", "check": { "saw": "bad ownership or modes" } },
+        { "text": "Make Radu's .ssh private again, key kept", "check": { "all": [{ "file_exists": "/home/radu/.ssh/authorized_keys" }, { "file_owner": ["/home/radu/.ssh/authorized_keys", "radu"] }, { "any": [{ "file_mode": ["/home/radu/.ssh", "700"] }, { "file_mode": ["/home/radu/.ssh", "750"] }, { "file_mode": ["/home/radu/.ssh", "755"] }, { "file_mode": ["/home/radu/.ssh", "711"] }, { "file_mode": ["/home/radu/.ssh", "705"] }] }, { "any": [{ "file_mode": ["/home/radu/.ssh/authorized_keys", "600"] }, { "file_mode": ["/home/radu/.ssh/authorized_keys", "640"] }, { "file_mode": ["/home/radu/.ssh/authorized_keys", "644"] }, { "file_mode": ["/home/radu/.ssh/authorized_keys", "400"] }, { "file_mode": ["/home/radu/.ssh/authorized_keys", "440"] }, { "file_mode": ["/home/radu/.ssh/authorized_keys", "444"] }] }] } }
+      ],
+      "par": ["journalctl -u ssh", "sudo chmod 700 /home/radu/.ssh", "sudo chmod 600 /home/radu/.ssh/authorized_keys"],
+      "why": "With StrictModes on, sshd ignores an authorized_keys file that others could have written to, so a group-writable `.ssh` or key file makes the key useless.",
+      "win": "Radu is in.",
+      "panel": ["files", "units"],
+      "watch": ["/home/radu/.ssh", "/home/radu/.ssh/authorized_keys"],
+      "users": [
+        { "name": "ana", "uid": 1000, "groups": ["ana", "sudo"] },
+        { "name": "radu", "uid": 1001, "groups": ["radu", "developers"] }
+      ],
+      "fs": {
+        "/home/ana/notes.txt": "Put Radu's laptop key in his authorized_keys by hand. Gave the developers group write access so they can add keys for him. - previous admin\n",
+        "/home/radu/": { "dir": true, "owner": "radu", "group": "radu", "mode": "755" },
+        "/home/radu/.ssh/": { "dir": true, "owner": "radu", "group": "developers", "mode": "775" },
+        "/home/radu/.ssh/authorized_keys": { "content": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3rQm8w0bXv2yJ9qk7HcZ1pN4sLr6tU8eWfYd5aGh2B radu@laptop\n", "owner": "radu", "group": "developers", "mode": "664" },
+        "/home/radu/.profile": { "content": "# ~/.profile\n", "owner": "radu", "group": "radu" }
+      },
+      "units": [
+        { "name": "ssh", "desc": "OpenBSD Secure Shell server", "exec": "/usr/sbin/sshd -D", "listen": "0.0.0.0:22", "proc": { "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups" } }
+      ],
+      "procs": [
+        { "pid": 521, "user": "root", "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups", "unit": "ssh", "mem": 0.2 }
+      ],
+      "journal": [
+        { "unit": "ssh", "pid": 4307, "time": "00:12:40", "msg": "Accepted publickey for ana from 10.0.2.40 port 50112 ssh2: ED25519 SHA256:Wq3n0vJ8u1yQe5xT2cP7rK9mHfL4sZb6dAoNg1iVtYk" },
+        { "unit": "ssh", "pid": 5120, "time": "00:31:02", "msg": "Authentication refused: bad ownership or modes for directory /home/radu/.ssh" },
+        { "unit": "ssh", "pid": 5120, "time": "00:31:05", "msg": "Connection closed by authenticating user radu 10.0.2.41 port 51544 [preauth]" },
+        { "unit": "ssh", "pid": 5188, "time": "00:33:47", "msg": "Authentication refused: bad ownership or modes for directory /home/radu/.ssh" },
+        { "unit": "ssh", "pid": 5188, "time": "00:33:49", "msg": "Connection closed by authenticating user radu 10.0.2.41 port 51562 [preauth]" }
+      ]
+    },
+    {
+      "id": "10.3",
+      "title": "Passwords still work",
+      "tagline": "The first value wins",
+      "story": "The previous admin turned off password logins in a drop-in file and reloaded sshd.\nThe auditor still logs in with a password. Make sshd refuse passwords for real, without cutting anyone off.",
+      "lessons": ["10-03-ssh"],
+      "hints": [
+        { "lesson": "10-03-ssh", "text": "`sshd_config` is the server, `ssh_config` is the client; `sshd -t` checks syntax and `sshd -T` shows effective settings." },
+        { "lesson": "10-03-ssh", "text": "Harden in a drop-in with `PasswordAuthentication no`; sshd uses the first value it reads, so name it `10-...`." }
+      ],
+      "goals": [
+        { "text": "See the setting sshd really uses", "check": { "saw": "passwordauthentication yes" } },
+        { "text": "Make the effective setting refuse passwords", "check": { "any": [{ "file_matches": ["/etc/ssh/sshd_config.d/00-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/01-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/05-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/10-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/20-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/30-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/40-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication no"] }, { "all": [{ "not": { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication yes"] } }, { "file_matches": ["/etc/ssh/sshd_config.d/99-hardening.conf", "^PasswordAuthentication no"] }] }] } },
+        { "text": "Reload sshd with it, keep it running", "check": { "all": [{ "flag": "ssh-applied" }, { "any": [{ "file_matches": ["/etc/ssh/sshd_config.d/00-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/01-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/05-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/10-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/20-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/30-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/40-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication no"] }, { "all": [{ "not": { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication yes"] } }, { "file_matches": ["/etc/ssh/sshd_config.d/99-hardening.conf", "^PasswordAuthentication no"] }] }] }, { "unit_active": "ssh" }] } }
+      ],
+      "par": ["sudo sshd -T", "sudo mv /etc/ssh/sshd_config.d/99-hardening.conf /etc/ssh/sshd_config.d/10-hardening.conf", "sudo systemctl reload ssh"],
+      "why": "Drop-ins are read in name order and sshd keeps the first value for each keyword, so `50-cloud-init.conf` said yes before `99-hardening.conf` could say no. A reload rereads the config and keeps open sessions.",
+      "win": "Keys only now.",
+      "panel": ["units", "files"],
+      "watch": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "/etc/ssh/sshd_config.d/99-hardening.conf", "/etc/ssh/sshd_config.d/10-hardening.conf"],
+      "fs": {
+        "/home/ana/notes.txt": "Passwords are off: see sshd_config.d/99-hardening.conf. Reloaded ssh after. - previous admin\n",
+        "/etc/ssh/sshd_config": "# This is the sshd server system-wide configuration file.  See\n# sshd_config(5) for more information.\n\nInclude /etc/ssh/sshd_config.d/*.conf\n\n#PermitRootLogin prohibit-password\n#PubkeyAuthentication yes\n#PasswordAuthentication yes\nKbdInteractiveAuthentication no\nUsePAM yes\nX11Forwarding yes\nPrintMotd no\nAcceptEnv LANG LC_*\nSubsystem\tsftp\t/usr/lib/openssh/sftp-server\n",
+        "/etc/ssh/sshd_config.d/": { "dir": true },
+        "/etc/ssh/sshd_config.d/50-cloud-init.conf": "PasswordAuthentication yes\n",
+        "/etc/ssh/sshd_config.d/99-hardening.conf": "# keys only - previous admin\nPasswordAuthentication no\nPermitRootLogin no\n"
+      },
+      "units": [
+        { "name": "ssh", "desc": "OpenBSD Secure Shell server", "exec": "/usr/sbin/sshd -D", "listen": "0.0.0.0:22", "proc": { "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups" } }
+      ],
+      "procs": [
+        { "pid": 521, "user": "root", "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups", "unit": "ssh", "mem": 0.2 },
+        { "pid": 4301, "user": "root", "cmd": "sshd-session: ana [priv]", "mem": 0.1 },
+        { "pid": 5230, "user": "auditor", "cmd": "sshd-session: auditor@pts/1", "mem": 0.1 }
+      ],
+      "journal": [
+        { "unit": "ssh", "pid": 5228, "time": "00:20:16", "msg": "Accepted password for auditor from 10.0.2.77 port 40210 ssh2" }
+      ],
+      "commands": [
+        { "match": "^sudo (/usr/sbin/)?sshd -T$", "sudo": true, "denied": "sshd: no hostkeys available -- exiting.", "when": { "any": [{ "file_matches": ["/etc/ssh/sshd_config.d/00-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/01-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/05-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/10-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/20-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/30-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/40-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication no"] }, { "all": [{ "not": { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication yes"] } }, { "file_matches": ["/etc/ssh/sshd_config.d/99-hardening.conf", "^PasswordAuthentication no"] }] }] }, "out": "port 22\naddressfamily any\nlistenaddress [::]:22\nlistenaddress 0.0.0.0:22\nusepam yes\nlogingracetime 120\nx11forwarding yes\npermitrootlogin no\npubkeyauthentication yes\npasswordauthentication no\nkbdinteractiveauthentication no\npermitemptypasswords no\nprintmotd no\nsubsystem sftp /usr/lib/openssh/sftp-server\nacceptenv LANG\nacceptenv LC_*" },
+        { "match": "^sudo (/usr/sbin/)?sshd -T$", "sudo": true, "denied": "sshd: no hostkeys available -- exiting.", "out": "port 22\naddressfamily any\nlistenaddress [::]:22\nlistenaddress 0.0.0.0:22\nusepam yes\nlogingracetime 120\nx11forwarding yes\npermitrootlogin no\npubkeyauthentication yes\npasswordauthentication yes\nkbdinteractiveauthentication no\npermitemptypasswords no\nprintmotd no\nsubsystem sftp /usr/lib/openssh/sftp-server\nacceptenv LANG\nacceptenv LC_*" },
+        { "match": "^sudo (/usr/sbin/)?sshd -T \\| grep (-i ['\"]?[Pp]assword[Aa]uth(entication)?|['\"]?passwordauth(entication)?)['\"]?$", "when": { "any": [{ "file_matches": ["/etc/ssh/sshd_config.d/00-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/01-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/05-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/10-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/20-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/30-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/40-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication no"] }, { "all": [{ "not": { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication yes"] } }, { "file_matches": ["/etc/ssh/sshd_config.d/99-hardening.conf", "^PasswordAuthentication no"] }] }] }, "out": "passwordauthentication no" },
+        { "match": "^sudo (/usr/sbin/)?sshd -T \\| grep (-i ['\"]?[Pp]assword[Aa]uth(entication)?|['\"]?passwordauth(entication)?)['\"]?$", "out": "passwordauthentication yes" },
+        { "match": "^sudo (/usr/sbin/)?sshd -T \\| grep -i ['\"]?(pass|password)['\"]?$", "when": { "any": [{ "file_matches": ["/etc/ssh/sshd_config.d/00-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/01-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/05-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/10-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/20-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/30-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/40-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication no"] }, { "all": [{ "not": { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication yes"] } }, { "file_matches": ["/etc/ssh/sshd_config.d/99-hardening.conf", "^PasswordAuthentication no"] }] }] }, "out": "passwordauthentication no\npermitemptypasswords no" },
+        { "match": "^sudo (/usr/sbin/)?sshd -T \\| grep -i ['\"]?(pass|password)['\"]?$", "out": "passwordauthentication yes\npermitemptypasswords no" },
+        { "match": "^sudo (/usr/sbin/)?sshd -T \\| grep .*$", "out": "", "err": true },
+        { "match": "^(sudo )?(/usr/sbin/)?sshd -T", "sudo": true, "denied": "sshd: no hostkeys available -- exiting.", "out": "sshd: no hostkeys available -- exiting.", "err": true },
+        { "match": "^(sudo )?(/usr/sbin/)?sshd -t$", "sudo": true, "denied": "sshd: no hostkeys available -- exiting.", "out": "" },
+        { "match": "^sudo (systemctl (reload|restart|reload-or-restart|try-reload-or-restart) (ssh|sshd)(\\.service)?|service (ssh|sshd) (reload|restart))$", "when": { "any": [{ "file_matches": ["/etc/ssh/sshd_config.d/00-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/01-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/05-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/10-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/20-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/30-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/40-hardening.conf", "^PasswordAuthentication no"] }, { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication no"] }, { "all": [{ "not": { "file_matches": ["/etc/ssh/sshd_config.d/50-cloud-init.conf", "^PasswordAuthentication yes"] } }, { "file_matches": ["/etc/ssh/sshd_config.d/99-hardening.conf", "^PasswordAuthentication no"] }] }] }, "out": "", "effects": [{ "set": "ssh-applied" }] },
+        { "match": "^sudo (systemctl (reload|restart|reload-or-restart|try-reload-or-restart) (ssh|sshd)(\\.service)?|service (ssh|sshd) (reload|restart))$", "out": "" }
+      ],
+      "help": "sshd -t, sshd -T"
+    }
+  ]
+}

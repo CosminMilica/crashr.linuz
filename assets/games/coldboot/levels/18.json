@@ -1,0 +1,369 @@
+{
+  "section": 18,
+  "title": "Meet the kernel",
+  "story": "Nobody knows what the kernel on linuz-01 has loaded, or why it behaves the way it does.",
+  "levels": [
+    {
+      "id": "18.1",
+      "title": "A thread you cannot kill",
+      "tagline": "Something at 100% shrugs off kill -9",
+      "story": "One CPU has been at 100% since the backup vendor's update last week.\nThe previous admin tried kill -9 on it and gave up. Stop it without a reboot.",
+      "lessons": ["18-03-kernel-at-work", "20-06-threads-and-kthreads"],
+      "hints": [
+        {
+          "lesson": "18-03-kernel-at-work",
+          "text": "Linux is monolithic but borrows microkernel ideas: loadable modules, kernel threads, user-space drivers (FUSE) and verified eBPF."
+        },
+        {
+          "lesson": "20-06-threads-and-kthreads",
+          "text": "A kernel thread has `mm` NULL and `PF_KTHREAD`, is always forked by `kthreadd`, and loops on `kthread_should_stop()`."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find out what kind of task it is",
+          "check": {
+            "any": [
+              {
+                "saw": "Kthread:\t1"
+              },
+              {
+                "saw": "[nvsnap_scan]"
+              },
+              {
+                "saw": "[nvsnap]"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Stop it without a reboot",
+          "check": {
+            "proc_absent": "nvsnap_scan"
+          }
+        }
+      ],
+      "par": ["ps -ef", "lsmod", "sudo modprobe -r nvsnap"],
+      "panel": ["cpu", "procs"],
+      "fs": {
+        "/home/ana/notes.txt": "Backup vendor installed their 'snapshot accelerator' on Monday.\nOne CPU is pegged since. kill -9 does nothing to it. Support says it is 'working as designed'. - previous admin\n",
+        "/proc/812/status": "Name:\tnvsnap_scan\nUmask:\t0000\nState:\tR (running)\nTgid:\t812\nNgid:\t0\nPid:\t812\nPPid:\t2\nTracerPid:\t0\nUid:\t0\t0\t0\t0\nGid:\t0\t0\t0\t0\nFDSize:\t64\nGroups:\t\nNStgid:\t812\nNSpid:\t812\nNSpgid:\t0\nNSsid:\t0\nKthread:\t1\nThreads:\t1\nCpus_allowed_list:\t0-3\n",
+        "/proc/812/stack": {
+          "content": "[<0>] nvsnap_scan_block+0x8e/0x1d0 [nvsnap]\n[<0>] nvsnap_scan_thread+0x61/0x140 [nvsnap]\n[<0>] kthread+0xf2/0x120\n[<0>] ret_from_fork+0x3c/0x60\n[<0>] ret_from_fork_asm+0x1a/0x30\n",
+          "mode": "400"
+        },
+        "/proc/812/cmdline": "",
+        "/proc/modules": "nvsnap 1388544 0 - Live 0x0000000000000000 (POE)\nnft_chain_nat 12288 1 - Live 0x0000000000000000\nnf_nat 61440 1 nft_chain_nat, Live 0x0000000000000000\noverlay 212992 0 - Live 0x0000000000000000\nvirtio_net 77824 0 - Live 0x0000000000000000\next4 1150976 1 - Live 0x0000000000000000\njbd2 196608 1 ext4, Live 0x0000000000000000\n",
+        "/proc/sys/kernel/tainted": "12289\n"
+      },
+      "procs": [
+        {
+          "pid": 2,
+          "ppid": 0,
+          "user": "root",
+          "cmd": "[kthreadd]",
+          "comm": "kthreadd",
+          "term": "ignore"
+        },
+        {
+          "pid": 3,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[pool_workqueue_release]",
+          "comm": "pool_workqueue_",
+          "term": "ignore"
+        },
+        {
+          "pid": 15,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/0]",
+          "comm": "ksoftirqd/0",
+          "term": "ignore"
+        },
+        {
+          "pid": 47,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[kworker/u8:2-events_unbound]",
+          "comm": "kworker/u8:2-events_unbound",
+          "stat": "I",
+          "term": "ignore"
+        },
+        {
+          "pid": 521,
+          "user": "root",
+          "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "comm": "sshd",
+          "mem": 0.2
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "comm": "nginx",
+          "cpu": 0.7,
+          "mem": 0.9
+        },
+        {
+          "pid": 812,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[nvsnap_scan]",
+          "comm": "nvsnap_scan",
+          "cpu": 99.6,
+          "stat": "R",
+          "term": "ignore"
+        },
+        {
+          "pid": 1702,
+          "user": "root",
+          "cmd": "/usr/sbin/cron -f",
+          "comm": "cron"
+        }
+      ],
+      "modules": [
+        {
+          "name": "nvsnap",
+          "loaded": true,
+          "size": 1388544,
+          "used": 0,
+          "by": ""
+        },
+        {
+          "name": "nft_chain_nat",
+          "loaded": true,
+          "size": 12288,
+          "used": 1,
+          "by": ""
+        },
+        {
+          "name": "nf_nat",
+          "loaded": true,
+          "size": 61440,
+          "used": 1,
+          "by": "nft_chain_nat"
+        },
+        {
+          "name": "overlay",
+          "loaded": true,
+          "size": 212992,
+          "used": 0,
+          "by": ""
+        },
+        {
+          "name": "virtio_net",
+          "loaded": true,
+          "size": 77824,
+          "used": 0,
+          "by": ""
+        },
+        {
+          "name": "ext4",
+          "loaded": true,
+          "size": 1150976,
+          "used": 1,
+          "by": ""
+        },
+        {
+          "name": "jbd2",
+          "loaded": true,
+          "size": 196608,
+          "used": 1,
+          "by": "ext4"
+        }
+      ],
+      "dmesgRestrict": true,
+      "dmesg": ["[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.2.0-4) 15.2.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)", "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet", "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2671K rwdata, 11992K rodata, 4232K init, 5216K bss, 386918K reserved, 0K cma-reserved)", "[    6.118204] nvsnap: loading out-of-tree module taints kernel.", "[    6.118210] nvsnap: module license 'Proprietary' taints kernel.", "[    6.118211] Disabling lock debugging due to kernel taint", "[    6.118722] nvsnap: module verification failed: signature and/or required key missing - tainting kernel", "[    6.120113] nvsnap: snapshot accelerator 4.2.1 loaded, scanner thread started"],
+      "commands": [
+        {"match": "^sudo kill( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)? 812$", "out": ""},
+        {"match": "^sudo (pkill|killall)( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)?( -f)? nvsnap_scan$", "out": ""},
+        {"match": "^sudo (pkill|killall)( -9| -KILL| -SIGKILL| -TERM)? (-f )?nvsnap$", "out": ""},
+        {"match": "^(modprobe -r|rmmod) nvsnap$", "out": "modprobe: ERROR: could not remove 'nvsnap': Operation not permitted", "err": true},
+        {"match": "^sudo rmmod nvsnap$", "when": {"flag": "nvsnap-out"}, "out": "rmmod: ERROR: Module nvsnap is not currently loaded", "err": true},
+        {"match": "^(sudo )?modinfo nvsnap$", "out": "filename:       /lib/modules/7.1.0-1-amd64/updates/nvsnap/nvsnap.ko\nversion:        4.2.1\ndescription:    NV snapshot accelerator\nauthor:         NV Backup Systems\nlicense:        Proprietary\nsrcversion:     8C1F2A90D4B7E3A6F5D0C21\ndepends:        \nretpoline:      Y\nname:           nvsnap\nvermagic:       7.1.0-1-amd64 SMP preempt_dynamic mod_unload modversions "},
+        {"match": "^sudo (modprobe -r|modprobe --remove|rmmod) nvsnap$", "when": {"not": {"flag": "nvsnap-out"}}, "otherwise": "modprobe: FATAL: Module nvsnap is not currently loaded", "otherwiseErr": true, "effects": [{"kill": "[nvsnap_scan]"}, {"set": "nvsnap-out"}, {"write": ["/proc/modules", "nft_chain_nat 12288 1 - Live 0x0000000000000000\nnf_nat 61440 1 nft_chain_nat, Live 0x0000000000000000\noverlay 212992 0 - Live 0x0000000000000000\nvirtio_net 77824 0 - Live 0x0000000000000000\next4 1150976 1 - Live 0x0000000000000000\njbd2 196608 1 ext4, Live 0x0000000000000000\n"]}, {"rm": "/proc/812/status"}, {"rm": "/proc/812/stack"}, {"rm": "/proc/812/cmdline"}, {"rm": "/proc/812"}, {"dmesg": "[ 9123.550871] nvsnap: scanner thread stopped, module unloaded"}], "out": ""},
+        {"match": "^(sudo )?lsmod$", "when": {"flag": "nvsnap-out"}, "out": "Module                  Size  Used by\nnft_chain_nat           12288  1\nnf_nat                  61440  1 nft_chain_nat\noverlay                212992  0\nvirtio_net              77824  0\next4                  1150976  1\njbd2                   196608  1 ext4"},
+        {"match": "^(sudo )?lsmod$", "out": "Module                  Size  Used by\nnvsnap                1388544  0\nnft_chain_nat           12288  1\nnf_nat                  61440  1 nft_chain_nat\noverlay                212992  0\nvirtio_net              77824  0\next4                  1150976  1\njbd2                   196608  1 ext4"},
+        {"match": "^ps (-o \\S+ )?--ppid 2( -o \\S+)?$", "when": {"flag": "nvsnap-out"}, "out": "    PID    PPID STAT COMMAND\n      3       2 S    pool_workqueue_release\n     15       2 S    ksoftirqd/0\n     47       2 I    kworker/u8:2-events_unbound"},
+        {"match": "^ps (-o \\S+ )?--ppid 2( -o \\S+)?$", "out": "    PID    PPID STAT COMMAND\n      3       2 S    pool_workqueue_release\n     15       2 S    ksoftirqd/0\n     47       2 I    kworker/u8:2-events_unbound\n    812       2 R    nvsnap_scan"}
+      ],
+      "help": "lsmod modprobe rmmod modinfo",
+      "win": "The scanner thread stopped with its module. The CPU is idle again.",
+      "why": "A kernel thread has no user space to receive a signal; it runs until its own code asks it to stop. Unloading the module runs its exit function, which stops the thread with kthread_stop()."
+    },
+    {
+      "id": "18.2",
+      "title": "Tainted",
+      "tagline": "Support refuses the crash report",
+      "story": "Vendor support rejected our crash report with one line: 'Your kernel is tainted.'\nThe box reboots tonight. Find what tainted it, and make sure tonight's boot comes up clean.",
+      "lessons": ["18-02-enter-linux", "18-04-linux-vs-unix"],
+      "hints": [
+        {
+          "lesson": "18-02-enter-linux",
+          "text": "A proprietary module taints the kernel (flag `P`) and developers usually won't debug it; see `/proc/sys/kernel/tainted`."
+        },
+        {
+          "lesson": "18-04-linux-vs-unix",
+          "text": "Its own paths: loadable modules, SMP from early on, a preemptible kernel, and one device model exported as sysfs."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what tainted the kernel",
+          "check": {
+            "any": [
+              {
+                "saw": "(PO)"
+              },
+              {
+                "saw": "license 'Proprietary' taints kernel"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Nothing loads it at tonight's boot",
+          "check": {
+            "unit_disabled": "sentryk-agent"
+          }
+        }
+      ],
+      "par": ["cat /proc/sys/kernel/tainted", "cat /proc/modules", "sudo systemctl disable sentryk-agent"],
+      "panel": ["units"],
+      "fs": {
+        "/proc/sys/kernel/tainted": "4097\n",
+        "/proc/modules": "sentryk 2215936 1 - Live 0x0000000000000000 (PO)\nnft_chain_nat 12288 1 - Live 0x0000000000000000\nnf_nat 61440 1 nft_chain_nat, Live 0x0000000000000000\noverlay 212992 0 - Live 0x0000000000000000\nvirtio_net 77824 0 - Live 0x0000000000000000\next4 1150976 1 - Live 0x0000000000000000\njbd2 196608 1 ext4, Live 0x0000000000000000\n",
+        "/etc/systemd/system/sentryk-agent.service": "[Unit]\nDescription=SentryK endpoint agent\nAfter=network-online.target\n\n[Service]\nExecStartPre=/usr/sbin/modprobe sentryk\nExecStart=/opt/sentryk/bin/sentryk-agent --foreground\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/opt/sentryk/README": "SentryK endpoint agent 9.4\nThe agent needs the sentryk kernel module (binary only, x86_64).\n",
+        "/home/ana/support-ticket.txt": "Ticket 88213: kernel hang on linux-01 at 02:10.\nReply: Your kernel is tainted (4097). Please reproduce on an untainted kernel.\n"
+      },
+      "units": [
+        {
+          "name": "sentryk-agent",
+          "desc": "SentryK endpoint agent",
+          "exec": "/opt/sentryk/bin/sentryk-agent --foreground",
+          "proc": {
+            "cmd": "/opt/sentryk/bin/sentryk-agent --foreground",
+            "user": "root",
+            "cpu": 1.2,
+            "mem": 2.4
+          }
+        },
+        {
+          "name": "nginx",
+          "desc": "A high performance web server and a reverse proxy server",
+          "exec": "/usr/sbin/nginx",
+          "proc": {
+            "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+            "user": "root"
+          }
+        },
+        {
+          "name": "ssh",
+          "desc": "OpenBSD Secure Shell server",
+          "exec": "/usr/sbin/sshd -D",
+          "proc": {
+            "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+            "user": "root"
+          }
+        }
+      ],
+      "procs": [
+        {
+          "pid": 1290,
+          "user": "root",
+          "cmd": "/opt/sentryk/bin/sentryk-agent --foreground",
+          "unit": "sentryk-agent",
+          "cpu": 1.2,
+          "mem": 2.4
+        },
+        {
+          "pid": 640,
+          "user": "root",
+          "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+          "comm": "nginx",
+          "unit": "nginx"
+        },
+        {
+          "pid": 521,
+          "user": "root",
+          "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "comm": "sshd",
+          "unit": "ssh"
+        }
+      ],
+      "modules": [
+        {
+          "name": "sentryk",
+          "loaded": true,
+          "size": 2215936,
+          "used": 1,
+          "by": ""
+        },
+        {
+          "name": "nft_chain_nat",
+          "loaded": true,
+          "size": 12288,
+          "used": 1,
+          "by": ""
+        },
+        {
+          "name": "nf_nat",
+          "loaded": true,
+          "size": 61440,
+          "used": 1,
+          "by": "nft_chain_nat"
+        },
+        {
+          "name": "overlay",
+          "loaded": true,
+          "size": 212992,
+          "used": 0,
+          "by": ""
+        },
+        {
+          "name": "virtio_net",
+          "loaded": true,
+          "size": 77824,
+          "used": 0,
+          "by": ""
+        },
+        {
+          "name": "ext4",
+          "loaded": true,
+          "size": 1150976,
+          "used": 1,
+          "by": ""
+        },
+        {
+          "name": "jbd2",
+          "loaded": true,
+          "size": 196608,
+          "used": 1,
+          "by": "ext4"
+        }
+      ],
+      "sysctl": {
+        "kernel.tainted": "4097",
+        "kernel.osrelease": "7.1.0-1-amd64",
+        "kernel.ostype": "Linux"
+      },
+      "dmesgRestrict": true,
+      "dmesg": ["[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.2.0-4) 15.2.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)", "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet", "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2671K rwdata, 11992K rodata, 4232K init, 5216K bss, 386918K reserved, 0K cma-reserved)", "[    7.402118] sentryk: loading out-of-tree module taints kernel.", "[    7.402125] sentryk: module license 'Proprietary' taints kernel.", "[    7.402126] Disabling lock debugging due to kernel taint", "[    7.405530] sentryk: endpoint sensor 9.4.0 ready, /dev/sentryk created"],
+      "commands": [
+        {"match": "^t=\\$\\(cat /proc/sys/kernel/tainted\\); ?for i in \\$\\(seq 0 (19|1[0-9]|2[0-9]|3[0-1])\\); ?do .*done$", "out": "bit 0 set\nbit 12 set"},
+        {"match": "^(sudo )?modinfo sentryk$", "out": "filename:       /lib/modules/7.1.0-1-amd64/updates/sentryk/sentryk.ko\nversion:        9.4.0\ndescription:    SentryK endpoint sensor\nauthor:         SentryK Inc.\nlicense:        Proprietary\nsrcversion:     8C1F2A90D4B7E3A6F5D0C21\ndepends:        \nretpoline:      Y\nname:           sentryk\nvermagic:       7.1.0-1-amd64 SMP preempt_dynamic mod_unload modversions "},
+        {"match": "^(modprobe -r|rmmod) sentryk$", "out": "modprobe: ERROR: could not remove 'sentryk': Operation not permitted", "err": true},
+        {"match": "^sudo (modprobe -r|modprobe --remove) sentryk$", "when": {"flag": "sentryk-out"}, "out": "modprobe: FATAL: Module sentryk is not currently loaded", "err": true},
+        {"match": "^sudo (modprobe -r|modprobe --remove) sentryk$", "when": {"unit_inactive": "sentryk-agent"}, "otherwise": "modprobe: FATAL: Module sentryk is in use.", "otherwiseErr": true, "effects": [{"set": "sentryk-out"}, {"write": ["/proc/modules", "nft_chain_nat 12288 1 - Live 0x0000000000000000\nnf_nat 61440 1 nft_chain_nat, Live 0x0000000000000000\noverlay 212992 0 - Live 0x0000000000000000\nvirtio_net 77824 0 - Live 0x0000000000000000\next4 1150976 1 - Live 0x0000000000000000\njbd2 196608 1 ext4, Live 0x0000000000000000\n"]}], "out": ""},
+        {"match": "^sudo rmmod sentryk$", "when": {"unit_inactive": "sentryk-agent"}, "otherwise": "rmmod: ERROR: Module sentryk is in use", "otherwiseErr": true, "effects": [{"set": "sentryk-out"}, {"write": ["/proc/modules", "nft_chain_nat 12288 1 - Live 0x0000000000000000\nnf_nat 61440 1 nft_chain_nat, Live 0x0000000000000000\noverlay 212992 0 - Live 0x0000000000000000\nvirtio_net 77824 0 - Live 0x0000000000000000\next4 1150976 1 - Live 0x0000000000000000\njbd2 196608 1 ext4, Live 0x0000000000000000\n"]}], "out": ""},
+        {"match": "^(sudo )?lsmod$", "when": {"flag": "sentryk-out"}, "out": "Module                  Size  Used by\nnft_chain_nat           12288  1\nnf_nat                  61440  1 nft_chain_nat\noverlay                212992  0\nvirtio_net              77824  0\next4                  1150976  1\njbd2                   196608  1 ext4"},
+        {"match": "^(sudo )?lsmod$", "out": "Module                  Size  Used by\nsentryk               2215936  1\nnft_chain_nat           12288  1\nnf_nat                  61440  1 nft_chain_nat\noverlay                212992  0\nvirtio_net              77824  0\next4                  1150976  1\njbd2                   196608  1 ext4"}
+      ],
+      "help": "lsmod modprobe rmmod modinfo sysctl",
+      "win": "Disabled. The taint bits stay set until the reboot; the next kernel starts clean.",
+      "why": "Taint bits are never cleared while the kernel runs, so unloading the module would not clean today's kernel. What matters is that nothing loads it at the next boot."
+    }
+  ]
+}

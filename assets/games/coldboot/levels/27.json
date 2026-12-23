@@ -1,0 +1,218 @@
+{
+  "section": 27,
+  "title": "Locking",
+  "story": "Locks that were meant to protect the data now hold everyone up.",
+  "levels": [
+    {
+      "id": "27.1",
+      "kind": "locks",
+      "title": "A lock that is already yours",
+      "tagline": "One CPU spins on itself",
+      "story": "Since the config reload patch, one CPU hangs at 100% the first time anyone runs a reload. The reader is fine. The updater calls the notify code with config_lock (A) still held, and the notify code takes A too. Reorder the updater, then run the kernel.",
+      "lessons": ["27-03-spin-locks", "26-03-deadlocks"],
+      "hints": [
+        {
+          "lesson": "27-03-spin-locks",
+          "text": "It is not recursive: taking a spin lock you already hold spins forever."
+        },
+        {
+          "lesson": "27-03-spin-locks",
+          "text": "A spin lock makes waiters busy-loop, so keep the region short and never sleep while holding one."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Both threads finish"
+        },
+        {
+          "text": "lockdep stays quiet"
+        }
+      ],
+      "locks": {
+        "A": "config_lock"
+      },
+      "threads": [
+        {
+          "name": "reader",
+          "fixed": true,
+          "steps": ["lock A", "work copy the config", "unlock A"]
+        },
+        {
+          "name": "updater",
+          "steps": ["lock A", "work write the new config", "lock A", "work notify the readers", "unlock A", "unlock A"]
+        }
+      ],
+      "par": [
+        [1, 4, -1],
+        [1, 3, -1]
+      ]
+    },
+    {
+      "id": "27.2",
+      "title": "Everyone waits for the writer",
+      "tagline": "Stuck in D behind one sleeper",
+      "story": "The 01:00 report upload to the S3 mount has not finished, and every du on /mnt/s3 hangs too.\nThe load average keeps climbing. Get the upload moving again without losing it.",
+      "lessons": ["27-05-semaphores", "20-03-task-states"],
+      "hints": [
+        {
+          "lesson": "27-05-semaphores",
+          "text": "`rw_semaphore` allows many readers or one writer, and `mmap_lock` (read by every page fault) is its best-known use."
+        },
+        {
+          "lesson": "20-03-task-states",
+          "text": "`S` wakes on any signal, `D` ignores signals and counts in load average, and `TASK_KILLABLE` is `D` that a fatal signal can wake."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what the upload waits for",
+          "check": {
+            "any": [
+              {
+                "saw": "request_wait_answer"
+              },
+              {
+                "saw": "do_signal_stop"
+              }
+            ]
+          }
+        },
+        {
+          "text": "The upload moves again, still the same rsync",
+          "check": {
+            "all": [
+              {
+                "flag": "moving"
+              },
+              {
+                "not": {
+                  "flag": "upload-lost"
+                }
+              },
+              {
+                "proc_present": "rsync -a /srv/reports/ /mnt/s3/reports/"
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["ps aux", "sudo cat /proc/3301/stack", "sudo kill -CONT 2990"],
+      "panel": ["procs"],
+      "time": "08:41:12",
+      "procs": [
+        {
+          "pid": 2990,
+          "user": "root",
+          "cmd": "s3fs linuz-backups /mnt/s3 -f -o passwd_file=/etc/passwd-s3fs -o dbglevel=info",
+          "comm": "s3fs",
+          "cpu": 0.0,
+          "stat": "Tl"
+        },
+        {
+          "pid": 3301,
+          "ppid": 3298,
+          "user": "root",
+          "cmd": "rsync -a /srv/reports/ /mnt/s3/reports/",
+          "comm": "rsync",
+          "stat": "D"
+        },
+        {
+          "pid": 3420,
+          "ppid": 3419,
+          "user": "root",
+          "cmd": "du -sh /mnt/s3/reports",
+          "comm": "du",
+          "stat": "D"
+        },
+        {
+          "pid": 3512,
+          "ppid": 3511,
+          "user": "root",
+          "cmd": "du -sh /mnt/s3/reports",
+          "comm": "du",
+          "stat": "D"
+        }
+      ],
+      "mounts": [
+        {
+          "dev": "/dev/sda1",
+          "mnt": "/",
+          "fstype": "ext4",
+          "opts": "rw,relatime"
+        },
+        {
+          "dev": "s3fs",
+          "mnt": "/mnt/s3",
+          "fstype": "fuse.s3fs",
+          "opts": "rw,nosuid,nodev,relatime,user_id=0,group_id=0"
+        }
+      ],
+      "fs": {
+        "/proc/3301/stack": {
+          "content": "[<0>] request_wait_answer+0x13e/0x2a0 [fuse]\n[<0>] __fuse_simple_request+0xd5/0x2b0 [fuse]\n[<0>] fuse_create_open+0x1a1/0x480 [fuse]\n[<0>] fuse_atomic_open+0xd2/0x120 [fuse]\n[<0>] lookup_open.isra.0+0x3c5/0x6a0\n[<0>] open_last_lookups+0x15d/0x480\n[<0>] path_openat+0x93/0x2b0\n[<0>] do_filp_open+0xc4/0x170\n[<0>] do_sys_openat2+0x81/0xd0\n[<0>] __x64_sys_openat+0x55/0xa0\n[<0>] do_syscall_64+0x82/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n",
+          "mode": "400"
+        },
+        "/proc/3301/wchan": "request_wait_answer",
+        "/proc/3420/stack": {
+          "content": "[<0>] rwsem_down_read_slowpath+0x23a/0x4a0\n[<0>] down_read_killable+0x4e/0x110\n[<0>] iterate_dir+0x56/0x1b0\n[<0>] __x64_sys_getdents64+0x84/0x130\n[<0>] do_syscall_64+0x82/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n",
+          "mode": "400"
+        },
+        "/proc/3420/wchan": "rwsem_down_read_slowpath",
+        "/proc/3512/stack": {
+          "content": "[<0>] rwsem_down_read_slowpath+0x23a/0x4a0\n[<0>] down_read_killable+0x4e/0x110\n[<0>] iterate_dir+0x56/0x1b0\n[<0>] __x64_sys_getdents64+0x84/0x130\n[<0>] do_syscall_64+0x82/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n",
+          "mode": "400"
+        },
+        "/proc/3512/wchan": "rwsem_down_read_slowpath",
+        "/proc/2990/stack": {
+          "content": "[<0>] do_signal_stop+0x10f/0x240\n[<0>] get_signal+0x5f4/0x8c0\n[<0>] arch_do_signal_or_restart+0x3e/0x260\n[<0>] syscall_exit_to_user_mode+0x1a5/0x1f0\n[<0>] do_syscall_64+0x8e/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n",
+          "mode": "400"
+        },
+        "/proc/2990/wchan": "do_signal_stop",
+        "/etc/cron.d/reports": "0 1 * * * root rsync -a /srv/reports/ /mnt/s3/reports/\n15 * * * * root du -sh /mnt/s3/reports >> /var/log/s3-usage.log\n",
+        "/home/ana/notes.txt": "s3fs runs in the foreground (-f) in my tmux, window 2, so I can read its debug output. - previous admin\n"
+      },
+      "journal": [
+        {
+          "unit": "CRON",
+          "pid": 3298,
+          "time": "01:00:01",
+          "msg": "(root) CMD (rsync -a /srv/reports/ /mnt/s3/reports/)"
+        },
+        {
+          "unit": "CRON",
+          "pid": 3419,
+          "time": "01:15:01",
+          "msg": "(root) CMD (du -sh /mnt/s3/reports >> /var/log/s3-usage.log)"
+        },
+        {
+          "unit": "CRON",
+          "pid": 3511,
+          "time": "02:15:01",
+          "msg": "(root) CMD (du -sh /mnt/s3/reports >> /var/log/s3-usage.log)"
+        }
+      ],
+      "load": [5.02, 4.97, 4.61],
+      "commands": [
+        {"match": "^ps .*\\bwchan\\b.*$", "when": {"flag": "moving"}, "out": "    PID STAT WCHAN                          COMMAND\n      1 Ss   do_epoll_wait                  systemd\n   2990 Sl   fuse_dev_do_read               s3fs\n   3301 S    pipe_read                      rsync\n   4310 Ss   do_wait                        bash"},
+        {"match": "^ps .*\\bwchan\\b.*$", "when": {"flag": "s3fs-dead"}, "out": "    PID STAT WCHAN                          COMMAND\n      1 Ss   do_epoll_wait                  systemd\n   4310 Ss   do_wait                        bash"},
+        {"match": "^ps .*\\bwchan\\b.*$", "when": {"flag": "upload-lost"}, "out": "    PID STAT WCHAN                          COMMAND\n      1 Ss   do_epoll_wait                  systemd\n   2990 Tl   do_signal_stop                 s3fs\n   3420 D    request_wait_answer            du\n   3512 D    request_wait_answer            du\n   4310 Ss   do_wait                        bash"},
+        {"match": "^ps .*\\bwchan\\b.*$", "out": "    PID STAT WCHAN                          COMMAND\n      1 Ss   do_epoll_wait                  systemd\n   2990 Tl   do_signal_stop                 s3fs\n   3301 D    request_wait_answer            rsync\n   3420 D    rwsem_down_read_slowpath       du\n   3512 D    rwsem_down_read_slowpath       du\n   4310 Ss   do_wait                        bash"},
+        {"match": "^sudo (kill (-(CONT|SIGCONT|18)|-s (CONT|SIGCONT|18)|--signal (CONT|SIGCONT|18)) 2990|(pkill|killall) (-(CONT|SIGCONT|18)|-s (CONT|SIGCONT|18)|--signal (CONT|SIGCONT|18)) s3fs)$", "when": {"not": {"flag": "upload-lost"}}, "effects": [{"kill": 2990}, {"proc": {"pid": 2990, "user": "root", "cmd": "s3fs linuz-backups /mnt/s3 -f -o passwd_file=/etc/passwd-s3fs -o dbglevel=info", "comm": "s3fs", "cpu": 6.0, "stat": "Sl"}}, {"kill": 3301}, {"proc": {"pid": 3301, "ppid": 3298, "user": "root", "cmd": "rsync -a /srv/reports/ /mnt/s3/reports/", "comm": "rsync", "cpu": 12.0, "stat": "S"}}, {"kill": "du -sh"}, {"set": "moving"}, {"write": ["/proc/3301/stack", "[<0>] pipe_read+0x31f/0x480\n[<0>] vfs_read+0x2d6/0x370\n[<0>] ksys_read+0x67/0xe0\n[<0>] do_syscall_64+0x82/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n"]}, {"write": ["/proc/3301/wchan", "pipe_read"]}, {"write": ["/proc/2990/stack", "[<0>] fuse_dev_do_read+0x46a/0x7e0 [fuse]\n[<0>] fuse_dev_read+0x63/0x90 [fuse]\n[<0>] vfs_read+0x2d6/0x370\n[<0>] ksys_read+0x67/0xe0\n[<0>] do_syscall_64+0x82/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n"]}, {"write": ["/proc/2990/wchan", "fuse_dev_do_read"]}], "out": ""},
+        {"match": "^sudo (kill (-(CONT|SIGCONT|18)|-s (CONT|SIGCONT|18)|--signal (CONT|SIGCONT|18)) 2990|(pkill|killall) (-(CONT|SIGCONT|18)|-s (CONT|SIGCONT|18)|--signal (CONT|SIGCONT|18)) s3fs)$", "when": {"not": {"flag": "s3fs-dead"}}, "effects": [{"kill": 2990}, {"proc": {"pid": 2990, "user": "root", "cmd": "s3fs linuz-backups /mnt/s3 -f -o passwd_file=/etc/passwd-s3fs -o dbglevel=info", "comm": "s3fs", "cpu": 0.4, "stat": "Sl"}}, {"kill": "du -sh"}], "out": ""},
+        {"match": "^kill (-(CONT|SIGCONT|18)|-s (CONT|SIGCONT|18)|--signal (CONT|SIGCONT|18)) 2990$", "out": "bash: kill: (2990) - Operation not permitted", "err": true},
+        {"match": "^sudo (kill (-(9|KILL|SIGKILL)|-s (9|KILL|SIGKILL)) 3301|(pkill|killall) (-(9|KILL|SIGKILL)|-s (9|KILL|SIGKILL)) rsync)$", "when": {"not": {"flag": "moving"}}, "effects": [{"kill": 3301}, {"set": "upload-lost"}, {"rm": "/proc/3301/stack"}, {"rm": "/proc/3301/wchan"}, {"journal": {"unit": "CRON", "pid": 3298, "time": "08:41:30", "msg": "(root) CMDEND (rsync -a /srv/reports/ /mnt/s3/reports/)"}}], "out": ""},
+        {"match": "^sudo (kill (-(9|KILL|SIGKILL)|-s (9|KILL|SIGKILL)) 2990|(pkill|killall) (-(9|KILL|SIGKILL)|-s (9|KILL|SIGKILL)) s3fs)$", "when": {"not": {"flag": "moving"}}, "effects": [{"kill": 3301}, {"set": "upload-lost"}, {"rm": "/proc/3301/stack"}, {"rm": "/proc/3301/wchan"}, {"kill": 2990}, {"kill": "du -sh"}, {"set": "s3fs-dead"}, {"journal": {"unit": "CRON", "pid": 3298, "time": "08:41:30", "msg": "(root) CMDOUT (rsync: [receiver] mkstemp \"/mnt/s3/reports/.2026-12-22.csv.Xk2b9a\" failed: Transport endpoint is not connected (107))"}}, {"journal": {"unit": "CRON", "pid": 3298, "time": "08:41:30", "msg": "(root) CMDEND (rsync -a /srv/reports/ /mnt/s3/reports/)"}}], "out": ""},
+        {"match": "^sudo kill( (-(9|KILL|SIGKILL)|-s (9|KILL|SIGKILL)))? 3420$", "effects": [{"kill": 3420}], "out": ""},
+        {"match": "^sudo kill( (-(9|KILL|SIGKILL)|-s (9|KILL|SIGKILL)))? 3512$", "effects": [{"kill": 3512}], "out": ""},
+        {"match": "^sudo (pkill|killall)( (-(9|KILL|SIGKILL)|-s (9|KILL|SIGKILL)))? du$", "effects": [{"kill": "du -sh"}], "out": ""},
+        {"match": "^sudo umount (-f )?/mnt/s3$", "when": {"not": {"flag": "s3fs-dead"}}, "out": "umount: /mnt/s3: target is busy.", "err": true},
+        {"match": "^(sudo )?(ls|du|stat)( -[a-z]+)* /mnt/s3(/.*)?$", "when": {"flag": "s3fs-dead"}, "out": "ls: cannot access '/mnt/s3': Transport endpoint is not connected", "err": true},
+        {"match": "^fg( .*)?$", "out": "bash: fg: current: no such job", "err": true},
+        {"match": "^(sudo )?(ls|du|stat)( -[a-z]+)* /mnt/s3(/.*)?$", "when": {"not": {"any": [{"flag": "moving"}, {"flag": "s3fs-dead"}]}}, "out": "^C", "err": true}
+      ],
+      "help": "",
+      "win": "s3fs answers again, rsync finishes the upload, and the du jobs return.",
+      "why": "rsync holds the directory inode lock, an rw_semaphore, for writing while it waits for s3fs to answer a FUSE create. s3fs was stopped with Ctrl-Z, so rsync never got an answer and every du queued behind it as a reader, all in D. SIGCONT lets the stopped daemon answer, and the whole chain drains."
+    }
+  ]
+}

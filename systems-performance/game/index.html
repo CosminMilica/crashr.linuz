@@ -1,0 +1,17 @@
+---
+layout: default
+title: Night Shift · Systems Performance
+---
+<link rel="stylesheet" href="{{ '/assets/games/games.css' | relative_url }}?v={{ site.time | date: '%s' }}" />
+<div class="game-wrap">
+  <a class="back" href="{{ '/systems-performance/' | relative_url }}">← Systems Performance</a>
+  <div id="ns" class="game" data-cards="{{ '/assets/games/nightshift/cards.json' | relative_url }}?v={{ site.time | date: '%s' }}" data-incidents="{{ '/assets/games/nightshift/incidents/' | relative_url }}">
+    <noscript><p>Night Shift needs JavaScript.</p></noscript>
+  </div>
+</div>
+<script>
+window.NS_SECTIONS = {{ site.perf_levels | jsonify }};
+window.NS_LESSONS = { {% for m in site.perf %}{% assign stem = m.path | split: '/' | last | remove: '.md' %}{{ stem | jsonify }}: [{{ m.title | jsonify }}, {{ m.url | relative_url | jsonify }}, {{ m.level | jsonify }}]{% unless forloop.last %},{% endunless %}{% endfor %} };
+</script>
+<script src="{{ '/assets/games/nightshift/engine.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script src="{{ '/assets/games/nightshift/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

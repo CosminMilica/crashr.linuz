@@ -1,0 +1,2314 @@
+{
+  "section": 32,
+  "title": "Address space",
+  "story": "Every process looks the same in memory, and one has run out of room in its map.",
+  "levels": [
+    {
+      "id": "32.1",
+      "title": "Same addresses every run",
+      "tagline": "Every run looks the same",
+      "story": "A security scan says every program on linuz-01 maps its stack and libraries at the same addresses, run after run.\nFind out why and fix it, now and after a reboot.",
+      "lessons": [
+        "32-01-address-spaces",
+        "32-03-vmas"
+      ],
+      "hints": [
+        {
+          "lesson": "32-01-address-spaces",
+          "text": "A typical layout is text, data, heap (`brk()`), mmap area (top-down), stack and `[vdso]`."
+        },
+        {
+          "lesson": "32-01-address-spaces",
+          "text": "ASLR moves stack, mmap base and vDSO on every `execve()`; `randomize_va_space` 2 also randomises the heap start."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the setting that froze the layout",
+          "check": {
+            "any": [
+              {
+                "saw": "randomize_va_space = 0"
+              },
+              {
+                "flag": "aslr-seen"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Turn full randomisation back on",
+          "check": {
+            "file_matches": [
+              "/proc/sys/kernel/randomize_va_space",
+              "^2$"
+            ]
+          }
+        },
+        {
+          "text": "Keep it on after a reboot",
+          "check": {
+            "file_lacks": [
+              "/etc/sysctl.d/99-gdb.conf",
+              "randomize_va_space = 0"
+            ]
+          }
+        }
+      ],
+      "par": [
+        "grep -r randomize_va_space /etc/sysctl.d",
+        "sudo sysctl -w kernel.randomize_va_space=2",
+        "sudo rm /etc/sysctl.d/99-gdb.conf"
+      ],
+      "panel": [
+        "files"
+      ],
+      "watch": [
+        "/etc/sysctl.d/99-gdb.conf"
+      ],
+      "win": "Addresses move again.",
+      "why": "kernel.randomize_va_space = 0 turns ASLR off, so every execve() puts the stack at 7ffffffde000 and PIE programs at 555555554000. 2 randomises stack, mmap base, vDSO and heap again; the file in sysctl.d would have switched it off at the next boot.",
+      "fs": {
+        "/home/ana/notes.txt": "Debugging the billing crash with gdb, needed stable addresses between runs. - previous admin\n",
+        "/etc/sysctl.d/99-gdb.conf": "# stable addresses for gdb while I chase the billing crash. Remove when done.\nkernel.randomize_va_space = 0\n",
+        "/etc/sysctl.d/90-linuz.conf": "# linuz-01 kernel settings\nnet.core.somaxconn = 4096\n",
+        "/proc/self/maps": "555555554000-555555556000 r--p 00000000 08:01 1835014                    /usr/bin/cat\n555555556000-55555555b000 r-xp 00002000 08:01 1835014                    /usr/bin/cat\n55555555f000-555555580000 rw-p 00000000 00:00 0                          [heap]\n7ffff7d8a000-7ffff7db2000 r--p 00000000 08:01 1838201                    /usr/lib/x86_64-linux-gnu/libc.so.6\n7ffff7fc1000-7ffff7fc5000 r--p 00000000 00:00 0                          [vvar]\n7ffff7fc5000-7ffff7fc7000 r-xp 00000000 00:00 0                          [vdso]\n7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]\n",
+        "/proc/sys/kernel/randomize_va_space": "0\n"
+      },
+      "commands": [
+        {
+          "match": "^(sudo )?cat /proc/sys/kernel/randomize_va_space$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/kernel/randomize_va_space",
+              "^0$"
+            ]
+          },
+          "out": "0",
+          "effects": [
+            {
+              "set": "aslr-seen"
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?kernel\\.randomize_va_space=1$",
+          "out": "kernel.randomize_va_space = 1",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/kernel/randomize_va_space",
+                "1\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?1['\"]? \\| sudo tee( -a)? /proc/sys/kernel/randomize_va_space( ?> ?/dev/null)?$",
+          "out": "1",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/kernel/randomize_va_space",
+                "1\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?1['\"]? >>? ?/proc/sys/kernel/randomize_va_space['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/kernel/randomize_va_space",
+                "1\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?kernel\\.randomize_va_space=2$",
+          "out": "kernel.randomize_va_space = 2",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/kernel/randomize_va_space",
+                "2\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/self/maps",
+                "5601c3a4e000-5601c3a50000 r--p 00000000 08:01 1835014                    /usr/bin/cat\n5601c3a50000-5601c3a55000 r-xp 00002000 08:01 1835014                    /usr/bin/cat\n5601c5112000-5601c5133000 rw-p 00000000 00:00 0                          [heap]\n7f3b1c6d4000-7f3b1c6fc000 r--p 00000000 08:01 1838201                    /usr/lib/x86_64-linux-gnu/libc.so.6\n7f3b1c90b000-7f3b1c90f000 r--p 00000000 00:00 0                          [vvar]\n7f3b1c90f000-7f3b1c911000 r-xp 00000000 00:00 0                          [vdso]\n7ffd2b6c0000-7ffd2b6e1000 rw-p 00000000 00:00 0                          [stack]\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?2['\"]? \\| sudo tee( -a)? /proc/sys/kernel/randomize_va_space( ?> ?/dev/null)?$",
+          "out": "2",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/kernel/randomize_va_space",
+                "2\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/self/maps",
+                "5601c3a4e000-5601c3a50000 r--p 00000000 08:01 1835014                    /usr/bin/cat\n5601c3a50000-5601c3a55000 r-xp 00002000 08:01 1835014                    /usr/bin/cat\n5601c5112000-5601c5133000 rw-p 00000000 00:00 0                          [heap]\n7f3b1c6d4000-7f3b1c6fc000 r--p 00000000 08:01 1838201                    /usr/lib/x86_64-linux-gnu/libc.so.6\n7f3b1c90b000-7f3b1c90f000 r--p 00000000 00:00 0                          [vvar]\n7f3b1c90f000-7f3b1c911000 r-xp 00000000 00:00 0                          [vdso]\n7ffd2b6c0000-7ffd2b6e1000 rw-p 00000000 00:00 0                          [stack]\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?2['\"]? >>? ?/proc/sys/kernel/randomize_va_space['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/kernel/randomize_va_space",
+                "2\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/self/maps",
+                "5601c3a4e000-5601c3a50000 r--p 00000000 08:01 1835014                    /usr/bin/cat\n5601c3a50000-5601c3a55000 r-xp 00002000 08:01 1835014                    /usr/bin/cat\n5601c5112000-5601c5133000 rw-p 00000000 00:00 0                          [heap]\n7f3b1c6d4000-7f3b1c6fc000 r--p 00000000 08:01 1838201                    /usr/lib/x86_64-linux-gnu/libc.so.6\n7f3b1c90b000-7f3b1c90f000 r--p 00000000 00:00 0                          [vvar]\n7f3b1c90f000-7f3b1c911000 r-xp 00000000 00:00 0                          [vdso]\n7ffd2b6c0000-7ffd2b6e1000 rw-p 00000000 00:00 0                          [stack]\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl kernel\\.randomize_va_space$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/kernel/randomize_va_space",
+              "^1$"
+            ]
+          },
+          "out": "kernel.randomize_va_space = 1"
+        },
+        {
+          "match": "^(sudo )?sysctl -n kernel\\.randomize_va_space$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/kernel/randomize_va_space",
+              "^1$"
+            ]
+          },
+          "out": "1"
+        },
+        {
+          "match": "^(sudo )?sysctl kernel\\.randomize_va_space$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/kernel/randomize_va_space",
+              "^2$"
+            ]
+          },
+          "out": "kernel.randomize_va_space = 2"
+        },
+        {
+          "match": "^(sudo )?sysctl -n kernel\\.randomize_va_space$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/kernel/randomize_va_space",
+              "^2$"
+            ]
+          },
+          "out": "2"
+        }
+      ],
+      "sysctl": {
+        "kernel.randomize_va_space": "0"
+      }
+    },
+    {
+      "id": "32.2",
+      "title": "Out of map",
+      "tagline": "mmap fails with RAM to spare",
+      "story": "searchd cannot load new index segments: mmap fails with \"Cannot allocate memory\",\nyet free says there are gigabytes to spare. Kernel settings for this box live in /etc/sysctl.d/90-linuz.conf.",
+      "lessons": [
+        "32-03-vmas",
+        "32-05-mmap-and-munmap",
+        "32-04-finding-areas"
+      ],
+      "hints": [
+        {
+          "lesson": "32-05-mmap-and-munmap",
+          "text": "`munmap()` or `mprotect()` in the middle of an area splits it, so `ENOMEM` with free RAM may mean `max_map_count`."
+        },
+        {
+          "lesson": "32-03-vmas",
+          "text": "Each line of `/proc/PID/maps` is one VMA, `smaps` adds a `VmFlags:` line, and `max_map_count` caps how many a process may have."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the limit searchd runs into",
+          "check": {
+            "saw": "65530"
+          }
+        },
+        {
+          "text": "Raise it now",
+          "check": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^([1-9]\\d{5,})$"
+            ]
+          }
+        },
+        {
+          "text": "Keep it after a reboot",
+          "check": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*[1-9]\\d{5,}\\s*$"
+            ]
+          }
+        }
+      ],
+      "par": [
+        "pgrep searchd",
+        "sudo wc -l /proc/2710/maps",
+        "sysctl vm.max_map_count",
+        "sudo sysctl -w vm.max_map_count=262144",
+        "echo 'vm.max_map_count = 262144' | sudo tee -a /etc/sysctl.d/90-linuz.conf"
+      ],
+      "panel": [
+        "procs",
+        "units"
+      ],
+      "help": "wc -l on /proc/PID/maps",
+      "win": "Every segment loaded.",
+      "why": "searchd maps thousands of index segments, one VMA each. At 65530 VMAs the kernel refuses another mmap() with ENOMEM, however much RAM is free. Raising vm.max_map_count lifts the cap; the line in sysctl.d keeps it after a reboot.",
+      "fs": {
+        "/etc/sysctl.d/90-linuz.conf": "# linuz-01 kernel settings\nnet.core.somaxconn = 4096\n",
+        "/proc/2710/maps": {
+          "content": "55d4f0a12000-55d4f0b9e000 r-xp 00000000 08:01 2228231                    /opt/searchd/bin/searchd\n7f12c0000000-7f12c0800000 r--s 00000000 08:01 3014702                    /srv/search/seg_00001.idx\n7f12c0800000-7f12c1000000 r--s 00000000 08:01 3014703                    /srv/search/seg_00002.idx\n7f12c1000000-7f12c1800000 r--s 00000000 08:01 3014704                    /srv/search/seg_00003.idx\n",
+          "mode": "400",
+          "owner": "searchd"
+        },
+        "/proc/sys/vm/max_map_count": "65530\n"
+      },
+      "commands": [
+        {
+          "match": "^sudo wc -l (< )?/proc/2710/maps$",
+          "out": "65530 /proc/2710/maps"
+        },
+        {
+          "match": "^sudo cat /proc/2710/maps \\| wc -l$",
+          "out": "65530"
+        },
+        {
+          "match": "^sudo grep -c \\S+ /proc/2710/maps$",
+          "out": "65530"
+        },
+        {
+          "match": "^sudo grep -c \\S+ /proc/2710/smaps$",
+          "out": "65530"
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=100000$",
+          "out": "vm.max_map_count = 100000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "100000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?100000['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "100000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "100000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?100000['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "100000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=120000$",
+          "out": "vm.max_map_count = 120000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "120000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?120000['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "120000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "120000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?120000['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "120000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=131060$",
+          "out": "vm.max_map_count = 131060",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131060\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?131060['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "131060",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131060\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?131060['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131060\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=131072$",
+          "out": "vm.max_map_count = 131072",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131072\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?131072['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "131072",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131072\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?131072['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131072\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=150000$",
+          "out": "vm.max_map_count = 150000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "150000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?150000['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "150000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "150000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?150000['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "150000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=196590$",
+          "out": "vm.max_map_count = 196590",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "196590\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?196590['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "196590",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "196590\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?196590['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "196590\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=200000$",
+          "out": "vm.max_map_count = 200000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "200000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?200000['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "200000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "200000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?200000['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "200000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=250000$",
+          "out": "vm.max_map_count = 250000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "250000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?250000['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "250000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "250000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?250000['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "250000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=262120$",
+          "out": "vm.max_map_count = 262120",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262120\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?262120['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "262120",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262120\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?262120['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262120\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=262144$",
+          "out": "vm.max_map_count = 262144",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262144\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?262144['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "262144",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262144\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?262144['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262144\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=300000$",
+          "out": "vm.max_map_count = 300000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "300000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?300000['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "300000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "300000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?300000['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "300000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=327650$",
+          "out": "vm.max_map_count = 327650",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "327650\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?327650['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "327650",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "327650\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?327650['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "327650\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=400000$",
+          "out": "vm.max_map_count = 400000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "400000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?400000['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "400000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "400000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?400000['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "400000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=500000$",
+          "out": "vm.max_map_count = 500000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "500000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?500000['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "500000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "500000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?500000['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "500000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=524288$",
+          "out": "vm.max_map_count = 524288",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "524288\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?524288['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "524288",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "524288\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?524288['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "524288\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=655300$",
+          "out": "vm.max_map_count = 655300",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "655300\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?655300['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "655300",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "655300\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?655300['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "655300\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=1000000$",
+          "out": "vm.max_map_count = 1000000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1000000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?1000000['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "1000000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1000000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?1000000['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1000000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=1048576$",
+          "out": "vm.max_map_count = 1048576",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1048576\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?1048576['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "1048576",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1048576\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?1048576['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1048576\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=2097152$",
+          "out": "vm.max_map_count = 2097152",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2097152\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?2097152['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "2097152",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2097152\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?2097152['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2097152\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=4194304$",
+          "out": "vm.max_map_count = 4194304",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "4194304\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?4194304['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "4194304",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "4194304\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?4194304['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "4194304\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.max_map_count=2147483642$",
+          "out": "vm.max_map_count = 2147483642",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2147483642\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?2147483642['\"]? \\| sudo tee( -a)? /proc/sys/vm/max_map_count( ?> ?/dev/null)?$",
+          "out": "2147483642",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2147483642\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?2147483642['\"]? >>? ?/proc/sys/vm/max_map_count['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2147483642\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^100000$"
+            ]
+          },
+          "out": "vm.max_map_count = 100000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^100000$"
+            ]
+          },
+          "out": "100000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^120000$"
+            ]
+          },
+          "out": "vm.max_map_count = 120000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^120000$"
+            ]
+          },
+          "out": "120000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^131060$"
+            ]
+          },
+          "out": "vm.max_map_count = 131060"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^131060$"
+            ]
+          },
+          "out": "131060"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^131072$"
+            ]
+          },
+          "out": "vm.max_map_count = 131072"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^131072$"
+            ]
+          },
+          "out": "131072"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^150000$"
+            ]
+          },
+          "out": "vm.max_map_count = 150000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^150000$"
+            ]
+          },
+          "out": "150000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^196590$"
+            ]
+          },
+          "out": "vm.max_map_count = 196590"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^196590$"
+            ]
+          },
+          "out": "196590"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^200000$"
+            ]
+          },
+          "out": "vm.max_map_count = 200000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^200000$"
+            ]
+          },
+          "out": "200000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^250000$"
+            ]
+          },
+          "out": "vm.max_map_count = 250000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^250000$"
+            ]
+          },
+          "out": "250000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^262120$"
+            ]
+          },
+          "out": "vm.max_map_count = 262120"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^262120$"
+            ]
+          },
+          "out": "262120"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^262144$"
+            ]
+          },
+          "out": "vm.max_map_count = 262144"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^262144$"
+            ]
+          },
+          "out": "262144"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^300000$"
+            ]
+          },
+          "out": "vm.max_map_count = 300000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^300000$"
+            ]
+          },
+          "out": "300000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^327650$"
+            ]
+          },
+          "out": "vm.max_map_count = 327650"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^327650$"
+            ]
+          },
+          "out": "327650"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^400000$"
+            ]
+          },
+          "out": "vm.max_map_count = 400000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^400000$"
+            ]
+          },
+          "out": "400000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^500000$"
+            ]
+          },
+          "out": "vm.max_map_count = 500000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^500000$"
+            ]
+          },
+          "out": "500000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^524288$"
+            ]
+          },
+          "out": "vm.max_map_count = 524288"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^524288$"
+            ]
+          },
+          "out": "524288"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^655300$"
+            ]
+          },
+          "out": "vm.max_map_count = 655300"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^655300$"
+            ]
+          },
+          "out": "655300"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^1000000$"
+            ]
+          },
+          "out": "vm.max_map_count = 1000000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^1000000$"
+            ]
+          },
+          "out": "1000000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^1048576$"
+            ]
+          },
+          "out": "vm.max_map_count = 1048576"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^1048576$"
+            ]
+          },
+          "out": "1048576"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^2097152$"
+            ]
+          },
+          "out": "vm.max_map_count = 2097152"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^2097152$"
+            ]
+          },
+          "out": "2097152"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^4194304$"
+            ]
+          },
+          "out": "vm.max_map_count = 4194304"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^4194304$"
+            ]
+          },
+          "out": "4194304"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^2147483642$"
+            ]
+          },
+          "out": "vm.max_map_count = 2147483642"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.max_map_count$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/max_map_count",
+              "^2147483642$"
+            ]
+          },
+          "out": "2147483642"
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 100000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*100000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "100000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 100000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*100000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "100000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 120000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*120000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "120000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 120000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*120000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "120000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 131060",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*131060\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131060\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 131060",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*131060\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131060\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 131072",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*131072\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131072\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 131072",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*131072\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "131072\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 150000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*150000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "150000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 150000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*150000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "150000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 196590",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*196590\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "196590\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 196590",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*196590\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "196590\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 200000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*200000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "200000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 200000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*200000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "200000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 250000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*250000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "250000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 250000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*250000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "250000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 262120",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*262120\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262120\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 262120",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*262120\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262120\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 262144",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*262144\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262144\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 262144",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*262144\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "262144\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 300000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*300000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "300000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 300000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*300000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "300000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 327650",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*327650\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "327650\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 327650",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*327650\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "327650\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 400000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*400000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "400000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 400000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*400000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "400000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 500000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*500000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "500000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 500000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*500000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "500000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 524288",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*524288\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "524288\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 524288",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*524288\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "524288\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 655300",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*655300\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "655300\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 655300",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*655300\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "655300\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 1000000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*1000000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1000000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 1000000",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*1000000\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1000000\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 1048576",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*1048576\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1048576\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 1048576",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*1048576\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "1048576\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 2097152",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*2097152\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2097152\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 2097152",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*2097152\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2097152\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 4194304",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*4194304\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "4194304\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 4194304",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*4194304\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "4194304\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl -p ?/etc/sysctl\\.d/90-linuz\\.conf$",
+          "out": "net.core.somaxconn = 4096\nvm.max_map_count = 2147483642",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*2147483642\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2147483642\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl --system$",
+          "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /etc/sysctl.d/90-linuz.conf ...\nnet.core.somaxconn = 4096\nvm.max_map_count = 2147483642",
+          "when": {
+            "file_matches": [
+              "/etc/sysctl.d/90-linuz.conf",
+              "^vm\\.max_map_count\\s*=\\s*2147483642\\s*$"
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/max_map_count",
+                "2147483642\n"
+              ]
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "name": "searchd",
+          "desc": "Search index daemon",
+          "exec": "/opt/searchd/bin/searchd --data /srv/search",
+          "proc": {
+            "cmd": "/opt/searchd/bin/searchd --data /srv/search",
+            "user": "searchd",
+            "mem": 31
+          }
+        }
+      ],
+      "procs": [
+        {
+          "pid": 2710,
+          "user": "searchd",
+          "cmd": "/opt/searchd/bin/searchd --data /srv/search",
+          "unit": "searchd",
+          "cpu": 6.2,
+          "mem": 31,
+          "threads": 24
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 0.6,
+          "mem": 0.9
+        }
+      ],
+      "mem": {
+        "total": 7812,
+        "used": 2410,
+        "free": 1288,
+        "cache": 4114,
+        "avail": 5130
+      },
+      "journal": [
+        {
+          "unit": "searchd",
+          "prio": 3,
+          "msg": "mmap(/srv/search/seg_04411.idx, 8388608) failed: Cannot allocate memory",
+          "time": "00:38:02",
+          "pid": 2710
+        },
+        {
+          "unit": "searchd",
+          "prio": 3,
+          "msg": "mmap(/srv/search/seg_04412.idx, 8388608) failed: Cannot allocate memory",
+          "time": "00:40:02",
+          "pid": 2710
+        },
+        {
+          "unit": "searchd",
+          "prio": 4,
+          "msg": "segment 04412 not loaded, queries will miss documents",
+          "time": "00:40:02",
+          "pid": 2710
+        }
+      ],
+      "sysctl": {
+        "vm.max_map_count": "65530",
+        "net.core.somaxconn": "4096"
+      }
+    }
+  ]
+}

@@ -1,0 +1,342 @@
+{
+  "section": 23,
+  "title": "Data structures",
+  "story": "Inside the kernel, rings and ID maps fill up while nobody watches.",
+  "levels": [
+    {
+      "id": "23.1",
+      "title": "Dropped samples",
+      "tagline": "A full ring that never drains",
+      "story": "The time server drifts, and the GPS daemon logs gaps in its sample stream every second.\nThe receiver and its cable test fine. Stop the losses without unloading the driver.",
+      "lessons": ["23-02-kfifo"],
+      "hints": [
+        {
+          "lesson": "23-02-kfifo",
+          "text": "A kfifo is a ring buffer in one array, allocated once, so it is safe to fill inside an interrupt handler."
+        },
+        {
+          "lesson": "23-02-kfifo",
+          "text": "With several writers use the `_spinlocked` variants, and check the count `kfifo_in()` and `kfifo_out()` return."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find where the samples are lost",
+          "check": {
+            "saw": "rx fifo full, dropped"
+          }
+        },
+        {
+          "text": "The daemon drains the fifo in time",
+          "check": {
+            "all": [
+              {
+                "flag": "draining"
+              },
+              {
+                "unit_active": "tsyncd"
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["sudo dmesg", "cat /etc/tsyncd.conf", "sudo sed -i 's/poll_interval_ms = 1000/poll_interval_ms = 100/' /etc/tsyncd.conf", "sudo systemctl restart tsyncd"],
+      "panel": ["procs", "units"],
+      "fs": {
+        "/etc/tsyncd.conf": "# tsyncd: time from the GPS timing receiver\ndevice = /dev/gpsx0\n# how often to drain the receiver queue\npoll_interval_ms = 1000\nlog_level = info\n",
+        "/sys/module/gpsx/parameters/fifo_size": {
+          "content": "256\n",
+          "mode": "444"
+        },
+        "/sys/module/gpsx/parameters/rate_hz": {
+          "content": "400\n",
+          "mode": "444"
+        },
+        "/dev/gpsx0": {
+          "content": "",
+          "mode": "660",
+          "group": "dialout"
+        }
+      },
+      "units": [
+        {
+          "name": "tsyncd",
+          "desc": "Time sync from GPS receiver",
+          "exec": "/usr/sbin/tsyncd -c /etc/tsyncd.conf",
+          "proc": {
+            "cmd": "/usr/sbin/tsyncd -c /etc/tsyncd.conf",
+            "user": "root",
+            "comm": "tsyncd",
+            "cpu": 0.2,
+            "files": ["/dev/gpsx0"]
+          }
+        }
+      ],
+      "procs": [
+        {
+          "pid": 1440,
+          "user": "root",
+          "cmd": "/usr/sbin/tsyncd -c /etc/tsyncd.conf",
+          "comm": "tsyncd",
+          "cpu": 0.2,
+          "unit": "tsyncd",
+          "files": ["/dev/gpsx0"]
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "comm": "nginx",
+          "cpu": 0.2
+        }
+      ],
+      "modules": [
+        {
+          "name": "gpsx",
+          "loaded": true,
+          "size": 45056,
+          "used": 1,
+          "desc": "GPS timing receiver",
+          "params": ["fifo_size:entries in the rx kfifo, power of two, set at load (uint)", "rate_hz:sample rate of the receiver (uint)"]
+        }
+      ],
+      "journal": [
+        {
+          "unit": "tsyncd",
+          "pid": 1440,
+          "time": "00:40:50",
+          "msg": "gap in sample stream: 144 samples missing, offset estimate degraded"
+        },
+        {
+          "unit": "tsyncd",
+          "pid": 1440,
+          "time": "00:40:51",
+          "msg": "gap in sample stream: 144 samples missing, offset estimate degraded"
+        },
+        {
+          "unit": "tsyncd",
+          "pid": 1440,
+          "time": "00:40:52",
+          "msg": "gap in sample stream: 144 samples missing, offset estimate degraded"
+        },
+        {
+          "unit": "tsyncd",
+          "pid": 1440,
+          "time": "00:40:53",
+          "msg": "gap in sample stream: 144 samples missing, offset estimate degraded"
+        },
+        {
+          "unit": "tsyncd",
+          "pid": 1440,
+          "time": "00:40:54",
+          "msg": "gap in sample stream: 144 samples missing, offset estimate degraded"
+        }
+      ],
+      "dmesgRestrict": true,
+      "dmesg": ["[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.2.0-4) 15.2.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)", "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet", "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2671K rwdata, 11992K rodata, 4232K init, 5216K bss, 386918K reserved, 0K cma-reserved)", "[    3.104512] gpsx 0000:04:00.0: timing receiver at 400 samples/s, rx fifo 256 entries", "[ 9310.725890] gpsx 0000:04:00.0: rx fifo full, dropped 144 samples", "[ 9311.733809] gpsx 0000:04:00.0: rx fifo full, dropped 144 samples", "[ 9312.741728] gpsx 0000:04:00.0: rx fifo full, dropped 144 samples", "[ 9313.749647] gpsx 0000:04:00.0: rx fifo full, dropped 144 samples", "[ 9314.757566] gpsx 0000:04:00.0: rx fifo full, dropped 144 samples", "[ 9315.765485] gpsx 0000:04:00.0: rx fifo full, dropped 144 samples"],
+      "commands": [
+        {"match": "^(echo \\S+ \\| sudo tee|sudo tee) /sys/module/gpsx/parameters/(fifo_size|rate_hz)( .*)?$", "out": "tee: /sys/module/gpsx/parameters/fifo_size: Permission denied", "err": true},
+        {"match": "^sudo (modprobe -r|rmmod) gpsx$", "out": "modprobe: FATAL: Module gpsx is in use.", "err": true},
+        {"match": "^sudo systemctl restart tsyncd(\\.service)?$", "when": {"file_matches": ["/etc/tsyncd.conf", "^\\s*poll_interval_ms\\s*=\\s*([1-9]|[1-9][0-9]|[1-5][0-9][0-9]|6[0-3][0-9])\\s*$"]}, "effects": [{"unit": ["tsyncd", "inactive"]}, {"unit": ["tsyncd", "active"]}, {"set": "draining"}, {"journal": {"unit": "tsyncd", "pid": 5000, "msg": "polling /dev/gpsx0 every 100 ms or less, no gaps"}}], "out": ""},
+        {"match": "^sudo systemctl start tsyncd(\\.service)?$", "when": {"all": [{"file_matches": ["/etc/tsyncd.conf", "^\\s*poll_interval_ms\\s*=\\s*([1-9]|[1-9][0-9]|[1-5][0-9][0-9]|6[0-3][0-9])\\s*$"]}, {"unit_inactive": "tsyncd"}]}, "effects": [{"unit": ["tsyncd", "active"]}, {"set": "draining"}], "out": ""}
+      ],
+      "help": "lsmod modinfo",
+      "win": "tsyncd now empties the ring long before it fills. No more gaps.",
+      "why": "The driver puts 400 samples a second into a 256-entry kfifo that was sized once at load time. Read every 1000 ms, the ring is full after 640 ms and kfifo_in() returns 0 for the rest, so the driver counts drops. Reading more often than every 640 ms keeps it from filling."
+    },
+    {
+      "id": "23.2",
+      "title": "Out of PIDs",
+      "tagline": "The ID map is full",
+      "story": "Since the 06:00 deploy, cron jobs fail with 'fork: Resource temporarily unavailable' and new SSH logins drop at once.\nMemory, CPU and load look normal. Fix it, now and for the next boot.",
+      "lessons": ["23-03-id-maps", "20-02-task-struct"],
+      "hints": [
+        {
+          "lesson": "23-03-id-maps",
+          "text": "If you only need numbers, use an IDA: `ida_alloc()` gives the lowest free ID, or `-ENOSPC`."
+        },
+        {
+          "lesson": "20-02-task-struct",
+          "text": "PIDs are handed out cyclically up to `pid_max`, wrapping to 300; `struct pid` can carry a different number per PID namespace."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find which limit the new tasks hit",
+          "check": {
+            "any": [
+              {
+                "saw": "kernel.pid_max = 1024"
+              },
+              {
+                "saw": "/1019 1023"
+              },
+              {
+                "saw": "\n1024"
+              }
+            ]
+          }
+        },
+        {
+          "text": "New processes can start again",
+          "check": {
+            "file_matches": ["/proc/sys/kernel/pid_max", "^(3276[89]|327[7-9][0-9]|32[89][0-9]{2}|3[3-9][0-9]{3}|[4-9][0-9]{4}|[1-9][0-9]{5,6})$"]
+          }
+        },
+        {
+          "text": "and the next boot keeps the fix",
+          "check": {
+            "not": {
+              "file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*[0-9]{1,4}\\s*$"]
+            }
+          }
+        }
+      ],
+      "par": ["cat /proc/loadavg", "grep -r pid_max /etc/sysctl.d", "sudo rm /etc/sysctl.d/90-short-pids.conf", "sudo sysctl --system"],
+      "panel": ["procs"],
+      "time": "07:14:52",
+      "fs": {
+        "/proc/loadavg": "0.41 0.38 0.35 2/1019 1023\n",
+        "/proc/sys/kernel/pid_max": "1024\n",
+        "/proc/sys/kernel/threads-max": "63413\n",
+        "/etc/sysctl.d/90-short-pids.conf": "# short PIDs are easier to read in ps - previous admin\nkernel.pid_max = 1024\n",
+        "/usr/lib/sysctl.d/50-pid-max.conf": "# Bump the numeric PID range to its maximum of 2^22 (from the in-kernel default\n# of 2^16), to make PID collisions less likely.\nkernel.pid_max = 4194304\n",
+        "/usr/lib/sysctl.d/50-default.conf": "kernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n",
+        "/srv/app/DEPLOY.txt": "deploy 06:00: billing-api 4.2, worker pool raised from 64 to 320 threads\n"
+      },
+      "sysctl": {
+        "kernel.pid_max": "1024",
+        "kernel.threads-max": "63413",
+        "vm.swappiness": "60"
+      },
+      "procs": [
+        {
+          "pid": 412,
+          "user": "billing",
+          "cmd": "/usr/bin/java -Xmx3g -jar /srv/app/billing-api.jar",
+          "comm": "java",
+          "cpu": 6.2,
+          "mem": 31.0,
+          "threads": 352
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "comm": "nginx",
+          "cpu": 0.4
+        },
+        {
+          "pid": 690,
+          "user": "root",
+          "cmd": "/usr/sbin/cron -f",
+          "comm": "cron"
+        }
+      ],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": ["ana", "sudo"]
+        },
+        {
+          "name": "billing",
+          "uid": 996,
+          "groups": ["billing"]
+        },
+        {
+          "name": "www-data",
+          "uid": 33,
+          "groups": ["www-data"]
+        }
+      ],
+      "journal": [
+        {
+          "unit": "cron",
+          "pid": 690,
+          "time": "07:10:01",
+          "msg": "(CRON) error (can't fork)",
+          "prio": 3
+        },
+        {
+          "unit": "sshd",
+          "pid": 521,
+          "time": "07:12:44",
+          "msg": "error: fork: Resource temporarily unavailable",
+          "prio": 3
+        },
+        {
+          "unit": "cron",
+          "pid": 690,
+          "time": "07:14:01",
+          "msg": "(CRON) error (can't fork)",
+          "prio": 3
+        }
+      ],
+      "commands": [
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.pid_max=32768$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "32768\n"]}], "out": "kernel.pid_max = 32768"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 32768 > /proc/sys/kernel/pid_max[\"']$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "32768\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^32768$"]}, "out": "kernel.pid_max = 32768"},
+        {"match": "^(sudo )?sysctl -n kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^32768$"]}, "out": "32768"},
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.pid_max=65536$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "65536\n"]}], "out": "kernel.pid_max = 65536"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 65536 > /proc/sys/kernel/pid_max[\"']$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "65536\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^65536$"]}, "out": "kernel.pid_max = 65536"},
+        {"match": "^(sudo )?sysctl -n kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^65536$"]}, "out": "65536"},
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.pid_max=99999$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "99999\n"]}], "out": "kernel.pid_max = 99999"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 99999 > /proc/sys/kernel/pid_max[\"']$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "99999\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^99999$"]}, "out": "kernel.pid_max = 99999"},
+        {"match": "^(sudo )?sysctl -n kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^99999$"]}, "out": "99999"},
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.pid_max=100000$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "100000\n"]}], "out": "kernel.pid_max = 100000"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 100000 > /proc/sys/kernel/pid_max[\"']$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "100000\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^100000$"]}, "out": "kernel.pid_max = 100000"},
+        {"match": "^(sudo )?sysctl -n kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^100000$"]}, "out": "100000"},
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.pid_max=131072$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "131072\n"]}], "out": "kernel.pid_max = 131072"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 131072 > /proc/sys/kernel/pid_max[\"']$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "131072\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^131072$"]}, "out": "kernel.pid_max = 131072"},
+        {"match": "^(sudo )?sysctl -n kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^131072$"]}, "out": "131072"},
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.pid_max=262144$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "262144\n"]}], "out": "kernel.pid_max = 262144"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 262144 > /proc/sys/kernel/pid_max[\"']$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "262144\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^262144$"]}, "out": "kernel.pid_max = 262144"},
+        {"match": "^(sudo )?sysctl -n kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^262144$"]}, "out": "262144"},
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.pid_max=1048576$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "1048576\n"]}], "out": "kernel.pid_max = 1048576"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 1048576 > /proc/sys/kernel/pid_max[\"']$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "1048576\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^1048576$"]}, "out": "kernel.pid_max = 1048576"},
+        {"match": "^(sudo )?sysctl -n kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^1048576$"]}, "out": "1048576"},
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.pid_max=2097152$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "2097152\n"]}], "out": "kernel.pid_max = 2097152"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 2097152 > /proc/sys/kernel/pid_max[\"']$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "2097152\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^2097152$"]}, "out": "kernel.pid_max = 2097152"},
+        {"match": "^(sudo )?sysctl -n kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^2097152$"]}, "out": "2097152"},
+        {"match": "^sudo sysctl (-w |-q -w |-w -q )?kernel\\.pid_max=4194304$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "4194304\n"]}], "out": "kernel.pid_max = 4194304"},
+        {"match": "^sudo (sh|bash) -c [\"']echo 4194304 > /proc/sys/kernel/pid_max[\"']$", "effects": [{"write": ["/proc/sys/kernel/pid_max", "4194304\n"]}], "out": ""},
+        {"match": "^(sudo )?sysctl kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^4194304$"]}, "out": "kernel.pid_max = 4194304"},
+        {"match": "^(sudo )?sysctl -n kernel\\.pid_max$", "when": {"file_matches": ["/proc/sys/kernel/pid_max", "^4194304$"]}, "out": "4194304"},
+        {"match": "^sudo sysctl --system$", "when": {"not": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "pid_max"]}}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "4194304\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ..."},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*32768\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "32768\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 32768"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*65536\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "65536\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 65536"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*99999\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "99999\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 99999"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*100000\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "100000\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 100000"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*131072\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "131072\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 131072"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*262144\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "262144\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 262144"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*1048576\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "1048576\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 1048576"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*2097152\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "2097152\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 2097152"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*4194304\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "4194304\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 4194304"},
+        {"match": "^sudo sysctl --system$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*1024\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "1024\n"]}], "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\nkernel.pid_max = 1024"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/90-short-pids\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*32768\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "32768\n"]}], "out": "kernel.pid_max = 32768"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/90-short-pids\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*65536\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "65536\n"]}], "out": "kernel.pid_max = 65536"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/90-short-pids\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*99999\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "99999\n"]}], "out": "kernel.pid_max = 99999"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/90-short-pids\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*100000\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "100000\n"]}], "out": "kernel.pid_max = 100000"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/90-short-pids\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*131072\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "131072\n"]}], "out": "kernel.pid_max = 131072"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/90-short-pids\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*262144\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "262144\n"]}], "out": "kernel.pid_max = 262144"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/90-short-pids\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*1048576\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "1048576\n"]}], "out": "kernel.pid_max = 1048576"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/90-short-pids\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*2097152\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "2097152\n"]}], "out": "kernel.pid_max = 2097152"},
+        {"match": "^sudo sysctl (-p|--load) /etc/sysctl\\.d/90-short-pids\\.conf$", "when": {"file_matches": ["/etc/sysctl.d/90-short-pids.conf", "^\\s*kernel\\.pid_max\\s*=\\s*4194304\\s*$"]}, "effects": [{"write": ["/proc/sys/kernel/pid_max", "4194304\n"]}], "out": "kernel.pid_max = 4194304"},
+        {"match": "^sudo sysctl --system$", "out": "* Applying /usr/lib/sysctl.d/50-pid-max.conf ...\nkernel.pid_max = 4194304\n* Applying /usr/lib/sysctl.d/50-default.conf ...\nkernel.core_uses_pid = 1\nnet.ipv4.conf.all.rp_filter = 2\n* Applying /etc/sysctl.conf ...\n* Applying /etc/sysctl.d/90-short-pids.conf ...\n(this level simulates pid_max values 32768, 65536, 99999, 100000, 131072, 262144, 1048576, 2097152, 4194304)"},
+        {"match": "^(sudo )?ps .*\\bnlwp\\b.*$", "out": "    PID NLWP COMMAND\n      1    1 systemd\n    412  352 java\n    521    1 sshd\n    640    1 nginx\n    690    1 cron\n   4310    1 bash"},
+        {"match": "^(sudo )?ps -eLf( --no-headers)? \\| wc -l$", "out": "1019"}
+      ],
+      "help": "sysctl",
+      "win": "fork() finds free PIDs again, and the short-PID file is gone for good.",
+      "why": "Every thread takes a PID from the kernel's ID map, and pid_max caps it. The deploy pushed the thread count past 1024, so alloc_pid() found no free number and fork() returned EAGAIN. Debian's own 50-pid-max.conf sets 4194304 once the override is gone."
+    }
+  ]
+}

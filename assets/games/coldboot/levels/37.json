@@ -1,0 +1,432 @@
+{
+  "section": 37,
+  "title": "Community",
+  "story": "A kernel bug found on linuz-01 has to reach the people who can fix it, in the form they ask for.",
+  "levels": [
+    {
+      "id": "37.1",
+      "title": "Everything they asked for",
+      "tagline": "A bug report with the right logs",
+      "story": "ext4 oopsed on linuz-01 last night. Debian's kernel team answered your mail: send the exact kernel version,\nthe whole oops as text and the kernel config, as version.txt, oops.txt and config.txt. Put them in ~/report.",
+      "lessons": [
+        "37-03-reporting-bugs",
+        "35-03-oops"
+      ],
+      "hints": [
+        {
+          "lesson": "37-03-reporting-bugs",
+          "text": "Report against mainline: a distribution kernel is patched and old, so report vendor-only bugs to the vendor first."
+        },
+        {
+          "lesson": "37-03-reporting-bugs",
+          "text": "Include the exact kernel version, numbered steps, the full `dmesg` oops as text, the config and the hardware."
+        }
+      ],
+      "goals": [
+        {
+          "text": "version.txt has the full version string",
+          "check": {
+            "file_contains": [
+              "/home/ana/report/version.txt",
+              "#1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1"
+            ]
+          }
+        },
+        {
+          "text": "oops.txt holds the whole oops",
+          "check": {
+            "all": [
+              {
+                "file_contains": [
+                  "/home/ana/report/oops.txt",
+                  "BUG: kernel NULL pointer dereference"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/report/oops.txt",
+                  "ext4_xattr_get+0x5b/0x2f0"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/report/oops.txt",
+                  "end trace"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "config.txt is the running kernel's config",
+          "check": {
+            "file_contains": [
+              "/home/ana/report/config.txt",
+              "# Linux/x86 7.1.0 Kernel Configuration"
+            ]
+          }
+        }
+      ],
+      "par": [
+        "uname -a > ~/report/version.txt",
+        "sudo dmesg > ~/report/oops.txt",
+        "cp /boot/config-$(uname -r) ~/report/config.txt"
+      ],
+      "panel": [
+        "files"
+      ],
+      "watch": [
+        "/home/ana/report/version.txt",
+        "/home/ana/report/oops.txt",
+        "/home/ana/report/config.txt"
+      ],
+      "win": "Report sent.",
+      "why": "uname -r alone is only the package name; uname -a or /proc/version adds the build and the Debian version. The oops starts many lines before the end of dmesg, so tail cuts it. The config of the running kernel is /boot/config-$(uname -r).",
+      "fs": {
+        "/home/ana/report/": {
+          "dir": true
+        },
+        "/proc/version": "Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)\n",
+        "/boot/config-7.1.0-1-amd64": "#\n# Automatically generated file; DO NOT EDIT.\n# Linux/x86 7.1.0 Kernel Configuration\n#\nCONFIG_CC_VERSION_TEXT=\"x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0\"\nCONFIG_LOCALVERSION=\"\"\nCONFIG_NO_HZ_COMMON=y\n# CONFIG_HZ_PERIODIC is not set\nCONFIG_NO_HZ_IDLE=y\n# CONFIG_NO_HZ_FULL is not set\n# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250\nCONFIG_SCHED_HRTICK=y\n# CONFIG_IKCONFIG is not set\nCONFIG_MODULES=y\nCONFIG_MODULE_SIG=y\n# CONFIG_MODULE_SIG_FORCE is not set\nCONFIG_EXT4_FS=m\nCONFIG_XFS_FS=m\nCONFIG_DYNAMIC_DEBUG=y\nCONFIG_DEBUG_KERNEL=y\nCONFIG_KFENCE=y\n# CONFIG_KASAN is not set\n",
+        "/boot/vmlinuz-7.1.0-1-amd64": {
+          "content": "kernel image\n",
+          "size": 11264000
+        },
+        "/boot/System.map-7.1.0-1-amd64": {
+          "content": "ffffffff81000000 T _stext\n",
+          "size": 4812000
+        }
+      },
+      "commands": [
+        {
+          "match": "^dmesg( [^|]*)? \\|.*$",
+          "out": "dmesg: read kernel buffer failed: Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^cp /boot/config-\\$\\(uname -r\\) (~/report/|/home/ana/report/|report/)(config\\.txt)?$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/home/ana/report/config.txt",
+                "#\n# Automatically generated file; DO NOT EDIT.\n# Linux/x86 7.1.0 Kernel Configuration\n#\nCONFIG_CC_VERSION_TEXT=\"x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0\"\nCONFIG_LOCALVERSION=\"\"\nCONFIG_NO_HZ_COMMON=y\n# CONFIG_HZ_PERIODIC is not set\nCONFIG_NO_HZ_IDLE=y\n# CONFIG_NO_HZ_FULL is not set\n# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250\nCONFIG_SCHED_HRTICK=y\n# CONFIG_IKCONFIG is not set\nCONFIG_MODULES=y\nCONFIG_MODULE_SIG=y\n# CONFIG_MODULE_SIG_FORCE is not set\nCONFIG_EXT4_FS=m\nCONFIG_XFS_FS=m\nCONFIG_DYNAMIC_DEBUG=y\nCONFIG_DEBUG_KERNEL=y\nCONFIG_KFENCE=y\n# CONFIG_KASAN is not set\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^cat /boot/config-\\$\\(uname -r\\) > ?(~/report/|/home/ana/report/|report/)config\\.txt$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/home/ana/report/config.txt",
+                "#\n# Automatically generated file; DO NOT EDIT.\n# Linux/x86 7.1.0 Kernel Configuration\n#\nCONFIG_CC_VERSION_TEXT=\"x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0\"\nCONFIG_LOCALVERSION=\"\"\nCONFIG_NO_HZ_COMMON=y\n# CONFIG_HZ_PERIODIC is not set\nCONFIG_NO_HZ_IDLE=y\n# CONFIG_NO_HZ_FULL is not set\n# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250\nCONFIG_SCHED_HRTICK=y\n# CONFIG_IKCONFIG is not set\nCONFIG_MODULES=y\nCONFIG_MODULE_SIG=y\n# CONFIG_MODULE_SIG_FORCE is not set\nCONFIG_EXT4_FS=m\nCONFIG_XFS_FS=m\nCONFIG_DYNAMIC_DEBUG=y\nCONFIG_DEBUG_KERNEL=y\nCONFIG_KFENCE=y\n# CONFIG_KASAN is not set\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(cat|less|more) /boot/config-\\$\\(uname -r\\)$",
+          "out": "#\n# Automatically generated file; DO NOT EDIT.\n# Linux/x86 7.1.0 Kernel Configuration\n#\nCONFIG_CC_VERSION_TEXT=\"x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0\"\nCONFIG_LOCALVERSION=\"\"\nCONFIG_NO_HZ_COMMON=y\n# CONFIG_HZ_PERIODIC is not set\nCONFIG_NO_HZ_IDLE=y\n# CONFIG_NO_HZ_FULL is not set\n# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250\nCONFIG_SCHED_HRTICK=y\n# CONFIG_IKCONFIG is not set\nCONFIG_MODULES=y\nCONFIG_MODULE_SIG=y\n# CONFIG_MODULE_SIG_FORCE is not set\nCONFIG_EXT4_FS=m\nCONFIG_XFS_FS=m\nCONFIG_DYNAMIC_DEBUG=y\nCONFIG_DEBUG_KERNEL=y\nCONFIG_KFENCE=y\n# CONFIG_KASAN is not set"
+        },
+        {
+          "match": "^head( -n ?\\d+| -\\d+)? /boot/config-\\$\\(uname -r\\)$",
+          "out": "#\n# Automatically generated file; DO NOT EDIT.\n# Linux/x86 7.1.0 Kernel Configuration\n#\nCONFIG_CC_VERSION_TEXT=\"x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0\"\nCONFIG_LOCALVERSION=\"\"\nCONFIG_NO_HZ_COMMON=y\n# CONFIG_HZ_PERIODIC is not set\nCONFIG_NO_HZ_IDLE=y\n# CONFIG_NO_HZ_FULL is not set"
+        },
+        {
+          "match": "^(sudo )?grep .* /boot/config-\\$\\(uname -r\\)$",
+          "out": "This terminal does not run $(...) inside grep: name the file, /boot/config-7.1.0-1-amd64.",
+          "err": true
+        }
+      ],
+      "dmesgRestrict": true,
+      "dmesg": [
+        "[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)",
+        "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet",
+        "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2654K rwdata, 11288K rodata, 4128K init, 4552K bss, 386918K reserved, 0K cma-reserved)",
+        "[41207.551203] EXT4-fs (sdb1): mounted filesystem 91c2d7e4-0b3a-4f55-8e61-2a7c9d0e4b38 r/w with ordered data mode. Quota mode: none.",
+        "[52011.118204] BUG: kernel NULL pointer dereference, address: 0000000000000028",
+        "[52011.118221] #PF: supervisor read access in kernel mode",
+        "[52011.118226] #PF: error_code(0x0000) - not-present page",
+        "[52011.118231] Oops: Oops: 0000 [#1] SMP NOPTI",
+        "[52011.118237] CPU: 3 UID: 33 PID: 20417 Comm: php-fpm8.4 Not tainted 7.1.0-1-amd64 #1  Debian 7.1.0-1",
+        "[52011.118244] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.16.3-debian-1.16.3-2 04/01/2014",
+        "[52011.118249] RIP: 0010:ext4_xattr_get+0x5b/0x2f0 [ext4]",
+        "[52011.118301] Call Trace:",
+        "[52011.118304]  <TASK>",
+        "[52011.118309]  __vfs_getxattr+0x7e/0xb0",
+        "[52011.118315]  vfs_getxattr+0x9c/0x110",
+        "[52011.118320]  do_getxattr+0x6b/0x150",
+        "[52011.118325]  path_getxattr+0x75/0xc0",
+        "[52011.118330]  do_syscall_64+0x82/0x190",
+        "[52011.118334]  entry_SYSCALL_64_after_hwframe+0x76/0x7e",
+        "[52011.118339]  </TASK>",
+        "[52011.118341] Modules linked in: ext4 crc16 mbcache jbd2 nft_ct nf_tables e1000e virtio_blk",
+        "[52011.118380] ---[ end trace 0000000000000000 ]---",
+        "[52011.204118] php-fpm8.4[20417]: segfault at 0 ip 0000000000000000 sp 0000000000000000 error 0",
+        "[52044.003211] e1000e 0000:00:19.0 eth0: NIC Link is Up 1000 Mbps Full Duplex, Flow Control: None",
+        "[52101.551872] audit: type=1400 audit(1766448101.551:212): apparmor=\"STATUS\" operation=\"profile_replace\" name=\"php-fpm\"",
+        "[52240.118204] systemd-journald[312]: Data hash table of /var/log/journal/system.journal has a fill level at 75.1, suggesting rotation.",
+        "[52240.118917] systemd-journald[312]: /var/log/journal/system.journal: Journal header limits reached or header out-of-date, rotating.",
+        "[53002.774109] EXT4-fs (sdb1): error count since last fsck: 1",
+        "[53002.774118] EXT4-fs (sdb1): initial error at time 1766448011: ext4_xattr_get:412",
+        "[53002.774123] EXT4-fs (sdb1): last error at time 1766448011: ext4_xattr_get:412",
+        "[55011.002118] e1000e 0000:00:19.0 eth0: NIC Link is Down",
+        "[55013.118221] e1000e 0000:00:19.0 eth0: NIC Link is Up 1000 Mbps Full Duplex, Flow Control: None",
+        "[56012.441207] perf: interrupt took too long (2512 > 2500), lowering kernel.perf_event_max_sample_rate to 79500"
+      ]
+    },
+    {
+      "id": "37.2",
+      "title": "Not ready to send",
+      "tagline": "checkpatch says no",
+      "story": "You fixed last night's ext4 oops in ~/linux and exported the commit as a patch.\nBefore it goes to the list, make the patch pass the kernel's own checks.",
+      "lessons": [
+        "37-04-writing-a-patch",
+        "37-02-coding-style",
+        "37-05-sending-it"
+      ],
+      "hints": [
+        {
+          "lesson": "37-02-coding-style",
+          "text": "Run `scripts/checkpatch.pl` on every patch; it warns past 100 columns even though 80 is preferred."
+        },
+        {
+          "lesson": "37-04-writing-a-patch",
+          "text": "`Signed-off-by:` certifies the Developer Certificate of Origin, and `git commit -s` adds it."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Run the checks the maintainers will run",
+          "check": {
+            "saw": "ERROR: Missing Signed-off-by: line(s)"
+          }
+        },
+        {
+          "text": "Sign the patch off",
+          "check": {
+            "file_matches": [
+              "/home/ana/linux/0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch",
+              "^Signed-off-by: [^<\\n]+<[^>\\n]+>\\n---$"
+            ]
+          }
+        },
+        {
+          "text": "checkpatch passes",
+          "check": {
+            "flag": "clean"
+          }
+        }
+      ],
+      "par": [
+        "cd ~/linux",
+        "./scripts/checkpatch.pl 0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch",
+        "git commit --amend -s --no-edit",
+        "git format-patch -1",
+        "./scripts/checkpatch.pl 0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch"
+      ],
+      "panel": [
+        "files"
+      ],
+      "watch": [
+        "/home/ana/linux/0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch"
+      ],
+      "help": "git (commit, log, format-patch), scripts/checkpatch.pl, scripts/get_maintainer.pl",
+      "win": "Ready for the list.",
+      "why": "checkpatch.pl refuses a patch without Signed-off-by: that line is your statement, under the Developer Certificate of Origin, that you may submit the code. git commit --amend -s adds it to the commit, and format-patch writes the file again from the commit.",
+      "fs": {
+        "/home/ana/linux/0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch": "From 4f2c1e9a7b3d5c8e0f1a2b3c4d5e6f7a8b9c0d1e Mon Sep 17 00:00:00 2001\nFrom: Ana <ana@linuz-01.example>\nDate: Tue, 22 Dec 2026 23:41:07 +0000\nSubject: [PATCH] ext4: fix NULL dereference in ext4_xattr_get()\n\next4_xattr_get() reads EXT4_I(inode)->i_file_acl before it checks\nthat the inode has an xattr block at all. An inode from an old\nfilesystem with a zero i_file_acl and a stale block number in the\nin-memory copy makes it dereference a NULL buffer head.\n\nCheck the block number before reading it.\n\nFixes: 5f3a1c2e9b04 (\"ext4: read xattr block lazily in ext4_xattr_get()\")\nCc: stable@vger.kernel.org\n---\n fs/ext4/xattr.c | 3 +++\n 1 file changed, 3 insertions(+)\n\ndiff --git a/fs/ext4/xattr.c b/fs/ext4/xattr.c\nindex 3b1f4e2..9c0d7a1 100644\n--- a/fs/ext4/xattr.c\n+++ b/fs/ext4/xattr.c\n@@ -409,6 +409,9 @@ int ext4_xattr_get(struct inode *inode, int name_index, const char *name,\n \tif (strlen(name) > 255)\n \t\treturn -ERANGE;\n \n+\tif (!EXT4_I(inode)->i_file_acl)\n+\t\treturn -ENODATA;\n+\n \tdown_read(&EXT4_I(inode)->xattr_sem);\n \terror = ext4_xattr_ibody_get(inode, name_index, name, buffer,\n \t\t\t\t     buffer_size);\n-- \n2.47.3\n",
+        "/home/ana/linux/MAINTAINERS": "EXT4 FILE SYSTEM\nM:\t\"Theodore Ts'o\" <tytso@mit.edu>\nM:\tAndreas Dilger <adilger.kernel@dilger.ca>\nL:\tlinux-ext4@vger.kernel.org\nF:\tfs/ext4/\n",
+        "/home/ana/linux/scripts/checkpatch.pl": {
+          "content": "#!/usr/bin/env perl\necho \"Usage: scripts/checkpatch.pl [OPTION]... [FILE]...\"\n",
+          "mode": "755"
+        },
+        "/home/ana/linux/scripts/get_maintainer.pl": {
+          "content": "#!/usr/bin/env perl\necho \"usage: scripts/get_maintainer.pl [options] patchfile\"\n",
+          "mode": "755"
+        },
+        "/home/ana/linux/fs/ext4/xattr.c": "// SPDX-License-Identifier: GPL-2.0\n/*\n * linux/fs/ext4/xattr.c\n */\n",
+        "/home/ana/linux/.git/HEAD": "ref: refs/heads/ext4-xattr-fix\n"
+      },
+      "commands": [
+        {
+          "match": "^(perl )?(\\./)?scripts/checkpatch\\.pl( --strict| --no-tree| -g| --terse)* (\\./)?(0001-\\*\\.patch|\\*\\.patch|0001-ext4-fix-NULL-dereference-in-ext4_xattr_get\\.patch)$",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/linux"
+              },
+              {
+                "file_matches": [
+                  "/home/ana/linux/0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch",
+                  "^Signed-off-by: [^<\\n]+<[^>\\n]+>\\n---$"
+                ]
+              }
+            ]
+          },
+          "out": "total: 0 errors, 0 warnings, 9 lines checked\n\n0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch has no obvious style problems and is ready for submission.",
+          "effects": [
+            {
+              "set": "clean"
+            }
+          ]
+        },
+        {
+          "match": "^(perl )?(\\./)?scripts/checkpatch\\.pl( --strict| --no-tree| -g| --terse)* (\\./)?(0001-\\*\\.patch|\\*\\.patch|0001-ext4-fix-NULL-dereference-in-ext4_xattr_get\\.patch)$",
+          "when": {
+            "cwd": "/home/ana/linux"
+          },
+          "out": "ERROR: Missing Signed-off-by: line(s)\n\ntotal: 1 errors, 0 warnings, 9 lines checked\n\nNOTE: For some of the reported defects, checkpatch may be able to\n      mechanically convert to the typical style using --fix or --fix-inplace.\n\n0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch has style problems, please review.\n\nNOTE: If any of the errors are false positives, please report\n      them to the maintainer, see CHECKPATCH in MAINTAINERS."
+        },
+        {
+          "match": "^(perl )?(~/linux/|/home/ana/linux/)scripts/checkpatch\\.pl( --strict| --no-tree| --terse)* (~/linux/|/home/ana/linux/)(0001-\\*\\.patch|\\*\\.patch|0001-ext4-fix-NULL-dereference-in-ext4_xattr_get\\.patch)$",
+          "when": {
+            "file_matches": [
+              "/home/ana/linux/0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch",
+              "^Signed-off-by: [^<\\n]+<[^>\\n]+>\\n---$"
+            ]
+          },
+          "out": "total: 0 errors, 0 warnings, 9 lines checked\n\n0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch has no obvious style problems and is ready for submission.",
+          "effects": [
+            {
+              "set": "clean"
+            }
+          ]
+        },
+        {
+          "match": "^(perl )?(~/linux/|/home/ana/linux/)scripts/checkpatch\\.pl( --strict| --no-tree| --terse)* (~/linux/|/home/ana/linux/)(0001-\\*\\.patch|\\*\\.patch|0001-ext4-fix-NULL-dereference-in-ext4_xattr_get\\.patch)$",
+          "out": "ERROR: Missing Signed-off-by: line(s)\n\ntotal: 1 errors, 0 warnings, 9 lines checked\n\nNOTE: For some of the reported defects, checkpatch may be able to\n      mechanically convert to the typical style using --fix or --fix-inplace.\n\n0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch has style problems, please review.\n\nNOTE: If any of the errors are false positives, please report\n      them to the maintainer, see CHECKPATCH in MAINTAINERS."
+        },
+        {
+          "match": "^(perl )?(\\./)?scripts/checkpatch\\.pl( --strict| --no-tree| -g| --terse)* (\\./)?(0001-\\*\\.patch|\\*\\.patch|0001-ext4-fix-NULL-dereference-in-ext4_xattr_get\\.patch)$",
+          "out": "Can't open perl script \"scripts/checkpatch.pl\": No such file or directory",
+          "err": true
+        },
+        {
+          "match": "^git commit(?=.* (--amend)\\b)(?=.* (-s|--signoff)\\b)( (--amend|-s|--signoff|--no-edit))+$",
+          "when": {
+            "cwd": "/home/ana/linux"
+          },
+          "out": "[ext4-xattr-fix a81d3c5] ext4: fix NULL dereference in ext4_xattr_get()\n Date: Tue Dec 22 23:41:07 2026 +0000\n 1 file changed, 3 insertions(+)",
+          "effects": [
+            {
+              "set": "signed"
+            }
+          ],
+          "otherwise": "fatal: not a git repository (or any of the parent directories): .git",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^git commit( .*)?$",
+          "when": {
+            "cwd": "/home/ana/linux"
+          },
+          "out": "nothing added to commit but untracked files present (use \"git add\" to track)\nTo change the last commit, use git commit --amend.",
+          "err": true,
+          "otherwise": "fatal: not a git repository (or any of the parent directories): .git",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^git format-patch (-1|-1 HEAD|HEAD~1|HEAD\\^|-n -1|-1 -o \\.)$",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/linux"
+              },
+              {
+                "flag": "signed"
+              }
+            ]
+          },
+          "out": "0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch",
+          "effects": [
+            {
+              "write": [
+                "/home/ana/linux/0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch",
+                "From a81d3c5e7f9b0d2c4e6a8b1c3d5e7f9a0b2c4d6e Mon Sep 17 00:00:00 2001\nFrom: Ana <ana@linuz-01.example>\nDate: Tue, 22 Dec 2026 23:41:07 +0000\nSubject: [PATCH] ext4: fix NULL dereference in ext4_xattr_get()\n\next4_xattr_get() reads EXT4_I(inode)->i_file_acl before it checks\nthat the inode has an xattr block at all. An inode from an old\nfilesystem with a zero i_file_acl and a stale block number in the\nin-memory copy makes it dereference a NULL buffer head.\n\nCheck the block number before reading it.\n\nFixes: 5f3a1c2e9b04 (\"ext4: read xattr block lazily in ext4_xattr_get()\")\nCc: stable@vger.kernel.org\nSigned-off-by: Ana <ana@linuz-01.example>\n---\n fs/ext4/xattr.c | 3 +++\n 1 file changed, 3 insertions(+)\n\ndiff --git a/fs/ext4/xattr.c b/fs/ext4/xattr.c\nindex 3b1f4e2..9c0d7a1 100644\n--- a/fs/ext4/xattr.c\n+++ b/fs/ext4/xattr.c\n@@ -409,6 +409,9 @@ int ext4_xattr_get(struct inode *inode, int name_index, const char *name,\n \tif (strlen(name) > 255)\n \t\treturn -ERANGE;\n \n+\tif (!EXT4_I(inode)->i_file_acl)\n+\t\treturn -ENODATA;\n+\n \tdown_read(&EXT4_I(inode)->xattr_sem);\n \terror = ext4_xattr_ibody_get(inode, name_index, name, buffer,\n \t\t\t\t     buffer_size);\n-- \n2.47.3\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^git format-patch (-1|-1 HEAD|HEAD~1|HEAD\\^|-n -1|-1 -o \\.)$",
+          "when": {
+            "cwd": "/home/ana/linux"
+          },
+          "out": "0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch",
+          "effects": [
+            {
+              "write": [
+                "/home/ana/linux/0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch",
+                "From 4f2c1e9a7b3d5c8e0f1a2b3c4d5e6f7a8b9c0d1e Mon Sep 17 00:00:00 2001\nFrom: Ana <ana@linuz-01.example>\nDate: Tue, 22 Dec 2026 23:41:07 +0000\nSubject: [PATCH] ext4: fix NULL dereference in ext4_xattr_get()\n\next4_xattr_get() reads EXT4_I(inode)->i_file_acl before it checks\nthat the inode has an xattr block at all. An inode from an old\nfilesystem with a zero i_file_acl and a stale block number in the\nin-memory copy makes it dereference a NULL buffer head.\n\nCheck the block number before reading it.\n\nFixes: 5f3a1c2e9b04 (\"ext4: read xattr block lazily in ext4_xattr_get()\")\nCc: stable@vger.kernel.org\n---\n fs/ext4/xattr.c | 3 +++\n 1 file changed, 3 insertions(+)\n\ndiff --git a/fs/ext4/xattr.c b/fs/ext4/xattr.c\nindex 3b1f4e2..9c0d7a1 100644\n--- a/fs/ext4/xattr.c\n+++ b/fs/ext4/xattr.c\n@@ -409,6 +409,9 @@ int ext4_xattr_get(struct inode *inode, int name_index, const char *name,\n \tif (strlen(name) > 255)\n \t\treturn -ERANGE;\n \n+\tif (!EXT4_I(inode)->i_file_acl)\n+\t\treturn -ENODATA;\n+\n \tdown_read(&EXT4_I(inode)->xattr_sem);\n \terror = ext4_xattr_ibody_get(inode, name_index, name, buffer,\n \t\t\t\t     buffer_size);\n-- \n2.47.3\n"
+              ]
+            }
+          ],
+          "otherwise": "fatal: not a git repository (or any of the parent directories): .git",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^git (log -1|log -n ?1|show --stat|show -s|log -1 HEAD)$",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/linux"
+              },
+              {
+                "flag": "signed"
+              }
+            ]
+          },
+          "out": "commit a81d3c5e7f9b0d2c4e6a8b1c3d5e7f9a0b2c4d6e (HEAD -> ext4-xattr-fix)\nAuthor: Ana <ana@linuz-01.example>\nDate:   Tue Dec 22 23:41:07 2026 +0000\n\n    ext4: fix NULL dereference in ext4_xattr_get()\n\n    ext4_xattr_get() reads EXT4_I(inode)->i_file_acl before it checks\n    that the inode has an xattr block at all. An inode from an old\n    filesystem with a zero i_file_acl and a stale block number in the\n    in-memory copy makes it dereference a NULL buffer head.\n\n    Check the block number before reading it.\n\n    Fixes: 5f3a1c2e9b04 (\"ext4: read xattr block lazily in ext4_xattr_get()\")\n    Cc: stable@vger.kernel.org\n    Signed-off-by: Ana <ana@linuz-01.example>"
+        },
+        {
+          "match": "^git (log -1|log -n ?1|show --stat|show -s|log -1 HEAD)$",
+          "when": {
+            "cwd": "/home/ana/linux"
+          },
+          "out": "commit 4f2c1e9a7b3d5c8e0f1a2b3c4d5e6f7a8b9c0d1e (HEAD -> ext4-xattr-fix)\nAuthor: Ana <ana@linuz-01.example>\nDate:   Tue Dec 22 23:41:07 2026 +0000\n\n    ext4: fix NULL dereference in ext4_xattr_get()\n\n    ext4_xattr_get() reads EXT4_I(inode)->i_file_acl before it checks\n    that the inode has an xattr block at all. An inode from an old\n    filesystem with a zero i_file_acl and a stale block number in the\n    in-memory copy makes it dereference a NULL buffer head.\n\n    Check the block number before reading it.\n\n    Fixes: 5f3a1c2e9b04 (\"ext4: read xattr block lazily in ext4_xattr_get()\")\n    Cc: stable@vger.kernel.org",
+          "otherwise": "fatal: not a git repository (or any of the parent directories): .git",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^git log --oneline( -\\d+| -n ?\\d+)?$",
+          "when": {
+            "cwd": "/home/ana/linux"
+          },
+          "out": "4f2c1e9a7b3d (HEAD -> ext4-xattr-fix) ext4: fix NULL dereference in ext4_xattr_get()\n2d9e0c4b1f73 (tag: v7.1, origin/master) Linux 7.1\n7a0f3e1d5c22 Merge tag 'ext4_for_linus-7.1-rc8' of git://git.kernel.org/pub/scm/linux/kernel/git/tytso/ext4",
+          "otherwise": "fatal: not a git repository (or any of the parent directories): .git",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^git status$",
+          "when": {
+            "cwd": "/home/ana/linux"
+          },
+          "out": "On branch ext4-xattr-fix\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\t0001-ext4-fix-NULL-dereference-in-ext4_xattr_get.patch\n\nnothing added to commit but untracked files present (use \"git add\" to track)",
+          "otherwise": "fatal: not a git repository (or any of the parent directories): .git",
+          "otherwiseErr": true
+        },
+        {
+          "match": "^(\\./)?scripts/get_maintainer\\.pl( --\\S+)* (\\./)?(0001-\\*\\.patch|0001-ext4-fix-NULL-dereference-in-ext4_xattr_get\\.patch|-f fs/ext4/xattr\\.c)$",
+          "when": {
+            "cwd": "/home/ana/linux"
+          },
+          "out": "\"Theodore Ts'o\" <tytso@mit.edu> (maintainer:EXT4 FILE SYSTEM)\nAndreas Dilger <adilger.kernel@dilger.ca> (reviewer:EXT4 FILE SYSTEM)\nlinux-ext4@vger.kernel.org (open list:EXT4 FILE SYSTEM)\nlinux-kernel@vger.kernel.org (open list)"
+        },
+        {
+          "match": "^git( .*)?$",
+          "when": {
+            "cwd": "/home/ana/linux"
+          },
+          "out": "This level knows git commit --amend, git format-patch, git log and git status.",
+          "err": true,
+          "otherwise": "fatal: not a git repository (or any of the parent directories): .git",
+          "otherwiseErr": true
+        }
+      ]
+    }
+  ]
+}

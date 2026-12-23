@@ -1,0 +1,1103 @@
+{
+  "section": 31,
+  "title": "Block I/O",
+  "story": "The disks were tuned by hand, and every tuning made them slower.",
+  "levels": [
+    {
+      "id": "31.1",
+      "title": "Fair and slow",
+      "tagline": "The NVMe drive got slower",
+      "story": "Database queries got slower after the move to the new NVMe drive,\nand the CPUs spend their time in the kernel. The previous admin tuned the disks last week.",
+      "lessons": [
+        "31-05-io-schedulers",
+        "31-04-blk-mq"
+      ],
+      "hints": [
+        {
+          "lesson": "31-05-io-schedulers",
+          "text": "In blk-mq an I/O scheduler is optional; it merges, sorts, limits latency and shares bandwidth, at a CPU cost."
+        },
+        {
+          "lesson": "31-05-io-schedulers",
+          "text": "`none` suits NVMe and virtual disks, since the device or host already schedules."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the scheduler each disk uses",
+          "check": {
+            "saw": "bfq"
+          }
+        },
+        {
+          "text": "NVMe without a scheduler, the backup HDD keeps mq-deadline",
+          "check": {
+            "all": [
+              {
+                "file_matches": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "\\[none\\]|^none$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/sys/block/sda/queue/scheduler",
+                  "\\[mq-deadline\\]|^mq-deadline$"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "cat /sys/block/nvme0n1/queue/scheduler",
+        "echo none | sudo tee /sys/block/nvme0n1/queue/scheduler"
+      ],
+      "panel": [
+        "disks",
+        "cpu"
+      ],
+      "help": "lsblk -d -o NAME,ROTA,SCHED",
+      "win": "Queries fast again.",
+      "why": "bfq builds a queue per process and does its bookkeeping on every request, which pays off on a slow disk. An NVMe drive with many hardware queues schedules for itself, so none is cheapest; the spinning backup disk still gains from mq-deadline.",
+      "fs": {
+        "/home/ana/notes.txt": "Set bfq on every disk by hand. Fair queueing for everyone. - previous admin\n",
+        "/sys/block/nvme0n1/queue/scheduler": "none mq-deadline kyber [bfq]\n",
+        "/sys/block/sda/queue/scheduler": "none [mq-deadline] kyber bfq\n",
+        "/sys/block/nvme0n1/queue/rotational": "0\n",
+        "/sys/block/sda/queue/rotational": "1\n",
+        "/sys/block/nvme0n1/queue/nr_requests": "1023\n",
+        "/sys/block/sda/queue/nr_requests": "64\n"
+      },
+      "commands": [
+        {
+          "match": "^dmesg( [^|]*)? \\|.*$",
+          "out": "dmesg: read kernel buffer failed: Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^echo ['\"]?none['\"]? \\| sudo tee( -a)? /sys/block/nvme0n1/queue/scheduler( ?> ?/dev/null)?$",
+          "out": "none",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/nvme0n1/queue/scheduler",
+                "[none] mq-deadline kyber bfq\n"
+              ]
+            },
+            {
+              "kill": 3301
+            },
+            {
+              "proc": {
+                "pid": 3301,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] SELECT",
+                "cpu": 6,
+                "mem": 6.1,
+                "stat": "S"
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?none['\"]? >>? ?/sys/block/nvme0n1/queue/scheduler['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/nvme0n1/queue/scheduler",
+                "[none] mq-deadline kyber bfq\n"
+              ]
+            },
+            {
+              "kill": 3301
+            },
+            {
+              "proc": {
+                "pid": 3301,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] SELECT",
+                "cpu": 6,
+                "mem": 6.1,
+                "stat": "S"
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?mq-deadline['\"]? \\| sudo tee( -a)? /sys/block/nvme0n1/queue/scheduler( ?> ?/dev/null)?$",
+          "out": "mq-deadline",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/nvme0n1/queue/scheduler",
+                "none [mq-deadline] kyber bfq\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?mq-deadline['\"]? >>? ?/sys/block/nvme0n1/queue/scheduler['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/nvme0n1/queue/scheduler",
+                "none [mq-deadline] kyber bfq\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?kyber['\"]? \\| sudo tee( -a)? /sys/block/nvme0n1/queue/scheduler( ?> ?/dev/null)?$",
+          "out": "kyber",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/nvme0n1/queue/scheduler",
+                "none mq-deadline [kyber] bfq\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?kyber['\"]? >>? ?/sys/block/nvme0n1/queue/scheduler['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/nvme0n1/queue/scheduler",
+                "none mq-deadline [kyber] bfq\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?none['\"]? \\| sudo tee( -a)? /sys/block/sda/queue/scheduler( ?> ?/dev/null)?$",
+          "out": "none",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sda/queue/scheduler",
+                "[none] mq-deadline kyber bfq\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?none['\"]? >>? ?/sys/block/sda/queue/scheduler['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sda/queue/scheduler",
+                "[none] mq-deadline kyber bfq\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?bfq['\"]? \\| sudo tee( -a)? /sys/block/sda/queue/scheduler( ?> ?/dev/null)?$",
+          "out": "bfq",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sda/queue/scheduler",
+                "none mq-deadline kyber [bfq]\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?bfq['\"]? >>? ?/sys/block/sda/queue/scheduler['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sda/queue/scheduler",
+                "none mq-deadline kyber [bfq]\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?mq-deadline['\"]? \\| sudo tee( -a)? /sys/block/sda/queue/scheduler( ?> ?/dev/null)?$",
+          "out": "mq-deadline",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sda/queue/scheduler",
+                "none [mq-deadline] kyber bfq\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?mq-deadline['\"]? >>? ?/sys/block/sda/queue/scheduler['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sda/queue/scheduler",
+                "none [mq-deadline] kyber bfq\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[none]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[mq-deadline]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 none\nsda        1 mq-deadline"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[none]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[none]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 none\nsda        1 none"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[none]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[bfq]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 none\nsda        1 bfq"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[none]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[kyber]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 none\nsda        1 kyber"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[mq-deadline]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[mq-deadline]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 mq-deadline\nsda        1 mq-deadline"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[mq-deadline]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[none]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 mq-deadline\nsda        1 none"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[mq-deadline]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[bfq]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 mq-deadline\nsda        1 bfq"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[mq-deadline]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[kyber]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 mq-deadline\nsda        1 kyber"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[kyber]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[mq-deadline]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 kyber\nsda        1 mq-deadline"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[kyber]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[none]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 kyber\nsda        1 none"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[kyber]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[bfq]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 kyber\nsda        1 bfq"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[kyber]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[kyber]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 kyber\nsda        1 kyber"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[bfq]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[mq-deadline]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 bfq\nsda        1 mq-deadline"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[bfq]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[none]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 bfq\nsda        1 none"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[bfq]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[bfq]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 bfq\nsda        1 bfq"
+        },
+        {
+          "match": "^lsblk( -d)? -o ?\\S*SCHED\\S*( -d)?$",
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/sys/block/nvme0n1/queue/scheduler",
+                  "[bfq]"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/sys/block/sda/queue/scheduler",
+                  "[kyber]"
+                ]
+              }
+            ]
+          },
+          "out": "NAME    ROTA SCHED\nnvme0n1    0 bfq\nsda        1 kyber"
+        }
+      ],
+      "dmesgRestrict": true,
+      "disks": [
+        {
+          "name": "nvme0n1",
+          "size": "476.9G",
+          "parts": [
+            {
+              "name": "nvme0n1p1",
+              "size": "476.9G",
+              "used": "188G",
+              "fstype": "ext4",
+              "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11"
+            }
+          ]
+        },
+        {
+          "name": "sda",
+          "size": "3.6T",
+          "parts": [
+            {
+              "name": "sda1",
+              "size": "3.6T",
+              "used": "1.9T",
+              "fstype": "ext4",
+              "uuid": "5e0f3b2c-71a4-4d8e-9b16-0c2d4e6f8a11",
+              "label": "backup"
+            }
+          ]
+        }
+      ],
+      "mounts": [
+        {
+          "dev": "/dev/nvme0n1p1",
+          "mnt": "/",
+          "fstype": "ext4",
+          "opts": "rw,relatime"
+        },
+        {
+          "dev": "/dev/sda1",
+          "mnt": "/srv/backup",
+          "fstype": "ext4",
+          "opts": "rw,relatime"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 3301,
+          "user": "postgres",
+          "cmd": "postgres: app appdb [local] SELECT",
+          "cpu": 41,
+          "mem": 6.1,
+          "stat": "R"
+        },
+        {
+          "pid": 812,
+          "user": "postgres",
+          "cmd": "postgres: checkpointer",
+          "cpu": 9,
+          "mem": 4.1
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 1.4,
+          "mem": 0.9
+        }
+      ],
+      "dmesg": [
+        "[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)",
+        "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet",
+        "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2654K rwdata, 11288K rodata, 4128K init, 4552K bss, 386918K reserved, 0K cma-reserved)",
+        "[    0.912006] io scheduler mq-deadline registered",
+        "[    0.912011] io scheduler kyber registered",
+        "[    0.912140] io scheduler bfq registered",
+        "[    1.802233] nvme nvme0: 4/0/0 default/read/poll queues",
+        "[    1.811902] sd 0:0:0:0: [sda] 7814037168 512-byte logical blocks: (4.00 TB/3.64 TiB)"
+      ]
+    },
+    {
+      "id": "31.2",
+      "title": "Out of tags",
+      "tagline": "Commits wait, the CPUs idle",
+      "story": "Every database commit takes seconds and the load average is near 8, but the CPUs are idle.\nThe disk reports no errors and is far from busy.",
+      "lessons": [
+        "31-04-blk-mq",
+        "31-01-block-devices"
+      ],
+      "hints": [
+        {
+          "lesson": "31-04-blk-mq",
+          "text": "Each `struct request` gets a tag from a per-queue pool; no free tag means the caller sleeps, bounded by `nr_requests`."
+        },
+        {
+          "lesson": "31-01-block-devices",
+          "text": "Device limits like `max_sectors_kb`, `rotational` and `nr_requests` are files under `/sys/block/DEV/queue/`."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find where the database waits in the kernel",
+          "check": {
+            "saw": "blk_mq_get_tag"
+          }
+        },
+        {
+          "text": "Give the database disk room for requests",
+          "check": {
+            "file_matches": [
+              "/sys/block/sdb/queue/nr_requests",
+              "^(3[2-9]|[4-9]\\d|[1-9]\\d{2,})$"
+            ]
+          }
+        },
+        {
+          "text": "Keep it after a reboot",
+          "check": {
+            "file_lacks": [
+              "/etc/udev/rules.d/60-pg-disk.rules",
+              "nr_requests}=\"4\""
+            ]
+          }
+        }
+      ],
+      "par": [
+        "ps aux",
+        "sudo cat /proc/3188/stack",
+        "grep -r nr_requests /etc/udev/rules.d",
+        "echo 64 | sudo tee /sys/block/sdb/queue/nr_requests",
+        "sudo sed -i 's/=\"4\"/=\"64\"/' /etc/udev/rules.d/60-pg-disk.rules"
+      ],
+      "panel": [
+        "disks",
+        "procs"
+      ],
+      "win": "Commits in milliseconds.",
+      "why": "Each request needs a tag, and the queue only had 4. Every other writer slept in blk_mq_get_tag, in D state, which counts in the load average while the disk sat nearly idle. 64 is the usual depth for a SATA disk with mq-deadline.",
+      "fs": {
+        "/home/ana/notes.txt": "Tuned the postgres disk for latency: short queue, fewer requests in flight. - previous admin\n",
+        "/etc/udev/rules.d/60-pg-disk.rules": "# short queue = low latency for postgres\nACTION==\"add|change\", KERNEL==\"sdb\", ATTR{queue/nr_requests}=\"4\"\n",
+        "/etc/udev/rules.d/70-persistent-net.rules": "# generated by the installer\n",
+        "/sys/block/sdb/queue/nr_requests": "4\n",
+        "/sys/block/sda/queue/nr_requests": "64\n",
+        "/sys/block/sdb/queue/scheduler": "none [mq-deadline] kyber bfq\n",
+        "/sys/block/sdb/queue/rotational": "0\n",
+        "/sys/block/sdb/device/queue_depth": "32\n",
+        "/proc/3120/stack": {
+          "content": "[<0>] blk_mq_get_tag+0x11e/0x2a0\n[<0>] __blk_mq_alloc_requests+0x1a3/0x3e0\n[<0>] blk_mq_submit_bio+0x2b4/0x770\n[<0>] __submit_bio+0x97/0x190\n[<0>] submit_bio_noacct_nocheck+0x19a/0x3c0\n[<0>] ext4_io_submit+0x24/0x40 [ext4]\n[<0>] ext4_writepages+0x3a5/0x800 [ext4]\n[<0>] do_writepages+0xcf/0x220\n[<0>] filemap_fdatawrite_wbc+0x63/0x90\n[<0>] file_write_and_wait_range+0x5a/0xd0\n[<0>] ext4_sync_file+0xed/0x360 [ext4]\n[<0>] __x64_sys_fdatasync+0x4b/0x90\n[<0>] do_syscall_64+0x82/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n",
+          "mode": "400"
+        },
+        "/proc/3121/stack": {
+          "content": "[<0>] blk_mq_get_tag+0x11e/0x2a0\n[<0>] __blk_mq_alloc_requests+0x1a3/0x3e0\n[<0>] blk_mq_submit_bio+0x2b4/0x770\n[<0>] __submit_bio+0x97/0x190\n[<0>] submit_bio_noacct_nocheck+0x19a/0x3c0\n[<0>] ext4_io_submit+0x24/0x40 [ext4]\n[<0>] ext4_writepages+0x3a5/0x800 [ext4]\n[<0>] do_writepages+0xcf/0x220\n[<0>] filemap_fdatawrite_wbc+0x63/0x90\n[<0>] file_write_and_wait_range+0x5a/0xd0\n[<0>] ext4_sync_file+0xed/0x360 [ext4]\n[<0>] __x64_sys_fdatasync+0x4b/0x90\n[<0>] do_syscall_64+0x82/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n",
+          "mode": "400"
+        },
+        "/proc/3188/stack": {
+          "content": "[<0>] blk_mq_get_tag+0x11e/0x2a0\n[<0>] __blk_mq_alloc_requests+0x1a3/0x3e0\n[<0>] blk_mq_submit_bio+0x2b4/0x770\n[<0>] __submit_bio+0x97/0x190\n[<0>] submit_bio_noacct_nocheck+0x19a/0x3c0\n[<0>] ext4_io_submit+0x24/0x40 [ext4]\n[<0>] ext4_writepages+0x3a5/0x800 [ext4]\n[<0>] do_writepages+0xcf/0x220\n[<0>] filemap_fdatawrite_wbc+0x63/0x90\n[<0>] file_write_and_wait_range+0x5a/0xd0\n[<0>] ext4_sync_file+0xed/0x360 [ext4]\n[<0>] __x64_sys_fdatasync+0x4b/0x90\n[<0>] do_syscall_64+0x82/0x190\n[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e\n",
+          "mode": "400"
+        }
+      },
+      "commands": [
+        {
+          "match": "^echo ['\"]?64['\"]? \\| sudo tee( -a)? /sys/block/sdb/queue/nr_requests( ?> ?/dev/null)?$",
+          "out": "64",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sdb/queue/nr_requests",
+                "64\n"
+              ]
+            },
+            {
+              "kill": 3120
+            },
+            {
+              "proc": {
+                "pid": 3120,
+                "user": "postgres",
+                "cmd": "postgres: walwriter",
+                "stat": "S",
+                "mem": 0.4
+              }
+            },
+            {
+              "kill": 3121
+            },
+            {
+              "proc": {
+                "pid": 3121,
+                "user": "postgres",
+                "cmd": "postgres: checkpointer",
+                "stat": "S",
+                "mem": 4.1
+              }
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?64['\"]? >>? ?/sys/block/sdb/queue/nr_requests['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sdb/queue/nr_requests",
+                "64\n"
+              ]
+            },
+            {
+              "kill": 3120
+            },
+            {
+              "proc": {
+                "pid": 3120,
+                "user": "postgres",
+                "cmd": "postgres: walwriter",
+                "stat": "S",
+                "mem": 0.4
+              }
+            },
+            {
+              "kill": 3121
+            },
+            {
+              "proc": {
+                "pid": 3121,
+                "user": "postgres",
+                "cmd": "postgres: checkpointer",
+                "stat": "S",
+                "mem": 4.1
+              }
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?128['\"]? \\| sudo tee( -a)? /sys/block/sdb/queue/nr_requests( ?> ?/dev/null)?$",
+          "out": "128",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sdb/queue/nr_requests",
+                "128\n"
+              ]
+            },
+            {
+              "kill": 3120
+            },
+            {
+              "proc": {
+                "pid": 3120,
+                "user": "postgres",
+                "cmd": "postgres: walwriter",
+                "stat": "S",
+                "mem": 0.4
+              }
+            },
+            {
+              "kill": 3121
+            },
+            {
+              "proc": {
+                "pid": 3121,
+                "user": "postgres",
+                "cmd": "postgres: checkpointer",
+                "stat": "S",
+                "mem": 4.1
+              }
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?128['\"]? >>? ?/sys/block/sdb/queue/nr_requests['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sdb/queue/nr_requests",
+                "128\n"
+              ]
+            },
+            {
+              "kill": 3120
+            },
+            {
+              "proc": {
+                "pid": 3120,
+                "user": "postgres",
+                "cmd": "postgres: walwriter",
+                "stat": "S",
+                "mem": 0.4
+              }
+            },
+            {
+              "kill": 3121
+            },
+            {
+              "proc": {
+                "pid": 3121,
+                "user": "postgres",
+                "cmd": "postgres: checkpointer",
+                "stat": "S",
+                "mem": 4.1
+              }
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?256['\"]? \\| sudo tee( -a)? /sys/block/sdb/queue/nr_requests( ?> ?/dev/null)?$",
+          "out": "256",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sdb/queue/nr_requests",
+                "256\n"
+              ]
+            },
+            {
+              "kill": 3120
+            },
+            {
+              "proc": {
+                "pid": 3120,
+                "user": "postgres",
+                "cmd": "postgres: walwriter",
+                "stat": "S",
+                "mem": 0.4
+              }
+            },
+            {
+              "kill": 3121
+            },
+            {
+              "proc": {
+                "pid": 3121,
+                "user": "postgres",
+                "cmd": "postgres: checkpointer",
+                "stat": "S",
+                "mem": 4.1
+              }
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?256['\"]? >>? ?/sys/block/sdb/queue/nr_requests['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/block/sdb/queue/nr_requests",
+                "256\n"
+              ]
+            },
+            {
+              "kill": 3120
+            },
+            {
+              "proc": {
+                "pid": 3120,
+                "user": "postgres",
+                "cmd": "postgres: walwriter",
+                "stat": "S",
+                "mem": 0.4
+              }
+            },
+            {
+              "kill": 3121
+            },
+            {
+              "proc": {
+                "pid": 3121,
+                "user": "postgres",
+                "cmd": "postgres: checkpointer",
+                "stat": "S",
+                "mem": 4.1
+              }
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            }
+          ]
+        }
+      ],
+      "load": [
+        7.9,
+        7.2,
+        6.8
+      ],
+      "disks": [
+        {
+          "name": "sda",
+          "size": "40G",
+          "parts": [
+            {
+              "name": "sda1",
+              "size": "39G",
+              "used": "9.1G",
+              "fstype": "ext4",
+              "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11"
+            }
+          ]
+        },
+        {
+          "name": "sdb",
+          "size": "894.3G",
+          "parts": [
+            {
+              "name": "sdb1",
+              "size": "894.3G",
+              "used": "402G",
+              "fstype": "ext4",
+              "uuid": "91c2d7e4-0b3a-4f55-8e61-2a7c9d0e4b38"
+            }
+          ]
+        }
+      ],
+      "mounts": [
+        {
+          "dev": "/dev/sda1",
+          "mnt": "/",
+          "fstype": "ext4",
+          "opts": "rw,relatime"
+        },
+        {
+          "dev": "/dev/sdb1",
+          "mnt": "/var/lib/postgresql",
+          "fstype": "ext4",
+          "opts": "rw,relatime"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 3120,
+          "user": "postgres",
+          "cmd": "postgres: walwriter",
+          "stat": "D",
+          "mem": 0.4
+        },
+        {
+          "pid": 3121,
+          "user": "postgres",
+          "cmd": "postgres: checkpointer",
+          "stat": "D",
+          "mem": 4.1
+        },
+        {
+          "pid": 3188,
+          "user": "postgres",
+          "cmd": "postgres: app appdb [local] COMMIT",
+          "stat": "D",
+          "mem": 2.2
+        },
+        {
+          "pid": 3101,
+          "user": "postgres",
+          "cmd": "/usr/lib/postgresql/17/bin/postgres -D /var/lib/postgresql/17/main",
+          "mem": 1.2
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 0.3,
+          "mem": 0.9
+        }
+      ]
+    }
+  ]
+}

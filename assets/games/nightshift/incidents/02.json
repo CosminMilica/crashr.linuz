@@ -1,0 +1,145 @@
+{
+  "section": 2,
+  "incidents": [
+    {
+      "id": "02-hourly-spike",
+      "title": "Search latency spikes at the top of every hour",
+      "host": "search-api-4",
+      "sev": 3,
+      "tier": 1,
+      "burn": 200,
+      "symptoms": [
+        "p99 jumps from 120 ms to 1.8 s for about six minutes, starting at :00",
+        "Grafana shows the same shape yesterday and the day before",
+        "Request rate is flat across the hour",
+        "It is 23:02 and the spike is on now"
+      ],
+      "suspects": [
+        { "id": "cron", "name": "Hourly job competing for CPU", "fix": { "cmd": "chrt -i -p 0 30117", "out": "" } },
+        { "id": "gc", "name": "JVM garbage collection pauses", "fix": { "cmd": "sed -i 's/-Xmx8g/-Xmx16g/' /etc/search/jvm.options && systemctl restart search-api", "out": "" } },
+        { "id": "traffic", "name": "Hourly burst of partner traffic", "fix": { "cmd": "iptables -A INPUT -s 203.0.113.0/24 -p tcp --dport 443 -m hashlimit --hashlimit-above 200/sec --hashlimit-name partner -j DROP", "out": "" } },
+        { "id": "disk", "name": "Disk contention", "fix": { "cmd": "echo mq-deadline > /sys/block/nvme0n1/queue/scheduler", "out": "" } }
+      ],
+      "cause": "cron",
+      "clues": {
+        "uptime": { "out": " 23:02:41 up 88 days,  6:40,  1 user,  load average: 9.84, 3.12, 2.10", "note": "The 1-minute load is far above the 15-minute one: something started in the last few minutes. Rules nothing out yet." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   92.4    4.1      0.3     3.2", "note": "All 8 CPUs are busy in user time with almost no iowait. Rules out the disk.", "rules": ["disk"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n11  0    0    0  92  4  3  0", "note": "11 runnable on 8 CPUs: a CPU queue, and nobody blocked on disk. Rules out the disk.", "rules": ["disk"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n30117  598.0     6.0   604.0  xz\n 2240  141.0    12.0   153.0  java", "note": "xz takes six CPUs while the search JVM uses its normal 1.5, so the JVM is not burning CPU in GC.", "rules": ["gc"], "confirm": "cron" },
+        "top": { "out": "  PID USER   %CPU     TIME+ COMMAND\n30117 root  604.0   14:32.10 xz -9 -T0 search-2026122322.log\n 2240 search 153.0 812:04.55 java", "note": "A multi-threaded xz started at 23:00 and holds most of the CPUs.", "confirm": "cron" },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    3.00    412.00  18830.00  20112.00", "note": "412 new connections a second, the same as at half past. No traffic burst.", "rules": ["traffic"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1  12.0   88.0     0.3      0.6    4.1", "note": "The disk is 4% busy with sub-millisecond latency. Rules out the disk.", "rules": ["disk"] },
+        "sar cpu": { "out": "            CPU   %user  %system  %iowait   %idle\n21:10:01    all   63.2      3.4      0.2    33.2\n21:20:01    all   20.1      2.1      0.1    77.7\n22:10:01    all   62.8      3.3      0.2    33.7\n22:20:01    all   20.4      2.2      0.1    77.3", "note": "Every interval covering :00 to :10 averages 63% user, the rest 20%: an hourly cycle, the signature of a scheduled job.", "confirm": "cron" },
+        "execsnoop": { "out": "PCOMM   PID    PPID   RET ARGS\nCRON    30114  812      0 /usr/sbin/CRON -f\nsh      30115  30114    0 /bin/sh -c /usr/local/bin/archive-logs\nxz      30117  30116    0 /usr/bin/xz -9 -T0 /var/log/search/search-2026122322.log", "note": "At 23:00 cron started archive-logs, which runs xz on every CPU.", "confirm": "cron" }
+      },
+      "fixed": "xz now runs in the idle scheduling class and gets only CPU time nobody else wants. The spike at 00:00 never comes.",
+      "why": "An hourly cron job compressed logs with xz on all CPUs, which put the search JVM in a run queue for six minutes. The time series showed the cycle; pidstat shows the culprit at once. Scheduled jobs are a classic perturbation of the system under test.",
+      "lesson": "02-12-time-series"
+    },
+    {
+      "id": "02-busy-is-not-full",
+      "title": "Checkout calls to the DB time out; disk alert at 100%",
+      "host": "checkout-app-2",
+      "sev": 2,
+      "tier": 1,
+      "burn": 220,
+      "symptoms": [
+        "Alert: nvme0n1 %util at 100% for 20 minutes",
+        "Checkout p99 2.4 s and some DB calls time out",
+        "Config management pushed changes to all app hosts at 21:30",
+        "CPU dashboard looks normal"
+      ],
+      "suspects": [
+        { "id": "disk", "name": "Local disk saturated", "fix": { "cmd": "aws ec2 modify-volume --volume-id vol-0d77e1a4 --iops 12000", "out": "{ \"VolumeModification\": { \"VolumeId\": \"vol-0d77e1a4\", \"ModificationState\": \"modifying\", \"TargetIops\": 12000 } }" } },
+        { "id": "net", "name": "Network link saturated by bulk traffic", "fix": { "cmd": "sed -i 's/^max_bandwidth: 0/max_bandwidth: 50MB/' /etc/logship/config.yml && systemctl restart logship", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "aws autoscaling set-desired-capacity --auto-scaling-group-name checkout --desired-capacity 10", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=10", "out": "vm.swappiness = 10" } }
+      ],
+      "cause": "net",
+      "clues": {
+        "uptime": { "out": " 22:51:30 up 30 days,  1:12,  1 user,  load average: 2.91, 2.84, 2.60", "note": "Load 2.9 on 8 CPUs. Nothing alarming, so rules nothing out." },
+        "iostat": { "out": "Device       r/s     w/s  r_await  w_await  aqu-sz  %util\nnvme0n1  18240.0   410.0     0.09     0.12     1.8  100.0", "note": "%util is 100, but reads take 0.09 ms and the queue is under 2: an NVMe drive serves many I/Os at once, so busy time is not capacity. Rules out the disk.", "rules": ["disk"] },
+        "sar dev": { "out": "IFACE    rxkB/s     txkB/s   %ifutil\neth0    41200.5  1224810.2     97.98", "note": "eth0 sends 1.2 GB/s, 98% of its 10 Gbit/s link: replies from the DB queue behind that traffic.", "confirm": "net" },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n   44.00    310.00  31220.00 852110.00\nretrans/s\n   96.00", "note": "96 retransmits a second: packets are dropped somewhere. It points at the network but not yet at why, so it rules nothing out." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   24.1    9.8      0.4    65.7", "note": "66% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 3  0    0    0  24 10 66  0", "note": "Few runnable, nothing blocked, no swapping. Rules out CPU and memory.", "rules": ["cpu", "swap"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    31890  11204   3120     212       17566      20110\nSwap:    4095      0   4095", "note": "20 GB available and swap unused. Rules out memory pressure.", "rules": ["swap"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 7712   18.0    41.0    59.0  logship\n 2018  140.0    22.0   162.0  checkout", "note": "logship spends most of its time in the kernel, the pattern of a process pushing a lot of network data.", "rules": ["cpu"] }
+      },
+      "fixed": "logship is capped at 50 MB/s. eth0 falls to 45% utilization, retransmits stop, and checkout p99 returns to 240 ms.",
+      "why": "A new log shipper filled the 10 Gbit/s link, so DB replies waited in queues and some were dropped. The disk alert was a decoy: %util is busy time, and an NVMe drive at 100% busy can still take more. sar -n DEV shows the real saturation at once: %ifutil near 100.",
+      "lesson": "02-05-two-directions"
+    },
+    {
+      "id": "02-throttled",
+      "title": "Image resizing is slow but the host is idle",
+      "host": "media-node-3",
+      "sev": 2,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": [
+        "Resize p99 1.6 s (target 300 ms) since traffic grew this evening",
+        "Host CPU dashboard: 35% busy on 16 CPUs",
+        "The service moved into a container last week",
+        "No errors in the app log"
+      ],
+      "suspects": [
+        { "id": "quota", "name": "Container CPU limit", "fix": { "cmd": "docker update --cpus 8 resize", "out": "resize" } },
+        { "id": "hostcpu", "name": "Host CPU saturation", "fix": { "cmd": "aws autoscaling set-desired-capacity --auto-scaling-group-name media --desired-capacity 6", "out": "" } },
+        { "id": "disk", "name": "Slow disk for temp files", "fix": { "cmd": "mount -t tmpfs -o size=4g tmpfs /var/lib/resize/tmp", "out": "" } },
+        { "id": "net", "name": "Slow downloads from object storage", "fix": { "cmd": "ethtool -G eth0 rx 4096 tx 4096", "out": "" } }
+      ],
+      "cause": "quota",
+      "clues": {
+        "uptime": { "out": " 22:37:02 up 9 days,  3:44,  1 user,  load average: 6.12, 5.90, 5.20", "note": "Load 6 on 16 CPUs: the host is not saturated.", "rules": ["hostcpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   31.8    3.4      0.2    64.4", "note": "64% idle, so the host has CPU to spare. Rules out host saturation, but not a limit on one group.", "rules": ["hostcpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 4  0    0    0  32  3 65  0", "note": "4 runnable on 16 CPUs and nobody blocked on I/O. Rules out host CPU and the disk.", "rules": ["hostcpu", "disk"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1  41.0  310.0     0.2      0.5    6.8", "note": "Temp-file writes are fast and the disk is 7% busy. Rules out the disk.", "rules": ["disk"] },
+        "sar dev": { "out": "IFACE   rxkB/s   txkB/s  %ifutil\neth0   48120.3  21002.7     3.94", "note": "4% of the link. Rules out the network.", "rules": ["net"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n   88.00    140.00  39120.00  18800.00\nretrans/s\n    0.00", "note": "No retransmits on the downloads. Rules out the network.", "rules": ["net"] },
+        "top": { "out": "  PID USER   %CPU %MEM COMMAND\n 5530 1000  400.0  6.1 resize-worker", "note": "resize-worker sits at exactly 400% while 10 CPUs idle. A flat, round number hints at a limit, but top cannot say which.", "rules": ["hostcpu"] },
+        "pidstat": { "out": "  PID    %usr %system   %wait    %CPU  Command\n 5530  384.0    15.6   212.0   399.6  resize-worker", "note": "resize-worker is runnable but not running 212% of the time, with idle CPUs next to it. Something other than the host holds it back.", "rules": ["hostcpu"] },
+        "docker": { "out": "CONTAINER ID   NAME     CPU %     MEM USAGE / LIMIT\n9c41e2a7d0f1   resize   399.87%   1.9GiB / 8GiB", "note": "The container's CPU % stops at 400% while host CPUs idle: it hits a 4-CPU limit and is throttled.", "confirm": "quota" },
+        "systemd-cgtop": { "out": "Control Group                                Tasks   %CPU   Memory\n/system.slice/docker-9c41e2a7d0f1.scope         58  400.0     1.9G", "note": "The container's cgroup is pinned at 400%, its cpu.max quota of 4 CPUs.", "confirm": "quota" }
+      },
+      "fixed": "With --cpus 8 the container peaks at 6.5 CPUs, throttling stops, and p99 falls to 240 ms.",
+      "why": "The container had a 4-CPU quota. When traffic grew it hit the quota and the kernel throttled it each period, while 10 host CPUs sat idle. In containers, cgroup limits are resources too: docker stats or systemd-cgtop show usage pinned at the limit at once.",
+      "lesson": "02-07-use-and-red"
+    },
+    {
+      "id": "02-cold-cache",
+      "title": "Product pages slow since the maintenance window",
+      "host": "catalog-db-1",
+      "sev": 2,
+      "tier": 3,
+      "burn": 330,
+      "symptoms": [
+        "p99 950 ms (normally 140 ms)",
+        "Kernel patch and reboot at 22:40 during the maintenance window",
+        "Disk read IOPS are six times the usual",
+        "Query rate is normal for a Wednesday night"
+      ],
+      "suspects": [
+        { "id": "cold", "name": "Cold page cache after the reboot", "fix": { "cmd": "vmtouch -t /var/lib/postgresql/16/main/base/16384", "out": "           Files: 812\n     Directories: 1\n   Touched Pages: 6291456 (24G)\n         Elapsed: 118.42 seconds" } },
+        { "id": "kernel", "name": "Block layer regression in the new kernel", "fix": { "cmd": "grub-reboot 'Advanced options for Ubuntu>Ubuntu, with Linux 6.8.0-49-generic' && reboot", "out": "" } },
+        { "id": "hog", "name": "Another process taking memory", "fix": { "cmd": "systemctl stop catalog-exporter", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "psql -c \"ALTER SYSTEM SET max_parallel_workers_per_gather = 0\" -c \"SELECT pg_reload_conf()\"", "out": "ALTER SYSTEM\n pg_reload_conf\n----------------\n t\n(1 row)" } }
+      ],
+      "cause": "cold",
+      "clues": {
+        "uptime": { "out": " 23:06:12 up 26 min,  1 user,  load average: 12.10, 13.40, 9.02", "note": "Up 26 minutes: everything in memory started empty at 22:40. Rules nothing out yet." },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 3  9    0    0  18  5 56 21", "note": "9 tasks blocked on I/O and few runnable. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   18.2    4.9     21.0    55.9", "note": "CPUs mostly idle or waiting on I/O. Rules out CPU saturation.", "rules": ["cpu"] },
+        "iostat": { "out": "Device       r/s      rkB/s  r_await  aqu-sz  %util\nnvme0n1  18120.0   289920.0     0.21     3.8   98.2", "note": "Each read takes a normal 0.21 ms: the disk and the block layer serve reads as fast as before, there are just six times more of them. Rules out a kernel regression.", "rules": ["kernel"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    64221   4720  50112    1210        9389      58300", "note": "50 GB free and little used: no process holds the memory. Rules out a memory hog.", "rules": ["hog"] },
+        "top": { "out": "MiB Mem :  64221 total,  50112 free,   4720 used,   9389 buff/cache\n  PID USER      RES  %CPU COMMAND\n 1190 postgres  2.1g  34.0 postgres\n 1388 prom      0.2g   1.0 catalog-exporter", "note": "No process is large. Rules out a memory hog.", "rules": ["hog"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 1190   26.0     8.0    34.0  postgres", "note": "Postgres uses a third of one CPU. Rules out CPU saturation.", "rules": ["cpu"] },
+        "cachestat": { "out": "    HITS   MISSES  DIRTIES  HITRATIO   BUFFERS_MB  CACHED_MB\n   41220    18904       84    68.56%          212       9318\n   43871    17112       90    71.94%          212       9586", "note": "Hit ratio 69% and rising while the cache grows about 270 MB a second: a cache warming at the speed of the disk.", "confirm": "cold" },
+        "biolatency": { "out": "     usecs        : count  distribution\n   128 -> 255     : 61211  |****************|\n   256 -> 511     : 18030  |*****           |\n   512 -> 1023    : 1210   |                |", "note": "Disk reads take 128 to 511 µs, normal for this drive. The disk is healthy, it is just asked a lot.", "rules": ["kernel"] }
+      },
+      "fixed": "vmtouch reads the hot tables into the page cache in two minutes. The hit ratio climbs to 99% and p99 returns to 140 ms.",
+      "why": "The reboot emptied the page cache, and a cache warms only as fast as the slow tier can fill it, so every miss went to disk. Healthy per-I/O latency and plenty of free memory pointed there; cachestat shows it at once: a low hit ratio that rises as the cache grows.",
+      "lesson": "02-04-reading-metrics"
+    }
+  ]
+}

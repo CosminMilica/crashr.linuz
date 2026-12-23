@@ -1,0 +1,3935 @@
+{
+  "section": 33,
+  "title": "Page cache",
+  "story": "The page cache is thrown away every minute, and dirty pages pile up for hours.",
+  "levels": [
+    {
+      "id": "33.1",
+      "title": "Free RAM, slow disk",
+      "tagline": "Every read goes to disk",
+      "story": "Every page load reads from disk and iowait sits near 40 %. free says almost all the RAM is free.\nThe previous admin was proud of that.",
+      "lessons": [
+        "33-01-caching",
+        "33-03-cache-operations"
+      ],
+      "hints": [
+        {
+          "lesson": "33-01-caching",
+          "text": "Linux caches file data in RAM as folios: a hit is a memory copy, a miss costs one disk I/O plus readahead."
+        },
+        {
+          "lesson": "33-01-caching",
+          "text": "`buff/cache` in `free` is `Cached` plus `Buffers`, mostly reclaimable, which is why `available` exceeds `free`."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find who empties the page cache",
+          "check": {
+            "saw": "drop_caches"
+          }
+        },
+        {
+          "text": "Let the cache stay",
+          "check": {
+            "not": {
+              "file_matches": [
+                "/etc/cron.d/freemem",
+                "^[^#\\n]*drop_caches"
+              ]
+            }
+          }
+        }
+      ],
+      "par": [
+        "free -m",
+        "grep -r drop_caches /etc/cron.d",
+        "sudo rm /etc/cron.d/freemem"
+      ],
+      "panel": [
+        "cpu",
+        "disks"
+      ],
+      "win": "Reads come from RAM.",
+      "why": "Free RAM is wasted RAM: the page cache turns repeated reads into memory copies and gives the pages back the moment anything needs them. Writing 3 to drop_caches every minute threw it all away, so every read became disk I/O.",
+      "fs": {
+        "/etc/cron.d/freemem": "# keep the RAM free so the app always has room\n* * * * * root sync; echo 3 > /proc/sys/vm/drop_caches\n",
+        "/etc/cron.d/e2scrub_all": "30 3 * * 0 root test -e /run/systemd/system || SERVICE_MODE=1 /usr/lib/x86_64-linux-gnu/e2fsprogs/e2scrub_all_cron\n",
+        "/proc/meminfo": "MemTotal:        7999488 kB\nMemFree:         5928960 kB\nMemAvailable:    5949440 kB\nBuffers:            2104 kB\nCached:           184320 kB\nActive(file):      61440 kB\nInactive(file):    98304 kB\nDirty:               212 kB\nSlab:              98304 kB\n"
+      },
+      "iowait": 41,
+      "load": [
+        5.2,
+        4.9,
+        4.6
+      ],
+      "mem": {
+        "total": 7812,
+        "used": 1840,
+        "free": 5790,
+        "cache": 182,
+        "avail": 5810
+      },
+      "procs": [
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 3.1,
+          "mem": 0.9,
+          "stat": "D"
+        },
+        {
+          "pid": 641,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 2.8,
+          "mem": 0.9,
+          "stat": "D"
+        },
+        {
+          "pid": 812,
+          "user": "postgres",
+          "cmd": "postgres: app appdb [local] SELECT",
+          "cpu": 4.4,
+          "mem": 4.1,
+          "stat": "D"
+        }
+      ],
+      "units": [
+        {
+          "name": "cron",
+          "desc": "Regular background program processing daemon",
+          "exec": "/usr/sbin/cron -f"
+        }
+      ],
+      "journal": [
+        {
+          "unit": "cron",
+          "msg": "(root) CMD (sync; echo 3 > /proc/sys/vm/drop_caches)",
+          "time": "00:38:01",
+          "pid": 11820
+        },
+        {
+          "unit": "cron",
+          "msg": "(root) CMD (sync; echo 3 > /proc/sys/vm/drop_caches)",
+          "time": "00:39:01",
+          "pid": 11871
+        },
+        {
+          "unit": "cron",
+          "msg": "(root) CMD (sync; echo 3 > /proc/sys/vm/drop_caches)",
+          "time": "00:40:01",
+          "pid": 11930
+        },
+        {
+          "unit": "cron",
+          "msg": "(root) CMD (sync; echo 3 > /proc/sys/vm/drop_caches)",
+          "time": "00:41:01",
+          "pid": 11988
+        }
+      ]
+    },
+    {
+      "id": "33.2",
+      "title": "Six gigabytes waiting",
+      "tagline": "Nightly freezes during the export",
+      "story": "Every night at 02:00 the database freezes for minutes while the export job runs.\nThe kernel log has complaints about blocked tasks.",
+      "lessons": [
+        "33-05-writeback",
+        "33-01-caching"
+      ],
+      "hints": [
+        {
+          "lesson": "33-01-caching",
+          "text": "The cache is write-back: a write only marks the folio dirty, so power loss can lose data that was never `fsync()`ed."
+        },
+        {
+          "lesson": "33-05-writeback",
+          "text": "`vm.dirty_background_ratio` (10) starts background writeback; `vm.dirty_ratio` (20) is the hard limit where writers wait."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Measure how much waits to be written",
+          "check": {
+            "saw": "5873412"
+          }
+        },
+        {
+          "text": "Bring both dirty limits back to sane values",
+          "check": {
+            "all": [
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_ratio",
+                  "^([5-9]|1\\d|20)$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_background_ratio",
+                  "^([1-9]|10)$"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Keep them after a reboot",
+          "check": {
+            "all": [
+              {
+                "file_lacks": [
+                  "/etc/sysctl.d/70-fastwrites.conf",
+                  "dirty_ratio = 80"
+                ]
+              },
+              {
+                "file_lacks": [
+                  "/etc/sysctl.d/70-fastwrites.conf",
+                  "dirty_background_ratio = 60"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "grep -E 'Dirty|Writeback' /proc/meminfo",
+        "sysctl vm.dirty_ratio vm.dirty_background_ratio",
+        "sudo sysctl -w vm.dirty_ratio=20 vm.dirty_background_ratio=10",
+        "sudo rm /etc/sysctl.d/70-fastwrites.conf"
+      ],
+      "panel": [
+        "cpu",
+        "procs"
+      ],
+      "win": "No more freezes.",
+      "why": "With dirty_ratio at 80 the export could pile up 6 GB of dirty pages before anyone wrote them. The next fsync() from postgres had to wait for all of it to reach the disk. At 10 and 20 writeback starts early and the export is held to disk speed.",
+      "fs": {
+        "/etc/sysctl.d/70-fastwrites.conf": "# let writes sit in RAM, much faster!\nvm.dirty_ratio = 80\nvm.dirty_background_ratio = 60\n",
+        "/proc/meminfo": "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           5873412 kB\nWriteback:         18432 kB\nSlab:             210944 kB\n",
+        "/proc/sys/vm/dirty_ratio": "80\n",
+        "/proc/sys/vm/dirty_background_ratio": "60\n"
+      },
+      "commands": [
+        {
+          "match": "^dmesg( [^|]*)? \\|.*$",
+          "out": "dmesg: read kernel buffer failed: Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=5$",
+          "out": "vm.dirty_ratio = 5",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "5\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?5['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "5",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "5\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?5['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "5\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=6$",
+          "out": "vm.dirty_ratio = 6",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "6\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?6['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "6",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "6\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?6['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "6\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=7$",
+          "out": "vm.dirty_ratio = 7",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "7\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?7['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "7",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "7\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?7['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "7\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=8$",
+          "out": "vm.dirty_ratio = 8",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "8\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?8['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "8",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "8\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?8['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "8\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=9$",
+          "out": "vm.dirty_ratio = 9",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "9\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?9['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "9",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "9\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?9['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "9\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=10$",
+          "out": "vm.dirty_ratio = 10",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?10['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "10",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?10['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=11$",
+          "out": "vm.dirty_ratio = 11",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "11\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?11['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "11",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "11\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?11['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "11\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=12$",
+          "out": "vm.dirty_ratio = 12",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "12\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?12['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "12",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "12\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?12['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "12\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=13$",
+          "out": "vm.dirty_ratio = 13",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "13\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?13['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "13",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "13\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?13['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "13\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=14$",
+          "out": "vm.dirty_ratio = 14",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "14\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?14['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "14",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "14\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?14['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "14\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=15$",
+          "out": "vm.dirty_ratio = 15",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "15\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?15['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "15",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "15\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?15['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "15\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=16$",
+          "out": "vm.dirty_ratio = 16",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "16\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?16['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "16",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "16\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?16['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "16\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=17$",
+          "out": "vm.dirty_ratio = 17",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "17\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?17['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "17",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "17\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?17['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "17\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=18$",
+          "out": "vm.dirty_ratio = 18",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "18\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?18['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "18",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "18\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?18['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "18\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=19$",
+          "out": "vm.dirty_ratio = 19",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "19\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?19['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "19",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "19\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?19['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "19\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=20$",
+          "out": "vm.dirty_ratio = 20",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "20\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?20['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_ratio( ?> ?/dev/null)?$",
+          "out": "20",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "20\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?20['\"]? >>? ?/proc/sys/vm/dirty_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "20\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^5$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 5"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^5$"
+            ]
+          },
+          "out": "5"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^6$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 6"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^6$"
+            ]
+          },
+          "out": "6"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^7$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 7"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^7$"
+            ]
+          },
+          "out": "7"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^8$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 8"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^8$"
+            ]
+          },
+          "out": "8"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^9$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 9"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^9$"
+            ]
+          },
+          "out": "9"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^10$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 10"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^10$"
+            ]
+          },
+          "out": "10"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^11$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 11"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^11$"
+            ]
+          },
+          "out": "11"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^12$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 12"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^12$"
+            ]
+          },
+          "out": "12"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^13$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 13"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^13$"
+            ]
+          },
+          "out": "13"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^14$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 14"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^14$"
+            ]
+          },
+          "out": "14"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^15$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 15"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^15$"
+            ]
+          },
+          "out": "15"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^16$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 16"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^16$"
+            ]
+          },
+          "out": "16"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^17$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 17"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^17$"
+            ]
+          },
+          "out": "17"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^18$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 18"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^18$"
+            ]
+          },
+          "out": "18"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^19$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 19"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^19$"
+            ]
+          },
+          "out": "19"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^20$"
+            ]
+          },
+          "out": "vm.dirty_ratio = 20"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_ratio",
+              "^20$"
+            ]
+          },
+          "out": "20"
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=1$",
+          "out": "vm.dirty_background_ratio = 1",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "1\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?1['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "1",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "1\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?1['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "1\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=2$",
+          "out": "vm.dirty_background_ratio = 2",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "2\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?2['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "2",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "2\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?2['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "2\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=3$",
+          "out": "vm.dirty_background_ratio = 3",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "3\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?3['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "3",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "3\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?3['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "3\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=4$",
+          "out": "vm.dirty_background_ratio = 4",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "4\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?4['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "4",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "4\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?4['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "4\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=5$",
+          "out": "vm.dirty_background_ratio = 5",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "5\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?5['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "5",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "5\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?5['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "5\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=6$",
+          "out": "vm.dirty_background_ratio = 6",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "6\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?6['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "6",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "6\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?6['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "6\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=7$",
+          "out": "vm.dirty_background_ratio = 7",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "7\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?7['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "7",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "7\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?7['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "7\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=8$",
+          "out": "vm.dirty_background_ratio = 8",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "8\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?8['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "8",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "8\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?8['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "8\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=9$",
+          "out": "vm.dirty_background_ratio = 9",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "9\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?9['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "9",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "9\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?9['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "9\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=10$",
+          "out": "vm.dirty_background_ratio = 10",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "10\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?10['\"]? \\| sudo tee( -a)? /proc/sys/vm/dirty_background_ratio( ?> ?/dev/null)?$",
+          "out": "10",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "10\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?10['\"]? >>? ?/proc/sys/vm/dirty_background_ratio['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "10\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^1$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 1"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^1$"
+            ]
+          },
+          "out": "1"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^2$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 2"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^2$"
+            ]
+          },
+          "out": "2"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^3$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 3"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^3$"
+            ]
+          },
+          "out": "3"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^4$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 4"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^4$"
+            ]
+          },
+          "out": "4"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^5$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 5"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^5$"
+            ]
+          },
+          "out": "5"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^6$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 6"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^6$"
+            ]
+          },
+          "out": "6"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^7$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 7"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^7$"
+            ]
+          },
+          "out": "7"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^8$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 8"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^8$"
+            ]
+          },
+          "out": "8"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^9$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 9"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^9$"
+            ]
+          },
+          "out": "9"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^10$"
+            ]
+          },
+          "out": "vm.dirty_background_ratio = 10"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.dirty_background_ratio$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/dirty_background_ratio",
+              "^10$"
+            ]
+          },
+          "out": "10"
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=10 vm\\.dirty_background_ratio=5$",
+          "out": "vm.dirty_ratio = 10\nvm.dirty_background_ratio = 5",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "5\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=5 vm\\.dirty_ratio=10$",
+          "out": "vm.dirty_background_ratio = 5\nvm.dirty_ratio = 10",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "5\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio vm\\.dirty_background_ratio$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_ratio",
+                  "^10$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_background_ratio",
+                  "^5$"
+                ]
+              }
+            ]
+          },
+          "out": "vm.dirty_ratio = 10\nvm.dirty_background_ratio = 5"
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=15 vm\\.dirty_background_ratio=5$",
+          "out": "vm.dirty_ratio = 15\nvm.dirty_background_ratio = 5",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "15\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "5\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=5 vm\\.dirty_ratio=15$",
+          "out": "vm.dirty_background_ratio = 5\nvm.dirty_ratio = 15",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "15\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "5\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio vm\\.dirty_background_ratio$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_ratio",
+                  "^15$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_background_ratio",
+                  "^5$"
+                ]
+              }
+            ]
+          },
+          "out": "vm.dirty_ratio = 15\nvm.dirty_background_ratio = 5"
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=20 vm\\.dirty_background_ratio=5$",
+          "out": "vm.dirty_ratio = 20\nvm.dirty_background_ratio = 5",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "20\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "5\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=5 vm\\.dirty_ratio=20$",
+          "out": "vm.dirty_background_ratio = 5\nvm.dirty_ratio = 20",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "20\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "5\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio vm\\.dirty_background_ratio$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_ratio",
+                  "^20$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_background_ratio",
+                  "^5$"
+                ]
+              }
+            ]
+          },
+          "out": "vm.dirty_ratio = 20\nvm.dirty_background_ratio = 5"
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=20 vm\\.dirty_background_ratio=10$",
+          "out": "vm.dirty_ratio = 20\nvm.dirty_background_ratio = 10",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "20\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=10 vm\\.dirty_ratio=20$",
+          "out": "vm.dirty_background_ratio = 10\nvm.dirty_ratio = 20",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "20\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio vm\\.dirty_background_ratio$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_ratio",
+                  "^20$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_background_ratio",
+                  "^10$"
+                ]
+              }
+            ]
+          },
+          "out": "vm.dirty_ratio = 20\nvm.dirty_background_ratio = 10"
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=15 vm\\.dirty_background_ratio=10$",
+          "out": "vm.dirty_ratio = 15\nvm.dirty_background_ratio = 10",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "15\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=10 vm\\.dirty_ratio=15$",
+          "out": "vm.dirty_background_ratio = 10\nvm.dirty_ratio = 15",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "15\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio vm\\.dirty_background_ratio$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_ratio",
+                  "^15$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_background_ratio",
+                  "^10$"
+                ]
+              }
+            ]
+          },
+          "out": "vm.dirty_ratio = 15\nvm.dirty_background_ratio = 10"
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_ratio=10 vm\\.dirty_background_ratio=10$",
+          "out": "vm.dirty_ratio = 10\nvm.dirty_background_ratio = 10",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.dirty_background_ratio=10 vm\\.dirty_ratio=10$",
+          "out": "vm.dirty_background_ratio = 10\nvm.dirty_ratio = 10",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/dirty_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/sys/vm/dirty_background_ratio",
+                "10\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:          301204 kB\nMemAvailable:    1102336 kB\nBuffers:           38912 kB\nCached:          6312960 kB\nDirty:           412008 kB\nWriteback:         61440 kB\nSlab:             210944 kB\n"
+              ]
+            },
+            {
+              "kill": 3188
+            },
+            {
+              "proc": {
+                "pid": 3188,
+                "user": "postgres",
+                "cmd": "postgres: app appdb [local] COMMIT",
+                "stat": "S",
+                "mem": 2.2
+              }
+            },
+            {
+              "kill": 4402
+            },
+            {
+              "proc": {
+                "pid": 4402,
+                "user": "backup",
+                "cmd": "export-nightly --to /srv/export",
+                "stat": "S",
+                "cpu": 3,
+                "mem": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.dirty_ratio vm\\.dirty_background_ratio$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_ratio",
+                  "^10$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/proc/sys/vm/dirty_background_ratio",
+                  "^10$"
+                ]
+              }
+            ]
+          },
+          "out": "vm.dirty_ratio = 10\nvm.dirty_background_ratio = 10"
+        }
+      ],
+      "dmesgRestrict": true,
+      "load": [
+        4.4,
+        3.9,
+        2.1
+      ],
+      "procs": [
+        {
+          "pid": 3188,
+          "user": "postgres",
+          "cmd": "postgres: app appdb [local] COMMIT",
+          "stat": "D",
+          "mem": 2.2
+        },
+        {
+          "pid": 4402,
+          "user": "backup",
+          "cmd": "export-nightly --to /srv/export",
+          "stat": "D",
+          "cpu": 3,
+          "mem": 1.4
+        },
+        {
+          "pid": 3101,
+          "user": "postgres",
+          "cmd": "/usr/lib/postgresql/17/bin/postgres -D /var/lib/postgresql/17/main",
+          "mem": 1.2
+        }
+      ],
+      "dmesg": [
+        "[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)",
+        "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet",
+        "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2654K rwdata, 11288K rodata, 4128K init, 4552K bss, 386918K reserved, 0K cma-reserved)",
+        "[86412.118204] INFO: task postgres:3188 blocked for more than 122 seconds.",
+        "[86412.118221]       Not tainted 7.1.0-1-amd64 #1 Debian 7.1.0-1",
+        "[86412.118229] \"echo 0 > /proc/sys/kernel/hung_task_timeout_secs\" disables this message.",
+        "[86412.118236] task:postgres        state:D stack:0     pid:3188  tgid:3188  ppid:3101   flags:0x00000002",
+        "[86412.118244] Call Trace:",
+        "[86412.118247]  <TASK>",
+        "[86412.118253]  __schedule+0x3f1/0xb90",
+        "[86412.118260]  schedule+0x27/0xf0",
+        "[86412.118266]  io_schedule+0x46/0x70",
+        "[86412.118271]  folio_wait_bit_common+0x13f/0x330",
+        "[86412.118278]  folio_wait_writeback+0x2b/0x80",
+        "[86412.118284]  __filemap_fdatawait_range+0x8a/0x110",
+        "[86412.118290]  file_write_and_wait_range+0x8d/0xd0",
+        "[86412.118296]  ext4_sync_file+0xed/0x360 [ext4]",
+        "[86412.118305]  __x64_sys_fsync+0x3b/0x70",
+        "[86412.118311]  do_syscall_64+0x82/0x190",
+        "[86412.118318]  entry_SYSCALL_64_after_hwframe+0x76/0x7e",
+        "[86412.118324]  </TASK>"
+      ],
+      "sysctl": {
+        "vm.dirty_ratio": "80",
+        "vm.dirty_background_ratio": "60",
+        "vm.dirty_expire_centisecs": "3000",
+        "vm.dirty_writeback_centisecs": "500"
+      }
+    }
+  ]
+}

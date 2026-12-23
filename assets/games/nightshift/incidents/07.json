@@ -1,0 +1,142 @@
+{
+  "section": 7,
+  "incidents": [
+    {
+      "id": "07-oom-restarts",
+      "title": "Search workers keep restarting",
+      "host": "search-wk-2",
+      "sev": 2,
+      "tier": 1,
+      "burn": 220,
+      "symptoms": [
+        "The worker process restarts every 20 to 30 minutes since 19:00",
+        "Each restart drops in-flight queries and users see 502s",
+        "Config release at 18:45, tuning for the holiday peak",
+        "Nothing in the app log before each restart"
+      ],
+      "suspects": [
+        { "id": "cache", "name": "Result cache sized larger than RAM", "fix": { "cmd": "sed -i 's/^cache_size = 40g/cache_size = 12g/' /etc/search/worker.conf && systemctl restart search-worker", "out": "" } },
+        { "id": "crash", "name": "A crash bug in the worker", "fix": { "cmd": "apt-get install -y search-worker=4.8.2-1", "out": "Setting up search-worker (4.8.2-1) ..." } },
+        { "id": "cpu", "name": "CPU starvation trips the health check", "fix": { "cmd": "sed -i 's/^timeout = 2s/timeout = 10s/' /etc/search/health.conf && systemctl reload search-health", "out": "" } }
+      ],
+      "cause": "cache",
+      "clues": {
+        "uptime": { "out": " 22:58:31 up 44 days,  3:20,  1 user,  load average: 2.10, 2.31, 2.20", "note": "Load 2.1 on 8 CPUs. Rules out CPU starvation.", "rules": ["cpu"] },
+        "dmesg": { "out": "[Wed Dec 23 22:41:07 2026] Out of memory: Killed process 8120 (search-worker) total-vm:43812004kB, anon-rss:31022180kB, file-rss:0kB, shmem-rss:0kB, UID:998 pgtables:61340kB oom_score_adj:0", "note": "The OOM killer killed search-worker at 31 GB of anonymous memory on a 32 GB host: no segfault, it filled RAM and was killed.", "rules": ["crash"], "confirm": "cache" },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    31890  29812    380      22        1698       1102\nSwap:       0      0      0", "note": "1 GB available out of 32: the restarted worker is filling memory again.", "confirm": "cache" },
+        "top": { "out": "  PID USER    RES  %MEM  %CPU COMMAND\n 9412 search 27.9g  87.5  140.0 search-worker", "note": "The new worker already holds 28 GB, 87% of RAM, and keeps growing toward its cache size." },
+        "vmstat": { "out": " r  b   swpd   free  buff  cache   si   so  us sy id wa\n 2  0      0    380    12   1686    0    0  17  4 79  0", "note": "Free and cache are nearly gone, and there is no swap to fall back on. CPUs are 79% idle.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   17.1    3.8      0.1    79.0", "note": "79% idle. Rules out CPU starvation.", "rules": ["cpu"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 9412  120.0    20.0   140.0  search-worker", "note": "The worker uses 1.4 CPUs, its normal share. Rules out CPU starvation.", "rules": ["cpu"] },
+        "pmap": { "out": " Address           Perm   Size     Rss     Pss  Anonymous  Mapping\n 7f2c40000000      rw-p 41943040 28311552 28311552   28311552  [anon]", "note": "One 40 GB anonymous mapping, 27 GB of it resident: the result cache, sized past the RAM of the host.", "confirm": "cache" }
+      },
+      "fixed": "With cache_size at 12g the worker levels off at 15 GB resident and is no longer killed.",
+      "why": "The holiday tuning set a 40 GB result cache on a 32 GB host, so the worker grew until the OOM killer picked it as the biggest memory user. This was growth by design, not a leak, so the fix was configuration. dmesg shows it at once: 'Out of memory: Killed process'.",
+      "lesson": "07-07-memory-methods"
+    },
+    {
+      "id": "07-two-jvms",
+      "title": "Reporting app crawls after the deploy",
+      "host": "reports-app-1",
+      "sev": 2,
+      "tier": 1,
+      "burn": 210,
+      "symptoms": [
+        "Page loads take 8 to 20 s since the 22:10 deploy",
+        "The deploy log shows a failed blue/green switch that was retried",
+        "16 GB host and the CPU is mostly idle",
+        "Disk alert on the root volume"
+      ],
+      "suspects": [
+        { "id": "swap", "name": "Too much anonymous memory, swapping", "fix": { "cmd": "systemctl stop reports@blue", "out": "" } },
+        { "id": "disk", "name": "Slow root volume", "fix": { "cmd": "aws ec2 modify-volume --volume-id vol-09ab2c71 --iops 6000", "out": "{ \"VolumeModification\": { \"VolumeId\": \"vol-09ab2c71\", \"ModificationState\": \"modifying\", \"TargetIops\": 6000 } }" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "aws autoscaling set-desired-capacity --auto-scaling-group-name reports --desired-capacity 4", "out": "" } },
+        { "id": "net", "name": "Packet loss to the database", "fix": { "cmd": "ethtool -G eth0 rx 4096", "out": "" } }
+      ],
+      "cause": "swap",
+      "clues": {
+        "uptime": { "out": " 22:31:12 up 80 days,  7:44,  1 user,  load average: 8.20, 7.90, 4.40", "note": "Load 8 on 4 CPUs, rising since the deploy. Load counts tasks waiting on disk, so it rules nothing out." },
+        "vmstat": { "out": " r  b   swpd   free  buff  cache   si   so  us sy id wa\n 1  7   6120    140     8    212   41   38   4  3 41 52", "note": "Pages move in and out of swap every second (si, so) and 7 tasks are blocked: anonymous memory does not fit in RAM.", "confirm": "swap" },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    15990  15610    140      10         240        210\nSwap:    8191   6120   2071", "note": "210 MB available and 6 GB already in swap.", "confirm": "swap" },
+        "top": { "out": "  PID USER     RES  %MEM COMMAND\n 3310 reports  7.9g  49.4 java\n 4471 reports  7.6g  47.5 java", "note": "Two report JVMs of 8 GB each on a 16 GB host: the old instance never stopped.", "confirm": "swap" },
+        "iostat": { "out": "Device       r/s     w/s  r_await  w_await  %util\nnvme0n1  10520.0  9700.0      3.1      4.0  100.0", "note": "The disk is 100% busy, but vmstat shows this traffic is swap. A busy disk is the symptom here, so it rules nothing out." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    4.2    3.1     51.8    40.9", "note": "CPUs idle or waiting on I/O. Rules out CPU saturation.", "rules": ["cpu"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    2.00     18.00    410.00    388.00\nretrans/s\n    0.00", "note": "No retransmits. Rules out packet loss.", "rules": ["net"] },
+        "sar mem": { "out": "pgpgin/s pgpgout/s   fault/s  majflt/s  pgfree/s pgscank/s pgscand/s pgsteal/s    %vmeff\n41984.0   38912.0   21040.0   10210.0   48820.0   52110.0    8840.0   21012.0     34.5", "note": "10,000 major faults a second: threads wait for pages read back from swap.", "confirm": "swap" }
+      },
+      "fixed": "Stopping the stale blue instance frees 8 GB. Swapping stops within a minute and pages load in 400 ms.",
+      "why": "The retried deploy left the old JVM running next to the new one, and two 8 GB heaps do not fit in 16 GB, so the kernel paged anonymous memory to swap. That is the bad kind of paging. vmstat shows it at once: si and so steadily non-zero.",
+      "lesson": "07-02-paging"
+    },
+    {
+      "id": "07-direct-reclaim",
+      "title": "Query API has 300 ms hiccups during the import",
+      "host": "olap-api-3",
+      "sev": 2,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": [
+        "p99 jumps from 40 ms to over 300 ms several times a minute",
+        "Free memory on the dashboard hovers near zero",
+        "No swap configured on this host",
+        "A nightly import writes 200 GB of files from 22:00"
+      ],
+      "suspects": [
+        { "id": "reclaim", "name": "Threads stall reclaiming memory themselves", "fix": { "cmd": "sysctl -w vm.min_free_kbytes=2097152", "out": "vm.min_free_kbytes = 2097152" } },
+        { "id": "cpu", "name": "CPU saturation from the import", "fix": { "cmd": "renice -n 19 -p 9204", "out": "9204 (process ID) old priority 0, new priority 19" } },
+        { "id": "disk", "name": "Import writes slow down API reads", "fix": { "cmd": "ionice -c 3 -p 9204", "out": "" } },
+        { "id": "net", "name": "Network saturated by the import", "fix": { "cmd": "tc qdisc replace dev eth0 root tbf rate 4gbit burst 512kb latency 50ms", "out": "" } }
+      ],
+      "cause": "reclaim",
+      "clues": {
+        "uptime": { "out": " 22:46:10 up 15 days,  1:30,  1 user,  load average: 4.40, 4.21, 3.80", "note": "Load 4.4 on 16 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   free  buff  cache   si   so     bi      bo  us sy id wa\n 4  1    310   120  58210    0    0   1210  412000  21 14 61  4", "note": "Free memory is nearly gone while the cache holds 58 GB of the import's pages. With no swap, si and so say nothing here. CPUs are 61% idle.", "rules": ["cpu"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    64221   5600    310      40       58311      51020\nSwap:       0      0      0", "note": "51 GB available: memory is not short, but free pages run out faster than they are refilled. Rules nothing out by itself." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   21.0   14.2      3.9    60.9", "note": "61% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "iostat": { "out": "Device       r/s      w/s  r_await  w_await  aqu-sz  %util\nnvme0n1   1210.0   3220.0     0.30      1.9     6.2   71.0", "note": "API reads take 0.3 ms even with the import writing: the disk is not what stalls them.", "rules": ["disk"] },
+        "sar dev": { "out": "IFACE    rxkB/s   txkB/s  %ifutil\neth0   412200.8  10221.3    13.19", "note": "13% of the link. Rules out the network.", "rules": ["net"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 9204   41.0   118.0   159.0  import\n 2201  210.0    88.0   298.0  olap-api", "note": "olap-api spends a lot of time in the kernel for a query engine. It does not say on what." },
+        "sar mem": { "out": "pgpgin/s pgpgout/s   fault/s  majflt/s  pgfree/s pgscank/s pgscand/s pgsteal/s    %vmeff\n 1210.0  412000.0    9120.0      0.40   98120.0   41200.0   38810.0   30110.0     37.6", "note": "pgscand/s is 38,810: application threads scan for free pages themselves in direct reclaim, not only kswapd.", "confirm": "reclaim" },
+        "drsnoop": { "out": "TIME(s)   COMM        PID     LAT(ms)  PAGES\n0.412     olap-api    2201     212.40     32\n1.118     olap-api    2201     188.03     32", "note": "olap-api waits 190 to 210 ms in direct reclaim, the size of the hiccups.", "confirm": "reclaim" }
+      },
+      "fixed": "With min_free_kbytes at 2 GB, kswapd wakes earlier and stays ahead of the import. Direct reclaim stops and p99 settles at 45 ms.",
+      "why": "The import filled memory with page cache faster than kswapd could free it, so free pages fell to the min watermark and API threads had to reclaim memory themselves before each allocation. sar -B shows non-zero pgscand/s, and drsnoop names the waiting process and its latency at once.",
+      "lesson": "07-05-reclaim"
+    },
+    {
+      "id": "07-remote-memory",
+      "title": "Database 30% slower on the new two-socket server",
+      "host": "pg-primary-2s",
+      "sev": 3,
+      "tier": 3,
+      "burn": 340,
+      "symptoms": [
+        "Migrated from a one-socket host on Monday: more cores, more RAM",
+        "Query latency up 30% at the same query rate",
+        "CPU 35% busy; no disk or network alerts",
+        "The buffer pool is 160 GB of 512 GB"
+      ],
+      "suspects": [
+        { "id": "numa", "name": "Memory on the other socket", "fix": { "cmd": "systemctl set-property postgresql.service AllowedCPUs=0-23 AllowedMemoryNodes=0 && systemctl restart postgresql", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "psql -c \"ALTER SYSTEM SET max_parallel_workers = 4\" -c \"SELECT pg_reload_conf()\"", "out": "ALTER SYSTEM\n pg_reload_conf\n----------------\n t\n(1 row)" } },
+        { "id": "swap", "name": "Buffer pool pages swapped out", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "disk", "name": "Slower data disks", "fix": { "cmd": "echo none > /sys/block/nvme1n1/queue/scheduler", "out": "" } }
+      ],
+      "cause": "numa",
+      "clues": {
+        "uptime": { "out": " 23:22:15 up 2 days,  9:41,  1 user,  load average: 16.80, 16.40, 16.10", "note": "Load 17 on 48 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall   29.8    5.1      0.6    64.5", "note": "65% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n17  0    0    0  30  5 64  1", "note": "No swapping and nothing blocked on I/O. Rules out swap and the disk.", "rules": ["swap", "disk"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:   515840  21210 323880  163900      170750     330700\nSwap:    8191      0   8191", "note": "330 GB available and swap untouched. Rules out swapping.", "rules": ["swap"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme1n1 140.0  610.0     0.1      0.2    4.0", "note": "The data disks are 4% busy with fast I/O. Rules out the disk.", "rules": ["disk"] },
+        "pidstat": { "out": "  PID    %usr %system    %CPU   CPU  Command\n 4188   61.0     8.0    69.0     3  postgres\n 4211   58.0     9.0    67.0    31  postgres\n 4230   60.0     7.0    67.0    40  postgres", "note": "Backends run on CPUs of both sockets, 0 to 23 and 24 to 47. Normal for the scheduler, so it rules nothing out." },
+        "perf stat": { "out": " Performance counter stats for 'system wide':\n\n  912,004,331,210      cycles\n  374,120,881,002      instructions        #    0.41  insn per cycle", "note": "IPC 0.41: the CPUs stall on memory. Consistent with remote access, but not proof." },
+        "numastat": { "out": "Per-node process memory usage (in MBs) for PID 4120 (postgres)\n                  Node 0     Node 1      Total\nShared         163840.2       12.4   163852.6\nTotal          164390.1      402.8   164792.9", "note": "The whole 160 GB buffer pool sits on node 0, yet half the backends run on node 1: each of their buffer hits crosses the interconnect.", "confirm": "numa" },
+        "numactl": { "out": "available: 2 nodes (0-1)\nnode 0 free: 92012 MB\nnode 1 free: 231868 MB\nnode distances:\nnode   0   1\n  0:  10  21\n  1:  21  10", "note": "Remote access costs 21 against 10 local, and node 0 is full while node 1 is nearly empty.", "confirm": "numa" }
+      },
+      "fixed": "Bound to node 0's CPUs and memory, postgres serves every buffer hit locally, and query latency drops below the old host's.",
+      "why": "The postmaster touched the whole buffer pool from node 0, so first-touch placed it all there, while the scheduler ran half the backends on node 1, one hop away. numastat -p shows where a process's memory lives at once, and numactl -H shows the distance.",
+      "lesson": "07-04-memory-hardware"
+    }
+  ]
+}

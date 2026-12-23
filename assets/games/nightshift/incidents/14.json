@@ -1,0 +1,117 @@
+{
+  "section": 14,
+  "incidents": [
+    {
+      "id": "14-sleep-loop",
+      "title": "Two CPUs busy on an idle staging node",
+      "host": "app-node-9",
+      "sev": 3,
+      "tier": 1,
+      "burn": 190,
+      "symptoms": ["Two CPUs busy on a staging node with no traffic", "The only change: a new metrics sidecar", "The sidecar's own status page says it is idle, waiting for work", "Load average 2.1"],
+      "suspects": [
+        { "id": "loop", "name": "Sidecar sleeping in a tight loop", "fix": { "cmd": "sed -i 's/^poll_interval = 1us/poll_interval = 1s/' /etc/metrics-sidecar.conf && systemctl restart metrics-sidecar", "out": "" } },
+        { "id": "app", "name": "Main app busy", "fix": { "cmd": "systemctl set-property app.service CPUQuota=100%", "out": "" } },
+        { "id": "irq", "name": "Interrupt storm", "fix": { "cmd": "systemctl restart irqbalance", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "loop",
+      "clues": {
+        "uptime": { "out": " 22:51:30 up 6 days,  9:12,  1 user,  load average: 2.10, 2.08, 2.05", "note": "Load 2 on an idle node: something keeps two CPUs' worth of tasks runnable. Rules nothing out yet." },
+        "top": { "out": "%Cpu(s):  2.3 us, 10.1 sy,  0.0 ni, 87.4 id,  0.0 wa\n  PID USER      %CPU COMMAND\n 2211 sidecar   182.0 metrics-sidecar\n 1880 app         1.2 java", "note": "The sidecar uses nearly two CPUs, mostly in sys; the app is idle. Rules out the app.", "rules": ["app"] },
+        "pidstat": { "out": "   TGID       TID    cswch/s nvcswch/s  Command\n   2211         -       0.00      0.00  metrics-sidecar\n      -      2214   18210.00      1.00  |__metrics-sidecar\n      -      2215   18190.00      0.00  |__metrics-sidecar", "note": "Each of the sidecar's 16 threads goes to sleep 18,000 times a second: it sleeps and wakes in a loop.", "confirm": "loop" },
+        "mpstat": { "out": "CPU    %usr   %sys   %irq   %soft   %idle\nall     2.3   10.1    0.1     0.3    87.2", "note": "Interrupt and softirq time are near zero. Rules out an interrupt storm.", "rules": ["irq"] },
+        "vmstat": { "out": " r  b   si   so     in      cs  us sy id wa\n 2  0    0    0  41220  291044   2 10 87  0", "note": "291,000 context switches a second on an idle node, and no swapping.", "rules": ["swap"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           31842        4120       21880          20        5842       27110\nSwap:              0           0           0", "note": "27 GB available. Rules out memory pressure.", "rules": ["swap"] },
+        "perf ftrace": { "out": "# perf ftrace latency -T do_nanosleep -a -- sleep 10\n#   DURATION     |      COUNT | GRAPH                                          |\n    32 -   64 us |    2881204 | ############################################## |\n    64 -  128 us |      12090 |                                                |\n\n# statistics  (in usec)\n  total time:             158002118\n    avg time:                    54\n     max time:                  210\n     min time:                   51\n        count:              2893294", "note": "do_nanosleep returns after 51 to 64 µs, 2.9 million times in ten seconds: tiny sleeps stretched by timer slack, in a loop.", "confirm": "loop" },
+        "trace-cmd": { "out": " metrics-sidecar-2214  [004] 81234.112003: sched_switch: prev_comm=metrics-sidecar prev_pid=2214 prev_prio=120 prev_state=S ==> next_comm=swapper/4 next_pid=0 next_prio=120\n          <idle>-0     [004] 81234.112058: sched_wakeup: comm=metrics-sidecar pid=2214 prio=120 target_cpu=004", "note": "The sidecar sleeps and is woken 55 µs later, over and over: a polling loop with a tiny sleep.", "confirm": "loop" }
+      },
+      "fixed": "Polling once a second, the sidecar drops to 0.1% CPU and the node goes quiet.",
+      "why": "A config typo set the poll interval to 1 µs, so each thread called nanosleep in a tight loop. Timer slack stretched each sleep to about 50 µs, but every round still cost two context switches and a timer, burning two CPUs in the kernel. trace-cmd's sched events and perf ftrace latency on do_nanosleep show the loop directly.",
+      "lesson": "14-11-trace-cmd"
+    },
+    {
+      "id": "14-gpe-storm",
+      "title": "One build host is 20% slower than its twins",
+      "host": "build-07",
+      "sev": 3,
+      "tier": 1,
+      "burn": 200,
+      "symptoms": ["Builds on build-07 take 20% longer than on its twins", "One CPU is pegged even when no build runs", "Same hardware, kernel and BIOS as the other build hosts", "The host was moved to a new rack last week"],
+      "suspects": [
+        { "id": "gpe", "name": "ACPI interrupt storm", "fix": { "cmd": "echo disable > /sys/firmware/acpi/interrupts/gpe6F", "out": "" } },
+        { "id": "job", "name": "A stray build process", "fix": { "cmd": "pkill -f gradle-daemon", "out": "" } },
+        { "id": "disk", "name": "Slow disk", "fix": { "cmd": "echo mq-deadline > /sys/block/sda/queue/scheduler", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "gpe",
+      "clues": {
+        "top": { "out": "%Cpu0  :  0.0 us, 71.8 sy,  0.0 ni,  0.0 id,  0.0 wa, 28.2 hi\n  PID USER      %CPU COMMAND\n   41 root       99.7 kworker/0:1+kacpid\n  912 build       0.3 gradle-daemon", "note": "A kernel worker serving the ACPI workqueue (kacpid) pins CPU 0; no build process is busy. Rules out a stray build.", "rules": ["job"] },
+        "mpstat": { "out": "CPU    %usr   %sys   %irq  %soft  %iowait   %idle\nall     0.4    4.6    1.8    0.0      0.0    93.2\n  0     0.0   71.8   28.2    0.0      0.0     0.0", "note": "CPU 0 is all kernel and hardware interrupt time while the rest idle, and nothing waits on disk. Rules out the disk.", "rules": ["disk"] },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nsda         3.0      48.0     0.90    0.00    0.3", "note": "The disk is idle. Rules out the disk.", "rules": ["disk"] },
+        "vmstat": { "out": " r  b   si   so     in     cs  us sy id wa\n 1  0    0    0   9420   1210   0  5 93  0", "note": "9,400 interrupts a second on an idle box and no swapping. Rules out memory pressure.", "rules": ["swap"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           64216        3120       52880          20        8216       60120\nSwap:           4095           0        4095", "note": "60 GB available. Rules out memory pressure.", "rules": ["swap"] },
+        "perf record": { "out": "[ perf record: Captured and wrote 4.1 MB perf.data (12011 samples) ]\n  Overhead  Command      Symbol\n    38.1%   kworker/0:1  [k] acpi_ex_system_io_space_handler\n    21.4%   kworker/0:1  [k] acpi_ps_parse_loop", "note": "The busy kernel worker spends its time interpreting ACPI bytecode.", "confirm": "gpe" },
+        "perf ftrace": { "out": "# perf ftrace -G acpi_os_execute_deferred -a sleep 5\n 0)               |  acpi_os_execute_deferred() {\n 0)               |    acpi_ev_asynch_execute_gpe_method() {\n 0) # 1180.402 us |      acpi_ns_evaluate();\n 0) # 1182.913 us |    }\n 0) # 1183.770 us |  }", "note": "Each deferred call runs a GPE method that takes 1.2 ms, and they come back to back on CPU 0.", "confirm": "gpe" },
+        "funcgraph": { "out": " 0)               |  acpi_ev_asynch_execute_gpe_method() {\n 0) # 1179.880 us |    acpi_ns_evaluate();\n 0) # 1181.204 us |  }\n 0)               |  acpi_ev_asynch_execute_gpe_method() {", "note": "The same GPE method runs again the moment it finishes: the event never stops firing.", "confirm": "gpe" }
+      },
+      "fixed": "With GPE 0x6F disabled, the ACPI interrupt stops firing, CPU 0 goes idle and builds match the other hosts.",
+      "why": "After the move one ACPI general purpose event fired without pause, so the kernel ran its handler method in the kacpid worker over and over, pinning CPU 0. A function_graph trace of the kernel worker shows every call with its time, which points straight at the GPE method.",
+      "lesson": "14-08-call-graphs"
+    },
+    {
+      "id": "14-recvmsg-waits",
+      "title": "Checkout p99 at 320 ms; a profile blames the kernel",
+      "host": "checkout-api-4",
+      "sev": 2,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": ["Checkout p99 at 320 ms since 22:30, normally 60 ms", "A teammate's function profile shows tcp_recvmsg averaging 40 ms and blames the kernel", "Every checkout calls the pricing service", "CPU 20% busy"],
+      "suspects": [
+        { "id": "upstream", "name": "Pricing service answering slowly", "fix": { "cmd": "curl -s -X PUT localhost:8500/v1/kv/checkout/flags/price_cache -d on", "out": "true" } },
+        { "id": "kernel", "name": "Slow kernel TCP receive path", "fix": { "cmd": "sysctl -w net.ipv4.tcp_rmem='4096 131072 16777216'", "out": "net.ipv4.tcp_rmem = 4096 131072 16777216" } },
+        { "id": "loss", "name": "Packet loss and retransmits", "fix": { "cmd": "ip route replace 10.40.8.0/24 via 10.40.2.1 dev eth1", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property checkout-api.service CPUWeight=1000", "out": "" } }
+      ],
+      "cause": "upstream",
+      "clues": {
+        "uptime": { "out": " 22:58:01 up 17 days,  5:40,  1 user,  load average: 1.80, 1.72, 1.66", "note": "Load 1.8 on 8 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys   %soft   %idle\nall    14.1    3.2     1.1    81.6", "note": "82% idle with little sys or softirq time. A slow kernel receive path would burn kernel CPU; rules it out, and CPU saturation too.", "rules": ["kernel", "cpu"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    1.00    210.00  12880.00  13010.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      0.00      0.20      0.00      1.00", "note": "Almost no retransmits. Rules out packet loss.", "rules": ["loss"] },
+        "perf ftrace": { "out": "# perf ftrace profile -G tcp_recvmsg -a -- sleep 10\n#   Total (us)   Avg (us)   Max (us)      Count   Function\n   41208113.2    40008.8   212004.1       1030   tcp_recvmsg\n   41190110.6    39991.4   211998.0       1030   sk_wait_data\n       9812.1        9.5       88.1       2060   tcp_recvmsg_locked", "note": "sk_wait_data holds 99.96% of tcp_recvmsg's time: the kernel is just waiting for the reply to arrive.", "confirm": "upstream" },
+        "ss": { "out": "ESTAB 0 0 10.40.2.11:51220 10.40.8.30:8443 users:((\"checkout-api\",pid=6120,fd=88))\n     cubic rtt:0.24/0.06 ato:40 mss:8948 cwnd:10 bytes_received:8812004 app_limited", "note": "The round trip to pricing is 0.24 ms, so the 40 ms is not the network: the pricing service takes that long to answer.", "confirm": "upstream" },
+        "offcputime": { "out": "    finish_task_switch\n    schedule\n    schedule_timeout\n    sk_wait_data\n    tcp_recvmsg_locked\n    tcp_recvmsg\n    inet_recvmsg\n    sock_recvmsg\n    -                checkout-api (6120)\n        41208113", "note": "Checkout's threads are blocked in sk_wait_data, off-CPU, waiting for pricing's reply.", "confirm": "upstream" }
+      },
+      "fixed": "With cached prices, checkout skips the slow call and p99 returns to 65 ms while the pricing team fixes their service.",
+      "why": "The function profiler measures wall time, sleep included, so tcp_recvmsg looked slow while it simply waited for the pricing service to reply. perf ftrace profile -G tcp_recvmsg splits that time by child: sk_wait_data holds nearly all of it, and ss shows a 0.24 ms network round trip.",
+      "lesson": "14-12-perf-ftrace"
+    },
+    {
+      "id": "14-smi",
+      "title": "Order gateway p99.9 jumps to 1.3 ms in bursts",
+      "host": "trade-gw-1",
+      "sev": 2,
+      "tier": 3,
+      "burn": 340,
+      "symptoms": ["Order gateway p99.9 jumps to 1.3 ms in bursts; p50 is 18 µs", "The hot thread is pinned to isolated CPU 3 and busy-polls the NIC", "No interrupts, context switches or page faults line up with the spikes", "Firmware was updated with the rest of the fleet last week"],
+      "suspects": [
+        { "id": "smi", "name": "Firmware SMIs stealing the CPU", "fix": { "cmd": "racadm set BIOS.SysProfileSettings.SysProfile PerfOptimized", "out": "[Key=BIOS.Setup.1-1#SysProfileSettings]\nRESULT: Object value modified successfully" } },
+        { "id": "irq", "name": "Device interrupts on CPU 3", "fix": { "cmd": "echo 7 > /proc/irq/default_smp_affinity", "out": "" } },
+        { "id": "preempt", "name": "Another thread preempting the hot thread", "fix": { "cmd": "taskset -a -p -c 0-2 9120", "out": "pid 9120's current affinity list: 0-7\npid 9120's new affinity list: 0-2" } },
+        { "id": "cstate", "name": "Deep C-state exit latency", "fix": { "cmd": "cpupower -c 3 idle-set -D 0", "out": "Idlestate 1 disabled on CPU 3\nIdlestate 2 disabled on CPU 3" } }
+      ],
+      "cause": "smi",
+      "clues": {
+        "uptime": { "out": " 22:15:44 up 4 days,  6:20,  1 user,  load average: 1.10, 1.08, 1.06", "note": "Load 1.1 on 8 CPUs: only the polling thread runs. Rules nothing out." },
+        "mpstat": { "out": "CPU    %usr   %sys   %irq   %soft   %idle\n  3    99.8    0.2    0.0     0.0     0.0", "note": "CPU 3 is 100% busy in user mode: it never idles, so it never enters a C-state, and it serves no interrupts. Rules out C-states and interrupts.", "rules": ["cstate", "irq"] },
+        "pidstat": { "out": "   TGID       TID    cswch/s nvcswch/s  Command\n   4410         -       0.10      0.00  trade-gw\n      -      4412       0.00      0.00  |__gw-poll", "note": "The polling thread never switches out, voluntarily or not. Rules out preemption.", "rules": ["preempt"] },
+        "cpupower": { "out": "CPUidle driver: intel_idle\nNumber of idle states: 3\nAvailable idle states: POLL C1E C6", "note": "Deep states exist, but CPU 3 never goes idle to use them. Rules nothing out by itself." },
+        "turbostat": { "out": "Core  CPU  Avg_MHz  Busy%  Bzy_MHz  TSC_MHz   IRQ   SMI   C1%   C6%\n   -    -      411  11.40     3598     3000  1210   412  0.21  86.12\n   3    3     3591  99.92     3594     3000     0   412  0.00   0.00", "note": "412 SMIs per interval on every CPU: the firmware takes the whole machine for System Management Interrupts the OS cannot see. CPU 3 never reaches C6.", "rules": ["cstate"], "confirm": "smi" },
+        "perf stat": { "out": " Performance counter stats for 'system wide':\n\n               412      msr/smi/\n\n       5.001223410 seconds time elapsed", "note": "The CPU's own SMI counter: 412 in 5 seconds, about one every 12 ms.", "confirm": "smi" }
+      },
+      "fixed": "With the performance profile the firmware stops its frequent SMIs; after the maintenance-window reboot p99.9 settles at 24 µs.",
+      "why": "The new power profile let the firmware manage the CPUs through System Management Interrupts, which freeze every core for up to a millisecond and leave no trace in kernel counters. The only signs are gaps in time and the SMI counter: turbostat's SMI column, or the hwlat tracer on a spare host.",
+      "lesson": "14-09-hardware-noise"
+    }
+  ]
+}

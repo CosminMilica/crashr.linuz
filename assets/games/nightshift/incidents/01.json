@@ -1,0 +1,74 @@
+{
+  "section": 1,
+  "incidents": [
+    {
+      "id": "01-disks-blamed",
+      "title": "Ticket: the database disks are slow",
+      "host": "orders-db-3",
+      "sev": 3,
+      "tier": 1,
+      "burn": 210,
+      "symptoms": [
+        "DB team ticket: queries over 1 s went from none to dozens per hour this week",
+        "Disk dashboard shows nvme1n1 about 80% busy and climbing",
+        "Query rate is the same as last week",
+        "Twin hosts orders-db-1 and orders-db-2 run the same load and are fine"
+      ],
+      "suspects": [
+        { "id": "slowvol", "name": "Volume too slow for the load", "fix": { "cmd": "aws ec2 modify-volume --volume-id vol-0f3a91c2 --iops 16000", "out": "{ \"VolumeModification\": { \"VolumeId\": \"vol-0f3a91c2\", \"ModificationState\": \"modifying\", \"TargetIops\": 16000 } }" } },
+        { "id": "faildisk", "name": "A failing disk", "fix": { "cmd": "mdadm /dev/md0 --fail /dev/nvme2n1 --remove /dev/nvme2n1", "out": "mdadm: set /dev/nvme2n1 faulty in /dev/md0\nmdadm: hot removed /dev/nvme2n1 from /dev/md0" } },
+        { "id": "cpu", "name": "CPU saturation from heavier queries", "fix": { "cmd": "psql -c \"SELECT pg_cancel_backend(pid) FROM pg_stat_activity WHERE state = 'active' AND now() - query_start > interval '30 s'\"", "out": " pg_cancel_backend\n-------------------\n t\n(1 row)" } },
+        { "id": "squeeze", "name": "Page cache squeezed by another process", "fix": { "cmd": "systemctl stop proto-ingest", "out": "" } }
+      ],
+      "cause": "squeeze",
+      "clues": {
+        "uptime": { "out": " 23:14:08 up 63 days,  4:18,  1 user,  load average: 5.82, 5.40, 5.11", "note": "Load 5.8 on 16 CPUs is moderate, and load also counts tasks waiting on disk. Rules nothing out yet." },
+        "vmstat": { "out": " r  b   swpd   free   buff  cache   si   so    bi    bo  us sy id wa\n 2  6      0    412     88   2809    0    0 97920  2210   9  3 61 27", "note": "2 runnable on 16 CPUs and 6 blocked on I/O, with only 2.8 GB in the cache column. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    8.9    3.1     26.8    61.2", "note": "The CPUs are 61% idle and the rest is mostly iowait. Rules out CPU saturation.", "rules": ["cpu"] },
+        "iostat": { "out": "Device      r/s      rkB/s  r_await  aqu-sz  %util\nnvme1n1  6120.0    97920.0     4.6    28.1   99.6", "note": "At one-second resolution the disk sits at 100% with a deep queue, yet each read takes a normal 4.6 ms: the disk works, it is just asked for far more reads than before. Rules out a failing disk.", "rules": ["faildisk"] },
+        "free": { "out": "        total    used    free  shared  buff/cache  available\nMem:    64221   60912     412     210        2897       2610", "note": "A 64 GB database host with under 3 GB of buff/cache: a process holds the memory that should cache the database files.", "confirm": "squeeze" },
+        "top": { "out": "MiB Mem :  64221 total,    412 free,  60912 used,   2897 buff/cache\n  PID USER      RES  %CPU  %MEM COMMAND\n 9021 svc     47.8g  12.0  74.4 proto-ingest\n 2210 postgres  6.1g  21.3   9.5 postgres", "note": "proto-ingest holds 48 GB, three quarters of RAM. That memory used to be page cache for the database.", "confirm": "squeeze" },
+        "dmesg": { "out": "[Mon Dec 21 10:02:44 2026] IPv6: ADDRCONF(NETDEV_CHANGE): eth0: link becomes ready\n[Mon Dec 21 10:02:51 2026] EXT4-fs (nvme1n1): mounted filesystem with ordered data mode", "note": "No I/O errors, resets or timeouts in the kernel log. Rules out a failing disk.", "rules": ["faildisk"] },
+        "cachestat": { "out": "    HITS   MISSES  DIRTIES  HITRATIO   BUFFERS_MB  CACHED_MB\n   56102     5544      120    91.01%           88       2809\n   55870     5610      104    90.87%           88       2805", "note": "Page cache hit ratio 91%, against 98% on the twin hosts: four times the misses, and every miss is a disk read.", "confirm": "squeeze" },
+        "offcputime": { "out": "    finish_task_switch\n    io_schedule\n    filemap_read\n    ext4_file_read_iter\n    vfs_read\n    -                postgres (2210)\n        18304112", "note": "Postgres spends 18 s off CPU in file system reads: the slow part is on the request path, and it is reads that miss the cache.", "rules": ["cpu"] }
+      },
+      "fixed": "proto-ingest moves to its own host. The page cache grows back to 50 GB, the hit ratio climbs to 98%, and the slow queries stop.",
+      "why": "A prototype app grew to 48 GB and the kernel took that memory from the page cache, so more reads missed and went to disk. The disks only carried the symptom. free shows it at once: almost no buff/cache on a database host, and cachestat compares the hit ratio with a healthy twin.",
+      "lesson": "01-11-two-cases"
+    },
+    {
+      "id": "01-steal",
+      "title": "API p99 doubled and nothing changed",
+      "host": "api-7",
+      "sev": 3,
+      "tier": 1,
+      "burn": 190,
+      "symptoms": [
+        "p99 latency 410 ms on api-7 (normally 190 ms)",
+        "Request rate is flat and there was no deploy since Friday",
+        "CPU dashboard shows 55% busy, up from 40%",
+        "The other hosts in the api group are fine"
+      ],
+      "suspects": [
+        { "id": "steal", "name": "Noisy neighbor on the physical host", "fix": { "cmd": "aws ec2 stop-instances --instance-ids i-0b7e41d2 && aws ec2 start-instances --instance-ids i-0b7e41d2", "out": "{ \"StartingInstances\": [ { \"InstanceId\": \"i-0b7e41d2\", \"CurrentState\": { \"Name\": \"pending\" } } ] }" } },
+        { "id": "cpu", "name": "App needs more CPU", "fix": { "cmd": "aws autoscaling set-desired-capacity --auto-scaling-group-name api --desired-capacity 12", "out": "" } },
+        { "id": "disk", "name": "Slow EBS volume", "fix": { "cmd": "aws ec2 modify-volume --volume-id vol-0c1288ae --iops 6000", "out": "{ \"VolumeModification\": { \"VolumeId\": \"vol-0c1288ae\", \"ModificationState\": \"modifying\", \"TargetIops\": 6000 } }" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=10", "out": "vm.swappiness = 10" } }
+      ],
+      "cause": "steal",
+      "clues": {
+        "uptime": { "out": " 23:41:19 up 12 days,  2:05,  1 user,  load average: 5.10, 4.88, 4.61", "note": "Load 5.1 on 4 vCPUs: more threads want a CPU than get one. Rules nothing out yet." },
+        "vmstat": { "out": " r  b   si   so  us sy id wa st\n 5  0    0    0  31  6 26  0 37", "note": "st is 37%: the hypervisor gives a third of your CPU time to another tenant while your threads wait. No swapping.", "rules": ["swap"], "confirm": "steal" },
+        "top": { "out": "%Cpu(s): 31.0 us,  6.2 sy,  0.0 ni, 25.8 id,  0.0 wa,  0.0 hi,  0.0 si, 37.0 st\n  PID USER  %CPU COMMAND\n 1408 api   142.0 api-server", "note": "37.0 st in the CPU line: time stolen by the host for someone else.", "confirm": "steal" },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait  %steal   %idle\nall   31.0    6.2      0.0    37.0    25.8", "note": "%steal is 37 and %iowait is 0. Rules out the disk.", "rules": ["disk"], "confirm": "steal" },
+        "pidstat": { "out": "  PID    %usr %system    %CPU  Command\n 1408  118.0    24.0   142.0  api-server", "note": "api-server uses 1.4 CPUs, the same as on the healthy hosts: the app is not doing more work.", "rules": ["cpu"] },
+        "iostat": { "out": "Device    r/s    w/s  r_await  w_await  %util\nnvme0n1   3.0   41.0     0.6      1.1    2.3", "note": "The disk is nearly idle with normal latency. Rules out the disk.", "rules": ["disk"] },
+        "free": { "out": "        total   used   free  shared  buff/cache  available\nMem:    15842   5210   1820      12        8812      10301\nSwap:       0      0      0", "note": "10 GB available and no swap. Rules out memory pressure.", "rules": ["swap"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    3.00    214.00   9120.00   9874.00\nretrans/s\n     0.00", "note": "Same connection rate as the healthy hosts and no retransmits: the load did not grow.", "rules": ["cpu"] }
+      },
+      "fixed": "After stop and start the instance lands on another physical host. Steal falls to 0% and p99 returns to 190 ms.",
+      "why": "Another tenant on the same physical host took CPU time, and the hypervisor counted it as steal. Your own load had not changed, yet requests waited for a CPU. vmstat or top show it at once in the st column.",
+      "lesson": "01-09-the-cloud"
+    }
+  ]
+}

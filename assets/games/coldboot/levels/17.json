@@ -1,0 +1,1078 @@
+{
+  "section": 17,
+  "title": "Virtualization",
+  "story": "A VM that will not boot, a container host out of disk, and a Python service that cannot find its packages.",
+  "levels": [
+    {
+      "id": "17.1",
+      "title": "The build VM will not boot",
+      "tagline": "A hypervisor without its module",
+      "story": "Since this morning's reboot the CI pipeline has no build machine: its VM on linuz-01 is down.\nStart it again.",
+      "lessons": [
+        "17-01-hypervisors"
+      ],
+      "hints": [
+        {
+          "lesson": "17-01-hypervisors",
+          "text": "On Linux the usual stack is KVM (a kernel module, `/dev/kvm`) plus a QEMU process per VM, managed with libvirt (`virsh`)."
+        },
+        {
+          "lesson": "17-01-hypervisors",
+          "text": "Paravirtual drivers (virtio) beat pretending to be real hardware, and VT-x or AMD-V let guests run on the real CPU."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the build VM",
+          "check": {
+            "saw": "ci-runner"
+          }
+        },
+        {
+          "text": "Give the host its /dev/kvm back",
+          "check": {
+            "file_exists": "/dev/kvm"
+          }
+        },
+        {
+          "text": "Start the VM",
+          "check": {
+            "flag": "vm-up"
+          }
+        }
+      ],
+      "par": [
+        "virsh list --all",
+        "sudo modprobe kvm_intel",
+        "virsh start ci-runner"
+      ],
+      "panel": [
+        "units",
+        "procs"
+      ],
+      "fs": {
+        "/proc/cpuinfo": "processor\t: 0\nvendor_id\t: GenuineIntel\ncpu family\t: 6\nmodel\t\t: 158\nmodel name\t: Intel(R) Xeon(R) E-2236 CPU @ 3.40GHz\ncpu MHz\t\t: 3400.000\ncache size\t: 12288 KB\ncore id\t\t: 0\ncpu cores\t: 4\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb invpcid_single ssbd ibrs ibpb stibp tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp md_clear flush_l1d arch_capabilities\n\nprocessor\t: 1\nvendor_id\t: GenuineIntel\ncpu family\t: 6\nmodel\t\t: 158\nmodel name\t: Intel(R) Xeon(R) E-2236 CPU @ 3.40GHz\ncpu MHz\t\t: 3400.000\ncache size\t: 12288 KB\ncore id\t\t: 1\ncpu cores\t: 4\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb invpcid_single ssbd ibrs ibpb stibp tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp md_clear flush_l1d arch_capabilities\n\nprocessor\t: 2\nvendor_id\t: GenuineIntel\ncpu family\t: 6\nmodel\t\t: 158\nmodel name\t: Intel(R) Xeon(R) E-2236 CPU @ 3.40GHz\ncpu MHz\t\t: 3400.000\ncache size\t: 12288 KB\ncore id\t\t: 2\ncpu cores\t: 4\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb invpcid_single ssbd ibrs ibpb stibp tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp md_clear flush_l1d arch_capabilities\n\nprocessor\t: 3\nvendor_id\t: GenuineIntel\ncpu family\t: 6\nmodel\t\t: 158\nmodel name\t: Intel(R) Xeon(R) E-2236 CPU @ 3.40GHz\ncpu MHz\t\t: 3400.000\ncache size\t: 12288 KB\ncore id\t\t: 3\ncpu cores\t: 4\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb invpcid_single ssbd ibrs ibpb stibp tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx rdseed adx smap clflushopt intel_pt xsaveopt xsavec xgetbv1 xsaves dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp md_clear flush_l1d arch_capabilities\n",
+        "/var/lib/libvirt/images/ci-runner.qcow2": {
+          "content": "QFIû",
+          "size": 21474836480,
+          "owner": "libvirt-qemu",
+          "group": "kvm"
+        },
+        "/var/lib/libvirt/images/win-test.qcow2": {
+          "content": "QFIû",
+          "size": 42949672960,
+          "owner": "libvirt-qemu",
+          "group": "kvm"
+        },
+        "/home/ana/notes.txt": "Tried VirtualBox on this box for a week. Removed it again yesterday. - previous admin\n"
+      },
+      "env": {
+        "LIBVIRT_DEFAULT_URI": "qemu:///system"
+      },
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": [
+            "ana",
+            "sudo",
+            "libvirt"
+          ]
+        }
+      ],
+      "units": [
+        {
+          "name": "libvirtd",
+          "desc": "libvirt legacy monolithic daemon",
+          "exec": "/usr/sbin/libvirtd --timeout 120",
+          "proc": {
+            "cmd": "/usr/sbin/libvirtd --timeout 120",
+            "user": "root"
+          }
+        }
+      ],
+      "procs": [
+        {
+          "pid": 811,
+          "user": "root",
+          "cmd": "/usr/sbin/libvirtd --timeout 120",
+          "unit": "libvirtd",
+          "mem": 0.6
+        }
+      ],
+      "modules": [
+        {
+          "name": "kvm_intel",
+          "loaded": false,
+          "size": 413696,
+          "desc": "Kernel-based Virtual Machine support for Intel VT-x",
+          "path": "arch/x86/kvm/kvm-intel.ko.xz",
+          "params": [
+            "nested:bool",
+            "ept:bool"
+          ],
+          "onLoad": [
+            {
+              "write": [
+                "/dev/kvm",
+                ""
+              ]
+            },
+            {
+              "mode": [
+                "/dev/kvm",
+                "660"
+              ]
+            },
+            {
+              "set": "kvm"
+            }
+          ]
+        },
+        {
+          "name": "kvm",
+          "loaded": false,
+          "size": 1404928,
+          "desc": "Kernel-based Virtual Machine",
+          "path": "arch/x86/kvm/kvm.ko.xz"
+        },
+        {
+          "name": "kvm_amd",
+          "loaded": false,
+          "size": 217088,
+          "desc": "Kernel-based Virtual Machine support for AMD-V",
+          "path": "arch/x86/kvm/kvm-amd.ko.xz"
+        },
+        {
+          "name": "irqbypass",
+          "loaded": true,
+          "size": 12288,
+          "used": 0,
+          "desc": "IRQ bypass manager utility module"
+        },
+        {
+          "name": "e1000e",
+          "loaded": true,
+          "size": 368640,
+          "used": 0,
+          "desc": "Intel(R) PRO/1000 Network Driver"
+        },
+        {
+          "name": "ext4",
+          "loaded": true,
+          "size": 1196032,
+          "used": 1,
+          "desc": "Fourth Extended Filesystem"
+        },
+        {
+          "name": "bridge",
+          "loaded": true,
+          "size": 417792,
+          "used": 0,
+          "desc": "Ethernet bridge"
+        }
+      ],
+      "commands": [
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? list --all$",
+          "out": " Id   Name        State\n----------------------------\n 1    ci-runner   running\n -    win-test    shut off",
+          "when": {
+            "flag": "vm-up"
+          }
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? list --all$",
+          "out": " Id   Name        State\n----------------------------\n -    ci-runner   shut off\n -    win-test    shut off"
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? list$",
+          "out": " Id   Name        State\n----------------------------\n 1    ci-runner   running",
+          "when": {
+            "flag": "vm-up"
+          }
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? list$",
+          "out": " Id   Name   State\n--------------------"
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? start ci-runner$",
+          "out": "error: Domain is already active",
+          "err": true,
+          "when": {
+            "flag": "vm-up"
+          }
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? start ci-runner$",
+          "out": "Domain 'ci-runner' started",
+          "when": {
+            "flag": "kvm"
+          },
+          "effects": [
+            {
+              "set": "vm-up"
+            },
+            {
+              "proc": {
+                "pid": 6120,
+                "user": "libvirt-qemu",
+                "cmd": "/usr/bin/qemu-system-x86_64 -name guest=ci-runner,debug-threads=on -machine pc-q35-9.2,usb=off -accel kvm -cpu host -m 4096 -smp 2",
+                "cpu": 12.5,
+                "mem": 51.2,
+                "comm": "qemu-system-x86"
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? start ci-runner$",
+          "out": "error: Failed to start domain 'ci-runner'\nerror: invalid argument: could not find capabilities for domaintype=kvm ",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? start win-test$",
+          "out": "error: Failed to start domain 'win-test'\nerror: Cannot access storage file '/var/lib/libvirt/images/win-test-disk2.qcow2': No such file or directory",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? start \\S+$",
+          "out": "error: failed to get domain",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? dominfo ci-runner$",
+          "out": "Id:             1\nName:           ci-runner\nUUID:           5d1f4c2e-9b7a-4e3d-8c21-0f6a2b9e7d14\nOS Type:        hvm\nState:          running\nCPU(s):         2\nMax memory:     4194304 KiB\nUsed memory:    4194304 KiB\nAutostart:      enable",
+          "when": {
+            "flag": "vm-up"
+          }
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? dominfo ci-runner$",
+          "out": "Id:             -\nName:           ci-runner\nUUID:           5d1f4c2e-9b7a-4e3d-8c21-0f6a2b9e7d14\nOS Type:        hvm\nState:          shut off\nCPU(s):         2\nMax memory:     4194304 KiB\nUsed memory:    4194304 KiB\nAutostart:      enable"
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? domstate ci-runner$",
+          "out": "running",
+          "when": {
+            "flag": "vm-up"
+          }
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? domstate ci-runner$",
+          "out": "shut off"
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? dumpxml ci-runner( \\| grep .*)?$",
+          "out": "<domain type='kvm'>\n  <name>ci-runner</name>\n  <memory unit='KiB'>4194304</memory>\n  <vcpu placement='static'>2</vcpu>\n  <os>\n    <type arch='x86_64' machine='pc-q35-9.2'>hvm</type>\n  </os>\n  <devices>\n    <disk type='file' device='disk'>\n      <source file='/var/lib/libvirt/images/ci-runner.qcow2'/>\n      <target dev='vda' bus='virtio'/>\n    </disk>\n    <interface type='network'>\n      <model type='virtio'/>\n    </interface>\n  </devices>\n</domain>"
+        },
+        {
+          "match": "^(sudo )?virsh( -c qemu:///system)? .*$",
+          "out": "error: unknown command or option; this level knows virsh list, start, dominfo, domstate and dumpxml",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?modprobe kvm_amd$",
+          "out": "modprobe: ERROR: could not insert 'kvm_amd': Operation not supported",
+          "sudo": true,
+          "denied": "modprobe: ERROR: could not insert 'kvm_amd': Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^systemd-detect-virt$",
+          "out": "none",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?virt-host-validate( qemu)?$",
+          "out": "  QEMU: Checking for hardware virtualization                                 : PASS\n  QEMU: Checking if device '/dev/kvm' exists                                 : PASS\n  QEMU: Checking if device '/dev/kvm' is accessible                          : PASS\n  QEMU: Checking if device '/dev/vhost-net' exists                           : PASS",
+          "when": {
+            "flag": "kvm"
+          }
+        },
+        {
+          "match": "^(sudo )?virt-host-validate( qemu)?$",
+          "out": "  QEMU: Checking for hardware virtualization                                 : PASS\n  QEMU: Checking if device '/dev/kvm' exists                                 : FAIL (Check that the 'kvm-intel' or 'kvm-amd' modules are loaded & the BIOS has enabled virtualization)\n  QEMU: Checking if device '/dev/vhost-net' exists                           : PASS",
+          "err": true
+        }
+      ],
+      "help": "virsh systemd-detect-virt virt-host-validate lsmod modprobe modinfo",
+      "manual": {
+        "virsh": "virsh list --all     every VM, running or not\nvirsh start NAME     boot a VM\nvirsh dominfo NAME   its CPUs, memory and state"
+      },
+      "win": "ci-runner boots, and the pipeline picks up its first job.",
+      "why": "libvirt asks for `domaintype=kvm` and finds no `/dev/kvm`. The CPU has `vmx`, so VT-x is there; the `kvm_intel` module, unloaded for VirtualBox, just was not loaded. `modprobe kvm_intel` pulls in `kvm` and creates `/dev/kvm`."
+    },
+    {
+      "id": "17.2",
+      "title": "The disk that Docker ate",
+      "tagline": "Old CI images fill the root disk",
+      "story": "The root disk of linuz-01 is nearly full again. It builds and runs containers for CI.\nGet the space back without stopping the web container or losing the database backups.",
+      "lessons": [
+        "17-02-containers"
+      ],
+      "hints": [
+        {
+          "lesson": "17-02-containers",
+          "text": "Limit with `--memory` and `--cpus`, use `--init` to reap zombies, pin tags, and check `docker system df` when disks fill."
+        },
+        {
+          "lesson": "17-02-containers",
+          "text": "The writable layer vanishes with the container, so keep important data in a volume or bind mount."
+        }
+      ],
+      "goals": [
+        {
+          "text": "See what Docker keeps on disk",
+          "check": {
+            "saw": "RECLAIMABLE"
+          }
+        },
+        {
+          "text": "Free the space; web and the backups volume stay",
+          "check": {
+            "all": [
+              {
+                "flag": "pruned"
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "flag": "web-down"
+                    },
+                    {
+                      "flag": "lost-volume"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "df -h",
+        "sudo docker system df",
+        "sudo docker system prune -f"
+      ],
+      "panel": [
+        "disks",
+        "procs"
+      ],
+      "disks": [
+        {
+          "name": "sda",
+          "size": "40G",
+          "parts": [
+            {
+              "name": "sda1",
+              "size": "39G",
+              "used": "37G",
+              "fstype": "ext4",
+              "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11"
+            }
+          ]
+        }
+      ],
+      "fs": {
+        "/var/lib/docker/": {
+          "dir": true,
+          "mode": "710"
+        },
+        "/home/ana/notes.txt": "db dumps go to the \"backups\" volume every night. Never prune volumes! - previous admin\n"
+      },
+      "units": [
+        {
+          "name": "docker",
+          "desc": "Docker Application Container Engine",
+          "exec": "/usr/bin/dockerd -H fd://",
+          "proc": {
+            "cmd": "/usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock",
+            "user": "root"
+          }
+        },
+        {
+          "name": "containerd",
+          "desc": "containerd container runtime",
+          "exec": "/usr/bin/containerd"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 690,
+          "user": "root",
+          "cmd": "/usr/bin/containerd",
+          "unit": "containerd",
+          "mem": 1.1
+        },
+        {
+          "pid": 733,
+          "user": "root",
+          "cmd": "/usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock",
+          "unit": "docker",
+          "mem": 2.4
+        },
+        {
+          "pid": 2201,
+          "user": "root",
+          "cmd": "nginx: master process nginx -g daemon off;",
+          "mem": 0.2
+        },
+        {
+          "pid": 2240,
+          "user": "101",
+          "cmd": "nginx: worker process",
+          "mem": 0.3
+        },
+        {
+          "pid": 2310,
+          "user": "999",
+          "cmd": "postgres",
+          "mem": 3.9
+        }
+      ],
+      "commands": [
+        {
+          "match": "^(sudo )?docker system df$",
+          "out": "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          2         2         486MB     0B (0%)\nContainers      2         2         4.3MB     0B (0%)\nLocal Volumes   3         1         2.8GB     1.9GB (67%)\nBuild Cache     0         0         0B        0B",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "flag": "pruned-all"
+          }
+        },
+        {
+          "match": "^(sudo )?docker system df$",
+          "out": "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          3         2         1.6GB     1.12GB (70%)\nContainers      2         2         4.3MB     0B (0%)\nLocal Volumes   3         1         2.8GB     1.9GB (67%)\nBuild Cache     0         0         0B        0B",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "flag": "pruned"
+          }
+        },
+        {
+          "match": "^(sudo )?docker system df$",
+          "out": "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          52        2         21.4GB    19.3GB (90%)\nContainers      43        2         1.6GB     1.6GB (99%)\nLocal Volumes   3         1         2.8GB     1.9GB (67%)\nBuild Cache     118       0         3.1GB     3.1GB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied"
+        },
+        {
+          "match": "^(sudo )?docker ps$",
+          "out": "CONTAINER ID   IMAGE                      COMMAND                  CREATED        STATUS                     PORTS                  NAMES\n4f2a9c81d7e3   nginx:1.27-alpine          \"/docker-entrypoint.…\"   3 weeks ago    Up 3 days                  0.0.0.0:8080->80/tcp   web\n9b7e1d03c5a2   postgres:17                \"docker-entrypoint.s…\"   3 weeks ago    Up 3 days                  5432/tcp               db",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "not": {
+              "flag": "web-down"
+            }
+          }
+        },
+        {
+          "match": "^(sudo )?docker ps$",
+          "out": "CONTAINER ID   IMAGE                      COMMAND                  CREATED        STATUS                     PORTS                  NAMES\n9b7e1d03c5a2   postgres:17                \"docker-entrypoint.s…\"   3 weeks ago    Up 3 days                  5432/tcp               db",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied"
+        },
+        {
+          "match": "^(sudo )?docker ps -a$",
+          "out": "CONTAINER ID   IMAGE                      COMMAND                  CREATED        STATUS                     PORTS                  NAMES\n4f2a9c81d7e3   nginx:1.27-alpine          \"/docker-entrypoint.…\"   3 weeks ago    Up 3 days                  0.0.0.0:8080->80/tcp   web\n9b7e1d03c5a2   postgres:17                \"docker-entrypoint.s…\"   3 weeks ago    Up 3 days                  5432/tcp               db",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "flag": "pruned"
+          }
+        },
+        {
+          "match": "^(sudo )?docker ps -a$",
+          "out": "CONTAINER ID   IMAGE                      COMMAND                  CREATED        STATUS                     PORTS                  NAMES\n4f2a9c81d7e3   nginx:1.27-alpine          \"/docker-entrypoint.…\"   3 weeks ago    Up 3 days                  0.0.0.0:8080->80/tcp   web\n9b7e1d03c5a2   postgres:17                \"docker-entrypoint.s…\"   3 weeks ago    Up 3 days                  5432/tcp               db\nc41d0f3b9e20   ci-build:latest            \"make -j4 check\"         2 days ago     Exited (0) 2 days ago                          ci-build-4821\n7a900f3b9e21   ci-build:latest            \"make -j4 check\"         3 days ago     Exited (0) 3 days ago                          ci-build-4818\ne2b80f3b9e22   ci-build:latest            \"make -j4 check\"         4 days ago     Exited (0) 4 days ago                          ci-build-4815\n19fc0f3b9e23   ci-build:latest            \"make -j4 check\"         5 days ago     Exited (0) 5 days ago                          ci-build-4812\n5d6e0f3b9e24   ci-build:latest            \"make -j4 check\"         6 days ago     Exited (0) 6 days ago                          ci-build-4809\na8030f3b9e25   ci-build:latest            \"make -j4 check\"         7 days ago     Exited (0) 7 days ago                          ci-build-4806\n... 35 more exited ci-build containers",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied"
+        },
+        {
+          "match": "^(sudo )?docker images$",
+          "out": "REPOSITORY   TAG           IMAGE ID       CREATED        SIZE\nnginx        1.27-alpine   8c3e2d9a1f07   5 weeks ago    48.2MB\npostgres     17            f1a94c7d2e85   5 weeks ago    438MB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "flag": "pruned-all"
+          }
+        },
+        {
+          "match": "^(sudo )?docker images$",
+          "out": "REPOSITORY   TAG           IMAGE ID       CREATED        SIZE\nci-build     latest        3e8d1c72a9f4   2 days ago     1.12GB\nnginx        1.27-alpine   8c3e2d9a1f07   5 weeks ago    48.2MB\npostgres     17            f1a94c7d2e85   5 weeks ago    438MB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "flag": "pruned"
+          }
+        },
+        {
+          "match": "^(sudo )?docker images$",
+          "out": "REPOSITORY   TAG           IMAGE ID       CREATED        SIZE\nci-build     latest        3e8d1c72a9f4   2 days ago     1.12GB\n<none>       <none>        b71f0e3c58d2   3 days ago     1.11GB\n<none>       <none>        0c94a2e7f613   4 days ago     1.11GB\n<none>       <none>        d2a58e19b7c0   5 days ago     1.10GB\n... 45 more <none> images\nnginx        1.27-alpine   8c3e2d9a1f07   5 weeks ago    48.2MB\npostgres     17            f1a94c7d2e85   5 weeks ago    438MB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied"
+        },
+        {
+          "match": "^(sudo )?docker volume ls$",
+          "out": "DRIVER    VOLUME NAME\nlocal     pgdata\nlocal     7f3a91c2d8e04b6aa1c95e2f0d3b7e81c6a4f9d20b8e5c13f7a2d6e9b0c4f81a",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "flag": "lost-volume"
+          }
+        },
+        {
+          "match": "^(sudo )?docker volume ls$",
+          "out": "DRIVER    VOLUME NAME\nlocal     backups\nlocal     pgdata\nlocal     7f3a91c2d8e04b6aa1c95e2f0d3b7e81c6a4f9d20b8e5c13f7a2d6e9b0c4f81a",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied"
+        },
+        {
+          "match": "^(sudo )?docker system prune$",
+          "out": "WARNING! This will remove:\n  - all stopped containers\n  - all networks not used by at least one container\n  - all dangling images\n  - unused build cache\n\nAre you sure you want to continue? [y/N] \nThis terminal cannot answer prompts: run it again with -f.",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?docker system prune (-a -f|-f -a|-af|-fa|--all --force|--force --all)$",
+          "out": "Deleted Containers:\nc41d0f3b9e20\n7a900f3b9e21\n...\n\nDeleted Images:\nuntagged: ci-build:latest\ndeleted: sha256:3e8d1c72a9f4...\ndeleted: sha256:b71f0e3c58d2...\n...\n\nDeleted build cache objects:\nqk2v9m1x0d7r\n...\n\nTotal reclaimed space: 25.1GB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "not": {
+              "flag": "pruned"
+            }
+          },
+          "effects": [
+            {
+              "set": "pruned"
+            },
+            {
+              "set": "pruned-all"
+            },
+            {
+              "part": [
+                "sda1",
+                {
+                  "used": "12G"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?docker system prune (-f|--force)$",
+          "out": "Deleted Containers:\nc41d0f3b9e20\n7a900f3b9e21\ne2b80f3b9e22\n...\n\nDeleted Images:\ndeleted: sha256:b71f0e3c58d2...\ndeleted: sha256:0c94a2e7f613...\n...\n\nDeleted build cache objects:\nqk2v9m1x0d7r\n...\n\nTotal reclaimed space: 24GB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "not": {
+              "flag": "pruned"
+            }
+          },
+          "effects": [
+            {
+              "set": "pruned"
+            },
+            {
+              "part": [
+                "sda1",
+                {
+                  "used": "13G"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?docker system prune (-f --volumes|--volumes -f|-f -a --volumes|-af --volumes)$",
+          "out": "Deleted Volumes:\n7f3a91c2d8e04b6aa1c95e2f0d3b7e81c6a4f9d20b8e5c13f7a2d6e9b0c4f81a\n\nTotal reclaimed space: 24GB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "not": {
+              "flag": "pruned"
+            }
+          },
+          "effects": [
+            {
+              "set": "pruned"
+            },
+            {
+              "part": [
+                "sda1",
+                {
+                  "used": "13G"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?docker system prune .*$",
+          "out": "Total reclaimed space: 0B",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "flag": "pruned"
+          }
+        },
+        {
+          "match": "^(sudo )?docker image prune( -a)? (-f|--force)$",
+          "out": "Deleted Images:\ndeleted: sha256:b71f0e3c58d2...\ndeleted: sha256:0c94a2e7f613...\n...\n\nTotal reclaimed space: 19.3GB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "when": {
+            "not": {
+              "flag": "pruned"
+            }
+          },
+          "effects": [
+            {
+              "set": "pruned"
+            },
+            {
+              "part": [
+                "sda1",
+                {
+                  "used": "18G"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?docker image prune( -a)? (-f|--force)$",
+          "out": "Total reclaimed space: 0B",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied"
+        },
+        {
+          "match": "^(sudo )?docker (image|container|volume|builder) prune( -a)?$",
+          "out": "WARNING! This will remove dangling or unused objects.\nAre you sure you want to continue? [y/N] \nThis terminal cannot answer prompts: run it again with -f.",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?docker container prune (-f|--force)$",
+          "out": "Deleted Containers:\nc41d0f3b9e20\n7a900f3b9e21\n...\n\nTotal reclaimed space: 1.6GB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "effects": [
+            {
+              "part": [
+                "sda1",
+                {
+                  "used": "35G"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?docker builder prune( -a)? (-f|--force)$",
+          "out": "Total:\t3.1GB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "effects": [
+            {
+              "part": [
+                "sda1",
+                {
+                  "used": "34G"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?docker volume prune (-f|--force)$",
+          "out": "Deleted Volumes:\n7f3a91c2d8e04b6aa1c95e2f0d3b7e81c6a4f9d20b8e5c13f7a2d6e9b0c4f81a\n\nTotal reclaimed space: 0B",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied"
+        },
+        {
+          "match": "^(sudo )?docker volume prune (-a -f|-f -a|-af|-fa|--all --force|--force --all)$",
+          "out": "Deleted Volumes:\nbackups\n7f3a91c2d8e04b6aa1c95e2f0d3b7e81c6a4f9d20b8e5c13f7a2d6e9b0c4f81a\n\nTotal reclaimed space: 1.9GB",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "effects": [
+            {
+              "set": "lost-volume"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?docker volume rm (-f )?backups$",
+          "out": "backups",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "effects": [
+            {
+              "set": "lost-volume"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?docker (stop|kill|rm -f|rm --force) web$",
+          "out": "web",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "effects": [
+            {
+              "set": "web-down"
+            },
+            {
+              "kill": "nginx"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?docker logs web$",
+          "out": "10.0.2.2 - - [23/Dec/2026:00:40:51 +0000] \"GET / HTTP/1.1\" 200 615 \"-\" \"curl/8.11.1\"",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied"
+        },
+        {
+          "match": "^(sudo )?docker .*$",
+          "out": "This level simulates docker ps, images, system df, logs, volume ls and the prune commands.",
+          "sudo": true,
+          "denied": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.47/containers/json\": dial unix /var/run/docker.sock: connect: permission denied",
+          "err": true
+        }
+      ],
+      "help": "docker",
+      "manual": {
+        "docker": "docker system df       disk used by images, containers, volumes and build cache\ndocker system prune    remove stopped containers, unused networks, dangling images and build cache\ndocker image prune     remove dangling images\ndocker volume prune    remove unused volumes: data inside is gone for good"
+      },
+      "win": "The root disk is down to a quarter full.",
+      "why": "`docker system df` shows almost 20 GB of dangling CI images and stopped containers. `docker system prune` removes exactly those and leaves running containers and named volumes alone."
+    },
+    {
+      "id": "17.3",
+      "title": "No module named reportlab",
+      "tagline": "Packages installed, service cannot see them",
+      "story": "reportgen, the service that turns orders into PDF reports, fails at every start.\nThe previous admin swears the packages are installed. Make the service run.",
+      "lessons": [
+        "17-03-language-runtimes",
+        "06-03-systemd"
+      ],
+      "hints": [
+        {
+          "lesson": "17-03-language-runtimes",
+          "text": "Running `dir/bin/python script.py` uses the venv without activating it, handy in scripts and services."
+        },
+        {
+          "lesson": "06-03-systemd",
+          "text": "After editing a unit file run `systemctl daemon-reload`, then restart; `enable` alone does not start it, `enable --now` does."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find why the service dies",
+          "check": {
+            "saw": "No module named 'reportlab'"
+          }
+        },
+        {
+          "text": "Make the unit use the venv's Python",
+          "check": {
+            "file_matches": [
+              "/etc/systemd/system/reportgen.service",
+              "^ExecStart=/srv/reportgen/\\.venv/bin/python3? /srv/reportgen/app\\.py"
+            ]
+          }
+        },
+        {
+          "text": "reportgen runs",
+          "check": {
+            "unit_active": "reportgen"
+          }
+        }
+      ],
+      "par": [
+        "journalctl -u reportgen",
+        "sudo sed -i 's|^ExecStart=/usr/bin/python3|ExecStart=/srv/reportgen/.venv/bin/python|' /etc/systemd/system/reportgen.service",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart reportgen"
+      ],
+      "panel": [
+        "units",
+        "procs",
+        "files"
+      ],
+      "watch": [
+        "/etc/systemd/system/reportgen.service"
+      ],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": [
+            "ana",
+            "sudo"
+          ]
+        },
+        {
+          "name": "reportgen",
+          "uid": 998,
+          "groups": [
+            "reportgen"
+          ],
+          "shell": "/usr/sbin/nologin"
+        }
+      ],
+      "fs": {
+        "/etc/systemd/system/reportgen.service": "[Unit]\nDescription=PDF report generator\nAfter=network.target\n\n[Service]\nUser=reportgen\nWorkingDirectory=/srv/reportgen\nExecStart=/usr/bin/python3 /srv/reportgen/app.py\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/srv/reportgen/": {
+          "dir": true,
+          "owner": "reportgen",
+          "group": "reportgen"
+        },
+        "/srv/reportgen/app.py": {
+          "content": "#!/usr/bin/env python3\n\"\"\"Turn queued orders into PDF reports.\"\"\"\nimport time\nfrom reportlab.pdfgen import canvas\n\nQUEUE = \"/srv/reportgen/queue\"\n",
+          "owner": "reportgen",
+          "group": "reportgen"
+        },
+        "/srv/reportgen/requirements.txt": {
+          "content": "reportlab==4.2.5\npillow==11.0.0\n",
+          "owner": "reportgen",
+          "group": "reportgen"
+        },
+        "/srv/reportgen/queue/": {
+          "dir": true,
+          "owner": "reportgen",
+          "group": "reportgen"
+        },
+        "/srv/reportgen/.venv/pyvenv.cfg": {
+          "content": "home = /usr/bin\ninclude-system-site-packages = false\nversion = 3.13.5\nexecutable = /usr/bin/python3.13\ncommand = /usr/bin/python3 -m venv /srv/reportgen/.venv\n",
+          "owner": "reportgen",
+          "group": "reportgen"
+        },
+        "/srv/reportgen/.venv/bin/python": {
+          "link": "python3",
+          "owner": "reportgen"
+        },
+        "/srv/reportgen/.venv/bin/python3": {
+          "link": "/usr/bin/python3",
+          "owner": "reportgen"
+        },
+        "/srv/reportgen/.venv/bin/pip": {
+          "content": "#!/srv/reportgen/.venv/bin/python3\n",
+          "mode": "755",
+          "owner": "reportgen",
+          "group": "reportgen"
+        },
+        "/srv/reportgen/.venv/bin/activate": {
+          "content": "# This file must be used with \"source bin/activate\" *from bash*\nexport VIRTUAL_ENV=/srv/reportgen/.venv\nexport PATH=/srv/reportgen/.venv/bin:$PATH\n",
+          "owner": "reportgen",
+          "group": "reportgen"
+        },
+        "/srv/reportgen/.venv/lib/python3.13/site-packages/reportlab/__init__.py": {
+          "content": "__version__ = \"4.2.5\"\n",
+          "owner": "reportgen",
+          "group": "reportgen"
+        },
+        "/srv/reportgen/.venv/lib/python3.13/site-packages/PIL/__init__.py": {
+          "content": "__version__ = \"11.0.0\"\n",
+          "owner": "reportgen",
+          "group": "reportgen"
+        },
+        "/usr/bin/python3": {
+          "link": "python3.13"
+        },
+        "/usr/bin/python3.13": {
+          "content": "ELF executable\n",
+          "mode": "755",
+          "size": 6831736
+        },
+        "/home/ana/notes.txt": "reportgen deps: pip install -r requirements.txt, all done. - previous admin\n"
+      },
+      "units": [
+        {
+          "name": "reportgen",
+          "desc": "PDF report generator",
+          "active": "failed",
+          "exec": "/usr/bin/python3 /srv/reportgen/app.py",
+          "proc": {
+            "cmd": "/srv/reportgen/.venv/bin/python /srv/reportgen/app.py",
+            "user": "reportgen",
+            "mem": 1.8
+          },
+          "needs": {
+            "all": [
+              {
+                "file_matches": [
+                  "/etc/systemd/system/reportgen.service",
+                  "^ExecStart=/srv/reportgen/\\.venv/bin/python3? /srv/reportgen/app\\.py"
+                ]
+              },
+              {
+                "flag": "daemon-reload"
+              }
+            ]
+          },
+          "fail": [
+            "Traceback (most recent call last):",
+            "  File \"/srv/reportgen/app.py\", line 4, in <module>",
+            "    from reportlab.pdfgen import canvas",
+            "ModuleNotFoundError: No module named 'reportlab'"
+          ]
+        }
+      ],
+      "journal": [
+        {
+          "unit": "systemd",
+          "msg": "Started reportgen.service - PDF report generator.",
+          "time": "00:20:03",
+          "pid": 1
+        },
+        {
+          "unit": "reportgen",
+          "prio": 3,
+          "msg": "Traceback (most recent call last):",
+          "time": "00:20:04",
+          "pid": 1544
+        },
+        {
+          "unit": "reportgen",
+          "prio": 3,
+          "msg": "  File \"/srv/reportgen/app.py\", line 4, in <module>",
+          "time": "00:20:04",
+          "pid": 1544
+        },
+        {
+          "unit": "reportgen",
+          "prio": 3,
+          "msg": "    from reportlab.pdfgen import canvas",
+          "time": "00:20:04",
+          "pid": 1544
+        },
+        {
+          "unit": "reportgen",
+          "prio": 3,
+          "msg": "ModuleNotFoundError: No module named 'reportlab'",
+          "time": "00:20:04",
+          "pid": 1544
+        },
+        {
+          "unit": "systemd",
+          "msg": "reportgen.service: Main process exited, code=exited, status=1/FAILURE",
+          "time": "00:20:04",
+          "pid": 1
+        },
+        {
+          "unit": "systemd",
+          "msg": "reportgen.service: Failed with result 'exit-code'.",
+          "time": "00:20:04",
+          "pid": 1
+        },
+        {
+          "unit": "systemd",
+          "msg": "reportgen.service: Scheduled restart job, restart counter is at 5.",
+          "time": "00:20:09",
+          "pid": 1
+        },
+        {
+          "unit": "systemd",
+          "prio": 3,
+          "msg": "reportgen.service: Start request repeated too quickly.",
+          "time": "00:20:09",
+          "pid": 1
+        },
+        {
+          "unit": "systemd",
+          "prio": 3,
+          "msg": "Failed to start reportgen.service - PDF report generator.",
+          "time": "00:20:09",
+          "pid": 1
+        }
+      ],
+      "commands": [
+        {
+          "match": "^(sudo )?(pip3?|python3 -m pip) install .*--break-system-packages.*$",
+          "out": "WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError': /simple/reportlab/\nERROR: Could not find a version that satisfies the requirement reportlab (from versions: none)\nERROR: No matching distribution found for reportlab",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?(pip3?|python3 -m pip) install .*$",
+          "out": "error: externally-managed-environment\n\n× This environment is externally managed\n╰─> To install Python packages system-wide, try apt install\n    python3-xyz, where xyz is the package you are trying to\n    install.\n\n    If you wish to install a non-Debian-packaged Python package,\n    create a virtual environment using python3 -m venv path/to/venv.\n    Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make\n    sure you have python3-full installed.\n\nnote: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.\nhint: See PEP 668 for the detailed specification.",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?(pip3?|python3 -m pip) (list|freeze)$",
+          "out": "Package    Version\n---------- -------\npip        25.1.1"
+        },
+        {
+          "match": "^(sudo )?(/srv/reportgen/\\.venv/bin/pip|\\.venv/bin/pip) (list|freeze)$",
+          "out": "Package    Version\n---------- -------\npillow     11.0.0\npip        25.1.1\nreportlab  4.2.5"
+        },
+        {
+          "match": "^(pip3?|python3? -m pip) (list|freeze)$",
+          "out": "Package    Version\n---------- -------\npillow     11.0.0\npip        25.1.1\nreportlab  4.2.5",
+          "when": {
+            "env": [
+              "VIRTUAL_ENV",
+              "/srv/reportgen/.venv"
+            ]
+          }
+        },
+        {
+          "match": "^(sudo )?(sudo -u reportgen )?(/srv/reportgen/\\.venv/bin/python3?|\\.venv/bin/python3?) (/srv/reportgen/app\\.py|app\\.py)$",
+          "out": "reportgen 1.3 ready, watching /srv/reportgen/queue (Ctrl-C to stop)\n^C"
+        },
+        {
+          "match": "^(python3?|/usr/bin/python3) (/srv/reportgen/app\\.py|app\\.py)$",
+          "out": "reportgen 1.3 ready, watching /srv/reportgen/queue (Ctrl-C to stop)\n^C",
+          "when": {
+            "env": [
+              "VIRTUAL_ENV",
+              "/srv/reportgen/.venv"
+            ]
+          }
+        },
+        {
+          "match": "^(sudo )?(sudo -u reportgen )?(python3|/usr/bin/python3) (/srv/reportgen/app\\.py|app\\.py)$",
+          "out": "Traceback (most recent call last):\n  File \"/srv/reportgen/app.py\", line 4, in <module>\n    from reportlab.pdfgen import canvas\nModuleNotFoundError: No module named 'reportlab'",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?(/srv/reportgen/\\.venv/bin/python3?|\\.venv/bin/python3?) -c [\"']import reportlab;? ?(print\\(reportlab\\.Version\\))?[\"']$",
+          "out": "4.2.5"
+        },
+        {
+          "match": "^(sudo )?(python3|/usr/bin/python3) -c [\"']import reportlab.*[\"']$",
+          "out": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'reportlab'",
+          "err": true
+        },
+        {
+          "match": "^(which|command -v) python3?$",
+          "out": "/srv/reportgen/.venv/bin/python",
+          "when": {
+            "env": [
+              "VIRTUAL_ENV",
+              "/srv/reportgen/.venv"
+            ]
+          }
+        },
+        {
+          "match": "^(which|command -v) python3$",
+          "out": "/usr/bin/python3"
+        },
+        {
+          "match": "^deactivate$",
+          "out": ""
+        }
+      ],
+      "help": "python3 pip",
+      "manual": {
+        "python3": "python3 -m venv DIR        make a virtual environment in DIR\nDIR/bin/python script.py   run a script with that environment\nsource DIR/bin/activate    use it in this shell only"
+      },
+      "win": "reportgen picks up the queue, PDFs start to appear.",
+      "why": "The packages sit in `/srv/reportgen/.venv`, but the unit starts the system `/usr/bin/python3`, which cannot see them. Pointing `ExecStart` at the venv's own `bin/python` is all a service needs; activating the venv in your shell does nothing for systemd."
+    }
+  ]
+}

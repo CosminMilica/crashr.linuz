@@ -1,0 +1,46 @@
+{
+  "section": 26,
+  "title": "Concurrency",
+  "story": "Two CPUs, one inode, and a machine that freezes every night at 03:00.",
+  "levels": [
+    {
+      "id": "26.1",
+      "kind": "locks",
+      "title": "Two threads, two locks",
+      "tagline": "The machine hangs at 03:00",
+      "story": "The writer and the flusher both need the inode lock (A) and the page lock (B). You cannot change the writer. Reorder the flusher's steps, then run the kernel.",
+      "lessons": ["26-03-deadlocks", "26-02-locks"],
+      "hints": [
+        { "lesson": "26-03-deadlocks", "text": "ABBA: one task takes A then B while another takes B then A; the cure is one fixed lock order, written down." },
+        { "lesson": "26-03-deadlocks", "text": "lockdep (`CONFIG_PROVE_LOCKING`) learns lock order by class and warns on the first bad order, before any deadlock happens." }
+      ],
+      "goals": [{ "text": "Both threads finish" }, { "text": "lockdep stays quiet" }],
+      "locks": { "A": "inode_lock", "B": "page_lock" },
+      "threads": [
+        { "name": "writer", "fixed": true, "steps": ["lock A", "lock B", "work copy the data", "unlock B", "unlock A"] },
+        { "name": "flusher", "steps": ["lock B", "lock A", "work write pages out", "unlock A", "unlock B"] }
+      ],
+      "par": [[1, 0, 1]]
+    },
+    {
+      "id": "26.2",
+      "kind": "locks",
+      "title": "Three threads, three locks",
+      "tagline": "No two threads agree on the order",
+      "story": "Now the journal lock (C) joins in. The writer and the committer are fixed. The truncate path takes C before A, and the three of them form a ring. Fix truncate.",
+      "lessons": ["26-03-deadlocks", "26-04-contention"],
+      "hints": [
+        { "lesson": "26-03-deadlocks", "text": "ABBA: one task takes A then B while another takes B then A; the cure is one fixed lock order, written down." },
+        { "lesson": "26-03-deadlocks", "text": "A deadlock is a cycle of waiting: tasks stop in `D` or spin at 100% CPU and only a reboot fixes it." }
+      ],
+      "goals": [{ "text": "All three threads finish" }, { "text": "lockdep stays quiet" }],
+      "locks": { "A": "inode_lock", "B": "page_lock", "C": "journal_lock" },
+      "threads": [
+        { "name": "writer", "fixed": true, "steps": ["lock A", "lock B", "work copy the data", "unlock B", "unlock A"] },
+        { "name": "committer", "fixed": true, "steps": ["lock B", "lock C", "work commit", "unlock C", "unlock B"] },
+        { "name": "truncate", "steps": ["lock C", "work read the journal", "lock A", "work cut the pages", "unlock A", "unlock C"] }
+      ],
+      "par": [[2, 2, -1], [2, 1, -1]]
+    }
+  ]
+}

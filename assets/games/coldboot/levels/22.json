@@ -1,0 +1,315 @@
+{
+  "section": 22,
+  "title": "System calls",
+  "story": "Programs on linuz-01 knock on the kernel's door and get strange answers.",
+  "levels": [
+    {
+      "id": "22.1",
+      "title": "Bad system call",
+      "tagline": "Killed before it says a word",
+      "story": "thumbd was upgraded to 3.0 yesterday afternoon and now dies the moment it starts.\nIts own log says nothing useful. Get it running, and keep every security setting the previous admin left in place.",
+      "lessons": ["22-06-think-twice", "22-02-syscall-numbers"],
+      "hints": [
+        {
+          "lesson": "22-06-think-twice",
+          "text": "seccomp drops calls a process doesn't need: strict mode allows four, filter mode runs BPF on the number and raw arguments."
+        },
+        {
+          "lesson": "22-02-syscall-numbers",
+          "text": "A call is identified only by its number (`read` is 0 and `openat` is 257 on x86-64), and that number is ABI."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what the kernel says about thumbd",
+          "check": {
+            "saw": "syscall=425"
+          }
+        },
+        {
+          "text": "thumbd runs, the seccomp filter untouched",
+          "check": {
+            "all": [
+              {
+                "unit_active": "thumbd"
+              },
+              {
+                "file_contains": ["/etc/systemd/system/thumbd.service", "SystemCallFilter=~io_uring_setup io_uring_enter io_uring_register"]
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["sudo dmesg", "grep -w 425 /usr/include/x86_64-linux-gnu/asm/unistd_64.h", "sudo sed -i 's/io_backend = io_uring/io_backend = epoll/' /etc/thumbd/thumbd.conf", "sudo systemctl restart thumbd"],
+      "panel": ["units"],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": ["ana", "sudo"]
+        },
+        {
+          "name": "thumbd",
+          "uid": 997,
+          "groups": ["thumbd"],
+          "shell": "/usr/sbin/nologin"
+        }
+      ],
+      "fs": {
+        "/etc/systemd/system/thumbd.service": "[Unit]\nDescription=Thumbnail service\nAfter=network.target\n\n[Service]\nUser=thumbd\nExecStart=/usr/local/bin/thumbd --config /etc/thumbd/thumbd.conf\nSystemCallFilter=@system-service\n# io_uring stays off on this box after this year's advisories. Do not remove. - previous admin\nSystemCallFilter=~io_uring_setup io_uring_enter io_uring_register\nRestart=no\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/etc/thumbd/thumbd.conf": "# thumbd 3.0\nlisten = 127.0.0.1:8081\ncache_dir = /var/cache/thumbd\n# io_backend: io_uring (the default since 3.0) or epoll\nio_backend = io_uring\nworkers = 4\n",
+        "/usr/include/x86_64-linux-gnu/asm/unistd_64.h": "#ifndef _ASM_UNISTD_64_H\n#define _ASM_UNISTD_64_H\n\n#define __NR_read 0\n#define __NR_write 1\n#define __NR_open 2\n#define __NR_close 3\n#define __NR_stat 4\n#define __NR_fstat 5\n#define __NR_mmap 9\n#define __NR_ioctl 16\n#define __NR_clone 56\n#define __NR_fork 57\n#define __NR_execve 59\n#define __NR_exit 60\n#define __NR_wait4 61\n#define __NR_kill 62\n#define __NR_getdents64 217\n#define __NR_clock_gettime 228\n#define __NR_exit_group 231\n#define __NR_epoll_wait 232\n#define __NR_epoll_ctl 233\n#define __NR_openat 257\n#define __NR_epoll_pwait 281\n#define __NR_eventfd2 290\n#define __NR_epoll_create1 291\n#define __NR_seccomp 317\n#define __NR_statx 332\n#define __NR_clone3 435\n#define __NR_pidfd_send_signal 424\n#define __NR_io_uring_setup 425\n#define __NR_io_uring_enter 426\n#define __NR_io_uring_register 427\n#define __NR_open_tree 428\n#define __NR_pidfd_open 434\n#define __NR_openat2 437\n#define __NR_epoll_pwait2 441\n\n#endif /* _ASM_UNISTD_64_H */\n",
+        "/var/log/thumbd/thumbd.log": "2026-12-23 14:20:31 thumbd 2.9.4 stopping\n2026-12-23 14:21:02 thumbd 3.0.0 starting, config /etc/thumbd/thumbd.conf\n",
+        "/usr/share/doc/thumbd/NEWS": "thumbd 3.0.0\n- New io_uring backend, now the default (io_backend = io_uring).\n- The epoll backend stays available (io_backend = epoll).\n"
+      },
+      "units": [
+        {
+          "name": "thumbd",
+          "desc": "Thumbnail service",
+          "active": "failed",
+          "exec": "/usr/local/bin/thumbd --config /etc/thumbd/thumbd.conf",
+          "proc": {
+            "cmd": "/usr/local/bin/thumbd --config /etc/thumbd/thumbd.conf",
+            "user": "thumbd",
+            "comm": "thumbd",
+            "cpu": 0.4,
+            "mem": 1.3
+          },
+          "needs": {
+            "any": [
+              {
+                "file_matches": ["/etc/thumbd/thumbd.conf", "^\\s*io_backend\\s*=\\s*epoll\\s*$"]
+              },
+              {
+                "file_lacks": ["/etc/systemd/system/thumbd.service", "SystemCallFilter=~io_uring_setup"]
+              }
+            ]
+          },
+          "fail": ["thumbd.service: Main process exited, code=killed, status=31/SYS", "thumbd.service: Failed with result 'signal'."]
+        },
+        {
+          "name": "nginx",
+          "desc": "A high performance web server and a reverse proxy server",
+          "exec": "/usr/sbin/nginx",
+          "proc": {
+            "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+            "user": "root",
+            "comm": "nginx"
+          }
+        }
+      ],
+      "procs": [
+        {
+          "pid": 640,
+          "user": "root",
+          "cmd": "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+          "comm": "nginx",
+          "unit": "nginx"
+        }
+      ],
+      "journal": [
+        {
+          "unit": "systemd",
+          "pid": 1,
+          "time": "14:21:02",
+          "msg": "Started thumbd.service - Thumbnail service."
+        },
+        {
+          "unit": "thumbd",
+          "pid": 2210,
+          "time": "14:21:02",
+          "msg": "thumbd 3.0.0 starting, config /etc/thumbd/thumbd.conf"
+        },
+        {
+          "unit": "systemd",
+          "pid": 1,
+          "time": "14:21:02",
+          "msg": "thumbd.service: Main process exited, code=killed, status=31/SYS"
+        },
+        {
+          "unit": "systemd",
+          "pid": 1,
+          "time": "14:21:02",
+          "msg": "thumbd.service: Failed with result 'signal'.",
+          "prio": 3
+        }
+      ],
+      "dmesgRestrict": true,
+      "dmesg": ["[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.2.0-4) 15.2.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)", "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet", "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2671K rwdata, 11992K rodata, 4232K init, 5216K bss, 386918K reserved, 0K cma-reserved)", "[ 9031.512204] audit: type=1326 audit(1766448012.512:211): auid=4294967295 uid=997 gid=997 ses=4294967295 subj=unconfined pid=2210 comm=\"thumbd\" exe=\"/usr/local/bin/thumbd\" sig=31 arch=c000003e syscall=425 compat=0 ip=0x7f3a1c52e88d code=0x80000000"],
+      "commands": [
+        {"match": "^ausyscall (x86_64 )?425$", "out": "io_uring_setup"},
+        {"match": "^ausyscall (x86_64 )?io_uring_setup( --exact)?$", "out": "425"},
+        {"match": "^(sudo )?(/usr/local/bin/)?thumbd( .*)?$", "out": "thumbd: run it through systemd here: sudo systemctl start thumbd", "err": true}
+      ],
+      "help": "ausyscall",
+      "win": "thumbd runs on epoll, and io_uring stays blocked for everyone.",
+      "why": "SIGSYS (signal 31) with an audit type=1326 record is seccomp killing a process for a forbidden call. Number 425 on x86-64 is io_uring_setup, which the unit blocks on purpose, so the fix is the program's backend, not the filter."
+    },
+    {
+      "id": "22.2",
+      "title": "One byte at a time",
+      "tagline": "Fast disks, slow copy",
+      "story": "The nightly image of the 500 GB data disk started 9 hours ago and has written 31 GB.\nThe disks are fast and almost idle. Make the image run at disk speed.",
+      "lessons": ["22-03-crossing-over", "22-01-the-doorway"],
+      "hints": [
+        {
+          "lesson": "22-03-crossing-over",
+          "text": "Each crossing costs more since the CPU fixes (KPTI, branch flushes), so the cure is crossing less often."
+        },
+        {
+          "lesson": "22-01-the-doorway",
+          "text": "API is not syscall: `read()` makes one call, `printf()` usually none, and `strlen()` never enters the kernel."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what dd spends its time on",
+          "check": {
+            "any": [
+              {
+                "saw": "10485761           total"
+              },
+              {
+                "saw": "read(0, \"\\0\", 1)"
+              },
+              {
+                "saw": "0x55e4c8a31000 0x1 "
+              }
+            ]
+          }
+        },
+        {
+          "text": "The image runs with a sane block size",
+          "check": {
+            "all": [
+              {
+                "flag": "big-blocks"
+              },
+              {
+                "unit_active": "disk-image"
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["sudo strace -c -p 6120", "sudo sed -i 's/bs=1 /bs=4M /' /usr/local/bin/disk-image.sh", "sudo systemctl restart disk-image"],
+      "panel": ["cpu", "procs", "units"],
+      "time": "09:12:30",
+      "fs": {
+        "/usr/local/bin/disk-image.sh": {
+          "content": "#!/bin/sh\n# image the data disk to the backup volume\nset -e\ndd if=/dev/sdb of=/srv/backup/sdb.img bs=1 status=none\nsync\n",
+          "mode": "755"
+        },
+        "/etc/systemd/system/disk-image.service": "[Unit]\nDescription=Nightly disk image\n\n[Service]\nType=simple\nExecStart=/usr/local/bin/disk-image.sh\n",
+        "/proc/6120/syscall": {
+          "content": "0 0x0 0x55e4c8a31000 0x1 0x0 0x0 0x0 0x7ffc3b1d9e68 0x7f0e4a91a1f1\n",
+          "mode": "400"
+        },
+        "/proc/6120/wchan": "0\n",
+        "/home/ana/notes.txt": "Tidied up disk-image.sh last week, it is safer with bad sectors now. - previous admin\n"
+      },
+      "units": [
+        {
+          "name": "disk-image",
+          "desc": "Nightly disk image",
+          "exec": "/usr/local/bin/disk-image.sh",
+          "proc": {
+            "cmd": "dd if=/dev/sdb of=/srv/backup/sdb.img bs=1 status=none",
+            "user": "root",
+            "comm": "dd",
+            "cpu": 99.4,
+            "stat": "R"
+          }
+        }
+      ],
+      "procs": [
+        {
+          "pid": 6120,
+          "user": "root",
+          "cmd": "dd if=/dev/sdb of=/srv/backup/sdb.img bs=1 status=none",
+          "comm": "dd",
+          "cpu": 99.4,
+          "stat": "R",
+          "unit": "disk-image"
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "comm": "nginx",
+          "cpu": 0.2
+        }
+      ],
+      "disks": [
+        {
+          "name": "sda",
+          "size": "40G",
+          "parts": [
+            {
+              "name": "sda1",
+              "size": "39G",
+              "fstype": "ext4",
+              "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11",
+              "used": "9.1G"
+            }
+          ]
+        },
+        {
+          "name": "sdb",
+          "size": "500G",
+          "parts": []
+        },
+        {
+          "name": "sdc",
+          "size": "1T",
+          "parts": [
+            {
+              "name": "sdc1",
+              "size": "1T",
+              "fstype": "ext4",
+              "uuid": "7d1e0c55-31b2-4f0e-9a1c-5c2e8b0f9a41",
+              "used": "31G",
+              "label": "backup"
+            }
+          ]
+        }
+      ],
+      "mounts": [
+        {
+          "dev": "/dev/sda1",
+          "mnt": "/",
+          "fstype": "ext4",
+          "opts": "rw,relatime"
+        },
+        {
+          "dev": "/dev/sdc1",
+          "mnt": "/srv/backup",
+          "fstype": "ext4",
+          "opts": "rw,relatime"
+        }
+      ],
+      "commands": [
+        {"match": "^strace( .*)? -p ?6120( .*)?$", "out": "strace: attach: ptrace(PTRACE_SEIZE, 6120): Operation not permitted", "err": true},
+        {"match": "^sudo strace (-c -p ?6120|-p ?6120 -c|-cp ?6120|-c -f -p ?6120|-f -c -p ?6120|-fc -p ?6120|-cf -p ?6120)$", "when": {"proc_present": "bs=1 "}, "out": "strace: Process 6120 attached\n^Cstrace: Process 6120 detached\n% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- ----------------\n 51.12    3.418224           0   5242880           write\n 48.88    3.268441           0   5242881           read\n------ ----------- ----------- --------- --------- ----------------\n100.00    6.686665           0  10485761           total"},
+        {"match": "^sudo strace (-f )?(-e (trace=)?[a-z,]+ )?-p ?6120( -e (trace=)?[a-z,]+)?$", "when": {"proc_present": "bs=1 "}, "out": "strace: Process 6120 attached\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\377\", 1)                     = 1\nwrite(1, \"\\377\", 1)                    = 1\n^Cstrace: Process 6120 detached"},
+        {"match": "^sudo strace (-c -p ?5000|-p ?5000 -c|-cp ?5000|-c -f -p ?5000|-f -c -p ?5000|-fc -p ?5000|-cf -p ?5000)$", "when": {"proc_present": "bs=1 "}, "out": "strace: Process 5000 attached\n^Cstrace: Process 5000 detached\n% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- ----------------\n 51.12    3.418224           0   5242880           write\n 48.88    3.268441           0   5242881           read\n------ ----------- ----------- --------- --------- ----------------\n100.00    6.686665           0  10485761           total"},
+        {"match": "^sudo strace (-f )?(-e (trace=)?[a-z,]+ )?-p ?5000( -e (trace=)?[a-z,]+)?$", "when": {"proc_present": "bs=1 "}, "out": "strace: Process 5000 attached\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\377\", 1)                     = 1\nwrite(1, \"\\377\", 1)                    = 1\n^Cstrace: Process 5000 detached"},
+        {"match": "^sudo strace (-c -p ?5001|-p ?5001 -c|-cp ?5001|-c -f -p ?5001|-f -c -p ?5001|-fc -p ?5001|-cf -p ?5001)$", "when": {"proc_present": "bs=1 "}, "out": "strace: Process 5001 attached\n^Cstrace: Process 5001 detached\n% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- ----------------\n 51.12    3.418224           0   5242880           write\n 48.88    3.268441           0   5242881           read\n------ ----------- ----------- --------- --------- ----------------\n100.00    6.686665           0  10485761           total"},
+        {"match": "^sudo strace (-f )?(-e (trace=)?[a-z,]+ )?-p ?5001( -e (trace=)?[a-z,]+)?$", "when": {"proc_present": "bs=1 "}, "out": "strace: Process 5001 attached\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\377\", 1)                     = 1\nwrite(1, \"\\377\", 1)                    = 1\n^Cstrace: Process 5001 detached"},
+        {"match": "^sudo strace (-c -p ?5002|-p ?5002 -c|-cp ?5002|-c -f -p ?5002|-f -c -p ?5002|-fc -p ?5002|-cf -p ?5002)$", "when": {"proc_present": "bs=1 "}, "out": "strace: Process 5002 attached\n^Cstrace: Process 5002 detached\n% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- ----------------\n 51.12    3.418224           0   5242880           write\n 48.88    3.268441           0   5242881           read\n------ ----------- ----------- --------- --------- ----------------\n100.00    6.686665           0  10485761           total"},
+        {"match": "^sudo strace (-f )?(-e (trace=)?[a-z,]+ )?-p ?5002( -e (trace=)?[a-z,]+)?$", "when": {"proc_present": "bs=1 "}, "out": "strace: Process 5002 attached\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\0\", 1)                       = 1\nwrite(1, \"\\0\", 1)                      = 1\nread(0, \"\\377\", 1)                     = 1\nwrite(1, \"\\377\", 1)                    = 1\n^Cstrace: Process 5002 detached"},
+        {"match": "^sudo strace (-c -p ?6301|-p ?6301 -c|-cp ?6301|-c -f -p ?6301|-f -c -p ?6301)$", "when": {"proc_present": "bs=4M"}, "out": "strace: Process 6301 attached\n^Cstrace: Process 6301 detached\n% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- ----------------\n 62.40    0.412201        1717       240           write\n 37.60    0.248377        1034       240           read\n------ ----------- ----------- --------- --------- ----------------\n100.00    0.660578        1376       480           total"},
+        {"match": "^sudo strace (-f )?(-e (trace=)?[a-z,]+ )?-p ?6301( -e (trace=)?[a-z,]+)?$", "when": {"proc_present": "bs=4M"}, "out": "strace: Process 6301 attached\nread(0, \"\\353c\\220\\20\\216\\320\\274\\0\\260\\270\\0\\0\\216\\330\\216\\300\"..., 4194304) = 4194304\nwrite(1, \"\\353c\\220\\20\\216\\320\\274\\0\\260\\270\\0\\0\\216\\330\\216\\300\"..., 4194304) = 4194304\n^Cstrace: Process 6301 detached"},
+        {"match": "^sudo strace .*-p ?(6120|6301|500[0-9]).*$", "out": "strace: Process attached\n^Cstrace: Process detached\n(this level simulates strace -p PID and strace -c -p PID)", "err": true},
+        {"match": "^sudo systemctl restart disk-image(\\.service)?$", "when": {"file_matches": ["/usr/local/bin/disk-image.sh", "^dd .*bs=([1-9][0-9]*[KMG]|[1-9][0-9]{3,})\\b"]}, "effects": [{"unit": ["disk-image", "inactive"]}, {"proc": {"pid": 6301, "user": "root", "cmd": "dd if=/dev/sdb of=/srv/backup/sdb.img bs=4M status=none", "comm": "dd", "cpu": 9.5, "stat": "D", "unit": "disk-image"}}, {"unit": ["disk-image", "active"]}, {"set": "big-blocks"}], "out": ""},
+        {"match": "^sudo systemctl start disk-image(\\.service)?$", "when": {"all": [{"file_matches": ["/usr/local/bin/disk-image.sh", "^dd .*bs=([1-9][0-9]*[KMG]|[1-9][0-9]{3,})\\b"]}, {"unit_inactive": "disk-image"}]}, "effects": [{"unit": ["disk-image", "inactive"]}, {"proc": {"pid": 6301, "user": "root", "cmd": "dd if=/dev/sdb of=/srv/backup/sdb.img bs=4M status=none", "comm": "dd", "cpu": 9.5, "stat": "D", "unit": "disk-image"}}, {"unit": ["disk-image", "active"]}, {"set": "big-blocks"}], "out": ""}
+      ],
+      "help": "strace",
+      "manual": {
+        "strace": "strace - trace system calls and signals\n  strace -p PID        attach to a running process and print its calls\n  strace -c -p PID     count calls and time instead, summary on Ctrl-C\n  strace -e trace=read,write -p PID   only these calls"
+      },
+      "win": "Same disk, same dd: 4 MiB per call instead of 1 byte. The image finishes in about 40 minutes.",
+      "why": "With bs=1, dd makes two system calls for every byte, and each crossing into the kernel costs far more than copying one byte. A large block size moves the same data with millions of times fewer crossings."
+    }
+  ]
+}

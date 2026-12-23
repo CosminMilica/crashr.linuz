@@ -1,0 +1,150 @@
+{
+  "section": 12,
+  "title": "File sharing",
+  "story": "Copies land in the wrong place, the scanner cannot save and the archive share is gone.",
+  "levels": [
+    {
+      "id": "12.1",
+      "title": "One slash short",
+      "tagline": "A backup in the wrong folder",
+      "story": "A restore test failed: /backup/www should look exactly like /srv/www, ready to copy back.\nThe previous admin copied the site with rsync every night. Make the backup a true mirror of the site.",
+      "lessons": ["12-02-rsync"],
+      "hints": [
+        { "lesson": "12-02-rsync", "text": "A trailing slash on the source means contents: `dir` lands as `dest_dir/dir/a`, but `dir/` lands as `dest_dir/a`." },
+        { "lesson": "12-02-rsync", "text": "`--delete` makes the destination an exact mirror; read the `deleting ...` lines of a `-nv` run first." }
+      ],
+      "goals": [
+        { "text": "Make /backup/www an exact mirror of /srv/www", "check": { "all": [{ "file_exists": "/backup/www/index.html" }, { "file_exists": "/backup/www/shop.html" }, { "file_exists": "/backup/www/css/site.css" }, { "file_absent": "/backup/www/www" }] } },
+        { "text": "Fix the nightly job so it keeps it that way", "check": { "file_matches": ["/etc/cron.d/www-backup", "^[^#\\n]*rsync(?=[^\\n]* --delete)( -\\S+| --\\S+)* /srv/www/ /backup/www/?\\s*$"] } }
+      ],
+      "par": ["rsync -a --delete /srv/www/ /backup/www/", "sudo sed -i 's|rsync -a /srv/www /backup/www|rsync -a --delete /srv/www/ /backup/www/|' /etc/cron.d/www-backup"],
+      "why": "Without the trailing slash rsync copies the directory itself, so the site ended up in /backup/www/www. `/srv/www/` copies its contents, `--delete` removes the stray copy, and the cron line needs the same fix or it comes back tonight.",
+      "win": "Mirror matches.",
+      "panel": ["files"],
+      "watch": ["/backup/www", "/backup/www/www", "/etc/cron.d/www-backup"],
+      "fs": {
+        "/home/ana/notes.txt": "The site is copied to /backup/www every night, see /etc/cron.d. - previous admin\n",
+        "/etc/cron.d/www-backup": "# copy the site to the backup disk every night\n15 1 * * * root rsync -a /srv/www /backup/www\n",
+        "/srv/www/index.html": { "content": "<!doctype html>\n<title>Linuz Shop</title>\n<h1>Welcome</h1>\n", "owner": "www-data", "group": "www-data" },
+        "/srv/www/shop.html": { "content": "<!doctype html>\n<title>Shop</title>\n<p>Catalogue</p>\n", "owner": "www-data", "group": "www-data" },
+        "/srv/www/css/site.css": { "content": "body { font-family: sans-serif; }\n", "owner": "www-data", "group": "www-data" },
+        "/backup/www/": { "dir": true, "owner": "ana", "group": "ana" },
+        "/backup/www/www/index.html": { "content": "<!doctype html>\n<title>Linuz Shop</title>\n<h1>Welcome</h1>\n", "owner": "ana" },
+        "/backup/www/www/shop.html": { "content": "<!doctype html>\n<title>Shop</title>\n<p>Catalogue</p>\n", "owner": "ana" },
+        "/backup/www/www/css/site.css": { "content": "body { font-family: sans-serif; }\n", "owner": "ana" }
+      },
+      "commands": [
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?=.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?=.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?=.* --delete(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www/ /backup/www/?$", "out": "sending incremental file list\ndeleting www/css/site.css\ndeleting www/css/\ndeleting www/shop.html\ndeleting www/index.html\ndeleting www/\n./\nindex.html\nshop.html\ncss/\ncss/site.css\n\nsent 213 bytes  received 47 bytes  520.00 bytes/sec\ntotal size is 151  speedup is 0.58 (DRY RUN)" },
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?=.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?=.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?!.* --delete(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www/ /backup/www/?$", "out": "sending incremental file list\n./\nindex.html\nshop.html\ncss/\ncss/site.css\n\nsent 201 bytes  received 41 bytes  484.00 bytes/sec\ntotal size is 151  speedup is 0.62 (DRY RUN)" },
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?=.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?=.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www /backup/www/?$", "out": "sending incremental file list\n\nsent 132 bytes  received 19 bytes  302.00 bytes/sec\ntotal size is 151  speedup is 1.00 (DRY RUN)" },
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?=.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?!.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www/? /backup/www/?$", "out": "" },
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?!.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?=.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?=.* --delete(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www/ /backup/www/?$", "effects": [{ "write": ["/backup/www/index.html", "<!doctype html>\n<title>Linuz Shop</title>\n<h1>Welcome</h1>\n"] }, { "write": ["/backup/www/shop.html", "<!doctype html>\n<title>Shop</title>\n<p>Catalogue</p>\n"] }, { "write": ["/backup/www/css/site.css", "body { font-family: sans-serif; }\n"] }, { "rm": "/backup/www/www/css/site.css" }, { "rm": "/backup/www/www/css" }, { "rm": "/backup/www/www/shop.html" }, { "rm": "/backup/www/www/index.html" }, { "rm": "/backup/www/www" }], "out": "sending incremental file list\ndeleting www/css/site.css\ndeleting www/css/\ndeleting www/shop.html\ndeleting www/index.html\ndeleting www/\n./\nindex.html\nshop.html\ncss/\ncss/site.css\n\nsent 512 bytes  received 103 bytes  1,230.00 bytes/sec\ntotal size is 151  speedup is 0.25" },
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?!.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?!.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?=.* --delete(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www/ /backup/www/?$", "effects": [{ "write": ["/backup/www/index.html", "<!doctype html>\n<title>Linuz Shop</title>\n<h1>Welcome</h1>\n"] }, { "write": ["/backup/www/shop.html", "<!doctype html>\n<title>Shop</title>\n<p>Catalogue</p>\n"] }, { "write": ["/backup/www/css/site.css", "body { font-family: sans-serif; }\n"] }, { "rm": "/backup/www/www/css/site.css" }, { "rm": "/backup/www/www/css" }, { "rm": "/backup/www/www/shop.html" }, { "rm": "/backup/www/www/index.html" }, { "rm": "/backup/www/www" }], "out": "" },
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?!.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?=.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?!.* --delete(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www/ /backup/www/?$", "effects": [{ "write": ["/backup/www/index.html", "<!doctype html>\n<title>Linuz Shop</title>\n<h1>Welcome</h1>\n"] }, { "write": ["/backup/www/shop.html", "<!doctype html>\n<title>Shop</title>\n<p>Catalogue</p>\n"] }, { "write": ["/backup/www/css/site.css", "body { font-family: sans-serif; }\n"] }], "out": "sending incremental file list\n./\nindex.html\nshop.html\ncss/\ncss/site.css\n\nsent 498 bytes  received 98 bytes  1,192.00 bytes/sec\ntotal size is 151  speedup is 0.25" },
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?!.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?!.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?!.* --delete(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www/ /backup/www/?$", "effects": [{ "write": ["/backup/www/index.html", "<!doctype html>\n<title>Linuz Shop</title>\n<h1>Welcome</h1>\n"] }, { "write": ["/backup/www/shop.html", "<!doctype html>\n<title>Shop</title>\n<p>Catalogue</p>\n"] }, { "write": ["/backup/www/css/site.css", "body { font-family: sans-serif; }\n"] }], "out": "" },
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?!.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?=.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www /backup/www/?$", "out": "sending incremental file list\n\nsent 151 bytes  received 19 bytes  340.00 bytes/sec\ntotal size is 151  speedup is 0.89" },
+        { "match": "^(sudo )?rsync(?=.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?!.* (?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(?: |$))(?!.* (?:-[a-zA-Z]*v[a-zA-Z]*|--verbose)(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))+ /srv/www /backup/www/?$", "out": "" },
+        { "match": "^(sudo )?rsync(?!.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))* /srv/www/ /backup/www/?$", "out": "skipping directory ." },
+        { "match": "^(sudo )?rsync(?!.* (?:-[a-zA-Z]*[ar][a-zA-Z]*|--archive|--recursive)(?: |$))(?: (?:-[a-zA-Z]+|--[a-z][a-z-]*))* /srv/www /backup/www/?$", "out": "skipping directory www" },
+        { "match": "^(sudo )?rsync( |$)", "out": "rsync: in this level only /srv/www and /backup/www are set up; try rsync with options, a source and /backup/www/.", "err": true }
+      ],
+      "help": "rsync"
+    },
+    {
+      "id": "12.2",
+      "title": "The scanner cannot save",
+      "tagline": "Samba is fine, the folder is not",
+      "story": "Since Friday the office scanner says \"Access denied\" when it saves to the scans share on linuz-01.\nThe previous admin checked smb.conf. Find out what refuses the scanner and fix it.",
+      "lessons": ["12-04-samba", "02-17-permissions"],
+      "hints": [
+        { "lesson": "12-04-samba", "text": "Settings live in `/etc/samba/smb.conf`: `[global]` is server-wide, every other section is a share; run `testparm` after each edit." },
+        { "lesson": "12-04-samba", "text": "Linux permissions still apply on top of the share settings, since Samba acts as the logged-in user." }
+      ],
+      "goals": [
+        { "text": "Find the error in the scanner's Samba log", "check": { "saw": "NT_STATUS_ACCESS_DENIED" } },
+        { "text": "Let the scanner user write to /srv/scans, not everyone", "check": { "all": [{ "dir_exists": "/srv/scans" }, { "any": [{ "all": [{ "file_owner": ["/srv/scans", "scanner"] }, { "any": [{ "file_mode": ["/srv/scans", "700"] }, { "file_mode": ["/srv/scans", "750"] }, { "file_mode": ["/srv/scans", "755"] }, { "file_mode": ["/srv/scans", "770"] }, { "file_mode": ["/srv/scans", "775"] }, { "file_mode": ["/srv/scans", "2750"] }, { "file_mode": ["/srv/scans", "2770"] }, { "file_mode": ["/srv/scans", "2775"] }] }] }, { "all": [{ "any": [{ "file_owner": ["/srv/scans", "root:scanner"] }, { "file_owner": ["/srv/scans", "ana:scanner"] }] }, { "any": [{ "file_mode": ["/srv/scans", "770"] }, { "file_mode": ["/srv/scans", "775"] }, { "file_mode": ["/srv/scans", "2770"] }, { "file_mode": ["/srv/scans", "2775"] }] }] }] }, { "unit_active": "smbd" }] } }
+      ],
+      "par": ["sudo ls /var/log/samba", "sudo cat /var/log/samba/log.scanner01", "sudo chown scanner /srv/scans"],
+      "why": "Samba logs in as the Linux user `scanner` and then needs ordinary write permission on the directory. The share said read only = no, but /srv/scans was root's.",
+      "win": "Scan saved.",
+      "panel": ["units", "files"],
+      "watch": ["/srv/scans"],
+      "users": [
+        { "name": "ana", "uid": 1000, "groups": ["ana", "sudo"] },
+        { "name": "scanner", "uid": 1001, "groups": ["scanner"], "shell": "/usr/sbin/nologin" }
+      ],
+      "fs": {
+        "/home/ana/notes.txt": "Moved the scans share from /home/scanner/scans to /srv/scans on Friday. testparm is happy. - previous admin\n",
+        "/etc/samba/smb.conf": "[global]\n   workgroup = OFFICE\n   server string = linuz-01\n   server role = standalone server\n   log file = /var/log/samba/log.%m\n   max log size = 1000\n\n[scans]\n   comment = Scanner drop folder\n   path = /srv/scans\n   valid users = scanner\n   read only = no\n   create mask = 0640\n",
+        "/srv/scans/": { "dir": true, "mode": "755" },
+        "/var/log/samba/": { "dir": true, "mode": "750", "group": "adm" },
+        "/var/log/samba/log.smbd": { "content": "[2026/12/22 21:14:03.118204,  0] ../../source3/smbd/server.c:1746(main)\n  smbd version 4.22.4-Debian started.\n  Copyright Andrew Tridgell and the Samba Team 1992-2025\n", "mode": "640", "group": "adm" },
+        "/var/log/samba/log.nmbd": { "content": "[2026/12/22 21:14:03.201117,  0] ../../source3/nmbd/nmbd.c:901(main)\n  nmbd version 4.22.4-Debian started.\n", "mode": "640", "group": "adm" },
+        "/var/log/samba/log.scanner01": { "content": "[2026/12/23 00:18:40.112903,  2] ../../source3/smbd/smb2_service.c:625(make_connection_snum)\n  scanner01 (ipv4:10.0.2.60:49822) connect to service scans initially as user scanner (uid=1001, gid=1001) (pid 5410)\n[2026/12/23 00:18:40.113417,  1] ../../source3/smbd/open.c:1470(check_parent_access_fsp)\n  check_parent_access_fsp: access check on directory /srv/scans for path scan_0412.pdf for mask 0x6 returned (0x2) NT_STATUS_ACCESS_DENIED\n", "mode": "640", "group": "adm" }
+      },
+      "units": [
+        { "name": "smbd", "desc": "Samba SMB Daemon", "exec": "/usr/sbin/smbd --foreground --no-process-group", "listen": ["0.0.0.0:445", "0.0.0.0:139"], "proc": { "cmd": "/usr/sbin/smbd --foreground --no-process-group" } },
+        { "name": "nmbd", "desc": "Samba NMB Daemon", "exec": "/usr/sbin/nmbd --foreground --no-process-group", "proc": { "cmd": "/usr/sbin/nmbd --foreground --no-process-group" } }
+      ],
+      "procs": [
+        { "pid": 911, "user": "root", "cmd": "/usr/sbin/smbd --foreground --no-process-group", "unit": "smbd", "mem": 0.6 },
+        { "pid": 905, "user": "root", "cmd": "/usr/sbin/nmbd --foreground --no-process-group", "unit": "nmbd", "mem": 0.3 }
+      ],
+      "commands": [
+        { "match": "^(sudo )?testparm -s$", "out": "Load smb config files from /etc/samba/smb.conf\nLoaded services file OK.\nWeak crypto is allowed by GnuTLS (e.g. NTLM as a compatibility fallback)\n\nServer role: ROLE_STANDALONE\n\n# Global parameters\n[global]\n\tlog file = /var/log/samba/log.%m\n\tmax log size = 1000\n\tserver role = standalone server\n\tserver string = linuz-01\n\tworkgroup = OFFICE\n\n\n[scans]\n\tcomment = Scanner drop folder\n\tcreate mask = 0640\n\tpath = /srv/scans\n\tread only = No\n\tvalid users = scanner" },
+        { "match": "^(sudo )?testparm$", "out": "Load smb config files from /etc/samba/smb.conf\nLoaded services file OK.\nWeak crypto is allowed by GnuTLS (e.g. NTLM as a compatibility fallback)\n\nServer role: ROLE_STANDALONE\n\nPress enter to see a dump of your service definitions\n\n# Global parameters\n[global]\n\tlog file = /var/log/samba/log.%m\n\tmax log size = 1000\n\tserver role = standalone server\n\tserver string = linuz-01\n\tworkgroup = OFFICE\n\n\n[scans]\n\tcomment = Scanner drop folder\n\tcreate mask = 0640\n\tpath = /srv/scans\n\tread only = No\n\tvalid users = scanner" },
+        { "match": "^smbclient -L (//)?(localhost|linuz-01|127\\.0\\.0\\.1)( -N| -U \\S+)*$", "out": "Anonymous login successful\n\n\tSharename       Type      Comment\n\t---------       ----      -------\n\tscans           Disk      Scanner drop folder\n\tIPC$            IPC       IPC Service (linuz-01)\nSMB1 disabled -- no workgroup available" }
+      ],
+      "help": "testparm, smbclient -L"
+    },
+    {
+      "id": "12.3",
+      "title": "The archive moved",
+      "tagline": "NFS that blocks the boot",
+      "story": "fileserver was rebuilt on Sunday. Since then /mnt/archive stays empty, and during the rebuild linuz-01 hung at boot waiting for it.\nMount the archive again, and make sure a missing fileserver can never hold up the boot.",
+      "lessons": ["12-06-nfs", "12-03-sharing-basics"],
+      "hints": [
+        { "lesson": "12-06-nfs", "text": "`mount -t nfs fileserver:/srv/export /mnt/data` is all a client needs; current systems use NFSv4 over TCP port 2049." },
+        { "lesson": "12-06-nfs", "text": "Add `x-systemd.automount` in `/etc/fstab` to mount on first use; servers list shares in `/etc/exports` (`exportfs -ra`)." }
+      ],
+      "goals": [
+        { "text": "Find what fileserver exports now", "check": { "saw": "/srv/archive  10.0.2.0/24" } },
+        { "text": "Fix the fstab line so boot never waits for it", "check": { "file_matches": ["/etc/fstab", "^fileserver:/srv/archive\\s+/mnt/archive\\s+nfs4?\\s+\\S*(x-systemd\\.automount|nofail)"] } },
+        { "text": "Mount the archive now", "check": { "mounted": ["/mnt/archive", "fileserver:/srv/archive"] } }
+      ],
+      "par": ["showmount -e fileserver", "sudo sed -i -e 's|fileserver:/archive|fileserver:/srv/archive|' -e 's|nfs defaults|nfs x-systemd.automount,_netdev|' /etc/fstab", "sudo mount /mnt/archive"],
+      "why": "The export moved to /srv/archive, so the old path fails. `x-systemd.automount` mounts it on first use instead of at boot, so a fileserver that is down cannot stall the boot.",
+      "win": "Archive is back.",
+      "panel": ["disks", "net", "files"],
+      "watch": ["/etc/fstab", "/mnt/archive"],
+      "net": { "dns": { "fileserver": "10.0.2.20" } },
+      "fs": {
+        "/home/ana/notes.txt": "fileserver gets rebuilt on Sunday. Nothing changes for us, they said. - previous admin\n",
+        "/etc/fstab": "# /etc/fstab: static file system information.\n# <file system> <mount point> <type> <options> <dump> <pass>\nUUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 / ext4 errors=remount-ro 0 1\nfileserver:/archive /mnt/archive nfs defaults 0 0\n",
+        "/mnt/archive/": { "dir": true }
+      },
+      "journal": [
+        { "unit": "systemd", "pid": 1, "boot": -1, "time": "05:12:30", "msg": "Mounting mnt-archive.mount - /mnt/archive..." },
+        { "unit": "systemd", "pid": 1, "boot": -1, "time": "05:14:00", "prio": 3, "msg": "mnt-archive.mount: Mounting timed out. Terminating." },
+        { "unit": "systemd", "pid": 1, "boot": -1, "time": "05:14:00", "prio": 3, "msg": "Failed to mount mnt-archive.mount - /mnt/archive." },
+        { "unit": "systemd", "pid": 1, "time": "21:13:58", "msg": "Mounting mnt-archive.mount - /mnt/archive..." },
+        { "unit": "mount", "pid": 612, "time": "21:13:58", "prio": 3, "msg": "mount.nfs: mounting fileserver:/archive failed, reason given by server: No such file or directory" },
+        { "unit": "systemd", "pid": 1, "time": "21:13:58", "prio": 3, "msg": "mnt-archive.mount: Mount process exited, code=exited, status=32/n/a" },
+        { "unit": "systemd", "pid": 1, "time": "21:13:58", "prio": 3, "msg": "Failed to mount mnt-archive.mount - /mnt/archive." },
+        { "unit": "systemd", "pid": 1, "time": "21:13:58", "prio": 3, "msg": "Dependency failed for remote-fs.target - Remote File Systems." }
+      ],
+      "commands": [
+        { "match": "^(sudo )?showmount -e (fileserver|10\\.0\\.2\\.20)$", "out": "Export list for fileserver:\n/srv/archive  10.0.2.0/24\n/srv/scratch  10.0.2.0/24" },
+        { "match": "^(sudo )?showmount( -e)?$", "out": "clnt_create: RPC: Unable to receive", "err": true },
+        { "match": "^sudo mount -a$", "when": { "mounted": ["/mnt/archive"] }, "out": "" },
+        { "match": "^sudo mount( -t nfs4?)?( -o \\S+)? (/mnt/archive/?|fileserver:\\S+( /mnt/archive/?)?)( -t nfs4?)?( -o \\S+)?$", "when": { "mounted": ["/mnt/archive"] }, "out": "mount: /mnt/archive: fileserver:/srv/archive already mounted on /mnt/archive.", "err": true },
+        { "match": "^sudo mount (-a|/mnt/archive/?|fileserver:/srv/archive)$", "when": { "all": [{ "file_matches": ["/etc/fstab", "^fileserver:/srv/archive\\s+/mnt/archive\\s+nfs4?\\s"] }, { "not": { "flag": "daemon-reload" } }] }, "effects": [{ "mount": ["fileserver:/srv/archive", "/mnt/archive", "nfs4"] }, { "write": ["/mnt/archive/README.txt", "Company archive. Ask IT before deleting anything.\n"] }, { "write": ["/mnt/archive/invoices-2025.tar", ""] }], "out": "mount: (hint) your fstab has been modified, but systemd still uses\n       the old version; use 'systemctl daemon-reload' to reload." },
+        { "match": "^sudo mount (-a|/mnt/archive/?|fileserver:/srv/archive)$", "when": { "file_matches": ["/etc/fstab", "^fileserver:/srv/archive\\s+/mnt/archive\\s+nfs4?\\s"] }, "effects": [{ "mount": ["fileserver:/srv/archive", "/mnt/archive", "nfs4"] }, { "write": ["/mnt/archive/README.txt", "Company archive. Ask IT before deleting anything.\n"] }, { "write": ["/mnt/archive/invoices-2025.tar", ""] }], "out": "" },
+        { "match": "^sudo mount (-a|/mnt/archive/?|fileserver:/archive)$", "when": { "file_matches": ["/etc/fstab", "^fileserver:/archive\\s"] }, "out": "mount.nfs: mounting fileserver:/archive failed, reason given by server: No such file or directory", "err": true },
+        { "match": "^sudo mount( -t nfs4?)?( -o \\S+)? fileserver:/srv/archive /mnt/archive/?( -t nfs4?)?( -o \\S+)?$", "effects": [{ "mount": ["fileserver:/srv/archive", "/mnt/archive", "nfs4"] }, { "write": ["/mnt/archive/README.txt", "Company archive. Ask IT before deleting anything.\n"] }, { "write": ["/mnt/archive/invoices-2025.tar", ""] }], "out": "" },
+        { "match": "^sudo mount( -t nfs4?)?( -o \\S+)? fileserver:/archive /mnt/archive/?( -t nfs4?)?( -o \\S+)?$", "out": "mount.nfs: mounting fileserver:/archive failed, reason given by server: No such file or directory", "err": true }
+      ],
+      "help": "showmount -e host"
+    }
+  ]
+}

@@ -1,0 +1,351 @@
+{
+  "section": 36,
+  "title": "Portability",
+  "story": "Data from other machines arrives in the wrong byte order, and a driver counts time in someone else's ticks.",
+  "levels": [
+    {
+      "id": "36.1",
+      "title": "Backwards volts",
+      "tagline": "The new meter reads nonsense",
+      "story": "meterd stopped publishing after the power meter was replaced. It says the voltage is out of range.\nThe new meter works fine on the vendor's laptop.",
+      "lessons": [
+        "36-04-byte-order",
+        "36-02-types"
+      ],
+      "hints": [
+        {
+          "lesson": "36-04-byte-order",
+          "text": "Little-endian stores the least significant byte first; x86 and arm64 are little, s390 is big, and some let you choose."
+        },
+        {
+          "lesson": "36-04-byte-order",
+          "text": "Network byte order is big-endian; `get_unaligned_le32()` reads a field at any address and swaps as needed."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Look at the raw bytes from the meter",
+          "check": {
+            "any": [
+              {
+                "saw": "00 00 00 e6"
+              },
+              {
+                "saw": "0000 00e6"
+              },
+              {
+                "saw": "e6000000"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Read the feed in its own byte order",
+          "check": {
+            "file_matches": [
+              "/etc/meterd.conf",
+              "^byte_order\\s*=\\s*big\\s*$"
+            ]
+          }
+        },
+        {
+          "text": "meterd publishes again",
+          "check": {
+            "unit_active": "meterd"
+          }
+        }
+      ],
+      "par": [
+        "od -An -tx1 /srv/meter/sample.bin",
+        "sudo sed -i 's/byte_order = little/byte_order = big/' /etc/meterd.conf",
+        "sudo systemctl restart meterd"
+      ],
+      "panel": [
+        "units",
+        "files"
+      ],
+      "watch": [
+        "/etc/meterd.conf"
+      ],
+      "help": "od, hexdump, xxd, lscpu, file",
+      "win": "230 V, 12 A.",
+      "why": "The meter sends 230 as 00 00 00 e6, most significant byte first: network byte order. Read as little-endian on x86 that is 0xe6000000, 3858759680 volts. The data has a defined order; convert at the edge instead of trusting the CPU.",
+      "fs": {
+        "/etc/meterd.conf": "# meterd: reads the power meter feed\nfeed = /srv/meter/sample.bin\n# each record: u32 voltage, u32 current\nbyte_order = little\n",
+        "/srv/meter/sample.bin": {
+          "content": "\u0000\u0000\u0000æ\u0000\u0000\u0000\f",
+          "size": 8
+        },
+        "/usr/share/doc/meterd/PROTOCOL": "Meter feed protocol, rev 3\n\nEach record is two 32-bit unsigned integers in network byte order:\n  voltage (V), current (A)\n",
+        "/home/ana/notes.txt": "New meter installed by the vendor today. meterd config unchanged. - previous admin\n"
+      },
+      "commands": [
+        {
+          "match": "^od (-t ?x1|-tx1) /srv/meter/sample\\.bin$",
+          "out": "0000000 00 00 00 e6 00 00 00 0c\n0000010"
+        },
+        {
+          "match": "^od (-An |-A ?n )?(-t ?x1|-tx1) /srv/meter/sample\\.bin$",
+          "out": " 00 00 00 e6 00 00 00 0c"
+        },
+        {
+          "match": "^od (-An |-A ?n )?(-t ?u4|-tu4|-t ?d4|-tu|-D) /srv/meter/sample\\.bin$",
+          "out": "  3858759680   201326592"
+        },
+        {
+          "match": "^od (-An |-A ?n )?(-t ?x4|-tx4|-X|-x) /srv/meter/sample\\.bin$",
+          "out": " e6000000 0c000000"
+        },
+        {
+          "match": "^od (-c|-t ?c) /srv/meter/sample\\.bin$",
+          "out": "0000000  \\0  \\0  \\0 346  \\0  \\0  \\0  \\f\n0000010"
+        },
+        {
+          "match": "^od /srv/meter/sample\\.bin$",
+          "out": "0000000 000000 163000 000000 006000\n0000010"
+        },
+        {
+          "match": "^hexdump -C /srv/meter/sample\\.bin$",
+          "out": "00000000  00 00 00 e6 00 00 00 0c                           |........|\n00000008"
+        },
+        {
+          "match": "^hexdump /srv/meter/sample\\.bin$",
+          "out": "0000000 0000 e600 0000 0c00\n0000008"
+        },
+        {
+          "match": "^xxd /srv/meter/sample\\.bin$",
+          "out": "00000000: 0000 00e6 0000 000c                      ........"
+        },
+        {
+          "match": "^file /srv/meter/sample\\.bin$",
+          "out": "/srv/meter/sample.bin: data"
+        },
+        {
+          "match": "^lscpu \\| grep .*Byte.*Arch.*$|^lscpu \\| grep .*Arch.*Byte.*$",
+          "out": "Architecture:                         x86_64\nByte Order:                           Little Endian"
+        },
+        {
+          "match": "^lscpu \\| grep .*(Byte|Order|Endian).*$",
+          "out": "Byte Order:                           Little Endian"
+        },
+        {
+          "match": "^lscpu$",
+          "out": "Architecture:                         x86_64\nCPU op-mode(s):                       32-bit, 64-bit\nAddress sizes:                        46 bits physical, 48 bits virtual\nByte Order:                           Little Endian\nCPU(s):                               4\nVendor ID:                            GenuineIntel\nModel name:                           Intel(R) Xeon(R) E-2334 CPU @ 3.40GHz"
+        }
+      ],
+      "units": [
+        {
+          "name": "meterd",
+          "desc": "Power meter publisher",
+          "active": "failed",
+          "exec": "/usr/sbin/meterd -c /etc/meterd.conf",
+          "proc": {
+            "cmd": "/usr/sbin/meterd -c /etc/meterd.conf",
+            "user": "meterd"
+          },
+          "needs": {
+            "file_matches": [
+              "/etc/meterd.conf",
+              "^byte_order\\s*=\\s*big\\s*$"
+            ]
+          },
+          "fail": [
+            "meterd: voltage 3858759680 V out of range (0-500), refusing to publish",
+            "meterd.service: Main process exited, code=exited, status=1/FAILURE"
+          ],
+          "onStart": [
+            {
+              "journal": {
+                "unit": "meterd",
+                "msg": "meterd: voltage 230 V, current 12 A, published",
+                "time": "00:43:10"
+              }
+            }
+          ]
+        }
+      ],
+      "journal": [
+        {
+          "unit": "meterd",
+          "msg": "meterd: reading feed /srv/meter/sample.bin (byte_order=little)",
+          "time": "23:58:40"
+        },
+        {
+          "unit": "meterd",
+          "prio": 3,
+          "msg": "meterd: voltage 3858759680 V out of range (0-500), refusing to publish",
+          "time": "23:58:41"
+        },
+        {
+          "unit": "meterd",
+          "prio": 3,
+          "msg": "meterd.service: Main process exited, code=exited, status=1/FAILURE",
+          "time": "23:58:41"
+        }
+      ]
+    },
+    {
+      "id": "36.2",
+      "title": "Five seconds, in jiffies",
+      "tagline": "A watchdog that fires too soon",
+      "story": "The XIO serial card resets itself every two seconds. Its watchdog should only fire after five seconds without a ping.\nThe vendor README explains the setting.",
+      "lessons": [
+        "36-05-time-pages-ordering",
+        "28-02-jiffies"
+      ],
+      "hints": [
+        {
+          "lesson": "36-05-time-pages-ordering",
+          "text": "`HZ` can be 100, 250, 300 or 1000, so write `msecs_to_jiffies(2000)`, never `2 * 100`."
+        },
+        {
+          "lesson": "28-02-jiffies",
+          "text": "User space sees a fixed `USER_HZ` of 100, whatever the kernel `HZ`; `getconf CLK_TCK` shows it."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the tick rate this kernel was built with",
+          "check": {
+            "saw": "CONFIG_HZ=250"
+          }
+        },
+        {
+          "text": "Give the watchdog its five seconds now",
+          "check": {
+            "file_matches": [
+              "/sys/module/xio/parameters/wd_timeout",
+              "^1250$"
+            ]
+          }
+        },
+        {
+          "text": "Keep it after a reboot",
+          "check": {
+            "file_matches": [
+              "/etc/modprobe.d/xio.conf",
+              "^options xio .*\\bwd_timeout=1250\\b"
+            ]
+          }
+        }
+      ],
+      "par": [
+        "cat /usr/share/doc/xio/README",
+        "grep CONFIG_HZ= /boot/config-$(uname -r)",
+        "echo 1250 | sudo tee /sys/module/xio/parameters/wd_timeout",
+        "sudo sed -i 's/wd_timeout=500/wd_timeout=1250/' /etc/modprobe.d/xio.conf"
+      ],
+      "panel": [
+        "files"
+      ],
+      "watch": [
+        "/etc/modprobe.d/xio.conf",
+        "/sys/module/xio/parameters/wd_timeout"
+      ],
+      "help": "getconf, zcat, modinfo",
+      "win": "The card stays up.",
+      "why": "A jiffy is 1/HZ seconds, and HZ is a build choice. The vendor counted with HZ=100; this kernel runs at 250, so 500 jiffies are 2 seconds and the 3-second pings come too late. Five seconds here are 5 * 250 = 1250. getconf CLK_TCK says 100 because it shows USER_HZ, not the kernel tick.",
+      "fs": {
+        "/usr/share/doc/xio/README": "XIO-8 driver\n\nwd_timeout= is the watchdog timeout in jiffies.\nOur reference kernel runs at HZ=100, so wd_timeout=500 means 5 seconds.\nxio-pingd pings the card every 3 seconds.\n",
+        "/etc/modprobe.d/xio.conf": "# 5 seconds, see the vendor README\noptions xio wd_timeout=500\n",
+        "/sys/module/xio/parameters/wd_timeout": "500\n",
+        "/boot/config-7.1.0-1-amd64": "#\n# Automatically generated file; DO NOT EDIT.\n# Linux/x86 7.1.0 Kernel Configuration\n#\nCONFIG_CC_VERSION_TEXT=\"x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0\"\nCONFIG_LOCALVERSION=\"\"\nCONFIG_NO_HZ_COMMON=y\n# CONFIG_HZ_PERIODIC is not set\nCONFIG_NO_HZ_IDLE=y\n# CONFIG_NO_HZ_FULL is not set\n# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250\nCONFIG_SCHED_HRTICK=y\n# CONFIG_IKCONFIG is not set\nCONFIG_MODULES=y\nCONFIG_MODULE_SIG=y\n# CONFIG_MODULE_SIG_FORCE is not set\nCONFIG_EXT4_FS=m\nCONFIG_XFS_FS=m\nCONFIG_DYNAMIC_DEBUG=y\nCONFIG_DEBUG_KERNEL=y\nCONFIG_KFENCE=y\n# CONFIG_KASAN is not set\n"
+      },
+      "commands": [
+        {
+          "match": "^dmesg( [^|]*)? \\|.*$",
+          "out": "dmesg: read kernel buffer failed: Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^zcat /proc/config\\.gz.*$",
+          "out": "gzip: /proc/config.gz: No such file or directory",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?grep (-E )?['\"]?\\^?CONFIG_HZ=['\"]? /boot/config-\\$\\(uname -r\\)$",
+          "out": "CONFIG_HZ=250"
+        },
+        {
+          "match": "^(sudo )?grep (-[a-zA-Z]+ )*['\"]?\\^?(CONFIG_)?HZ['\"]? /boot/config-\\$\\(uname -r\\)$",
+          "out": "# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250"
+        },
+        {
+          "match": "^(sudo )?grep (-[a-zA-Z]+ )*['\"]?[^'\"]*HZ[^'\"]*['\"]? /boot/config-\\$\\(uname -r\\)$",
+          "out": "CONFIG_NO_HZ_COMMON=y\n# CONFIG_HZ_PERIODIC is not set\nCONFIG_NO_HZ_IDLE=y\n# CONFIG_NO_HZ_FULL is not set\n# CONFIG_HZ_100 is not set\nCONFIG_HZ_250=y\n# CONFIG_HZ_300 is not set\n# CONFIG_HZ_1000 is not set\nCONFIG_HZ=250"
+        },
+        {
+          "match": "^getconf CLK_TCK$",
+          "out": "100"
+        },
+        {
+          "match": "^getconf PAGE_?SIZE$",
+          "out": "4096"
+        },
+        {
+          "match": "^getconf LONG_BIT$",
+          "out": "64"
+        },
+        {
+          "match": "^echo ['\"]?1250['\"]? \\| sudo tee( -a)? /sys/module/xio/parameters/wd_timeout( ?> ?/dev/null)?$",
+          "out": "1250",
+          "effects": [
+            {
+              "write": [
+                "/sys/module/xio/parameters/wd_timeout",
+                "1250\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?1250['\"]? >>? ?/sys/module/xio/parameters/wd_timeout['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/sys/module/xio/parameters/wd_timeout",
+                "1250\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?modinfo -p xio$",
+          "out": "wd_timeout:Watchdog timeout in jiffies (int)"
+        }
+      ],
+      "dmesgRestrict": true,
+      "modules": [
+        {
+          "name": "xio",
+          "loaded": true,
+          "used": 1,
+          "size": 45056,
+          "desc": "XIO serial I/O card",
+          "path": "../updates/xio.ko",
+          "params": [
+            "wd_timeout:Watchdog timeout in jiffies (int)"
+          ]
+        }
+      ],
+      "units": [
+        {
+          "name": "xio-pingd",
+          "desc": "XIO watchdog pinger",
+          "exec": "/usr/sbin/xio-pingd --every 3s"
+        }
+      ],
+      "dmesg": [
+        "[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)",
+        "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet",
+        "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2654K rwdata, 11288K rodata, 4128K init, 4552K bss, 386918K reserved, 0K cma-reserved)",
+        "[    5.004112] xio: loading out-of-tree module taints kernel.",
+        "[    5.006391] xio 0000:04:00.0: XIO-8 serial card, 8 ports, watchdog 500 jiffies",
+        "[ 9112.004118] xio 0000:04:00.0: watchdog fired after 500 jiffies without a ping, resetting card",
+        "[ 9114.004121] xio 0000:04:00.0: watchdog fired after 500 jiffies without a ping, resetting card",
+        "[ 9116.004119] xio 0000:04:00.0: watchdog fired after 500 jiffies without a ping, resetting card"
+      ]
+    }
+  ]
+}

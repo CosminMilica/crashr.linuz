@@ -1,0 +1,121 @@
+{
+  "section": 13,
+  "incidents": [
+    {
+      "id": "13-hot-function",
+      "title": "Image API at 100% CPU since the release",
+      "host": "image-api-3",
+      "sev": 2,
+      "tier": 1,
+      "burn": 210,
+      "symptoms": ["Image API at 100% CPU since the 21:30 release", "p99 went from 90 ms to 1.4 s", "Request rate is the same as last night", "The release notes mention better resize quality"],
+      "suspects": [
+        { "id": "code", "name": "New resize code path", "fix": { "cmd": "sed -i 's/^resize_kernel = lanczos3/resize_kernel = linear/' /etc/image-api/image-api.toml && systemctl restart image-api", "out": "" } },
+        { "id": "traffic", "name": "More traffic", "fix": { "cmd": "echo 'set weight images/image-api-3 50' | socat stdio /run/haproxy/admin.sock", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "disk", "name": "Slow disk", "fix": { "cmd": "echo none > /sys/block/nvme0n1/queue/scheduler", "out": "" } }
+      ],
+      "cause": "code",
+      "clues": {
+        "top": { "out": "%Cpu(s): 97.8 us,  1.4 sy,  0.0 id,  0.0 wa\n  PID USER      %CPU COMMAND\n 3310 images  1561.0 image-api", "note": "image-api burns all 16 CPUs in user time with no I/O wait: the cost is in its own code. Rules out the disk.", "rules": ["disk"] },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    97.8    1.4      0.0     0.8", "note": "CPUs are saturated in user mode, not waiting on disk. Rules out the disk.", "rules": ["disk"] },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0    8810.00   9120.00  41020.10  88120.40      1.05", "note": "Traffic in and out matches last night's baseline. Rules out more traffic.", "rules": ["traffic"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           31842        9120        6210          40       16512       22110\nSwap:           2047           0        2047", "note": "22 GB available and swap unused. Rules out memory pressure.", "rules": ["swap"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n31  0    0    0  98  1  1  0", "note": "31 runnable on 16 CPUs, nothing blocked, no swapping: pure CPU demand.", "rules": ["swap", "disk"] },
+        "perf report": { "out": "Overhead  Command    Shared Object  Symbol\n  71.2%   image-api  image-api      [.] resize_lanczos3_row\n   9.8%   image-api  image-api      [.] resize_lanczos3_col\n   3.1%   image-api  libjpeg.so.8   [.] decode_mcu", "note": "By self time, 81% of all CPU goes to the Lanczos3 resize functions the release switched on.", "confirm": "code" },
+        "perf record": { "out": "[ perf record: Woken up 38 times to write data ]\n[ perf record: Captured and wrote 21.4 MB perf.data (61210 samples) ]\n  Overhead  Symbol\n    71.2%  [.] resize_lanczos3_row", "note": "Sampled on all CPUs, one new function holds 71% of the samples.", "confirm": "code" },
+        "profile": { "out": "    resize_lanczos3_row\n    resize_image\n    handle_request\n    worker_main\n    -                image-api (3310)\n        43210", "note": "The hottest stack: request handling into the new Lanczos3 resize.", "confirm": "code" }
+      },
+      "fixed": "Back on the linear kernel, CPU drops to 30% and p99 returns to 95 ms. The Lanczos3 change goes back to review with a CPU budget.",
+      "why": "The release switched image resizing to the Lanczos3 filter, which costs several times more CPU per pixel: same traffic, far more work per request. perf record -F 99 -a -g and perf report --no-children put one function at 71% self time.",
+      "lesson": "13-10-reading-reports"
+    },
+    {
+      "id": "13-one-byte-reads",
+      "title": "Nightly log import runs six times longer",
+      "host": "logproc-2",
+      "sev": 3,
+      "tier": 1,
+      "burn": 190,
+      "symptoms": ["The nightly log import runs 6 times longer since the reader cleanup refactor", "The log files are the same size as last week", "One CPU is pegged", "Disk graphs show almost no reads"],
+      "suspects": [
+        { "id": "syscalls", "name": "One system call per byte read", "fix": { "cmd": "sed -i 's/buffering=0/buffering=1048576/' /opt/logimport/reader.py && systemctl restart logimport", "out": "" } },
+        { "id": "disk", "name": "Slow disk", "fix": { "cmd": "echo 1024 > /sys/block/sda/queue/read_ahead_kb", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "net", "name": "Slow upload to the warehouse", "fix": { "cmd": "sysctl -w net.ipv4.tcp_wmem='4096 65536 16777216'", "out": "net.ipv4.tcp_wmem = 4096 65536 16777216" } }
+      ],
+      "cause": "syscalls",
+      "clues": {
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall     1.6   10.8      0.0    87.6\n  3    13.1   86.9      0.0     0.0", "note": "CPU 3 is 87% in the kernel and never waits on I/O: one thread spends its time in system calls. Rules out the disk.", "rules": ["disk"] },
+        "top": { "out": "%Cpu3  : 13.1 us, 86.9 sy,  0.0 id,  0.0 wa\n  PID USER      %CPU COMMAND\n 8811 etl        99.8 logimport", "note": "logimport uses a whole CPU, mostly in sys. A hint, not a cause yet." },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nsda         2.0       8.0     0.40    0.00    0.4", "note": "The disk is idle: the logs are already in the page cache. Rules out the disk.", "rules": ["disk"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           15842        2120        1880          10       11842       13410\nSwap:           2047           0        2047", "note": "13 GB available, swap unused. Rules out memory pressure.", "rules": ["swap"] },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0      41.00    188.00      4.10    210.30      0.02", "note": "Uploads trickle out at 210 kB/s because the importer produces little; the link is idle. Rules out the network.", "rules": ["net"] },
+        "perf trace": { "out": " logimport (8811), 41234880 events, 100.0%\n\n   syscall            calls  errors  total       min       avg       max\n                                     (msec)    (msec)    (msec)    (msec)\n   --------------- --------  ------ -------- --------- --------- ---------\n   read            20617401      0  9821.003     0.000     0.000     0.120", "note": "20 million read() calls in ten seconds, each one tiny: the importer reads one byte per system call.", "confirm": "syscalls" },
+        "strace": { "out": "% time     seconds  usecs/call     calls    errors syscall\n------ ----------- ----------- --------- --------- ----------------\n 99.62   41.210334           2  20617401           read\n  0.21    0.087112          12      7120           write", "note": "Almost all time goes to 20 million reads against 7,120 writes.", "confirm": "syscalls" },
+        "syscount": { "out": "SYSCALL                   COUNT\nread                   20617401\nwrite                      7120", "note": "read() dominates by a factor of 3,000.", "confirm": "syscalls" }
+      },
+      "fixed": "With a 1 MiB buffer each read() returns a megabyte, system calls drop a million-fold and the import finishes in 40 minutes again.",
+      "why": "The refactor opened files with buffering=0, and readline() on a raw file reads one byte per read() call, so the CPU went to entering and leaving the kernel 2 million times a second. perf trace -s counts calls per syscall at once, far more cheaply than strace.",
+      "lesson": "13-12-live-tracing"
+    },
+    {
+      "id": "13-log-lock",
+      "title": "Ledger stuck at 2,000 transactions a second",
+      "host": "ledger-1",
+      "sev": 2,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": ["Ledger stuck at 2,000 transactions a second; it did 9,000 last month", "Adding worker threads made it slower", "CPUs are 60% idle", "Compliance asked for every transaction to be audited; that went live Monday"],
+      "suspects": [
+        { "id": "lock", "name": "Workers queue on the audit log file", "fix": { "cmd": "sed -i 's/^audit_mode = sync/audit_mode = async/' /etc/ledger/ledger.conf && systemctl restart ledger", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property ledger.service CPUWeight=1000", "out": "" } },
+        { "id": "disk", "name": "Slow disk", "fix": { "cmd": "echo none > /sys/block/nvme0n1/queue/scheduler", "out": "" } },
+        { "id": "net", "name": "Packet loss to the database", "fix": { "cmd": "ip route replace 10.50.2.0/24 via 10.50.1.1 dev eth1", "out": "" } }
+      ],
+      "cause": "lock",
+      "clues": {
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait   %idle\nall    21.2   17.8      0.4    60.6", "note": "60% idle and no iowait: the threads are neither computing nor waiting on disk. Rules out CPU saturation and the disk.", "rules": ["cpu", "disk"] },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nnvme0n1  2210.0   18120.0     0.08    0.20    9.4", "note": "The disk is 9% busy with 0.08 ms waits. Rules out the disk.", "rules": ["disk"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    2.00     40.00  21880.00  22010.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      0.00      0.00      0.00      0.00", "note": "No retransmits on the database connections. Rules out packet loss.", "rules": ["net"] },
+        "vmstat": { "out": " r  b   si   so      cs  us sy id wa\n 3  0    0    0  412880  21 18 61  0", "note": "Few runnable threads, none blocked on I/O, yet 412,000 context switches a second: threads keep going to sleep and waking up." },
+        "uptime": { "out": " 23:40:19 up 51 days,  2:02,  1 user,  load average: 3.20, 3.10, 3.05", "note": "Load 3 on 16 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "perf lock": { "out": " contended   total wait     max wait     avg wait         type   caller\n\n    188210      9.41 s      2.10 ms     50.00 us     rwsem:W   ext4_buffered_write_iter+0x5c\n       412     11.20 ms    210.00 us     27.18 us    spinlock   __queue_work+0x1f1", "note": "188,000 contended waits on a write rwsem taken in ext4_buffered_write_iter: the workers queue on one file's inode lock.", "confirm": "lock" },
+        "offcputime": { "out": "    finish_task_switch\n    schedule\n    rwsem_down_write_slowpath\n    down_write\n    ext4_buffered_write_iter\n    vfs_write\n    ksys_write\n    do_syscall_64\n    -                ledger (4410)\n        8812004", "note": "Workers spend most of their blocked time waiting for the inode lock inside write() to the audit log.", "confirm": "lock" }
+      },
+      "fixed": "In async mode one writer thread appends the audit lines in batches; workers stop queuing on the inode lock and throughput returns to 9,000 a second.",
+      "why": "Every worker appended to the same file with its own write(), and ext4 takes the inode's rwsem for each buffered write, so the workers took turns. More threads only made a longer queue. perf lock contention -a -b names the lock and the caller in one run.",
+      "lesson": "13-13-more-subcommands"
+    },
+    {
+      "id": "13-rt-agent",
+      "title": "Voice calls stutter every few seconds",
+      "host": "media-relay-3",
+      "sev": 2,
+      "tier": 3,
+      "burn": 330,
+      "symptoms": ["Voice calls stutter: audio gaps of 10 to 20 ms every few seconds", "The relay's average CPU is 35%", "A hardware monitoring agent was installed fleet-wide last week", "Network jitter to the carriers is under 1 ms"],
+      "suspects": [
+        { "id": "rt", "name": "Agent running at real-time priority", "fix": { "cmd": "chrt -o -p 0 1422", "out": "" } },
+        { "id": "irq", "name": "Interrupt storm on the relay CPUs", "fix": { "cmd": "systemctl restart irqbalance", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property rtp-relay.service CPUWeight=1000", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "disk", "name": "Call recording stalls on disk", "fix": { "cmd": "ionice -c 3 -p 2290", "out": "" } }
+      ],
+      "cause": "rt",
+      "clues": {
+        "mpstat": { "out": "CPU    %usr   %sys   %irq   %soft  %iowait   %idle\nall    28.1    5.2    0.3     1.4      0.1    64.9\n  2    31.0    5.8    0.2     1.1      0.0    61.9", "note": "65% idle, almost no interrupt or softirq time and no iowait. Rules out CPU saturation, interrupts and the disk.", "rules": ["cpu", "irq", "disk"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 4  0    0    0  28  5 65  0", "note": "No swapping and nothing blocked. Rules out memory pressure and the disk.", "rules": ["swap", "disk"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           15842        3410        8120          30        4312       12010\nSwap:           1023           0        1023", "note": "12 GB available. Rules out memory pressure.", "rules": ["swap"] },
+        "top": { "out": "  PID USER      PR  NI    RES  %CPU COMMAND\n 2210 media     20   0   1.2g 410.0 rtp-relay\n 1422 root      rt   0  48.1m   4.1 hwmon-agent", "note": "The agent uses only 4% CPU on average, but its PR column says rt: it runs in a real-time class. A hint, not proof." },
+        "runqlat": { "out": "     usecs               : count     distribution\n         0 -> 1          : 88120    |****************************************|\n         2 -> 3          : 12010    |*****                                   |\n      8192 -> 16383      : 41       |                                        |\n     16384 -> 32767      : 12       |                                        |", "note": "Almost every wakeup runs within 3 µs, but a few dozen wait 8 to 32 ms: something holds a CPU completely for that long." },
+        "perf sched": { "out": "           time    cpu  task name                wait time  sch delay   run time\n                        [tid/pid]                   (msec)     (msec)     (msec)\n 81234.112003 [0002]  hwmon-agent[1422]            980.12      0.004     14.810\n 81234.112019 [0002]  rtp-relay[2231/2210]           0.000     14.790      0.210", "note": "perf sched timehist: the relay thread waited 14.8 ms to run (sch delay) while hwmon-agent ran 14.8 ms straight on CPU 2.", "confirm": "rt" },
+        "chrt": { "out": "pid 1422's current scheduling policy: SCHED_FIFO\npid 1422's current scheduling priority: 99", "note": "The agent runs SCHED_FIFO at priority 99: while it runs, no normal thread can use that CPU.", "confirm": "rt" },
+        "trace-cmd": { "out": "  rtp-relay-2231  [002] 81234.097213: sched_switch: prev_comm=rtp-relay prev_pid=2231 prev_prio=120 prev_state=R+ ==> next_comm=hwmon-agent next_pid=1422 next_prio=0", "note": "rtp-relay is preempted while still runnable (R+) by hwmon-agent at kernel prio 0, the top real-time level.", "confirm": "rt" }
+      },
+      "fixed": "Back in the normal scheduling class, the agent's 15 ms sensor polls share the CPU fairly and the audio gaps stop.",
+      "why": "The monitoring agent ran as SCHED_FIFO 99 and polled slow hardware sensors for 15 ms at a time. Normal tasks can never preempt a real-time task, so each poll froze whatever relay thread shared its CPU, while the average CPU looked fine. perf sched timehist shows the scheduling delay and who ran instead.",
+      "lesson": "13-13-more-subcommands"
+    }
+  ]
+}

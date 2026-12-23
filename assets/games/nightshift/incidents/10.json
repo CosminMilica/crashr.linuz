@@ -1,0 +1,120 @@
+{
+  "section": 10,
+  "incidents": [
+    {
+      "id": "10-conntrack-full",
+      "title": "New connections hang for 1 or 3 seconds",
+      "host": "api-gw-2",
+      "sev": 2,
+      "tier": 1,
+      "burn": 200,
+      "symptoms": ["About 1 in 20 new connections hangs for 1 s or 3 s, then works", "Requests on existing keep-alive connections are fine", "Gateway traffic is 40% above last week since a partner went live", "The CPU dashboard shows 30% busy"],
+      "suspects": [
+        { "id": "conntrack", "name": "Connection tracking table full", "fix": { "cmd": "sysctl -w net.netfilter.nf_conntrack_max=1048576", "out": "net.netfilter.nf_conntrack_max = 1048576" } },
+        { "id": "backlog", "name": "Listen backlog overflow", "fix": { "cmd": "sysctl -w net.core.somaxconn=8192", "out": "net.core.somaxconn = 8192" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property envoy.service CPUWeight=1000", "out": "" } },
+        { "id": "link", "name": "Link saturated", "fix": { "cmd": "tc qdisc replace dev eth0 root fq_codel", "out": "" } }
+      ],
+      "cause": "conntrack",
+      "clues": {
+        "dmesg": { "out": "[Tue Dec 22 22:41:13 2026] nf_conntrack: nf_conntrack: table full, dropping packet\n[Tue Dec 22 22:41:13 2026] nf_conntrack: nf_conntrack: table full, dropping packet\n[Tue Dec 22 22:41:18 2026] net_ratelimit: 3412 callbacks suppressed", "note": "The conntrack table is full, so packets of new connections are dropped and clients resend their SYN after 1 s, then 3 s.", "confirm": "conntrack" },
+        "uptime": { "out": " 22:43:02 up 33 days,  1:12,  1 user,  load average: 2.41, 2.30, 2.12", "note": "Load 2.4 on 8 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys   %soft   %idle\nall    14.2    9.8     6.1    69.4", "note": "69% idle and softirq time is modest. Rules out CPU saturation.", "rules": ["cpu"] },
+        "top": { "out": "%Cpu(s): 14.2 us,  9.8 sy,  0.0 ni, 69.4 id,  0.0 wa,  6.1 si\n  PID USER      %CPU COMMAND\n 1880 envoy    210.4 envoy", "note": "envoy uses about two of eight CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0   88210.00  91022.00  41022.10  52110.40      4.27", "note": "The 10 Gbit/s link is 4% used. Rules out a saturated link.", "rules": ["link"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    4.00   3820.00  86120.00  89010.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00     12.00      2.10      0.00     18.00", "note": "3,820 new connections a second, each one a new tracking entry, and this host barely retransmits. The drops happen before TCP sees the packets." },
+        "nstat": { "out": "#kernel\nTcpPassiveOpens                 3790               0.0\nTcpExtListenOverflows           0                  0.0\nTcpExtListenDrops               0                  0.0", "note": "No listen overflows or drops: the accept queue keeps up. Rules out the backlog.", "rules": ["backlog"] },
+        "ss": { "out": "State   Recv-Q  Send-Q   Local Address:Port   Peer Address:Port\nLISTEN  0       4096           0.0.0.0:443         0.0.0.0:*", "note": "Recv-Q 0 against a backlog of 4,096: nothing waits to be accepted. Rules out the backlog.", "rules": ["backlog"] }
+      },
+      "fixed": "With room for a million tracked connections, new connections stop being dropped and the 1 s and 3 s stalls disappear.",
+      "why": "Every connection through a stateful firewall takes a conntrack entry, which lingers after close. The partner's traffic pushed the table to its limit, so the kernel dropped new SYNs and clients waited for their 1 s and 3 s retries. dmesg says it in one line: nf_conntrack: table full, dropping packet.",
+      "lesson": "10-06-network-hardware"
+    },
+    {
+      "id": "10-no-pool",
+      "title": "Order API p99 tripled after the release",
+      "host": "orders-api-5",
+      "sev": 3,
+      "tier": 1,
+      "burn": 190,
+      "symptoms": ["Order API p99 up from 40 ms to 140 ms after the 21:00 release", "The database team says their connection graph looks jagged", "CPU %sys is higher than yesterday", "Release notes: switched to the new database driver"],
+      "suspects": [
+        { "id": "pool", "name": "No connection pool: a new DB connection per query", "fix": { "cmd": "sed -i 's/^db_pool_size: 0/db_pool_size: 32/' /etc/orders-api/config.yml && systemctl restart orders-api", "out": "" } },
+        { "id": "loss", "name": "Packet loss to the database", "fix": { "cmd": "ip route replace 10.20.9.0/24 via 10.20.4.1 dev eth1", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property orders-api.service CPUWeight=1000", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "pool",
+      "clues": {
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n 4920.00   1210.00  61022.00  63110.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00     14.00      0.40      0.00     22.00", "note": "4,920 outbound connections a second for 1,210 inbound: the API opens about four new connections per request. Retransmits are near zero.", "rules": ["loss"], "confirm": "pool" },
+        "mpstat": { "out": "CPU    %usr   %sys   %soft   %idle\nall    31.2   18.4     4.1    46.3", "note": "46% idle. %sys is up from connection setup, but the CPUs are not full. Rules out CPU saturation.", "rules": ["cpu"] },
+        "top": { "out": "%Cpu(s): 31.2 us, 18.4 sy,  0.0 ni, 46.3 id,  0.0 wa,  4.1 si\n  PID USER      %CPU COMMAND\n 8812 orders   388.1 orders-api", "note": "Busy but with headroom on 8 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so     cs  us sy id wa\n 4  0    0    0  88120  31 18 46  0", "note": "4 runnable on 8 CPUs and no swapping. Rules out CPU saturation and memory pressure.", "rules": ["cpu", "swap"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           15842        6210        3120          40        6512        9220\nSwap:           2047           0        2047", "note": "9 GB available, no swap used. Rules out memory pressure.", "rules": ["swap"] },
+        "tcplife": { "out": "PID   COMM       LADDR           LPORT RADDR           RPORT TX_KB RX_KB MS\n8812  orders-api 10.20.4.15      51230 10.20.9.40      5432      1     2 3.21\n8812  orders-api 10.20.4.15      51232 10.20.9.40      5432      1     4 3.05\n8812  orders-api 10.20.4.15      51236 10.20.9.40      5432      1     1 2.98", "note": "Thousands of sessions to Postgres on port 5432, each lasting 3 ms and moving 1 to 4 KB: one connection per query, no pool.", "confirm": "pool" }
+      },
+      "fixed": "With a pool of 32 long-lived connections, the TCP and TLS handshakes disappear from each query and p99 returns to 40 ms.",
+      "why": "The new driver ignored the old pool setting, so every query paid a TCP connect, TLS and a database login. sar -n TCP shows four active opens per inbound request, and tcplife lists thousands of 3 ms sessions to one database port: the signature of a missing connection pool.",
+      "lesson": "10-10-tracing-and-capture"
+    },
+    {
+      "id": "10-accept-queue",
+      "title": "Some logins take exactly 1 or 3 seconds longer",
+      "host": "login-edge-1",
+      "sev": 2,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": ["At 22:00 a mobile push sent 400,000 users to log in", "Some logins take exactly 1 s or 3 s longer than others", "CPU on the edge hosts is 35% busy", "No errors in the nginx error log"],
+      "suspects": [
+        { "id": "backlog", "name": "Accept queue too short for bursts", "fix": { "cmd": "sed -i 's/listen 443 ssl;/listen 443 ssl backlog=4096;/' /etc/nginx/conf.d/login.conf && nginx -s reload", "out": "" } },
+        { "id": "loss", "name": "Packet loss on the path", "fix": { "cmd": "ip route replace default via 10.0.0.2 dev eth0", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property nginx.service CPUWeight=1000", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "backlog",
+      "clues": {
+        "uptime": { "out": " 22:03:40 up 20 days,  7:31,  1 user,  load average: 3.12, 1.40, 0.88", "note": "Load 3 on 16 CPUs. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys   %soft   %idle\nall    18.2   12.1     5.4    64.3", "note": "64% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           31842        5120       18210          60        8512       26100\nSwap:              0           0           0", "note": "26 GB available and no swap. Rules out memory pressure.", "rules": ["swap"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 5  0    0    0  18 12 64  0", "note": "Few runnable tasks and no swapping. Rules out memory pressure.", "rules": ["swap"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    3.00   2810.00  51200.00  49800.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      4.00      1.80      0.00      6.00", "note": "2,810 new connections a second and almost no retransmits. Path loss would show here; rules it out.", "rules": ["loss"] },
+        "ss": { "out": "State   Recv-Q  Send-Q   Local Address:Port   Peer Address:Port\nLISTEN  512     511            0.0.0.0:443         0.0.0.0:*", "note": "For a listening socket Recv-Q is the accept queue and Send-Q its limit: 512 waiting against 511 allowed. The queue is full.", "confirm": "backlog" },
+        "nstat": { "out": "#kernel\nTcpPassiveOpens                 2790               0.0\nTcpExtListenOverflows           1840               0.0\nTcpExtListenDrops               1840               0.0", "note": "1,840 SYNs dropped in this interval because the accept queue was full. Clients resend after 1 s, then 3 s.", "confirm": "backlog" }
+      },
+      "fixed": "With a 4,096-entry accept queue, bursts wait in the queue instead of being dropped, and the 1 s and 3 s steps vanish from login times.",
+      "why": "nginx listens with a backlog of 511 by default. The push sent bursts faster than the workers called accept(), the queue filled, and the kernel dropped new SYNs; each client waited 1 s, then 3 s, to retry. ss -lnt shows the full queue at once (Recv-Q at Send-Q), and nstat counts the ListenOverflows.",
+      "lesson": "10-07-linux-network-stack"
+    },
+    {
+      "id": "10-nagle",
+      "title": "Price lookups take 40 ms each",
+      "host": "pricing-api-2",
+      "sev": 3,
+      "tier": 3,
+      "burn": 320,
+      "symptoms": ["Price lookups take 40 ms each; on Friday they took 1 ms", "The cache cluster reports 0.2 ms server-side for every request", "Friday's release swapped the cache client library", "CPU, memory and network graphs are flat"],
+      "suspects": [
+        { "id": "nagle", "name": "Nagle plus delayed ACKs", "fix": { "cmd": "sed -i 's/^tcp_nodelay: false/tcp_nodelay: true/' /etc/pricing-api/cache.yml && systemctl restart pricing-api", "out": "" } },
+        { "id": "loss", "name": "Packet loss and retransmits", "fix": { "cmd": "ip route replace 10.30.9.0/24 via 10.30.4.1 dev eth1", "out": "" } },
+        { "id": "cpu", "name": "CPU saturation", "fix": { "cmd": "systemctl set-property pricing-api.service CPUWeight=1000", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "bloat", "name": "Bufferbloat in a full queue", "fix": { "cmd": "tc qdisc replace dev eth0 root fq_codel", "out": "" } }
+      ],
+      "cause": "nagle",
+      "clues": {
+        "uptime": { "out": " 23:10:12 up 3 days,  1:40,  1 user,  load average: 0.42, 0.40, 0.38", "note": "The box is nearly idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "mpstat": { "out": "CPU    %usr   %sys   %soft   %idle\nall     6.1    3.2     1.0    89.7", "note": "90% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "vmstat": { "out": " r  b   si   so  us sy id wa\n 1  0    0    0   6  3 90  0", "note": "No swapping. Rules out memory pressure.", "rules": ["swap"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:            7842        2210        3880          20        1752        5410\nSwap:           1023           0        1023", "note": "5 GB available, swap unused. Rules out memory pressure.", "rules": ["swap"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n    0.00     41.00   4812.00   4790.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      0.00      0.00      0.00      0.00", "note": "Zero retransmits. Rules out packet loss.", "rules": ["loss"] },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0    4810.00   4790.00   1210.40   1180.20      0.10", "note": "The link is 0.1% used, so no queue can fill. Rules out bufferbloat.", "rules": ["bloat"] },
+        "ss": { "out": "ESTAB 0 0 10.30.4.21:41822 10.30.9.11:11211 users:((\"pricing-api\",pid=3310,fd=14))\n     cubic rtt:0.21/0.05 ato:40 mss:8948 cwnd:10 unacked:1 app_limited", "note": "RTT is 0.21 ms, yet a segment sits unacknowledged and the delayed-ACK timeout (ato) is 40 ms, the same as every lookup. A strong hint, not yet proof." },
+        "strace": { "out": "23:10:41.200112 write(14, \"get price:88123\", 15) = 15 <0.000021>\n23:10:41.200151 write(14, \"\\r\\n\", 2) = 2 <0.000009>\n23:10:41.240388 read(14, \"VALUE price:88123 0 6\\r\\n412.50\"..., 16384) = 34 <0.040190>", "note": "The client sends each request in two small writes and the reply takes 40 ms: the second write sat in Nagle's buffer until the server's delayed ACK fired.", "confirm": "nagle" },
+        "tcpdump": { "out": "23:10:41.200140 IP 10.30.4.21.41822 > 10.30.9.11.11211: Flags [P.], length 15\n23:10:41.240301 IP 10.30.9.11.11211 > 10.30.4.21.41822: Flags [.], ack 16, length 0\n23:10:41.240322 IP 10.30.4.21.41822 > 10.30.9.11.11211: Flags [P.], length 2\n23:10:41.240561 IP 10.30.9.11.11211 > 10.30.4.21.41822: Flags [P.], length 34", "note": "The 2-byte tail leaves only when the server's ACK arrives 40 ms later; the answer follows in 0.2 ms. A classic Nagle and delayed-ACK stall.", "confirm": "nagle" }
+      },
+      "fixed": "With TCP_NODELAY set, both writes leave at once, the server answers in 0.2 ms and lookups take 0.5 ms end to end.",
+      "why": "The new client wrote each request in two pieces. Nagle's algorithm held the small second piece until the first was acknowledged, and the server delayed that ACK for 40 ms hoping to piggyback it on data. tcpdump timestamps, or strace -T on the read, show the fixed 40 ms gap; latency-sensitive protocols set TCP_NODELAY.",
+      "lesson": "10-05-tcp-udp-quic"
+    }
+  ]
+}

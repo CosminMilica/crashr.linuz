@@ -1,0 +1,1596 @@
+{
+  "section": 15,
+  "title": "Dev tools",
+  "story": "Programs on this machine will not build, will not link, or will not start.",
+  "levels": [
+    {
+      "id": "15.1",
+      "title": "It used to build",
+      "tagline": "The linker misses one function",
+      "story": "The rack sensor tool in ~/src/tempwatch has to be rebuilt for the new kernel,\nbut make stops halfway. Build it and run it once.",
+      "lessons": [
+        "15-01-c-compiler",
+        "15-02-make"
+      ],
+      "hints": [
+        {
+          "lesson": "15-01-c-compiler",
+          "text": "`undefined reference` is a link error: add `-lname` after the objects that use it, plus `-Ldir` for odd places."
+        },
+        {
+          "lesson": "15-02-make",
+          "text": "Built-in rules already compile `.c` to `.o`; steer them with `CC`, `CFLAGS`, `CPPFLAGS`, `LDFLAGS` and `LDLIBS`."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the error that stops the build",
+          "check": {
+            "saw": "undefined reference to `sqrt'"
+          }
+        },
+        {
+          "text": "Build the tempwatch program",
+          "check": {
+            "file_exists": "/home/ana/src/tempwatch/tempwatch"
+          }
+        },
+        {
+          "text": "Run it and read the racks",
+          "check": {
+            "saw": "rack-a: 23.4 C  rack-b: 41.9 C  rack-c: 38.2 C  rms: 35.4 C"
+          }
+        }
+      ],
+      "par": [
+        "cat src/tempwatch/build.log",
+        "cd src/tempwatch",
+        "make LDLIBS=-lm",
+        "./tempwatch"
+      ],
+      "panel": [
+        "files"
+      ],
+      "watch": [
+        "/home/ana/src/tempwatch/Makefile",
+        "/home/ana/src/tempwatch/tempwatch"
+      ],
+      "fs": {
+        "/home/ana/src/tempwatch/Makefile": "# tempwatch: reads the rack temperature sensors\nOBJS=tempwatch.o sensors.o\nLDLIBS=\n\nall: tempwatch\n\ntempwatch: $(OBJS)\n\t$(CC) -o tempwatch $(OBJS) $(LDLIBS)\n\nclean:\n\trm -f $(OBJS) tempwatch\n\n.PHONY: all clean\n",
+        "/home/ana/src/tempwatch/tempwatch.c": "#include <stdio.h>\n#include <math.h>\n#include \"sensors.h\"\n\nstatic double rms(const double *v, int n)\n{\n    double sum = 0;\n    for (int i = 0; i < n; i++)\n        sum += v[i] * v[i];\n    return sqrt(sum / n);\n}\n\nint main(void)\n{\n    double t[NSENSORS];\n    int n = read_sensors(t, NSENSORS);\n\n    for (int i = 0; i < n; i++)\n        printf(\"rack-%c: %.1f C  \", 'a' + i, t[i]);\n    printf(\"rms: %.1f C\\n\", rms(t, n));\n    return 0;\n}\n",
+        "/home/ana/src/tempwatch/sensors.c": "#include <stdio.h>\n#include \"sensors.h\"\n\nint read_sensors(double *t, int max)\n{\n    int n = 0;\n    FILE *f;\n    char path[64];\n\n    for (; n < max; n++) {\n        snprintf(path, sizeof path, \"/sys/class/hwmon/hwmon%d/temp1_input\", n + 2);\n        if (!(f = fopen(path, \"r\")))\n            break;\n        int milli;\n        fscanf(f, \"%d\", &milli);\n        fclose(f);\n        t[n] = milli / 1000.0;\n    }\n    return n;\n}\n",
+        "/home/ana/src/tempwatch/sensors.h": "#define NSENSORS 8\nint read_sensors(double *t, int max);\n",
+        "/home/ana/src/tempwatch/README": "tempwatch prints the temperature of each rack sensor and their RMS.\nBuild with make, run ./tempwatch.\n",
+        "/home/ana/src/tempwatch/build.log": "cc    -c -o tempwatch.o tempwatch.c\ncc    -c -o sensors.o sensors.c\ncc -o tempwatch tempwatch.o sensors.o \n/usr/bin/ld: tempwatch.o: in function `rms':\ntempwatch.c:(.text+0x7d): undefined reference to `sqrt'\ncollect2: error: ld returned 1 exit status\nmake: *** [Makefile:8: tempwatch] Error 1\n",
+        "/home/ana/notes.txt": "tempwatch built fine on the old box. Tried a rebuild here, saved the output in build.log. - previous admin\n"
+      },
+      "commands": [
+        {
+          "match": "^(make( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))*|make( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))* LDLIBS=[\"']?-lm[\"']?( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))*)$",
+          "out": "make: Nothing to be done for 'all'.",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/src/tempwatch"
+              },
+              {
+                "file_exists": "/home/ana/src/tempwatch/tempwatch"
+              }
+            ]
+          }
+        },
+        {
+          "match": "^make( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))* LDLIBS=[\"']?-lm[\"']?( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))*$",
+          "out": "cc -o tempwatch tempwatch.o sensors.o -lm",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/src/tempwatch"
+              },
+              {
+                "all": [
+                  {
+                    "file_exists": "/home/ana/src/tempwatch/tempwatch.o"
+                  },
+                  {
+                    "file_exists": "/home/ana/src/tempwatch/sensors.o"
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "ELF executable\n"
+              ]
+            },
+            {
+              "mode": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "755"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^make( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))* LDLIBS=[\"']?-lm[\"']?( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))*$",
+          "out": "cc    -c -o tempwatch.o tempwatch.c\ncc    -c -o sensors.o sensors.c\ncc -o tempwatch tempwatch.o sensors.o -lm",
+          "when": {
+            "cwd": "/home/ana/src/tempwatch"
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch.o",
+                "ELF relocatable\n"
+              ]
+            },
+            {
+              "write": [
+                "/home/ana/src/tempwatch/sensors.o",
+                "ELF relocatable\n"
+              ]
+            },
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "ELF executable\n"
+              ]
+            },
+            {
+              "mode": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "755"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^make( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))*$",
+          "out": "cc -o tempwatch tempwatch.o sensors.o -lm",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/src/tempwatch"
+              },
+              {
+                "all": [
+                  {
+                    "file_exists": "/home/ana/src/tempwatch/tempwatch.o"
+                  },
+                  {
+                    "file_exists": "/home/ana/src/tempwatch/sensors.o"
+                  }
+                ]
+              },
+              {
+                "file_matches": [
+                  "/home/ana/src/tempwatch/Makefile",
+                  "^LDLIBS\\s*[+:]?=.*-lm"
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "ELF executable\n"
+              ]
+            },
+            {
+              "mode": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "755"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^make( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))*$",
+          "out": "cc    -c -o tempwatch.o tempwatch.c\ncc    -c -o sensors.o sensors.c\ncc -o tempwatch tempwatch.o sensors.o -lm",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/src/tempwatch"
+              },
+              {
+                "file_matches": [
+                  "/home/ana/src/tempwatch/Makefile",
+                  "^LDLIBS\\s*[+:]?=.*-lm"
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch.o",
+                "ELF relocatable\n"
+              ]
+            },
+            {
+              "write": [
+                "/home/ana/src/tempwatch/sensors.o",
+                "ELF relocatable\n"
+              ]
+            },
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "ELF executable\n"
+              ]
+            },
+            {
+              "mode": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "755"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^make( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))*$",
+          "out": "cc -o tempwatch tempwatch.o sensors.o \n/usr/bin/ld: tempwatch.o: in function `rms':\ntempwatch.c:(.text+0x7d): undefined reference to `sqrt'\ncollect2: error: ld returned 1 exit status\nmake: *** [Makefile:8: tempwatch] Error 1",
+          "err": true,
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/src/tempwatch"
+              },
+              {
+                "all": [
+                  {
+                    "file_exists": "/home/ana/src/tempwatch/tempwatch.o"
+                  },
+                  {
+                    "file_exists": "/home/ana/src/tempwatch/sensors.o"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^make( (all|tempwatch|-j ?\\d+|-k|[A-Z]+=\\S*))*$",
+          "out": "cc    -c -o tempwatch.o tempwatch.c\ncc    -c -o sensors.o sensors.c\ncc -o tempwatch tempwatch.o sensors.o \n/usr/bin/ld: tempwatch.o: in function `rms':\ntempwatch.c:(.text+0x7d): undefined reference to `sqrt'\ncollect2: error: ld returned 1 exit status\nmake: *** [Makefile:8: tempwatch] Error 1",
+          "err": true,
+          "when": {
+            "cwd": "/home/ana/src/tempwatch"
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch.o",
+                "ELF relocatable\n"
+              ]
+            },
+            {
+              "write": [
+                "/home/ana/src/tempwatch/sensors.o",
+                "ELF relocatable\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^make clean$",
+          "out": "rm -f tempwatch.o sensors.o tempwatch",
+          "when": {
+            "cwd": "/home/ana/src/tempwatch"
+          },
+          "effects": [
+            {
+              "rm": "/home/ana/src/tempwatch/tempwatch.o"
+            },
+            {
+              "rm": "/home/ana/src/tempwatch/sensors.o"
+            },
+            {
+              "rm": "/home/ana/src/tempwatch/tempwatch"
+            }
+          ]
+        },
+        {
+          "match": "^make -n( all| tempwatch)?$",
+          "out": "cc    -c -o tempwatch.o tempwatch.c\ncc    -c -o sensors.o sensors.c\ncc -o tempwatch tempwatch.o sensors.o",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/src/tempwatch"
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "file_exists": "/home/ana/src/tempwatch/tempwatch.o"
+                    },
+                    {
+                      "file_exists": "/home/ana/src/tempwatch/sensors.o"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "match": "^make -n( all| tempwatch)?$",
+          "out": "cc -o tempwatch tempwatch.o sensors.o",
+          "when": {
+            "cwd": "/home/ana/src/tempwatch"
+          }
+        },
+        {
+          "match": "^make( .*)?$",
+          "out": "make: *** No targets specified and no makefile found.  Stop.",
+          "err": true
+        },
+        {
+          "match": "^(cc|gcc)( -Wall| -O2| -g| -o tempwatch)* -o tempwatch( -Wall| -O2| -g| -o tempwatch)* (tempwatch\\.o sensors\\.o|sensors\\.o tempwatch\\.o)( -Wall| -O2| -g| -o tempwatch)* -lm$",
+          "out": "",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/src/tempwatch"
+              },
+              {
+                "all": [
+                  {
+                    "file_exists": "/home/ana/src/tempwatch/tempwatch.o"
+                  },
+                  {
+                    "file_exists": "/home/ana/src/tempwatch/sensors.o"
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "ELF executable\n"
+              ]
+            },
+            {
+              "mode": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "755"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(cc|gcc)( -Wall| -O2| -g| -o tempwatch)* -o tempwatch( -Wall| -O2| -g| -o tempwatch)* (tempwatch\\.c sensors\\.c|sensors\\.c tempwatch\\.c)( -Wall| -O2| -g| -o tempwatch)* -lm$",
+          "out": "",
+          "when": {
+            "cwd": "/home/ana/src/tempwatch"
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "ELF executable\n"
+              ]
+            },
+            {
+              "mode": [
+                "/home/ana/src/tempwatch/tempwatch",
+                "755"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(cc|gcc) .*\\.o( .*)?$",
+          "out": "cc: error: tempwatch.o: No such file or directory\ncc: error: sensors.o: No such file or directory",
+          "err": true,
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/src/tempwatch"
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "file_exists": "/home/ana/src/tempwatch/tempwatch.o"
+                    },
+                    {
+                      "file_exists": "/home/ana/src/tempwatch/sensors.o"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "match": "^(cc|gcc) -c( -Wall| -O2| -g)* (tempwatch\\.c|sensors\\.c)( (tempwatch\\.c|sensors\\.c))?$",
+          "out": "",
+          "when": {
+            "cwd": "/home/ana/src/tempwatch"
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/src/tempwatch/tempwatch.o",
+                "ELF relocatable\n"
+              ]
+            },
+            {
+              "write": [
+                "/home/ana/src/tempwatch/sensors.o",
+                "ELF relocatable\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(cc|gcc) .*$",
+          "out": "/usr/bin/ld: tempwatch.o: in function `rms':\ntempwatch.c:(.text+0x7d): undefined reference to `sqrt'\ncollect2: error: ld returned 1 exit status",
+          "err": true,
+          "when": {
+            "cwd": "/home/ana/src/tempwatch"
+          }
+        },
+        {
+          "match": "^(cc|gcc)( .*)?$",
+          "out": "cc: fatal error: no input files\ncompilation terminated.",
+          "err": true
+        },
+        {
+          "match": "^(\\./tempwatch|~/src/tempwatch/tempwatch|/home/ana/src/tempwatch/tempwatch|src/tempwatch/tempwatch)$",
+          "out": "rack-a: 23.4 C  rack-b: 41.9 C  rack-c: 38.2 C  rms: 35.4 C",
+          "when": {
+            "file_exists": "/home/ana/src/tempwatch/tempwatch"
+          }
+        },
+        {
+          "match": "^man (3 )?sqrt$",
+          "out": "SQRT(3)                    Library Functions Manual                    SQRT(3)\n\nNAME\n       sqrt, sqrtf, sqrtl - square root function\n\nLIBRARY\n       Math library (libm, -lm)\n\nSYNOPSIS\n       #include <math.h>\n\n       double sqrt(double x);"
+        },
+        {
+          "match": "^nm( -D)?( --defined-only)? \\S*libm\\S*( \\| grep \\S+)?$",
+          "out": "0000000000039c40 W sqrt\n0000000000039c40 W sqrtf64"
+        }
+      ],
+      "help": "make cc gcc nm",
+      "manual": {
+        "make": "make            build the first target in the Makefile\nmake VAR=value  set a macro from the command line; it wins over the Makefile\nmake -n         print the commands without running them",
+        "cc": "cc -c file.c            compile to file.o\ncc -o prog a.o b.o -lx  link objects with libx"
+      },
+      "win": "All three racks report in.",
+      "why": "`sqrt` lives in the math library, `libm`. The Makefile already passes `$(LDLIBS)` to the link step, so `make LDLIBS=-lm` (or `LDLIBS=-lm` in the Makefile) adds it after the object files."
+    },
+    {
+      "id": "15.2",
+      "title": "Cannot open shared object file",
+      "tagline": "A program that cannot find its library",
+      "story": "meterd, the power meter collector, has been down since the previous admin tidied up its files.\nGet the service running again.",
+      "lessons": [
+        "15-01-c-compiler"
+      ],
+      "hints": [
+        {
+          "lesson": "15-01-c-compiler",
+          "text": "Shared libraries (`.so`) are found again at every start; `ldd prog` lists them and `=> not found` means it won't start."
+        },
+        {
+          "lesson": "15-01-c-compiler",
+          "text": "`ld.so` searches `LD_LIBRARY_PATH`, then RUNPATH, then the `ldconfig` cache; link with `-Wl,-rpath=dir` for odd locations."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the library meterd cannot load",
+          "check": {
+            "saw": "libmeterproto.so.2 => not found"
+          }
+        },
+        {
+          "text": "meterd runs again",
+          "check": {
+            "unit_active": "meterd"
+          }
+        }
+      ],
+      "par": [
+        "ldd /opt/meterd/bin/meterd",
+        "sudo patchelf --set-rpath /opt/meterd/lib /opt/meterd/bin/meterd",
+        "sudo systemctl restart meterd"
+      ],
+      "panel": [
+        "units",
+        "files"
+      ],
+      "watch": [
+        "/opt/meterd/bin/meterd",
+        "/opt/meterd/lib/libmeterproto.so.2"
+      ],
+      "fs": {
+        "/opt/meterd/bin/meterd": {
+          "content": "ELF executable\n",
+          "mode": "755",
+          "size": 184320
+        },
+        "/opt/meterd/lib/libmeterproto.so.2.4.0": {
+          "content": "ELF shared object\n",
+          "size": 96112
+        },
+        "/opt/meterd/lib/libmeterproto.so.2": {
+          "link": "libmeterproto.so.2.4.0"
+        },
+        "/opt/meterd/etc/meterd.conf": "bus = /dev/ttyUSB0\ninterval = 10\nout = /var/lib/meterd\n",
+        "/usr/local/lib/": {
+          "dir": true
+        },
+        "/etc/ld.so.conf": "include /etc/ld.so.conf.d/*.conf\n",
+        "/etc/ld.so.conf.d/libc.conf": "# libc default configuration\n/usr/local/lib\n",
+        "/etc/ld.so.conf.d/x86_64-linux-gnu.conf": "# Multiarch support\n/usr/local/lib/x86_64-linux-gnu\n/lib/x86_64-linux-gnu\n/usr/lib/x86_64-linux-gnu\n",
+        "/etc/systemd/system/meterd.service": "[Unit]\nDescription=Power meter collector\nAfter=network.target\n\n[Service]\nExecStart=/opt/meterd/bin/meterd -c /opt/meterd/etc/meterd.conf\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/home/ana/notes.txt": "Moved meterd out of /usr/local/bin and /usr/local/lib into /opt/meterd,\nso the whole thing lives in one directory. - previous admin\n"
+      },
+      "units": [
+        {
+          "name": "meterd",
+          "desc": "Power meter collector",
+          "active": "failed",
+          "exec": "/opt/meterd/bin/meterd -c /opt/meterd/etc/meterd.conf",
+          "proc": {
+            "cmd": "/opt/meterd/bin/meterd -c /opt/meterd/etc/meterd.conf",
+            "user": "root"
+          },
+          "needs": {
+            "any": [
+              {
+                "any": [
+                  {
+                    "flag": "rpath"
+                  },
+                  {
+                    "flag": "ldcache"
+                  },
+                  {
+                    "file_exists": "/usr/local/lib/libmeterproto.so.2"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "file_contains": [
+                      "/etc/systemd/system/meterd.service",
+                      "LD_LIBRARY_PATH=/opt/meterd/lib"
+                    ]
+                  },
+                  {
+                    "flag": "daemon-reload"
+                  }
+                ]
+              }
+            ]
+          },
+          "fail": [
+            "/opt/meterd/bin/meterd: error while loading shared libraries: libmeterproto.so.2: cannot open shared object file: No such file or directory"
+          ]
+        }
+      ],
+      "journal": [
+        {
+          "unit": "systemd",
+          "msg": "Started meterd.service - Power meter collector.",
+          "time": "00:12:40",
+          "pid": 1
+        },
+        {
+          "unit": "meterd",
+          "prio": 3,
+          "msg": "/opt/meterd/bin/meterd: error while loading shared libraries: libmeterproto.so.2: cannot open shared object file: No such file or directory",
+          "time": "00:12:40",
+          "pid": 912
+        },
+        {
+          "unit": "systemd",
+          "msg": "meterd.service: Main process exited, code=exited, status=127/n/a",
+          "time": "00:12:40",
+          "pid": 1
+        },
+        {
+          "unit": "systemd",
+          "msg": "meterd.service: Failed with result 'exit-code'.",
+          "time": "00:12:40",
+          "pid": 1
+        }
+      ],
+      "commands": [
+        {
+          "match": "^(sudo )?ldd (/opt/meterd/bin/meterd|\\./meterd|bin/meterd|meterd) \\| grep (-i )?[\"']?not( found)?[\"']?$",
+          "out": "",
+          "err": true,
+          "when": {
+            "any": [
+              {
+                "flag": "rpath"
+              },
+              {
+                "flag": "ldcache"
+              },
+              {
+                "file_exists": "/usr/local/lib/libmeterproto.so.2"
+              }
+            ]
+          }
+        },
+        {
+          "match": "^(sudo )?ldd (/opt/meterd/bin/meterd|\\./meterd|bin/meterd|meterd) \\| grep (-i )?[\"']?not( found)?[\"']?$",
+          "out": "\tlibmeterproto.so.2 => not found"
+        },
+        {
+          "match": "^(sudo )?ldd (/opt/meterd/bin/meterd|\\./meterd|bin/meterd|meterd)$",
+          "out": "\tlinux-vdso.so.1 (0x00007ffc6b3e9000)\n\tlibmeterproto.so.2 => /opt/meterd/lib/libmeterproto.so.2 (0x00007f2a4c8f0000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f2a4c8d0000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f2a4c600000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f2a4c91a000)",
+          "when": {
+            "any": [
+              {
+                "flag": "rpath"
+              },
+              {
+                "flag": "ldcache"
+              },
+              {
+                "file_exists": "/usr/local/lib/libmeterproto.so.2"
+              }
+            ]
+          }
+        },
+        {
+          "match": "^(sudo )?ldd (/opt/meterd/bin/meterd|\\./meterd|bin/meterd|meterd)$",
+          "out": "\tlinux-vdso.so.1 (0x00007ffc6b3e9000)\n\tlibmeterproto.so.2 => not found\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f2a4c8d0000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f2a4c600000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f2a4c91a000)"
+        },
+        {
+          "match": "^(sudo )?readelf -d /opt/meterd/bin/meterd( \\| grep (-i )?\\S+)?$",
+          "out": "\nDynamic section at offset 0x1dd8 contains 28 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libmeterproto.so.2]\n 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000001d (RUNPATH)            Library runpath: [/opt/meterd/lib]\n 0x000000000000000c (INIT)               0x1000\n 0x000000000000000d (FINI)               0x2f44",
+          "when": {
+            "flag": "rpath"
+          }
+        },
+        {
+          "match": "^(sudo )?readelf -d /opt/meterd/bin/meterd( \\| grep (-i )?\\S+)?$",
+          "out": "\nDynamic section at offset 0x1dd8 contains 28 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libmeterproto.so.2]\n 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000c (INIT)               0x1000\n 0x000000000000000d (FINI)               0x2f44"
+        },
+        {
+          "match": "^(sudo )?patchelf --print-rpath /opt/meterd/bin/meterd$",
+          "out": "/opt/meterd/lib",
+          "when": {
+            "flag": "rpath"
+          }
+        },
+        {
+          "match": "^(sudo )?patchelf --print-rpath /opt/meterd/bin/meterd$",
+          "out": ""
+        },
+        {
+          "match": "^(sudo )?patchelf --(set|add)-rpath [\"']?/opt/meterd/lib/?[\"']? /opt/meterd/bin/meterd$",
+          "out": "",
+          "sudo": true,
+          "denied": "patchelf: open: Permission denied",
+          "effects": [
+            {
+              "set": "rpath"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?patchelf .*$",
+          "out": "patchelf: the runpath for meterd must point at the directory that holds libmeterproto.so.2",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?ldconfig -p \\| grep (-i )?[\"']?\\S*(meter|proto)\\S*[\"']?$",
+          "out": "\tlibmeterproto.so.2 (libc6,x86-64) => /opt/meterd/lib/libmeterproto.so.2",
+          "when": {
+            "flag": "ldcache"
+          }
+        },
+        {
+          "match": "^(sudo )?ldconfig -p \\| grep (-i )?[\"']?\\S*(meter|proto)\\S*[\"']?$",
+          "out": "\tlibmeterproto.so.2 (libc6,x86-64) => /usr/local/lib/libmeterproto.so.2"
+        },
+        {
+          "match": "^(sudo )?ldconfig -p$",
+          "out": "1287 libs found in cache `/etc/ld.so.cache'\n\tlibmeterproto.so.2 (libc6,x86-64) => /opt/meterd/lib/libmeterproto.so.2\n\tlibz.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libz.so.1\n\tlibxml2.so.2 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxml2.so.2\n\tlibc.so.6 (libc6,x86-64, OS ABI: Linux 3.2.0) => /lib/x86_64-linux-gnu/libc.so.6",
+          "when": {
+            "flag": "ldcache"
+          }
+        },
+        {
+          "match": "^(sudo )?ldconfig -p$",
+          "out": "1287 libs found in cache `/etc/ld.so.cache'\n\tlibmeterproto.so.2 (libc6,x86-64) => /usr/local/lib/libmeterproto.so.2\n\tlibz.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libz.so.1\n\tlibxml2.so.2 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxml2.so.2\n\tlibc.so.6 (libc6,x86-64, OS ABI: Linux 3.2.0) => /lib/x86_64-linux-gnu/libc.so.6"
+        },
+        {
+          "match": "^(sudo )?ldconfig( -v)?$",
+          "out": "/usr/local/lib: (from /etc/ld.so.conf.d/libc.conf:2)\n/opt/meterd/lib: (from /etc/ld.so.conf.d/meterd.conf:1)\n\tlibmeterproto.so.2 -> libmeterproto.so.2.4.0",
+          "sudo": true,
+          "denied": "ldconfig: Can't create temporary cache file /etc/ld.so.cache~: Permission denied",
+          "when": {
+            "any": [
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/meterd.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/meter.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/libmeterproto.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/meterproto.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/opt-meterd.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/opt.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/local.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/x86_64-linux-gnu.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/libc.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/zz-meterd.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf.d/vendor.conf",
+                  "/opt/meterd/lib"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/etc/ld.so.conf",
+                  "/opt/meterd/lib"
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "set": "ldcache"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?ldconfig( -v)?$",
+          "out": "/usr/local/lib: (from /etc/ld.so.conf.d/libc.conf:2)\n/lib/x86_64-linux-gnu: (from /etc/ld.so.conf.d/x86_64-linux-gnu.conf:3)",
+          "sudo": true,
+          "denied": "ldconfig: Can't create temporary cache file /etc/ld.so.cache~: Permission denied",
+          "effects": [
+            {
+              "unset": "ldcache"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?/opt/meterd/bin/meterd( -c /opt/meterd/etc/meterd\\.conf)?$",
+          "out": "meterd 2.4.0: reading /dev/ttyUSB0 every 10s (Ctrl-C to stop)\n^C",
+          "when": {
+            "any": [
+              {
+                "flag": "rpath"
+              },
+              {
+                "flag": "ldcache"
+              },
+              {
+                "file_exists": "/usr/local/lib/libmeterproto.so.2"
+              }
+            ]
+          }
+        },
+        {
+          "match": "^(sudo )?/opt/meterd/bin/meterd( -c /opt/meterd/etc/meterd\\.conf)?$",
+          "out": "/opt/meterd/bin/meterd: error while loading shared libraries: libmeterproto.so.2: cannot open shared object file: No such file or directory",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?LD_LIBRARY_PATH=\\S+ /opt/meterd/bin/meterd( .*)?$",
+          "out": "meterd 2.4.0: reading /dev/ttyUSB0 every 10s (Ctrl-C to stop)\n^C"
+        }
+      ],
+      "help": "ldd ldconfig readelf patchelf",
+      "manual": {
+        "ldd": "ldd prog   list the shared libraries prog needs and where ld.so finds them",
+        "patchelf": "patchelf --set-rpath DIR prog   change the runtime library path stored in prog\npatchelf --print-rpath prog     show it",
+        "ldconfig": "ldconfig      rebuild /etc/ld.so.cache from /etc/ld.so.conf and /etc/ld.so.conf.d/*.conf\nldconfig -p   print the current cache"
+      },
+      "win": "meterd reads the meters again.",
+      "why": "The binary only stores the name `libmeterproto.so.2`, and the stale cache still points to `/usr/local/lib`. A RUNPATH set with `patchelf` tells `ld.so` to look in `/opt/meterd/lib`, just for this program."
+    },
+    {
+      "id": "15.3",
+      "title": "Required file not found",
+      "tagline": "A script that will not start",
+      "story": "The accountant mailed a script that syncs shop prices from the ERP: ~/bin/sync-prices.\nCron runs it every hour and it has never worked once. Make it run as it is.",
+      "lessons": [
+        "15-04-scripting-languages"
+      ],
+      "hints": [
+        {
+          "lesson": "15-04-scripting-languages",
+          "text": "A wrong interpreter path gives `required file not found`; Linux passes everything after the path as one argument."
+        },
+        {
+          "lesson": "15-04-scripting-languages",
+          "text": "Windows line endings turn the interpreter into `python3\\r`; fix the file with `dos2unix`."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Spot the hidden characters in the file",
+          "check": {
+            "any": [
+              {
+                "saw": "with CRLF line terminators"
+              },
+              {
+                "saw": "^M$"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Give it Unix line endings",
+          "check": {
+            "all": [
+              {
+                "not": {
+                  "file_contains": [
+                    "/home/ana/bin/sync-prices",
+                    "\r"
+                  ]
+                }
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "def main"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Fix the #! line and run the script itself",
+          "check": {
+            "all": [
+              {
+                "flag": "ran"
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "file_contains": [
+                        "/home/ana/bin/sync-prices",
+                        "\r"
+                      ]
+                    }
+                  },
+                  {
+                    "file_matches": [
+                      "/home/ana/bin/sync-prices",
+                      "^#!(/usr/bin/python3|/usr/bin/env python3)\\r?$"
+                    ]
+                  },
+                  {
+                    "file_contains": [
+                      "/home/ana/bin/sync-prices",
+                      "def main"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "file bin/sync-prices",
+        "dos2unix bin/sync-prices",
+        "sed -i 's|^#!/usr/bin/python$|#!/usr/bin/python3|' bin/sync-prices",
+        "bin/sync-prices"
+      ],
+      "panel": [
+        "files"
+      ],
+      "watch": [
+        "/home/ana/bin/sync-prices"
+      ],
+      "fs": {
+        "/home/ana/bin/sync-prices": {
+          "content": "#!/usr/bin/python\r\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"\r\nimport json\r\nimport urllib.request\r\n\r\nURL = \"http://erp.internal/api/prices\"\r\nOUT = \"/srv/shop/prices.json\"\r\n\r\n\r\ndef main():\r\n    with urllib.request.urlopen(URL, timeout=20) as r:\r\n        prices = json.load(r)\r\n    with open(OUT, \"w\") as f:\r\n        json.dump(prices, f)\r\n    print(f\"synced {len(prices)} prices from erp.internal\")\r\n\r\n\r\nif __name__ == \"__main__\":\r\n    main()\r\n",
+          "mode": "755"
+        },
+        "/usr/bin/python3": {
+          "link": "python3.13"
+        },
+        "/usr/bin/python3.13": {
+          "content": "ELF executable\n",
+          "mode": "755",
+          "size": 6831736
+        },
+        "/usr/bin/perl": {
+          "content": "ELF executable\n",
+          "mode": "755",
+          "size": 3999264
+        },
+        "/srv/shop/prices.json": {
+          "content": "[]\n",
+          "owner": "ana"
+        },
+        "/var/spool/cron/crontabs/ana": {
+          "content": "# m h dom mon dow command\n5 * * * * /home/ana/bin/sync-prices\n",
+          "mode": "600",
+          "owner": "ana"
+        }
+      },
+      "commands": [
+        {
+          "match": "^((~/bin/sync-prices|/home/ana/bin/sync-prices))$",
+          "out": "synced 412 prices from erp.internal",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "file_contains": [
+                    "/home/ana/bin/sync-prices",
+                    "\r"
+                  ]
+                }
+              },
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!(/usr/bin/python3|/usr/bin/env python3)\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "def main"
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "set": "ran"
+            }
+          ]
+        },
+        {
+          "match": "^((~/bin/sync-prices|/home/ana/bin/sync-prices))$",
+          "out": "/usr/bin/env: ‘python3\\r’: No such file or directory\n/usr/bin/env: use -[v]S to pass options in shebang lines",
+          "err": true,
+          "when": {
+            "all": [
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/env python3\\r"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^~/bin/sync-prices$",
+          "out": "bash: ~/bin/sync-prices: cannot execute: required file not found",
+          "err": true
+        },
+        {
+          "match": "^/home/ana/bin/sync-prices$",
+          "out": "bash: /home/ana/bin/sync-prices: cannot execute: required file not found",
+          "err": true
+        },
+        {
+          "match": "^(\\./sync-prices)$",
+          "out": "synced 412 prices from erp.internal",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/bin"
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "file_contains": [
+                        "/home/ana/bin/sync-prices",
+                        "\r"
+                      ]
+                    }
+                  },
+                  {
+                    "file_matches": [
+                      "/home/ana/bin/sync-prices",
+                      "^#!(/usr/bin/python3|/usr/bin/env python3)\\r?$"
+                    ]
+                  },
+                  {
+                    "file_contains": [
+                      "/home/ana/bin/sync-prices",
+                      "def main"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "set": "ran"
+            }
+          ]
+        },
+        {
+          "match": "^(\\./sync-prices)$",
+          "out": "/usr/bin/env: ‘python3\\r’: No such file or directory\n/usr/bin/env: use -[v]S to pass options in shebang lines",
+          "err": true,
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana/bin"
+              },
+              {
+                "all": [
+                  {
+                    "file_contains": [
+                      "/home/ana/bin/sync-prices",
+                      "\r"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/home/ana/bin/sync-prices",
+                      "^#!/usr/bin/env python3\\r"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^\\./sync-prices$",
+          "out": "bash: ./sync-prices: cannot execute: required file not found",
+          "err": true,
+          "when": {
+            "cwd": "/home/ana/bin"
+          }
+        },
+        {
+          "match": "^((\\./)?bin/sync-prices)$",
+          "out": "synced 412 prices from erp.internal",
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana"
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "file_contains": [
+                        "/home/ana/bin/sync-prices",
+                        "\r"
+                      ]
+                    }
+                  },
+                  {
+                    "file_matches": [
+                      "/home/ana/bin/sync-prices",
+                      "^#!(/usr/bin/python3|/usr/bin/env python3)\\r?$"
+                    ]
+                  },
+                  {
+                    "file_contains": [
+                      "/home/ana/bin/sync-prices",
+                      "def main"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "set": "ran"
+            }
+          ]
+        },
+        {
+          "match": "^((\\./)?bin/sync-prices)$",
+          "out": "/usr/bin/env: ‘python3\\r’: No such file or directory\n/usr/bin/env: use -[v]S to pass options in shebang lines",
+          "err": true,
+          "when": {
+            "all": [
+              {
+                "cwd": "/home/ana"
+              },
+              {
+                "all": [
+                  {
+                    "file_contains": [
+                      "/home/ana/bin/sync-prices",
+                      "\r"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/home/ana/bin/sync-prices",
+                      "^#!/usr/bin/env python3\\r"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^bin/sync-prices$",
+          "out": "bash: bin/sync-prices: cannot execute: required file not found",
+          "err": true,
+          "when": {
+            "cwd": "/home/ana"
+          }
+        },
+        {
+          "match": "^\\./bin/sync-prices$",
+          "out": "bash: ./bin/sync-prices: cannot execute: required file not found",
+          "err": true,
+          "when": {
+            "cwd": "/home/ana"
+          }
+        },
+        {
+          "match": "^(python3|/usr/bin/python3) (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "synced 412 prices from erp.internal"
+        },
+        {
+          "match": "^(bash|sh) (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "sync-prices: line 2: $'\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"\\r': command not found\nsync-prices: line 3: import: command not found\nsync-prices: line 4: import: command not found\nsync-prices: line 10: syntax error near unexpected token `$'\\r''",
+          "err": true
+        },
+        {
+          "match": "^file (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "sync-prices: Python script, ASCII text executable, with CRLF line terminators",
+          "when": {
+            "file_contains": [
+              "/home/ana/bin/sync-prices",
+              "\r"
+            ]
+          }
+        },
+        {
+          "match": "^file (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "sync-prices: Python script, ASCII text executable"
+        },
+        {
+          "match": "^cat -[AveE]+ (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "#!/usr/bin/python^M$\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"^M$\nimport json^M$\nimport urllib.request^M$\n^M$\nURL = \"http://erp.internal/api/prices\"^M$\nOUT = \"/srv/shop/prices.json\"^M$\n^M$\n^M$\ndef main():^M$\n    with urllib.request.urlopen(URL, timeout=20) as r:^M$\n        prices = json.load(r)^M$\n    with open(OUT, \"w\") as f:^M$\n        json.dump(prices, f)^M$\n    print(f\"synced {len(prices)} prices from erp.internal\")^M$\n^M$\n^M$\nif __name__ == \"__main__\":^M$\n    main()^M$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^head (-1|-n ?1) (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices) \\| cat -[AveE]+$",
+          "out": "#!/usr/bin/python^M$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^cat -[AveE]+ (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "#!/usr/bin/python$\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"$\nimport json$\nimport urllib.request$\n$\nURL = \"http://erp.internal/api/prices\"$\nOUT = \"/srv/shop/prices.json\"$\n$\n$\ndef main():$\n    with urllib.request.urlopen(URL, timeout=20) as r:$\n        prices = json.load(r)$\n    with open(OUT, \"w\") as f:$\n        json.dump(prices, f)$\n    print(f\"synced {len(prices)} prices from erp.internal\")$\n$\n$\nif __name__ == \"__main__\":$\n    main()$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python\\r?$"
+                ]
+              },
+              {
+                "not": {
+                  "file_contains": [
+                    "/home/ana/bin/sync-prices",
+                    "\r"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "match": "^head (-1|-n ?1) (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices) \\| cat -[AveE]+$",
+          "out": "#!/usr/bin/python$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python\\r?$"
+                ]
+              },
+              {
+                "not": {
+                  "file_contains": [
+                    "/home/ana/bin/sync-prices",
+                    "\r"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "match": "^dos2unix (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "dos2unix: converting file sync-prices to Unix format...",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/bin/sync-prices",
+                "#!/usr/bin/python\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"\nimport json\nimport urllib.request\n\nURL = \"http://erp.internal/api/prices\"\nOUT = \"/srv/shop/prices.json\"\n\n\ndef main():\n    with urllib.request.urlopen(URL, timeout=20) as r:\n        prices = json.load(r)\n    with open(OUT, \"w\") as f:\n        json.dump(prices, f)\n    print(f\"synced {len(prices)} prices from erp.internal\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^cat -[AveE]+ (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "#!/usr/bin/python3^M$\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"^M$\nimport json^M$\nimport urllib.request^M$\n^M$\nURL = \"http://erp.internal/api/prices\"^M$\nOUT = \"/srv/shop/prices.json\"^M$\n^M$\n^M$\ndef main():^M$\n    with urllib.request.urlopen(URL, timeout=20) as r:^M$\n        prices = json.load(r)^M$\n    with open(OUT, \"w\") as f:^M$\n        json.dump(prices, f)^M$\n    print(f\"synced {len(prices)} prices from erp.internal\")^M$\n^M$\n^M$\nif __name__ == \"__main__\":^M$\n    main()^M$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python3\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^head (-1|-n ?1) (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices) \\| cat -[AveE]+$",
+          "out": "#!/usr/bin/python3^M$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python3\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^cat -[AveE]+ (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "#!/usr/bin/python3$\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"$\nimport json$\nimport urllib.request$\n$\nURL = \"http://erp.internal/api/prices\"$\nOUT = \"/srv/shop/prices.json\"$\n$\n$\ndef main():$\n    with urllib.request.urlopen(URL, timeout=20) as r:$\n        prices = json.load(r)$\n    with open(OUT, \"w\") as f:$\n        json.dump(prices, f)$\n    print(f\"synced {len(prices)} prices from erp.internal\")$\n$\n$\nif __name__ == \"__main__\":$\n    main()$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python3\\r?$"
+                ]
+              },
+              {
+                "not": {
+                  "file_contains": [
+                    "/home/ana/bin/sync-prices",
+                    "\r"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "match": "^head (-1|-n ?1) (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices) \\| cat -[AveE]+$",
+          "out": "#!/usr/bin/python3$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python3\\r?$"
+                ]
+              },
+              {
+                "not": {
+                  "file_contains": [
+                    "/home/ana/bin/sync-prices",
+                    "\r"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "match": "^dos2unix (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "dos2unix: converting file sync-prices to Unix format...",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/python3\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/bin/sync-prices",
+                "#!/usr/bin/python3\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"\nimport json\nimport urllib.request\n\nURL = \"http://erp.internal/api/prices\"\nOUT = \"/srv/shop/prices.json\"\n\n\ndef main():\n    with urllib.request.urlopen(URL, timeout=20) as r:\n        prices = json.load(r)\n    with open(OUT, \"w\") as f:\n        json.dump(prices, f)\n    print(f\"synced {len(prices)} prices from erp.internal\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^cat -[AveE]+ (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "#!/usr/bin/env python3^M$\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"^M$\nimport json^M$\nimport urllib.request^M$\n^M$\nURL = \"http://erp.internal/api/prices\"^M$\nOUT = \"/srv/shop/prices.json\"^M$\n^M$\n^M$\ndef main():^M$\n    with urllib.request.urlopen(URL, timeout=20) as r:^M$\n        prices = json.load(r)^M$\n    with open(OUT, \"w\") as f:^M$\n        json.dump(prices, f)^M$\n    print(f\"synced {len(prices)} prices from erp.internal\")^M$\n^M$\n^M$\nif __name__ == \"__main__\":^M$\n    main()^M$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/env python3\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^head (-1|-n ?1) (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices) \\| cat -[AveE]+$",
+          "out": "#!/usr/bin/env python3^M$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/env python3\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "match": "^cat -[AveE]+ (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "#!/usr/bin/env python3$\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"$\nimport json$\nimport urllib.request$\n$\nURL = \"http://erp.internal/api/prices\"$\nOUT = \"/srv/shop/prices.json\"$\n$\n$\ndef main():$\n    with urllib.request.urlopen(URL, timeout=20) as r:$\n        prices = json.load(r)$\n    with open(OUT, \"w\") as f:$\n        json.dump(prices, f)$\n    print(f\"synced {len(prices)} prices from erp.internal\")$\n$\n$\nif __name__ == \"__main__\":$\n    main()$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/env python3\\r?$"
+                ]
+              },
+              {
+                "not": {
+                  "file_contains": [
+                    "/home/ana/bin/sync-prices",
+                    "\r"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "match": "^head (-1|-n ?1) (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices) \\| cat -[AveE]+$",
+          "out": "#!/usr/bin/env python3$",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/env python3\\r?$"
+                ]
+              },
+              {
+                "not": {
+                  "file_contains": [
+                    "/home/ana/bin/sync-prices",
+                    "\r"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "match": "^dos2unix (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "dos2unix: converting file sync-prices to Unix format...",
+          "when": {
+            "all": [
+              {
+                "file_matches": [
+                  "/home/ana/bin/sync-prices",
+                  "^#!/usr/bin/env python3\\r?$"
+                ]
+              },
+              {
+                "file_contains": [
+                  "/home/ana/bin/sync-prices",
+                  "\r"
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "write": [
+                "/home/ana/bin/sync-prices",
+                "#!/usr/bin/env python3\n\"\"\"Pull the price list from the ERP and write it for the shop.\"\"\"\nimport json\nimport urllib.request\n\nURL = \"http://erp.internal/api/prices\"\nOUT = \"/srv/shop/prices.json\"\n\n\ndef main():\n    with urllib.request.urlopen(URL, timeout=20) as r:\n        prices = json.load(r)\n    with open(OUT, \"w\") as f:\n        json.dump(prices, f)\n    print(f\"synced {len(prices)} prices from erp.internal\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^dos2unix (~/bin/sync-prices|/home/ana/bin/sync-prices|(\\./)?bin/sync-prices|(\\./)?sync-prices)$",
+          "out": "dos2unix: converting file sync-prices to Unix format..."
+        },
+        {
+          "match": "^(command -v|which|type -p) python3$",
+          "out": "/usr/bin/python3"
+        },
+        {
+          "match": "^(command -v|which|type -p) python$",
+          "out": "",
+          "err": true
+        },
+        {
+          "match": "^(command -v|which|type -p) env$",
+          "out": "/usr/bin/env"
+        },
+        {
+          "match": "^(command -v|which|type -p) perl$",
+          "out": "/usr/bin/perl"
+        },
+        {
+          "match": "^(command -v|which|type -p) \\S+$",
+          "out": "",
+          "err": true
+        }
+      ],
+      "help": "file dos2unix python3 command",
+      "manual": {
+        "file": "file name   guess what a file holds, and mention unusual line endings",
+        "dos2unix": "dos2unix file   convert Windows CRLF line endings to Unix LF, in place",
+        "cat": "cat -A file   show hidden characters: ^M for a carriage return, $ at each line end"
+      },
+      "win": "The shop shows today's prices.",
+      "why": "Two things broke the `#!` line: Windows line endings turned the interpreter name into `python\\r`, and Debian 13 has no `python` at all, only `python3`. `dos2unix` fixes the first, an edited `#!` line the second."
+    }
+  ]
+}

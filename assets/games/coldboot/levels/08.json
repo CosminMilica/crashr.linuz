@@ -1,0 +1,85 @@
+{
+  "section": 8,
+  "title": "Monitoring",
+  "story": "The fans scream, the disk is full and nobody knows who is doing what.",
+  "levels": [
+    {
+      "id": "8.1",
+      "title": "The fan won't stop",
+      "tagline": "Something eats a whole CPU",
+      "story": "Welcome back. The fans have been at full speed since midnight.\nFind out why, and stop it without a reboot.",
+      "lessons": ["08-01-top", "02-16-processes"],
+      "hints": [
+        { "lesson": "08-01-top", "text": "`ps` is one snapshot; `top` redraws every few seconds so you can see who uses CPU or memory over time." },
+        { "lesson": "02-16-processes", "text": "`kill pid` sends `TERM`, which asks politely; `kill -KILL` (or `-9`) cannot be ignored, so use it last." }
+      ],
+      "goals": [
+        { "text": "Find what eats the CPU", "check": { "saw": "render-worker" } },
+        { "text": "Stop it without a reboot", "check": { "proc_absent": "render-worker" } }
+      ],
+      "par": ["top", "kill 4242", "kill -KILL 4242"],
+      "panel": ["cpu", "procs"],
+      "fs": {
+        "/home/ana/notes.txt": "The render worker was started by hand. It hangs sometimes. - previous admin\n",
+        "/home/ana/render-worker": { "content": "#!/bin/sh\n", "mode": "755" }
+      },
+      "procs": [
+        { "pid": 521, "user": "root", "cmd": "sshd: /usr/sbin/sshd -D", "mem": 0.2 },
+        { "pid": 640, "user": "www-data", "cmd": "nginx: worker process", "cpu": 0.7, "mem": 0.9 },
+        { "pid": 812, "user": "postgres", "cmd": "postgres: checkpointer", "cpu": 1.3, "mem": 4.1 },
+        { "pid": 4242, "user": "ana", "cmd": "./render-worker --loop", "cpu": 99.7, "mem": 1.2, "stat": "R", "term": "ignore" }
+      ]
+    },
+    {
+      "id": "8.2",
+      "title": "Who holds the file?",
+      "tagline": "A deleted log still fills the disk",
+      "story": "The root filesystem is full again. The previous admin deleted a huge log,\nbut the space never came back. Get it back without a reboot, and keep logship running.",
+      "lessons": ["08-02-open-files", "04-02-filesystems"],
+      "hints": [
+        { "lesson": "08-02-open-files", "text": "`lsof /mnt/usb` finds what keeps `umount` busy, and `lsof +L1` finds deleted files still using disk space." },
+        { "lesson": "08-02-open-files", "text": "`lsof /path/file` and `lsof -p pid` narrow the list; run as root to see every process." }
+      ],
+      "goals": [
+        { "text": "Find who still holds the deleted log", "check": { "saw": "(deleted)" } },
+        { "text": "Free the space, logship still running", "check": { "all": [{ "flag": "space-freed" }, { "unit_active": "logship" }] } }
+      ],
+      "par": ["df -h", "sudo lsof +L1", "sudo systemctl restart logship"],
+      "panel": ["disks", "procs", "units"],
+      "disks": [{ "name": "sda", "size": "40G", "parts": [{ "name": "sda1", "size": "39G", "used": "39G", "fstype": "ext4", "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11" }] }],
+      "fs": {
+        "/home/ana/notes.txt": "Disk full again. I deleted the 27G debug log in /var/log/logship but df still says 100%. - previous admin\n",
+        "/var/log/logship/": { "dir": true },
+        "/var/log/logship/ship.log": "00:40:01 shipped 1200 lines\n"
+      },
+      "units": [{ "name": "logship", "desc": "Log shipper", "exec": "/usr/local/bin/logship", "proc": { "cmd": "/usr/local/bin/logship --debug", "user": "root", "files": ["/var/log/logship/ship.log"] } }],
+      "procs": [
+        { "pid": 2210, "user": "root", "cmd": "/usr/local/bin/logship --debug", "unit": "logship", "files": ["/var/log/logship/debug.log", "/var/log/logship/ship.log"], "deleted": ["/var/log/logship/debug.log"], "fileSize": 28991029248, "cpu": 2.1, "onExit": [{ "part": ["sda1", { "used": "12G" }] }, { "set": "space-freed" }] },
+        { "pid": 640, "user": "www-data", "cmd": "nginx: worker process", "cpu": 0.4, "mem": 0.9 }
+      ]
+    },
+    {
+      "id": "8.3",
+      "title": "Make it polite",
+      "tagline": "A backup you may not kill",
+      "story": "The nightly backup squeezes everything else off the CPUs and the web site crawls.\nThe backup has to finish tonight, so killing it is not an option.",
+      "lessons": ["08-05-resource-usage", "08-01-top"],
+      "hints": [
+        { "lesson": "08-05-resource-usage", "text": "Nice runs from -20 to 19, default 0; `nice -n 10 cmd` starts a job politely and regular users can only raise the value." },
+        { "lesson": "08-05-resource-usage", "text": "Load average counts runnable and `D`-state processes over 1, 5 and 15 minutes; compare it with `nproc`." }
+      ],
+      "goals": [
+        { "text": "Find the backup's PID", "check": { "saw": "3300" } },
+        { "text": "Give it the lowest priority, keep it running", "check": { "proc_nice": ["backup-tar", 19] } }
+      ],
+      "par": ["top", "sudo renice -n 19 -p 3300"],
+      "panel": ["cpu", "procs"],
+      "load": [6.1, 5.8, 5.2],
+      "procs": [
+        { "pid": 640, "user": "www-data", "cmd": "nginx: worker process", "cpu": 3.2, "mem": 0.9 },
+        { "pid": 3300, "user": "root", "cmd": "backup-tar --gzip -9 /srv", "cpu": 386.0, "mem": 2.3, "stat": "R" },
+        { "pid": 812, "user": "postgres", "cmd": "postgres: checkpointer", "cpu": 1.3, "mem": 4.1 }
+      ]
+    }
+  ]
+}

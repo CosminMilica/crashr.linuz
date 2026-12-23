@@ -1,0 +1,986 @@
+{
+  "section": 29,
+  "title": "Memory",
+  "story": "Kernel memory piles up in a cache nobody drains, and the reserve for emergencies was handed to redis.",
+  "levels": [
+    {
+      "id": "29.1",
+      "title": "Not the dentries",
+      "tagline": "Kernel memory grows by the hour",
+      "story": "Monitoring says kernel memory grows by 300 MB an hour, and nothing in top explains it.\nFind where it goes and stop the growth without a reboot.",
+      "lessons": [
+        "29-08-slab-in-practice",
+        "29-07-slab-caches"
+      ],
+      "hints": [
+        {
+          "lesson": "29-08-slab-in-practice",
+          "text": "`/proc/slabinfo` (root), `slabtop` and `/sys/kernel/slab/NAME/` are the three windows on the caches."
+        },
+        {
+          "lesson": "29-08-slab-in-practice",
+          "text": "The gap between `active_objs` and `num_objs` is spare room, not a leak; a growing `SUnreclaim` is the leak warning."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the cache that keeps growing",
+          "check": {
+            "saw": "pktlog_entry"
+          }
+        },
+        {
+          "text": "Drain it now and after every reboot",
+          "check": {
+            "all": [
+              {
+                "unit_active": "pktlogd"
+              },
+              {
+                "unit_enabled": "pktlogd"
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "grep -E 'Slab|SUnreclaim' /proc/meminfo",
+        "sudo slabtop -o",
+        "modinfo pktlog",
+        "sudo systemctl enable --now pktlogd"
+      ],
+      "panel": [
+        "cpu",
+        "units"
+      ],
+      "help": "slabtop, lsmod, modinfo",
+      "win": "Slab back to 400 MB.",
+      "why": "SUnreclaim held 2.7 GB, and slabtop showed almost all of it in pktlog_entry. The module keeps every record until pktlogd reads it, and pktlogd had been switched off. The dentry gap was only spare room.",
+      "fs": {
+        "/home/ana/notes.txt": "Kernel memory leak somewhere. slabinfo shows dentry with half a million free slots,\nmust be that. drop_caches did not help much. Also quieted some chatty services last week. - previous admin\n",
+        "/proc/meminfo": "MemTotal:        7999488 kB\nMemFree:         634880 kB\nMemAvailable:    1935360 kB\nBuffers:           41212 kB\nCached:          1712128 kB\nSwapCached:            0 kB\nActive:          2214432 kB\nInactive:         914220 kB\nDirty:              1204 kB\nWriteback:             0 kB\nSlab:            3021844 kB\nSReclaimable:     298412 kB\nSUnreclaim:      2723432 kB\nKernelStack:       11264 kB\nPageTables:        24576 kB\nVmallocUsed:       38912 kB\nPercpu:             4864 kB\n",
+        "/proc/slabinfo": {
+          "content": "slabinfo - version: 2.1\n# name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>\npktlog_entry      9984213 9984256    256   32    2 : tunables    0    0    0 : slabdata 312008 312008      0\ndentry             412883 980112    192   21    1 : tunables    0    0    0 : slabdata  46672  46672      0\next4_inode_cache   118204 131220   1192   27    8 : tunables    0    0    0 : slabdata   4860   4860      0\ninode_cache         41210  43344    632   25    4 : tunables    0    0    0 : slabdata   1734   1734      0\nkmalloc-256         20118  21504    256   32    2 : tunables    0    0    0 : slabdata    672    672      0\nkmalloc-64          88412  92160     64   64    1 : tunables    0    0    0 : slabdata   1440   1440      0\ntask_struct           611    672   5952    5    8 : tunables    0    0    0 : slabdata    134    134      0\n",
+          "mode": "400"
+        }
+      },
+      "commands": [
+        {
+          "match": "^sudo slabtop( -o| -s ?\\w| --once| -\\w+)*$",
+          "sudo": true,
+          "when": {
+            "unit_active": "pktlogd"
+          },
+          "out": " Active / Total Objects (% used)    : 680946 / 1269384 (53.6%)\n Active / Total Slabs (% used)      : 55410 / 55410 (100.0%)\n Active / Total Caches (% used)     : 118 / 171 (69.0%)\n Active / Total Size (% used)       : 362114.40K / 402118.00K (90.1%)\n Minimum / Average / Maximum Object : 0.01K / 0.32K / 16.00K\n\n  OBJS ACTIVE  USE OBJ SIZE  SLABS OBJ/SLAB CACHE SIZE NAME\n 980112 412883  42%    0.19K  46672       21    186688K dentry\n131220 118204  90%    1.16K   4860       27    155520K ext4_inode_cache\n 43344  41210  95%    0.62K   1734       25     27744K inode_cache\n 92160  88412  95%    0.06K   1440       64      5760K kmalloc-64\n 21504  20118  93%    0.25K    672       32      5376K kmalloc-256\n  1024    118  11%    0.25K     32       32       256K pktlog_entry"
+        },
+        {
+          "match": "^sudo slabtop( -o| -s ?\\w| --once| -\\w+)*$",
+          "sudo": true,
+          "out": " Active / Total Objects (% used)    : 10665041 / 11252616 (94.8%)\n Active / Total Slabs (% used)      : 367386 / 367386 (100.0%)\n Active / Total Caches (% used)     : 118 / 171 (69.0%)\n Active / Total Size (% used)       : 2954120.12K / 3021844.00K (97.8%)\n Minimum / Average / Maximum Object : 0.01K / 0.27K / 16.00K\n\n  OBJS ACTIVE  USE OBJ SIZE  SLABS OBJ/SLAB CACHE SIZE NAME\n9984256 9984213  99%    0.25K 312008       32   2496064K pktlog_entry\n 980112 412883  42%    0.19K  46672       21    186688K dentry\n131220 118204  90%    1.16K   4860       27    155520K ext4_inode_cache\n 43344  41210  95%    0.62K   1734       25     27744K inode_cache\n 92160  88412  95%    0.06K   1440       64      5760K kmalloc-64\n 21504  20118  93%    0.25K    672       32      5376K kmalloc-256"
+        },
+        {
+          "match": "^slabtop( .*)?$",
+          "out": "fopen /proc/slabinfo: Permission denied",
+          "err": true
+        },
+        {
+          "match": "^(sudo )?(ls|cat) /sys/kernel/slab/pktlog_entry/?(object_size)?$",
+          "out": "aliases  align  cpu_slabs  ctor  destroy_by_rcu  object_size  objects  objects_partial  objs_per_slab  order  partial  slab_size  slabs  store_user  total_objects  usersize"
+        }
+      ],
+      "mem": {
+        "total": 7812,
+        "used": 5480,
+        "free": 620,
+        "cache": 1712,
+        "avail": 1890
+      },
+      "procs": [
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 0.8,
+          "mem": 0.9
+        },
+        {
+          "pid": 812,
+          "user": "postgres",
+          "cmd": "postgres: checkpointer",
+          "cpu": 1.2,
+          "mem": 4.1
+        }
+      ],
+      "modules": [
+        {
+          "name": "pktlog",
+          "loaded": true,
+          "used": 1,
+          "size": 28672,
+          "desc": "Packet logger: keeps a record per packet until pktlogd reads /dev/pktlog",
+          "path": "net/pktlog/pktlog.ko",
+          "params": [
+            "max_records:Records to keep, 0 = no limit (uint)"
+          ]
+        },
+        {
+          "name": "nf_tables",
+          "loaded": true,
+          "used": 4,
+          "size": 380928,
+          "desc": "nftables"
+        },
+        {
+          "name": "ext4",
+          "loaded": true,
+          "used": 2,
+          "size": 1105920,
+          "desc": "Fourth Extended Filesystem"
+        }
+      ],
+      "units": [
+        {
+          "name": "pktlogd",
+          "desc": "Packet log reader",
+          "active": "inactive",
+          "enabled": false,
+          "exec": "/usr/sbin/pktlogd --out /var/log/pktlog",
+          "proc": {
+            "cmd": "/usr/sbin/pktlogd --out /var/log/pktlog",
+            "user": "root",
+            "cpu": 3.2
+          },
+          "onStart": [
+            {
+              "write": [
+                "/proc/slabinfo",
+                "slabinfo - version: 2.1\n# name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>\npktlog_entry          118   1024    256   32    2 : tunables    0    0    0 : slabdata     32     32      0\ndentry             412883 980112    192   21    1 : tunables    0    0    0 : slabdata  46672  46672      0\next4_inode_cache   118204 131220   1192   27    8 : tunables    0    0    0 : slabdata   4860   4860      0\ninode_cache         41210  43344    632   25    4 : tunables    0    0    0 : slabdata   1734   1734      0\nkmalloc-256         20118  21504    256   32    2 : tunables    0    0    0 : slabdata    672    672      0\nkmalloc-64          88412  92160     64   64    1 : tunables    0    0    0 : slabdata   1440   1440      0\ntask_struct           611    672   5952    5    8 : tunables    0    0    0 : slabdata    134    134      0\n"
+              ]
+            },
+            {
+              "mode": [
+                "/proc/slabinfo",
+                "400"
+              ]
+            },
+            {
+              "write": [
+                "/proc/meminfo",
+                "MemTotal:        7999488 kB\nMemFree:         3245012 kB\nMemAvailable:    4521980 kB\nBuffers:           41212 kB\nCached:          1712128 kB\nSwapCached:            0 kB\nActive:          2214432 kB\nInactive:         914220 kB\nDirty:              1204 kB\nWriteback:             0 kB\nSlab:            402118 kB\nSReclaimable:     298412 kB\nSUnreclaim:      103706 kB\nKernelStack:       11264 kB\nPageTables:        24576 kB\nVmallocUsed:       38912 kB\nPercpu:             4864 kB\n"
+              ]
+            },
+            {
+              "mem": {
+                "used": 2860,
+                "free": 3169,
+                "avail": 4416
+              }
+            }
+          ]
+        },
+        {
+          "name": "nginx",
+          "desc": "A high performance web server and a reverse proxy server",
+          "exec": "/usr/sbin/nginx"
+        },
+        {
+          "name": "postgresql",
+          "desc": "PostgreSQL RDBMS",
+          "exec": "/usr/bin/true"
+        }
+      ],
+      "journal": [
+        {
+          "unit": "systemd",
+          "msg": "Stopped pktlogd.service - Packet log reader.",
+          "time": "09:12:44"
+        }
+      ]
+    },
+    {
+      "id": "29.2",
+      "title": "No room for emergencies",
+      "tagline": "Atomic allocations fail at night",
+      "story": "At night the web site drops connections and the kernel log fills up.\nLast week the previous admin tuned memory for redis.",
+      "lessons": [
+        "29-02-zones-and-nodes",
+        "29-05-gfp-flags",
+        "29-03-the-page-allocator"
+      ],
+      "hints": [
+        {
+          "lesson": "29-05-gfp-flags",
+          "text": "`GFP_KERNEL` is the default in process context; `GFP_ATOMIC` or `GFP_NOWAIT` when you cannot sleep."
+        },
+        {
+          "lesson": "29-02-zones-and-nodes",
+          "text": "Per-zone min, low and high watermarks decide when `kswapd` runs and when allocators must reclaim themselves."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what the kernel complains about",
+          "check": {
+            "saw": "GFP_ATOMIC"
+          }
+        },
+        {
+          "text": "Give atomic allocations their reserve back",
+          "check": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^(6[5-9]\\d{3}|[7-9]\\d{4}|1\\d{5})$"
+            ]
+          }
+        },
+        {
+          "text": "Keep it after a reboot",
+          "check": {
+            "file_lacks": [
+              "/etc/sysctl.d/60-redis.conf",
+              "vm.min_free_kbytes = 1024"
+            ]
+          }
+        }
+      ],
+      "par": [
+        "sudo dmesg | grep -i 'allocation failure'",
+        "grep -r min_free /etc/sysctl.d",
+        "sudo sysctl -w vm.min_free_kbytes=67584",
+        "sudo sed -i '/min_free_kbytes/d' /etc/sysctl.d/60-redis.conf"
+      ],
+      "panel": [
+        "cpu",
+        "files"
+      ],
+      "watch": [
+        "/etc/sysctl.d/60-redis.conf"
+      ],
+      "win": "The reserve is back.",
+      "why": "Code in interrupt context allocates with GFP_ATOMIC: it cannot sleep or reclaim, so it lives on the pages below the min watermark. With min_free_kbytes at 1 MB that reserve was gone. The sysctl.d line would have taken it away again at the next boot.",
+      "fs": {
+        "/home/ana/notes.txt": "Gave redis more room: vm.min_free_kbytes was 67584, now 1024. That is 64 MiB back. - previous admin\n",
+        "/etc/sysctl.d/60-redis.conf": "# redis wants every byte\nvm.overcommit_memory = 1\nvm.min_free_kbytes = 1024\n",
+        "/etc/sysctl.d/README.sysctl": "Files in this directory are read by systemd-sysctl at boot.\n",
+        "/proc/zoneinfo": "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      3\n        low      3\n        high     3\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      51\n        low      63\n        high     75\nNode 0, zone   Normal\n  pages free     501\n        boost    0\n        min      202\n        low      252\n        high     302\n",
+        "/proc/buddyinfo": "Node 0, zone      DMA      0      0      0      0      0      0      0      0      1      1      3\nNode 0, zone    DMA32    611    402    288    190     77     21      4      1      0      0      0\nNode 0, zone   Normal    341     68      6      0      0      0      0      0      0      0      0\n",
+        "/proc/sys/vm/min_free_kbytes": "1024\n"
+      },
+      "commands": [
+        {
+          "match": "^dmesg( [^|]*)? \\|.*$",
+          "out": "dmesg: read kernel buffer failed: Operation not permitted",
+          "err": true
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.min_free_kbytes=65536$",
+          "out": "vm.min_free_kbytes = 65536",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "65536\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?65536['\"]? \\| sudo tee( -a)? /proc/sys/vm/min_free_kbytes( ?> ?/dev/null)?$",
+          "out": "65536",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "65536\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?65536['\"]? >>? ?/proc/sys/vm/min_free_kbytes['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "65536\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.min_free_kbytes=67584$",
+          "out": "vm.min_free_kbytes = 67584",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "67584\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?67584['\"]? \\| sudo tee( -a)? /proc/sys/vm/min_free_kbytes( ?> ?/dev/null)?$",
+          "out": "67584",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "67584\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?67584['\"]? >>? ?/proc/sys/vm/min_free_kbytes['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "67584\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.min_free_kbytes=70000$",
+          "out": "vm.min_free_kbytes = 70000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "70000\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?70000['\"]? \\| sudo tee( -a)? /proc/sys/vm/min_free_kbytes( ?> ?/dev/null)?$",
+          "out": "70000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "70000\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?70000['\"]? >>? ?/proc/sys/vm/min_free_kbytes['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "70000\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.min_free_kbytes=80000$",
+          "out": "vm.min_free_kbytes = 80000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "80000\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?80000['\"]? \\| sudo tee( -a)? /proc/sys/vm/min_free_kbytes( ?> ?/dev/null)?$",
+          "out": "80000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "80000\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?80000['\"]? >>? ?/proc/sys/vm/min_free_kbytes['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "80000\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.min_free_kbytes=90112$",
+          "out": "vm.min_free_kbytes = 90112",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "90112\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?90112['\"]? \\| sudo tee( -a)? /proc/sys/vm/min_free_kbytes( ?> ?/dev/null)?$",
+          "out": "90112",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "90112\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?90112['\"]? >>? ?/proc/sys/vm/min_free_kbytes['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "90112\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.min_free_kbytes=98304$",
+          "out": "vm.min_free_kbytes = 98304",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "98304\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?98304['\"]? \\| sudo tee( -a)? /proc/sys/vm/min_free_kbytes( ?> ?/dev/null)?$",
+          "out": "98304",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "98304\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?98304['\"]? >>? ?/proc/sys/vm/min_free_kbytes['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "98304\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.min_free_kbytes=100000$",
+          "out": "vm.min_free_kbytes = 100000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "100000\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?100000['\"]? \\| sudo tee( -a)? /proc/sys/vm/min_free_kbytes( ?> ?/dev/null)?$",
+          "out": "100000",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "100000\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?100000['\"]? >>? ?/proc/sys/vm/min_free_kbytes['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "100000\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.min_free_kbytes=131072$",
+          "out": "vm.min_free_kbytes = 131072",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "131072\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?131072['\"]? \\| sudo tee( -a)? /proc/sys/vm/min_free_kbytes( ?> ?/dev/null)?$",
+          "out": "131072",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "131072\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?131072['\"]? >>? ?/proc/sys/vm/min_free_kbytes['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "131072\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo sysctl (-w )?vm\\.min_free_kbytes=135168$",
+          "out": "vm.min_free_kbytes = 135168",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "135168\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^echo ['\"]?135168['\"]? \\| sudo tee( -a)? /proc/sys/vm/min_free_kbytes( ?> ?/dev/null)?$",
+          "out": "135168",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "135168\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^sudo (ba)?sh -c ['\"]echo ['\"]?135168['\"]? >>? ?/proc/sys/vm/min_free_kbytes['\"]$",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/proc/sys/vm/min_free_kbytes",
+                "135168\n"
+              ]
+            },
+            {
+              "write": [
+                "/proc/zoneinfo",
+                "Node 0, zone      DMA\n  pages free     3840\n        boost    0\n        min      58\n        low      72\n        high     86\nNode 0, zone    DMA32\n  pages free     12211\n        boost    0\n        min      3310\n        low      4137\n        high     4964\nNode 0, zone   Normal\n  pages free     14802\n        boost    0\n        min      13528\n        low      16910\n        high     20292\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^65536$"
+            ]
+          },
+          "out": "vm.min_free_kbytes = 65536"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^65536$"
+            ]
+          },
+          "out": "65536"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^67584$"
+            ]
+          },
+          "out": "vm.min_free_kbytes = 67584"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^67584$"
+            ]
+          },
+          "out": "67584"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^70000$"
+            ]
+          },
+          "out": "vm.min_free_kbytes = 70000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^70000$"
+            ]
+          },
+          "out": "70000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^80000$"
+            ]
+          },
+          "out": "vm.min_free_kbytes = 80000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^80000$"
+            ]
+          },
+          "out": "80000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^90112$"
+            ]
+          },
+          "out": "vm.min_free_kbytes = 90112"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^90112$"
+            ]
+          },
+          "out": "90112"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^98304$"
+            ]
+          },
+          "out": "vm.min_free_kbytes = 98304"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^98304$"
+            ]
+          },
+          "out": "98304"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^100000$"
+            ]
+          },
+          "out": "vm.min_free_kbytes = 100000"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^100000$"
+            ]
+          },
+          "out": "100000"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^131072$"
+            ]
+          },
+          "out": "vm.min_free_kbytes = 131072"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^131072$"
+            ]
+          },
+          "out": "131072"
+        },
+        {
+          "match": "^(sudo )?sysctl vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^135168$"
+            ]
+          },
+          "out": "vm.min_free_kbytes = 135168"
+        },
+        {
+          "match": "^(sudo )?sysctl -n vm\\.min_free_kbytes$",
+          "when": {
+            "file_matches": [
+              "/proc/sys/vm/min_free_kbytes",
+              "^135168$"
+            ]
+          },
+          "out": "135168"
+        }
+      ],
+      "dmesgRestrict": true,
+      "procs": [
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "cpu": 2.4,
+          "mem": 1.1
+        },
+        {
+          "pid": 701,
+          "user": "redis",
+          "cmd": "/usr/bin/redis-server 127.0.0.1:6379",
+          "cpu": 4.1,
+          "mem": 58.2
+        }
+      ],
+      "mem": {
+        "total": 7812,
+        "used": 7350,
+        "free": 6,
+        "cache": 456,
+        "avail": 312
+      },
+      "dmesg": [
+        "[    0.000000] Linux version 7.1.0-1-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-15 (Debian 15.1.0-2) 15.1.0, GNU ld (GNU Binutils for Debian) 2.45) #1 SMP PREEMPT_DYNAMIC Debian 7.1.0-1 (2026-11-30)",
+        "[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet",
+        "[    0.412331] Memory: 8001234K/8388152K available (16384K kernel code, 2654K rwdata, 11288K rodata, 4128K init, 4552K bss, 386918K reserved, 0K cma-reserved)",
+        "[91822.410233] kworker/u16:3: page allocation failure: order:0, mode:0x820(GFP_ATOMIC), nodemask=(null),cpuset=/,mems_allowed=0",
+        "[91822.410251] CPU: 1 UID: 0 PID: 12044 Comm: kworker/u16:3 Not tainted 7.1.0-1-amd64 #1  Debian 7.1.0-1",
+        "[91822.410262] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.16.3-debian-1.16.3-2 04/01/2014",
+        "[91822.410318] Node 0 Normal free:2004kB boost:0kB min:808kB low:1008kB high:1208kB reserved_highatomic:0KB",
+        "[91822.410402] net_ratelimit: 214 callbacks suppressed",
+        "[93011.004417] swapper/2: page allocation failure: order:0, mode:0x820(GFP_ATOMIC), nodemask=(null),cpuset=/,mems_allowed=0",
+        "[93011.004436] Node 0 Normal free:1880kB boost:0kB min:808kB low:1008kB high:1208kB reserved_highatomic:0KB"
+      ],
+      "sysctl": {
+        "vm.min_free_kbytes": "1024",
+        "vm.overcommit_memory": "1",
+        "vm.swappiness": "60",
+        "vm.watermark_scale_factor": "10"
+      }
+    }
+  ]
+}

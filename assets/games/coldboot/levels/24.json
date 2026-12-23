@@ -1,0 +1,952 @@
+{
+  "section": 24,
+  "title": "Interrupts",
+  "story": "Hardware taps the CPUs on the shoulder, and some taps go unanswered.",
+  "levels": [
+    {
+      "id": "24.1",
+      "title": "One CPU drowning",
+      "tagline": "Four queues, one CPU",
+      "story": "Since last week the load balancer tops out at 3 Gbit/s on a 10 Gbit/s link.\nOne CPU is busy all the time while three idle. Use all four, and keep it that way after a reboot.",
+      "lessons": ["24-06-the-path", "24-01-interrupts"],
+      "hints": [
+        {
+          "lesson": "24-01-interrupts",
+          "text": "`/proc/interrupts` shows IRQ number, per-CPU counts, controller and device name on one screen."
+        },
+        {
+          "lesson": "24-06-the-path",
+          "text": "`/proc/irq/N/smp_affinity` is a hex CPU mask (`_list` form: `0-3,8`); `effective_affinity` shows where it really goes."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find where the NIC interrupts land",
+          "check": {
+            "saw": "enp3s0-TxRx-0"
+          }
+        },
+        {
+          "text": "Each NIC queue has a CPU of its own",
+          "check": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "file_matches": ["/proc/irq/28/effective_affinity_list", "^0$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/29/effective_affinity_list", "^0$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/30/effective_affinity_list", "^0$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/31/effective_affinity_list", "^0$"]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "file_matches": ["/proc/irq/28/effective_affinity_list", "^1$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/29/effective_affinity_list", "^1$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/30/effective_affinity_list", "^1$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/31/effective_affinity_list", "^1$"]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "file_matches": ["/proc/irq/28/effective_affinity_list", "^2$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/29/effective_affinity_list", "^2$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/30/effective_affinity_list", "^2$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/31/effective_affinity_list", "^2$"]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "file_matches": ["/proc/irq/28/effective_affinity_list", "^3$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/29/effective_affinity_list", "^3$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/30/effective_affinity_list", "^3$"]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/31/effective_affinity_list", "^3$"]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "and a reboot does not pin them again",
+          "check": {
+            "any": [
+              {
+                "unit_disabled": "pin-irqs"
+              },
+              {
+                "unit_enabled": "irqbalance"
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["cat /proc/interrupts", "cat /proc/irq/29/smp_affinity_list", "sudo systemctl disable pin-irqs", "sudo systemctl start irqbalance"],
+      "panel": ["cpu", "procs", "units"],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": ["ana", "sudo"]
+        },
+        {
+          "name": "haproxy",
+          "uid": 108,
+          "groups": ["haproxy"],
+          "shell": "/usr/sbin/nologin"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 15,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/0]",
+          "comm": "ksoftirqd/0",
+          "cpu": 46.2,
+          "mem": 0.0,
+          "stat": "R",
+          "term": "ignore"
+        },
+        {
+          "pid": 22,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/1]",
+          "comm": "ksoftirqd/1",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 28,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/2]",
+          "comm": "ksoftirqd/2",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 34,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[ksoftirqd/3]",
+          "comm": "ksoftirqd/3",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 2210,
+          "user": "haproxy",
+          "cmd": "/usr/sbin/haproxy -Ws -f /etc/haproxy/haproxy.cfg -p /run/haproxy.pid -S /run/haproxy-master.sock",
+          "comm": "haproxy",
+          "cpu": 31.4,
+          "mem": 1.2,
+          "unit": "haproxy"
+        }
+      ],
+      "fs": {
+        "/proc/interrupts": "            CPU0       CPU1       CPU2       CPU3\n   0:         44          0          0          0  IR-IO-APIC    2-edge      timer\n   8:          0          0          0          1  IR-IO-APIC    8-edge      rtc0\n   9:          0          4          0          0  IR-IO-APIC    9-fasteoi   acpi\n  28:  912345678          0          0          0  IR-PCI-MSIX-0000:03:00.0    0-edge      enp3s0-TxRx-0\n  29:  908877112          0          0          0  IR-PCI-MSIX-0000:03:00.0    1-edge      enp3s0-TxRx-1\n  30:  911200345          0          0          0  IR-PCI-MSIX-0000:03:00.0    2-edge      enp3s0-TxRx-2\n  31:  906554213          0          0          0  IR-PCI-MSIX-0000:03:00.0    3-edge      enp3s0-TxRx-3\n  32:         12          0          0          0  IR-PCI-MSIX-0000:03:00.0    4-edge      enp3s0\n  33:         38          0          0          0  IR-PCI-MSIX-0000:01:00.0    0-edge      nvme0q0\n  34:     201337          0          0          0  IR-PCI-MSIX-0000:01:00.0    1-edge      nvme0q1\n  35:          0     198220          0          0  IR-PCI-MSIX-0000:01:00.0    2-edge      nvme0q2\n  36:          0          0     203118          0  IR-PCI-MSIX-0000:01:00.0    3-edge      nvme0q3\n  37:          0          0          0     199871  IR-PCI-MSIX-0000:01:00.0    4-edge      nvme0q4\nNMI:          0          0          0          0   Non-maskable interrupts\nLOC:   81234567   80123456   79345612   80456123   Local timer interrupts\nRES:     412233     398812     401127     399004   Rescheduling interrupts\nCAL:      51233      49871      50112      49988   Function call interrupts\nTLB:      20112      19877      20345      19932   TLB shootdowns\nERR:          0\n",
+        "/proc/irq/default_smp_affinity": "f\n",
+        "/usr/local/sbin/pin-irqs": {
+          "content": "#!/bin/sh\n# every IRQ on CPU 0, so CPUs 1-3 stay free for postgres - previous admin\nfor f in /proc/irq/*/smp_affinity; do\n    echo 1 > \"$f\" 2>/dev/null\ndone\n",
+          "mode": "755"
+        },
+        "/etc/systemd/system/pin-irqs.service": "[Unit]\nDescription=Pin all IRQs to CPU 0\nAfter=network-online.target\n\n[Service]\nType=oneshot\nExecStart=/usr/local/sbin/pin-irqs\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/usr/lib/systemd/system/irqbalance.service": "[Unit]\nDescription=irqbalance daemon\nDocumentation=man:irqbalance(1)\nConditionVirtualization=!container\nConditionCPUs=>1\n\n[Service]\nEnvironmentFile=-/etc/default/irqbalance\nExecStart=/usr/sbin/irqbalance --foreground $IRQBALANCE_ARGS\n\n[Install]\nWantedBy=multi-user.target\n",
+        "/home/ana/notes.txt": "postgres moved to db-02 in November. linuz-01 only runs haproxy now. - previous admin\n",
+        "/proc/irq/28/smp_affinity": "1\n",
+        "/proc/irq/28/smp_affinity_list": "0\n",
+        "/proc/irq/28/effective_affinity_list": "0\n",
+        "/proc/irq/28/node": "0\n",
+        "/proc/irq/28/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/28/affinity_hint": "1\n",
+        "/proc/irq/28/enp3s0-TxRx-0/": {
+          "dir": true
+        },
+        "/proc/irq/29/smp_affinity": "1\n",
+        "/proc/irq/29/smp_affinity_list": "0\n",
+        "/proc/irq/29/effective_affinity_list": "0\n",
+        "/proc/irq/29/node": "0\n",
+        "/proc/irq/29/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/29/affinity_hint": "2\n",
+        "/proc/irq/29/enp3s0-TxRx-1/": {
+          "dir": true
+        },
+        "/proc/irq/30/smp_affinity": "1\n",
+        "/proc/irq/30/smp_affinity_list": "0\n",
+        "/proc/irq/30/effective_affinity_list": "0\n",
+        "/proc/irq/30/node": "0\n",
+        "/proc/irq/30/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/30/affinity_hint": "4\n",
+        "/proc/irq/30/enp3s0-TxRx-2/": {
+          "dir": true
+        },
+        "/proc/irq/31/smp_affinity": "1\n",
+        "/proc/irq/31/smp_affinity_list": "0\n",
+        "/proc/irq/31/effective_affinity_list": "0\n",
+        "/proc/irq/31/node": "0\n",
+        "/proc/irq/31/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/31/affinity_hint": "8\n",
+        "/proc/irq/31/enp3s0-TxRx-3/": {
+          "dir": true
+        },
+        "/proc/irq/32/smp_affinity": "1\n",
+        "/proc/irq/32/smp_affinity_list": "0\n",
+        "/proc/irq/32/effective_affinity_list": "0\n",
+        "/proc/irq/32/node": "0\n",
+        "/proc/irq/32/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/32/affinity_hint": "0\n",
+        "/proc/irq/32/enp3s0/": {
+          "dir": true
+        },
+        "/proc/irq/34/smp_affinity": "1\n",
+        "/proc/irq/34/smp_affinity_list": "0\n",
+        "/proc/irq/34/effective_affinity_list": "0\n",
+        "/proc/irq/34/node": "0\n",
+        "/proc/irq/34/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/34/nvme0q1/": {
+          "dir": true
+        },
+        "/proc/irq/35/smp_affinity": "2\n",
+        "/proc/irq/35/smp_affinity_list": "1\n",
+        "/proc/irq/35/effective_affinity_list": "1\n",
+        "/proc/irq/35/node": "0\n",
+        "/proc/irq/35/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/35/nvme0q2/": {
+          "dir": true
+        },
+        "/proc/irq/36/smp_affinity": "4\n",
+        "/proc/irq/36/smp_affinity_list": "2\n",
+        "/proc/irq/36/effective_affinity_list": "2\n",
+        "/proc/irq/36/node": "0\n",
+        "/proc/irq/36/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/36/nvme0q3/": {
+          "dir": true
+        },
+        "/proc/irq/37/smp_affinity": "8\n",
+        "/proc/irq/37/smp_affinity_list": "3\n",
+        "/proc/irq/37/effective_affinity_list": "3\n",
+        "/proc/irq/37/node": "0\n",
+        "/proc/irq/37/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/37/nvme0q4/": {
+          "dir": true
+        }
+      },
+      "units": [
+        {
+          "name": "haproxy",
+          "desc": "HAProxy Load Balancer",
+          "exec": "/usr/sbin/haproxy -Ws -f /etc/haproxy/haproxy.cfg -p /run/haproxy.pid -S /run/haproxy-master.sock",
+          "proc": {
+            "cmd": "/usr/sbin/haproxy -Ws -f /etc/haproxy/haproxy.cfg -p /run/haproxy.pid -S /run/haproxy-master.sock",
+            "user": "haproxy",
+            "comm": "haproxy",
+            "cpu": 31.4
+          }
+        },
+        {
+          "name": "pin-irqs",
+          "desc": "Pin all IRQs to CPU 0",
+          "active": "inactive",
+          "enabled": true,
+          "exec": "/usr/local/sbin/pin-irqs",
+          "onStart": [
+            {
+              "write": ["/proc/irq/28/smp_affinity", "1\n"]
+            },
+            {
+              "write": ["/proc/irq/28/smp_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/28/effective_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/29/smp_affinity", "1\n"]
+            },
+            {
+              "write": ["/proc/irq/29/smp_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/29/effective_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/30/smp_affinity", "1\n"]
+            },
+            {
+              "write": ["/proc/irq/30/smp_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/30/effective_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/31/smp_affinity", "1\n"]
+            },
+            {
+              "write": ["/proc/irq/31/smp_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/31/effective_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/32/smp_affinity", "1\n"]
+            },
+            {
+              "write": ["/proc/irq/32/smp_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/32/effective_affinity_list", "0\n"]
+            },
+            {
+              "unit": ["pin-irqs", "inactive"]
+            }
+          ]
+        },
+        {
+          "name": "irqbalance",
+          "desc": "irqbalance daemon",
+          "active": "inactive",
+          "enabled": false,
+          "exec": "/usr/sbin/irqbalance --foreground",
+          "proc": {
+            "cmd": "/usr/sbin/irqbalance --foreground",
+            "user": "root",
+            "comm": "irqbalance",
+            "cpu": 0.1
+          },
+          "onStart": [
+            {
+              "write": ["/proc/irq/28/smp_affinity", "1\n"]
+            },
+            {
+              "write": ["/proc/irq/28/smp_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/28/effective_affinity_list", "0\n"]
+            },
+            {
+              "write": ["/proc/irq/29/smp_affinity", "2\n"]
+            },
+            {
+              "write": ["/proc/irq/29/smp_affinity_list", "1\n"]
+            },
+            {
+              "write": ["/proc/irq/29/effective_affinity_list", "1\n"]
+            },
+            {
+              "write": ["/proc/irq/30/smp_affinity", "4\n"]
+            },
+            {
+              "write": ["/proc/irq/30/smp_affinity_list", "2\n"]
+            },
+            {
+              "write": ["/proc/irq/30/effective_affinity_list", "2\n"]
+            },
+            {
+              "write": ["/proc/irq/31/smp_affinity", "8\n"]
+            },
+            {
+              "write": ["/proc/irq/31/smp_affinity_list", "3\n"]
+            },
+            {
+              "write": ["/proc/irq/31/effective_affinity_list", "3\n"]
+            },
+            {
+              "write": ["/proc/interrupts", "            CPU0       CPU1       CPU2       CPU3\n   0:         44          0          0          0  IR-IO-APIC    2-edge      timer\n   8:          0          0          0          1  IR-IO-APIC    8-edge      rtc0\n   9:          0          4          0          0  IR-IO-APIC    9-fasteoi   acpi\n  28:  912345678          0          0          0  IR-PCI-MSIX-0000:03:00.0    0-edge      enp3s0-TxRx-0\n  29:  908877112    1886308          0          0  IR-PCI-MSIX-0000:03:00.0    1-edge      enp3s0-TxRx-1\n  30:  911200345          0    1890405          0  IR-PCI-MSIX-0000:03:00.0    2-edge      enp3s0-TxRx-2\n  31:  906554213          0          0    1894502  IR-PCI-MSIX-0000:03:00.0    3-edge      enp3s0-TxRx-3\n  32:         12          0          0          0  IR-PCI-MSIX-0000:03:00.0    4-edge      enp3s0\n  33:         38          0          0          0  IR-PCI-MSIX-0000:01:00.0    0-edge      nvme0q0\n  34:     201337          0          0          0  IR-PCI-MSIX-0000:01:00.0    1-edge      nvme0q1\n  35:          0     198220          0          0  IR-PCI-MSIX-0000:01:00.0    2-edge      nvme0q2\n  36:          0          0     203118          0  IR-PCI-MSIX-0000:01:00.0    3-edge      nvme0q3\n  37:          0          0          0     199871  IR-PCI-MSIX-0000:01:00.0    4-edge      nvme0q4\nNMI:          0          0          0          0   Non-maskable interrupts\nLOC:   81234567   80123456   79345612   80456123   Local timer interrupts\nRES:     412233     398812     401127     399004   Rescheduling interrupts\nCAL:      51233      49871      50112      49988   Function call interrupts\nTLB:      20112      19877      20345      19932   TLB shootdowns\nERR:          0\n"]
+            },
+            {
+              "kill": 15
+            },
+            {
+              "proc": {
+                "pid": 15,
+                "ppid": 2,
+                "user": "root",
+                "cmd": "[ksoftirqd/0]",
+                "comm": "ksoftirqd/0",
+                "cpu": 3.1,
+                "mem": 0.0,
+                "stat": "S",
+                "term": "ignore"
+              }
+            }
+          ]
+        }
+      ],
+      "journal": [
+        {
+          "unit": "systemd",
+          "pid": 1,
+          "time": "21:14:09",
+          "msg": "Finished pin-irqs.service - Pin all IRQs to CPU 0.",
+          "boot": -1
+        }
+      ],
+      "commands": [
+        {"match": "^echo (0) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/28/smp_affinity", "1\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "0"},
+        {"match": "^echo 0*1 \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/28/smp_affinity", "1\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "1"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0) > /proc/irq/28/smp_affinity_list|0*1 > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/28/smp_affinity", "1\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/28/smp_affinity", "2\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": "1"},
+        {"match": "^echo 0*2 \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/28/smp_affinity", "2\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": "2"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1) > /proc/irq/28/smp_affinity_list|0*2 > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/28/smp_affinity", "2\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": ""},
+        {"match": "^echo (0,1|0-1) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/28/smp_affinity", "3\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "0-1"},
+        {"match": "^echo 0*3 \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/28/smp_affinity", "3\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "3"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,1|0-1) > /proc/irq/28/smp_affinity_list|0*3 > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/28/smp_affinity", "3\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "4\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "2\n"]}], "out": "2"},
+        {"match": "^echo 0*4 \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "4\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "2\n"]}], "out": "4"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2) > /proc/irq/28/smp_affinity_list|0*4 > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "4\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "2\n"]}], "out": ""},
+        {"match": "^echo (0,2) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "5\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "0,2"},
+        {"match": "^echo 0*5 \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "5\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "5"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2) > /proc/irq/28/smp_affinity_list|0*5 > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "5\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-2|1,2) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "6\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": "1-2"},
+        {"match": "^echo 0*6 \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "6\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": "6"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-2|1,2) > /proc/irq/28/smp_affinity_list|0*6 > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "6\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": ""},
+        {"match": "^echo (0-2|0,1,2) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "7\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "0-2"},
+        {"match": "^echo 0*7 \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "7\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "7"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-2|0,1,2) > /proc/irq/28/smp_affinity_list|0*7 > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/28/smp_affinity", "7\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (3) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "8\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "3\n"]}], "out": "3"},
+        {"match": "^echo 0*8 \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "8\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "3\n"]}], "out": "8"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((3) > /proc/irq/28/smp_affinity_list|0*8 > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "8\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "3\n"]}], "out": ""},
+        {"match": "^echo (0,3) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "9\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "0,3"},
+        {"match": "^echo 0*9 \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "9\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "9"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,3) > /proc/irq/28/smp_affinity_list|0*9 > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "9\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1,3) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "a\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": "1,3"},
+        {"match": "^echo 0*a \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "a\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": "a"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1,3) > /proc/irq/28/smp_affinity_list|0*a > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "a\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": ""},
+        {"match": "^echo (0-1,3|0,1,3) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "b\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "0-1,3"},
+        {"match": "^echo 0*b \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "b\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "b"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-1,3|0,1,3) > /proc/irq/28/smp_affinity_list|0*b > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "b\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2,3|2-3) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "c\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "2\n"]}], "out": "2-3"},
+        {"match": "^echo 0*c \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "c\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "2\n"]}], "out": "c"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2,3|2-3) > /proc/irq/28/smp_affinity_list|0*c > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "c\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "2\n"]}], "out": ""},
+        {"match": "^echo (0,2,3|0,2-3) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "d\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "0,2-3"},
+        {"match": "^echo 0*d \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "d\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "d"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2,3|0,2-3) > /proc/irq/28/smp_affinity_list|0*d > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "d\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-3|1,2,3) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "e\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": "1-3"},
+        {"match": "^echo 0*e \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "e\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": "e"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-3|1,2,3) > /proc/irq/28/smp_affinity_list|0*e > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "e\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "1\n"]}], "out": ""},
+        {"match": "^echo (0-3|0,1,2,3) \\| sudo tee /proc/irq/28/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "f\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "0-3"},
+        {"match": "^echo 0*f \\| sudo tee /proc/irq/28/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "f\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": "f"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-3|0,1,2,3) > /proc/irq/28/smp_affinity_list|0*f > /proc/irq/28/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/28/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/28/smp_affinity", "f\n"]}, {"write": ["/proc/irq/28/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo 0+ \\| sudo tee /proc/irq/28/smp_affinity(_list)?$", "out": "tee: /proc/irq/28/smp_affinity: Invalid argument", "err": true},
+        {"match": "^echo (0) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/29/smp_affinity", "1\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "0"},
+        {"match": "^echo 0*1 \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/29/smp_affinity", "1\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "1"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0) > /proc/irq/29/smp_affinity_list|0*1 > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/29/smp_affinity", "1\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/29/smp_affinity", "2\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1"},
+        {"match": "^echo 0*2 \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/29/smp_affinity", "2\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "2"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1) > /proc/irq/29/smp_affinity_list|0*2 > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/29/smp_affinity", "2\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,1|0-1) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/29/smp_affinity", "3\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "0-1"},
+        {"match": "^echo 0*3 \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/29/smp_affinity", "3\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "3"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,1|0-1) > /proc/irq/29/smp_affinity_list|0*3 > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/29/smp_affinity", "3\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "4\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "2"},
+        {"match": "^echo 0*4 \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "4\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "4"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2) > /proc/irq/29/smp_affinity_list|0*4 > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "4\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,2) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "5\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "0,2"},
+        {"match": "^echo 0*5 \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "5\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "5"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2) > /proc/irq/29/smp_affinity_list|0*5 > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "5\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-2|1,2) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "6\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1-2"},
+        {"match": "^echo 0*6 \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "6\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "6"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-2|1,2) > /proc/irq/29/smp_affinity_list|0*6 > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "6\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0-2|0,1,2) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "7\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "0-2"},
+        {"match": "^echo 0*7 \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "7\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "7"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-2|0,1,2) > /proc/irq/29/smp_affinity_list|0*7 > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/29/smp_affinity", "7\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (3) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "8\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "3\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "3"},
+        {"match": "^echo 0*8 \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "8\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "3\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "8"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((3) > /proc/irq/29/smp_affinity_list|0*8 > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "8\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "3\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,3) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "9\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "0,3"},
+        {"match": "^echo 0*9 \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "9\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "9"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,3) > /proc/irq/29/smp_affinity_list|0*9 > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "9\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1,3) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "a\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1,3"},
+        {"match": "^echo 0*a \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "a\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "a"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1,3) > /proc/irq/29/smp_affinity_list|0*a > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "a\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0-1,3|0,1,3) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "b\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "0-1,3"},
+        {"match": "^echo 0*b \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "b\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "b"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-1,3|0,1,3) > /proc/irq/29/smp_affinity_list|0*b > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "b\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2,3|2-3) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "c\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "2-3"},
+        {"match": "^echo 0*c \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "c\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "c"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2,3|2-3) > /proc/irq/29/smp_affinity_list|0*c > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "c\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,2,3|0,2-3) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "d\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "0,2-3"},
+        {"match": "^echo 0*d \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "d\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "d"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2,3|0,2-3) > /proc/irq/29/smp_affinity_list|0*d > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "d\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-3|1,2,3) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "e\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1-3"},
+        {"match": "^echo 0*e \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "e\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "e"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-3|1,2,3) > /proc/irq/29/smp_affinity_list|0*e > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "e\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0-3|0,1,2,3) \\| sudo tee /proc/irq/29/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "f\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "0-3"},
+        {"match": "^echo 0*f \\| sudo tee /proc/irq/29/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "f\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": "f"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-3|0,1,2,3) > /proc/irq/29/smp_affinity_list|0*f > /proc/irq/29/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/29/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/29/smp_affinity", "f\n"]}, {"write": ["/proc/irq/29/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo 0+ \\| sudo tee /proc/irq/29/smp_affinity(_list)?$", "out": "tee: /proc/irq/29/smp_affinity: Invalid argument", "err": true},
+        {"match": "^echo (0) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/30/smp_affinity", "1\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "0"},
+        {"match": "^echo 0*1 \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/30/smp_affinity", "1\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "1"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0) > /proc/irq/30/smp_affinity_list|0*1 > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/30/smp_affinity", "1\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/30/smp_affinity", "2\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1"},
+        {"match": "^echo 0*2 \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/30/smp_affinity", "2\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "2"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1) > /proc/irq/30/smp_affinity_list|0*2 > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/30/smp_affinity", "2\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,1|0-1) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/30/smp_affinity", "3\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "0-1"},
+        {"match": "^echo 0*3 \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/30/smp_affinity", "3\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "3"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,1|0-1) > /proc/irq/30/smp_affinity_list|0*3 > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/30/smp_affinity", "3\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "4\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "2"},
+        {"match": "^echo 0*4 \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "4\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "4"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2) > /proc/irq/30/smp_affinity_list|0*4 > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "4\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,2) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "5\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "0,2"},
+        {"match": "^echo 0*5 \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "5\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "5"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2) > /proc/irq/30/smp_affinity_list|0*5 > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "5\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-2|1,2) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "6\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1-2"},
+        {"match": "^echo 0*6 \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "6\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "6"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-2|1,2) > /proc/irq/30/smp_affinity_list|0*6 > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "6\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0-2|0,1,2) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "7\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "0-2"},
+        {"match": "^echo 0*7 \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "7\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "7"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-2|0,1,2) > /proc/irq/30/smp_affinity_list|0*7 > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/30/smp_affinity", "7\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (3) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "8\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "3\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "3"},
+        {"match": "^echo 0*8 \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "8\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "3\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "8"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((3) > /proc/irq/30/smp_affinity_list|0*8 > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "8\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "3\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,3) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "9\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "0,3"},
+        {"match": "^echo 0*9 \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "9\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "9"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,3) > /proc/irq/30/smp_affinity_list|0*9 > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "9\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1,3) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "a\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1,3"},
+        {"match": "^echo 0*a \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "a\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "a"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1,3) > /proc/irq/30/smp_affinity_list|0*a > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "a\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0-1,3|0,1,3) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "b\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "0-1,3"},
+        {"match": "^echo 0*b \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "b\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "b"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-1,3|0,1,3) > /proc/irq/30/smp_affinity_list|0*b > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "b\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2,3|2-3) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "c\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "2-3"},
+        {"match": "^echo 0*c \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "c\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "c"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2,3|2-3) > /proc/irq/30/smp_affinity_list|0*c > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "c\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,2,3|0,2-3) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "d\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "0,2-3"},
+        {"match": "^echo 0*d \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "d\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "d"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2,3|0,2-3) > /proc/irq/30/smp_affinity_list|0*d > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "d\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-3|1,2,3) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "e\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1-3"},
+        {"match": "^echo 0*e \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "e\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "e"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-3|1,2,3) > /proc/irq/30/smp_affinity_list|0*e > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "e\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0-3|0,1,2,3) \\| sudo tee /proc/irq/30/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "f\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "0-3"},
+        {"match": "^echo 0*f \\| sudo tee /proc/irq/30/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "f\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": "f"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-3|0,1,2,3) > /proc/irq/30/smp_affinity_list|0*f > /proc/irq/30/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/30/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/30/smp_affinity", "f\n"]}, {"write": ["/proc/irq/30/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo 0+ \\| sudo tee /proc/irq/30/smp_affinity(_list)?$", "out": "tee: /proc/irq/30/smp_affinity: Invalid argument", "err": true},
+        {"match": "^echo (0) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/31/smp_affinity", "1\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "0"},
+        {"match": "^echo 0*1 \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/31/smp_affinity", "1\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "1"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0) > /proc/irq/31/smp_affinity_list|0*1 > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/31/smp_affinity", "1\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/31/smp_affinity", "2\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1"},
+        {"match": "^echo 0*2 \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/31/smp_affinity", "2\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "2"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1) > /proc/irq/31/smp_affinity_list|0*2 > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/31/smp_affinity", "2\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,1|0-1) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/31/smp_affinity", "3\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "0-1"},
+        {"match": "^echo 0*3 \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/31/smp_affinity", "3\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "3"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,1|0-1) > /proc/irq/31/smp_affinity_list|0*3 > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/31/smp_affinity", "3\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "4\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "2"},
+        {"match": "^echo 0*4 \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "4\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "4"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2) > /proc/irq/31/smp_affinity_list|0*4 > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "4\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,2) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "5\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "0,2"},
+        {"match": "^echo 0*5 \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "5\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "5"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2) > /proc/irq/31/smp_affinity_list|0*5 > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "5\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-2|1,2) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "6\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1-2"},
+        {"match": "^echo 0*6 \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "6\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "6"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-2|1,2) > /proc/irq/31/smp_affinity_list|0*6 > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "6\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0-2|0,1,2) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "7\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "0-2"},
+        {"match": "^echo 0*7 \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "7\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "7"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-2|0,1,2) > /proc/irq/31/smp_affinity_list|0*7 > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/31/smp_affinity", "7\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (3) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "8\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "3\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "3"},
+        {"match": "^echo 0*8 \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "8\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "3\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "8"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((3) > /proc/irq/31/smp_affinity_list|0*8 > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "8\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "3\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,3) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "9\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "0,3"},
+        {"match": "^echo 0*9 \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "9\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "9"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,3) > /proc/irq/31/smp_affinity_list|0*9 > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "9\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1,3) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "a\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1,3"},
+        {"match": "^echo 0*a \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "a\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "a"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1,3) > /proc/irq/31/smp_affinity_list|0*a > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "a\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0-1,3|0,1,3) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "b\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "0-1,3"},
+        {"match": "^echo 0*b \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "b\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "b"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-1,3|0,1,3) > /proc/irq/31/smp_affinity_list|0*b > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "b\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2,3|2-3) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "c\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "2-3"},
+        {"match": "^echo 0*c \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "c\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "c"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2,3|2-3) > /proc/irq/31/smp_affinity_list|0*c > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "c\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "2\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0,2,3|0,2-3) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "d\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "0,2-3"},
+        {"match": "^echo 0*d \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "d\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "d"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2,3|0,2-3) > /proc/irq/31/smp_affinity_list|0*d > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "d\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-3|1,2,3) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "e\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "1-3"},
+        {"match": "^echo 0*e \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "e\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": "e"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-3|1,2,3) > /proc/irq/31/smp_affinity_list|0*e > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "e\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "1\n"]}, {"kill": 15}, {"proc": {"pid": 15, "ppid": 2, "user": "root", "cmd": "[ksoftirqd/0]", "comm": "ksoftirqd/0", "cpu": 3.1, "mem": 0.0, "stat": "S", "term": "ignore"}}], "out": ""},
+        {"match": "^echo (0-3|0,1,2,3) \\| sudo tee /proc/irq/31/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "f\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "0-3"},
+        {"match": "^echo 0*f \\| sudo tee /proc/irq/31/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "f\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": "f"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-3|0,1,2,3) > /proc/irq/31/smp_affinity_list|0*f > /proc/irq/31/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/31/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/31/smp_affinity", "f\n"]}, {"write": ["/proc/irq/31/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo 0+ \\| sudo tee /proc/irq/31/smp_affinity(_list)?$", "out": "tee: /proc/irq/31/smp_affinity: Invalid argument", "err": true},
+        {"match": "^echo \\S+ \\| sudo tee /proc/irq/34/smp_affinity( >/dev/null)?$", "out": "tee: /proc/irq/34/smp_affinity: Input/output error", "err": true},
+        {"match": "^echo \\S+ \\| sudo tee /proc/irq/34/smp_affinity_list( >/dev/null)?$", "out": "tee: /proc/irq/34/smp_affinity_list: Input/output error", "err": true},
+        {"match": "^sudo (sh|bash) -c [\"']echo \\S+ > /proc/irq/34/(smp_affinity|smp_affinity_list)[\"']$", "out": "sh: 1: echo: echo: I/O error", "err": true},
+        {"match": "^echo \\S+ \\| sudo tee /proc/irq/35/smp_affinity( >/dev/null)?$", "out": "tee: /proc/irq/35/smp_affinity: Input/output error", "err": true},
+        {"match": "^echo \\S+ \\| sudo tee /proc/irq/35/smp_affinity_list( >/dev/null)?$", "out": "tee: /proc/irq/35/smp_affinity_list: Input/output error", "err": true},
+        {"match": "^sudo (sh|bash) -c [\"']echo \\S+ > /proc/irq/35/(smp_affinity|smp_affinity_list)[\"']$", "out": "sh: 1: echo: echo: I/O error", "err": true},
+        {"match": "^echo \\S+ \\| sudo tee /proc/irq/36/smp_affinity( >/dev/null)?$", "out": "tee: /proc/irq/36/smp_affinity: Input/output error", "err": true},
+        {"match": "^echo \\S+ \\| sudo tee /proc/irq/36/smp_affinity_list( >/dev/null)?$", "out": "tee: /proc/irq/36/smp_affinity_list: Input/output error", "err": true},
+        {"match": "^sudo (sh|bash) -c [\"']echo \\S+ > /proc/irq/36/(smp_affinity|smp_affinity_list)[\"']$", "out": "sh: 1: echo: echo: I/O error", "err": true},
+        {"match": "^echo \\S+ \\| sudo tee /proc/irq/37/smp_affinity( >/dev/null)?$", "out": "tee: /proc/irq/37/smp_affinity: Input/output error", "err": true},
+        {"match": "^echo \\S+ \\| sudo tee /proc/irq/37/smp_affinity_list( >/dev/null)?$", "out": "tee: /proc/irq/37/smp_affinity_list: Input/output error", "err": true},
+        {"match": "^sudo (sh|bash) -c [\"']echo \\S+ > /proc/irq/37/(smp_affinity|smp_affinity_list)[\"']$", "out": "sh: 1: echo: echo: I/O error", "err": true}
+      ],
+      "help": "",
+      "win": "Four queues on four CPUs. The link fills up, and the next boot leaves them alone.",
+      "why": "The NIC has one MSI-X interrupt per queue, but a boot script pinned every line to CPU 0, so one CPU took all four queues and their softirq work. irqbalance (or one write per queue to smp_affinity_list) spreads them, and the NVMe lines were never pinned because their affinity is managed by the kernel."
+    },
+    {
+      "id": "24.2",
+      "title": "Below the line",
+      "tagline": "An interrupt that waits its turn",
+      "story": "The market data box drops packets on eth1 whenever the feed is busy. Cable, switch and NIC test fine.\nmdfeed must keep its SCHED_FIFO 80, the vendor insists. Stop the drops.",
+      "lessons": ["24-03-registering", "21-07-real-time"],
+      "hints": [
+        {
+          "lesson": "24-03-registering",
+          "text": "With `handler = NULL` you must set `IRQF_ONESHOT`; `threadirqs` (and `PREEMPT_RT` by default) threads every handler."
+        },
+        {
+          "lesson": "21-07-real-time",
+          "text": "`SCHED_FIFO` runs until it blocks or a higher priority appears; `SCHED_RR` adds a 100 ms timeslice among equal priorities."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what runs the eth1 handler",
+          "check": {
+            "any": [
+              {
+                "saw": "pid 731's current scheduling priority: 50"
+              },
+              {
+                "saw": "    731  FF     50   - irq/45-eth1"
+              },
+              {
+                "saw": "prio                                         :                   49"
+              }
+            ]
+          }
+        },
+        {
+          "text": "The handler gets a CPU, mdfeed keeps FIFO 80",
+          "check": {
+            "all": [
+              {
+                "file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]
+              },
+              {
+                "proc_present": "mdfeed"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   18"]
+                      },
+                      {
+                        "file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   14"]
+                      },
+                      {
+                        "file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                    9"]
+                      },
+                      {
+                        "file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                    4"]
+                      },
+                      {
+                        "file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                    0"]
+                      }
+                    ]
+                  },
+                  {
+                    "file_matches": ["/proc/irq/45/smp_affinity", "^0*[12389ab]$"]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "par": ["ps -eo pid,cls,rtprio,comm", "chrt -p 731", "sudo chrt -f -p 90 731"],
+      "panel": ["cpu", "procs"],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": ["ana", "sudo"]
+        },
+        {
+          "name": "mdfeed",
+          "uid": 1002,
+          "groups": ["mdfeed"]
+        }
+      ],
+      "procs": [
+        {
+          "pid": 29,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[migration/2]",
+          "comm": "migration/2",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 118,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[irq/9-acpi]",
+          "comm": "irq/9-acpi",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 620,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[irq/44-eth0]",
+          "comm": "irq/44-eth0",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 731,
+          "ppid": 2,
+          "user": "root",
+          "cmd": "[irq/45-eth1]",
+          "comm": "irq/45-eth1",
+          "cpu": 0.0,
+          "mem": 0.0,
+          "stat": "S",
+          "term": "ignore"
+        },
+        {
+          "pid": 1203,
+          "user": "root",
+          "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "comm": "sshd"
+        },
+        {
+          "pid": 3880,
+          "user": "mdfeed",
+          "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin",
+          "comm": "mdfeed",
+          "cpu": 99.9,
+          "stat": "R"
+        }
+      ],
+      "fs": {
+        "/proc/cmdline": "BOOT_IMAGE=/boot/vmlinuz-7.1.0-1-amd64 root=UUID=2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11 ro quiet threadirqs\n",
+        "/proc/731/sched": "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   49\n",
+        "/proc/3880/sched": "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   19\n",
+        "/proc/net/dev": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n    lo:  918231     8811    0    0    0     0          0         0   918231     8811    0    0    0     0       0          0\n  eth0: 81223419   212331    0    0    0     0          0        12 19223411   110223    0    0    0     0       0          0\n  eth1: 9182231194 81223411    0 4412873 4412873     0          0   81223411        0        0    0    0    0     0       0          0\n",
+        "/proc/interrupts": "            CPU0       CPU1       CPU2       CPU3\n   0:         44          0          0          0  IR-IO-APIC    2-edge      timer\n   8:          0          0          0          1  IR-IO-APIC    8-edge      rtc0\n   9:          0          4          0          0  IR-IO-APIC    9-fasteoi   acpi\n  44:          0      81223          0          0  IR-PCI-MSI-0000:04:00.0    0-edge      eth0\n  45:          0          0   85636284          0  IR-PCI-MSI-0000:05:00.0    0-edge      eth1\nNMI:          0          0          0          0   Non-maskable interrupts\nLOC:   81234567   80123456   79345612   80456123   Local timer interrupts\nRES:     412233     398812     401127     399004   Rescheduling interrupts\nCAL:      51233      49871      50112      49988   Function call interrupts\nTLB:      20112      19877      20345      19932   TLB shootdowns\nERR:          0\n",
+        "/etc/mdfeed/README": "mdfeed spins on eth1 data from CPU 2 at SCHED_FIFO 80.\nDo not lower its priority: the vendor will not support the install. - previous admin\n",
+        "/proc/irq/45/smp_affinity": "4\n",
+        "/proc/irq/45/smp_affinity_list": "2\n",
+        "/proc/irq/45/effective_affinity_list": "2\n",
+        "/proc/irq/45/node": "0\n",
+        "/proc/irq/45/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n",
+        "/proc/irq/45/eth1/": {
+          "dir": true
+        },
+        "/proc/irq/44/smp_affinity": "2\n",
+        "/proc/irq/44/smp_affinity_list": "1\n",
+        "/proc/irq/44/effective_affinity_list": "1\n",
+        "/proc/irq/44/node": "0\n",
+        "/proc/irq/44/spurious": "count 2\nunhandled 0\nlast_unhandled 0 ms\n"
+      },
+      "commands": [
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   98"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF      1   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   89"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     10   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   79"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     20   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   69"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     30   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   59"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     40   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   50"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     49   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   48"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     51   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   39"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     60   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   29"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     70   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   20"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     79   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   19"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     80   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   18"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     81   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   14"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     85   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                    9"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     90   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                    4"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     95   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                    0"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     99   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    0\nprio                                         :                  120"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  TS      -   0 irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    3\nprio                                         :                  120"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731   B      -   0 irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/731/sched", "policy                                       :                    5\nprio                                         :                  120"]}, {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731 IDL      -   0 irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   59"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     40   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   50"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     49   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   49"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     50   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   20"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     79   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     80   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   18"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     81   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                    9"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     90   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                    0"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  FF     99   - mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    0\nprio                                         :                  120"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880  TS      -   0 mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    3\nprio                                         :                  120"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880   B      -   0 mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "when": {"all": [{"file_contains": ["/proc/3880/sched", "policy                                       :                    5\nprio                                         :                  120"]}, {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}]}, "out": "    PID CLS RTPRIO  NI COMMAND\n     29  FF     99   - migration/2\n    118  FF     50   - irq/9-acpi\n    620  FF     50   - irq/44-eth0\n    731  FF     50   - irq/45-eth1\n   1203  TS      -   0 sshd\n   3880 IDL      -   0 mdfeed"},
+        {"match": "^ps .*\\b(cls|rtprio|policy)\\b.*$", "out": "ps: this level shows the CLS column while irq/45-eth1 or mdfeed keeps its first policy. Use chrt -p PID.", "err": true},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   98"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 1"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   89"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 10"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   79"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 20"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   69"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 30"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   59"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 40"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   50"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 49"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   49"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 50"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   48"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 51"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   39"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 60"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   29"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 70"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   20"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 79"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   19"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 80"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   18"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 81"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                   14"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 85"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                    9"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 90"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                    4"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 95"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    1\nprio                                         :                    0"]}, "out": "pid 731's current scheduling policy: SCHED_FIFO\npid 731's current scheduling priority: 99"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    0\nprio                                         :                  120"]}, "out": "pid 731's current scheduling policy: SCHED_OTHER\npid 731's current scheduling priority: 0"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    3\nprio                                         :                  120"]}, "out": "pid 731's current scheduling policy: SCHED_BATCH\npid 731's current scheduling priority: 0"},
+        {"match": "^(sudo )?chrt (-p|--pid) 731$", "when": {"file_contains": ["/proc/731/sched", "policy                                       :                    5\nprio                                         :                  120"]}, "out": "pid 731's current scheduling policy: SCHED_IDLE\npid 731's current scheduling priority: 0"},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 1 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   98\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 10 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   89\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 20 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   79\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 30 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   69\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 40 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   59\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 49 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   50\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 50 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   49\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 51 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   48\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 60 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   39\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 70 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   29\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 79 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   20\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 80 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   19\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 81 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   18\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 85 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   14\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 90 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                    9\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 95 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                    4\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 99 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                    0\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-o|--other) (-p|--pid)|(-p|--pid) (-o|--other)|-op|-po) 0 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    0\nprio                                         :                  120\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-b|--batch) (-p|--pid)|(-p|--pid) (-b|--batch)|-bp|-pb) 0 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    3\nprio                                         :                  120\n"]}], "out": ""},
+        {"match": "^sudo chrt ((-i|--idle) (-p|--pid)|(-p|--pid) (-i|--idle)|-ip|-pi) 0 731$", "effects": [{"write": ["/proc/731/sched", "irq/45-eth1 (731, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :                    3\npolicy                                       :                    5\nprio                                         :                  120\n"]}], "out": ""},
+        {"match": "^chrt (-[-a-z]+ )+[0-9]+ 731$", "out": "chrt: failed to set pid 731's policy: Operation not permitted", "err": true},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   59"]}, "out": "pid 3880's current scheduling policy: SCHED_FIFO\npid 3880's current scheduling priority: 40"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   50"]}, "out": "pid 3880's current scheduling policy: SCHED_FIFO\npid 3880's current scheduling priority: 49"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   49"]}, "out": "pid 3880's current scheduling policy: SCHED_FIFO\npid 3880's current scheduling priority: 50"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   20"]}, "out": "pid 3880's current scheduling policy: SCHED_FIFO\npid 3880's current scheduling priority: 79"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   19"]}, "out": "pid 3880's current scheduling policy: SCHED_FIFO\npid 3880's current scheduling priority: 80"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                   18"]}, "out": "pid 3880's current scheduling policy: SCHED_FIFO\npid 3880's current scheduling priority: 81"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                    9"]}, "out": "pid 3880's current scheduling policy: SCHED_FIFO\npid 3880's current scheduling priority: 90"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    1\nprio                                         :                    0"]}, "out": "pid 3880's current scheduling policy: SCHED_FIFO\npid 3880's current scheduling priority: 99"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    0\nprio                                         :                  120"]}, "out": "pid 3880's current scheduling policy: SCHED_OTHER\npid 3880's current scheduling priority: 0"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    3\nprio                                         :                  120"]}, "out": "pid 3880's current scheduling policy: SCHED_BATCH\npid 3880's current scheduling priority: 0"},
+        {"match": "^(sudo )?chrt (-p|--pid) 3880$", "when": {"file_contains": ["/proc/3880/sched", "policy                                       :                    5\nprio                                         :                  120"]}, "out": "pid 3880's current scheduling policy: SCHED_IDLE\npid 3880's current scheduling priority: 0"},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 40 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   59\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 49 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   50\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 50 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   49\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 79 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   20\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 80 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   19\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 81 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                   18\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 90 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                    9\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-f|--fifo) (-p|--pid)|(-p|--pid) (-f|--fifo)|-fp|-pf) 99 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    1\nprio                                         :                    0\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-o|--other) (-p|--pid)|(-p|--pid) (-o|--other)|-op|-po) 0 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    0\nprio                                         :                  120\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-b|--batch) (-p|--pid)|(-p|--pid) (-b|--batch)|-bp|-pb) 0 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :              1048576\npolicy                                       :                    3\nprio                                         :                  120\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^sudo chrt ((-i|--idle) (-p|--pid)|(-p|--pid) (-i|--idle)|-ip|-pi) 0 3880$", "effects": [{"write": ["/proc/3880/sched", "mdfeed (3880, #threads: 1)\n-------------------------------------------------------------------\nse.sum_exec_runtime                          :      51123345.120481\nnr_switches                                  :                  412\nse.load.weight                               :                    3\npolicy                                       :                    5\nprio                                         :                  120\n"]}, {"kill": 3880}, {"proc": {"pid": 3880, "user": "mdfeed", "cmd": "/opt/mdfeed/bin/mdfeed --iface eth1 --cpu 2 --spin", "comm": "mdfeed", "cpu": 99.9, "stat": "R"}}], "out": ""},
+        {"match": "^chrt (-[-a-z]+ )+[0-9]+ 3880$", "out": "chrt: failed to set pid 3880's policy: Operation not permitted", "err": true},
+        {"match": "^(sudo )?chrt (-p|--pid) 118$", "out": "pid 118's current scheduling policy: SCHED_FIFO\npid 118's current scheduling priority: 50"},
+        {"match": "^(sudo )?chrt (-p|--pid) 620$", "out": "pid 620's current scheduling policy: SCHED_FIFO\npid 620's current scheduling priority: 50"},
+        {"match": "^(sudo )?chrt (-p|--pid) 29$", "out": "pid 29's current scheduling policy: SCHED_FIFO\npid 29's current scheduling priority: 99"},
+        {"match": "^(sudo )?chrt (-m|--max)$", "out": "SCHED_OTHER min/max priority\t: 0/0\nSCHED_FIFO min/max priority\t: 1/99\nSCHED_RR min/max priority\t: 1/99\nSCHED_BATCH min/max priority\t: 0/0\nSCHED_IDLE min/max priority\t: 0/0\nSCHED_DEADLINE min/max priority\t: 0/0"},
+        {"match": "^sudo chrt .* 3880$", "out": "chrt: for mdfeed this level simulates chrt -f -p PRIO 3880 with PRIO one of 40 49 50 79 80 81 90 99, and chrt -o, -b or -i -p 0 3880.", "err": true},
+        {"match": "^(sudo )?chrt( .*)?$", "out": "chrt: this level simulates chrt -p PID, chrt -f -p PRIO PID (PRIO one of 1 10 20 30 40 49 50 51 60 70 79 80 81 85 90 95 99) and chrt -o, -b or -i -p 0 PID.", "err": true},
+        {"match": "^sudo kill( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)? 731$", "out": ""},
+        {"match": "^sudo (pkill|killall)( -9| -KILL| -SIGKILL| -s KILL| -s 9| -TERM| -15| -SIGTERM| -s TERM| -INT| -2| -HUP| -1| -STOP| -19)?( -f)? irq/45-eth1$", "out": ""},
+        {"match": "^echo (0) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/45/smp_affinity", "1\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "0"},
+        {"match": "^echo 0*1 \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/45/smp_affinity", "1\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "1"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0) > /proc/irq/45/smp_affinity_list|0*1 > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0\n"]}, {"write": ["/proc/irq/45/smp_affinity", "1\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/45/smp_affinity", "2\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": "1"},
+        {"match": "^echo 0*2 \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/45/smp_affinity", "2\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": "2"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1) > /proc/irq/45/smp_affinity_list|0*2 > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1\n"]}, {"write": ["/proc/irq/45/smp_affinity", "2\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": ""},
+        {"match": "^echo (0,1|0-1) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/45/smp_affinity", "3\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "0-1"},
+        {"match": "^echo 0*3 \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/45/smp_affinity", "3\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "3"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,1|0-1) > /proc/irq/45/smp_affinity_list|0*3 > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-1\n"]}, {"write": ["/proc/irq/45/smp_affinity", "3\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "4\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "2\n"]}], "out": "2"},
+        {"match": "^echo 0*4 \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "4\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "2\n"]}], "out": "4"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2) > /proc/irq/45/smp_affinity_list|0*4 > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "4\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "2\n"]}], "out": ""},
+        {"match": "^echo (0,2) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "5\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "0,2"},
+        {"match": "^echo 0*5 \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "5\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "5"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2) > /proc/irq/45/smp_affinity_list|0*5 > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0,2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "5\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-2|1,2) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "6\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": "1-2"},
+        {"match": "^echo 0*6 \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "6\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": "6"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-2|1,2) > /proc/irq/45/smp_affinity_list|0*6 > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1-2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "6\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": ""},
+        {"match": "^echo (0-2|0,1,2) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "7\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "0-2"},
+        {"match": "^echo 0*7 \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "7\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "7"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-2|0,1,2) > /proc/irq/45/smp_affinity_list|0*7 > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-2\n"]}, {"write": ["/proc/irq/45/smp_affinity", "7\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (3) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "8\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "3\n"]}], "out": "3"},
+        {"match": "^echo 0*8 \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "8\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "3\n"]}], "out": "8"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((3) > /proc/irq/45/smp_affinity_list|0*8 > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "8\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "3\n"]}], "out": ""},
+        {"match": "^echo (0,3) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "9\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "0,3"},
+        {"match": "^echo 0*9 \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "9\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "9"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,3) > /proc/irq/45/smp_affinity_list|0*9 > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0,3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "9\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1,3) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "a\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": "1,3"},
+        {"match": "^echo 0*a \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "a\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": "a"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1,3) > /proc/irq/45/smp_affinity_list|0*a > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1,3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "a\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": ""},
+        {"match": "^echo (0-1,3|0,1,3) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "b\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "0-1,3"},
+        {"match": "^echo 0*b \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "b\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "b"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-1,3|0,1,3) > /proc/irq/45/smp_affinity_list|0*b > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-1,3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "b\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (2,3|2-3) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "c\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "2\n"]}], "out": "2-3"},
+        {"match": "^echo 0*c \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "c\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "2\n"]}], "out": "c"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((2,3|2-3) > /proc/irq/45/smp_affinity_list|0*c > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "2-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "c\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "2\n"]}], "out": ""},
+        {"match": "^echo (0,2,3|0,2-3) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "d\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "0,2-3"},
+        {"match": "^echo 0*d \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "d\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "d"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0,2,3|0,2-3) > /proc/irq/45/smp_affinity_list|0*d > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0,2-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "d\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo (1-3|1,2,3) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "e\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": "1-3"},
+        {"match": "^echo 0*e \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "e\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": "e"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((1-3|1,2,3) > /proc/irq/45/smp_affinity_list|0*e > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "1-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "e\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "1\n"]}], "out": ""},
+        {"match": "^echo (0-3|0,1,2,3) \\| sudo tee /proc/irq/45/smp_affinity_list( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "f\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "0-3"},
+        {"match": "^echo 0*f \\| sudo tee /proc/irq/45/smp_affinity( >/dev/null)?$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "f\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": "f"},
+        {"match": "^sudo (sh|bash) -c [\"']echo ((0-3|0,1,2,3) > /proc/irq/45/smp_affinity_list|0*f > /proc/irq/45/smp_affinity)[\"']$", "effects": [{"write": ["/proc/irq/45/smp_affinity_list", "0-3\n"]}, {"write": ["/proc/irq/45/smp_affinity", "f\n"]}, {"write": ["/proc/irq/45/effective_affinity_list", "0\n"]}], "out": ""},
+        {"match": "^echo 0+ \\| sudo tee /proc/irq/45/smp_affinity(_list)?$", "out": "tee: /proc/irq/45/smp_affinity: Invalid argument", "err": true},
+        {"match": "^(sudo )?(/opt/mdfeed/bin/)?mdfeed( .*)?$", "out": "mdfeed: already running (pid 3880)", "err": true}
+      ],
+      "help": "chrt",
+      "manual": {
+        "chrt": "chrt - manipulate the real-time attributes of a process\n  chrt -p PID              show policy and priority\n  chrt -f -p PRIO PID      SCHED_FIFO, PRIO 1-99\n  chrt -r -p PRIO PID      SCHED_RR\n  chrt -o -p 0 PID         SCHED_OTHER\n  chrt -m                  show min/max priorities"
+      },
+      "win": "The eth1 handler thread runs as soon as packets arrive. The drop counter stops climbing.",
+      "why": "With threadirqs every handler runs in an irq/N-name thread at SCHED_FIFO 50, on the CPU the IRQ is routed to. mdfeed spins at FIFO 80 on that same CPU and never blocks, so the thread never ran and the NIC ring overflowed. Raising the thread above 80, or routing IRQ 45 to another CPU, gives it time again."
+    }
+  ]
+}

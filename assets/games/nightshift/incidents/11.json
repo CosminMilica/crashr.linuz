@@ -1,0 +1,117 @@
+{
+  "section": 11,
+  "incidents": [
+    {
+      "id": "11-burst-credits",
+      "title": "Nightly ETL slowed to half speed after three hours",
+      "host": "etl-worker-7",
+      "sev": 3,
+      "tier": 1,
+      "burn": 190,
+      "symptoms": ["The nightly ETL ran at normal speed for three hours, then slowed to less than half", "It runs on a t3.xlarge instance with 4 vCPUs", "No code or data volume change", "The job is pure CPU: parsing and compressing"],
+      "suspects": [
+        { "id": "credits", "name": "CPU credits ran out", "fix": { "cmd": "aws ec2 modify-instance-credit-specification --instance-credit-specifications 'InstanceId=i-0c1d2e3f4a5b6c7d8,CpuCredits=unlimited'", "out": "{\n    \"SuccessfulInstanceCreditSpecifications\": [\n        {\n            \"InstanceId\": \"i-0c1d2e3f4a5b6c7d8\"\n        }\n    ],\n    \"UnsuccessfulInstanceCreditSpecifications\": []\n}" } },
+        { "id": "disk", "name": "EBS volume throughput limit", "fix": { "cmd": "aws ec2 modify-volume --volume-id vol-0a1b2c3d4e5f60718 --throughput 500", "out": "{\n    \"VolumeModification\": {\n        \"VolumeId\": \"vol-0a1b2c3d4e5f60718\",\n        \"ModificationState\": \"modifying\",\n        \"TargetThroughput\": 500\n    }\n}" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } },
+        { "id": "rival", "name": "Another job competing for the CPUs", "fix": { "cmd": "renice -n 19 -p 6120", "out": "6120 (process ID) old priority 0, new priority 19" } }
+      ],
+      "cause": "credits",
+      "clues": {
+        "uptime": { "out": " 01:12:40 up 14 days,  3:20,  0 users,  load average: 4.02, 4.01, 4.00", "note": "Load 4 on 4 vCPUs: busy, as a CPU job should be. Rules nothing out." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait  %steal   %idle\nall    38.6    1.4      0.0    60.0     0.0\n  0    38.9    1.1      0.0    60.0     0.0\n  1    38.4    1.6      0.0    60.0     0.0", "note": "Every vCPU runs exactly 40% of the time and the other 60% is steal: the hypervisor holds the instance to the t3.xlarge baseline once its credits are gone.", "confirm": "credits" },
+        "vmstat": { "out": " r  b   si   so  us sy id wa st\n 4  0    0    0  39  1  0  0 60", "note": "A flat 60% steal on every sample and no swapping. Steal this steady and round is a cap, not a neighbour.", "rules": ["swap"], "confirm": "credits" },
+        "top": { "out": "%Cpu(s): 38.6 us,  1.4 sy,  0.0 id,  0.0 wa, 60.0 st\n  PID USER      %CPU COMMAND\n 4410 etl      158.2 etl-runner", "note": "Only the ETL runs, and 60% of the time goes to steal. Rules out a competing job.", "rules": ["rival"] },
+        "pidstat": { "out": "  PID    %usr %system   %CPU  Command\n 4410   154.1     4.1  158.2  etl-runner", "note": "One process does all the work. Rules out a competing job.", "rules": ["rival"] },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nnvme1n1    42.0    5210.0     0.81    0.03    3.1", "note": "The volume moves 5 MB/s with sub-millisecond waits. Rules out an EBS limit.", "rules": ["disk"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           15842        4120        2210          12        9512       11320\nSwap:              0           0           0", "note": "11 GB available and no swap. Rules out memory pressure.", "rules": ["swap"] }
+      },
+      "fixed": "In unlimited mode the instance bursts past its baseline again (billed for the surplus), and the job finishes at its usual speed.",
+      "why": "A t3 instance earns CPU credits below its baseline and spends them above it. After three hours at 100% the balance hit zero and the hypervisor held each vCPU to the 40% baseline, which the guest sees as steal. A flat steal at exactly 100% minus the baseline in mpstat is the fingerprint.",
+      "lesson": "11-01-cloud-basics"
+    },
+    {
+      "id": "11-memcg-oom",
+      "title": "Report pods restart every 20 minutes",
+      "host": "k8s-node-14",
+      "sev": 2,
+      "tier": 1,
+      "burn": 210,
+      "symptoms": ["report-renderer pods restart every 20 minutes with exit code 137", "Inside the pod, free shows 30 GB free", "The node has 64 GB and is half used", "The pods run with a 2 GiB memory limit"],
+      "suspects": [
+        { "id": "limit", "name": "Pod memory limit too low", "fix": { "cmd": "kubectl set resources deployment/report-renderer --limits=memory=6Gi --requests=memory=6Gi", "out": "deployment.apps/report-renderer resource requirements updated" } },
+        { "id": "node", "name": "Node out of memory", "fix": { "cmd": "kubectl cordon k8s-node-14", "out": "node/k8s-node-14 cordoned" } },
+        { "id": "probe", "name": "Liveness probe killing slow pods", "fix": { "cmd": "kubectl patch deployment report-renderer -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"renderer\",\"livenessProbe\":{\"timeoutSeconds\":10}}]}}}}'", "out": "deployment.apps/report-renderer patched" } },
+        { "id": "crash", "name": "Application crash", "fix": { "cmd": "kubectl rollout undo deployment/report-renderer", "out": "deployment.apps/report-renderer rolled back" } }
+      ],
+      "cause": "limit",
+      "clues": {
+        "dmesg": { "out": "[Tue Dec 22 23:20:41 2026] renderer invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=999\n[Tue Dec 22 23:20:41 2026] memory: usage 2097152kB, limit 2097152kB, failcnt 1840\n[Tue Dec 22 23:20:41 2026] Memory cgroup out of memory: Killed process 81234 (renderer) total-vm:3912044kB, anon-rss:2041120kB", "note": "A memory cgroup OOM: the pod hit its own 2 GiB limit while the node had plenty free. The kill came from the kernel, not the kubelet or a crash.", "rules": ["node", "probe", "crash"], "confirm": "limit" },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:           64302       31220       30880         410        2202       32110\nSwap:              0           0           0", "note": "Half the node is free, so this is no node-wide shortage. Inside the pod, free shows these same host numbers, not the pod's limit.", "rules": ["node"] },
+        "vmstat": { "out": " r  b   swpd   free  si   so  us sy id wa\n 3  0      0  30880   0    0  21  4 75  0", "note": "30 GB free and no swapping on the node. Rules out a node-wide shortage.", "rules": ["node"] },
+        "top": { "out": "MiB Mem :  64302.0 total,  30880.4 free,  31220.1 used\n  PID USER      RES  %MEM COMMAND\n81502 1000     1.9g   3.0 renderer", "note": "The node has 30 GB free and the renderer holds 1.9 GB, right under its 2 GiB limit.", "rules": ["node"] },
+        "kubectl": { "out": "NAME                               CPU(cores)   MEMORY(bytes)\nreport-renderer-6d8f9c7b4-x2lqp   410m         2039Mi\nreport-renderer-6d8f9c7b4-q8wzn   388m         1712Mi", "note": "One pod sits at 2,039 MiB, a hair under its 2,048 MiB limit, right before it restarts.", "confirm": "limit" },
+        "systemd-cgtop": { "out": "Control Group                                                    Tasks   %CPU   Memory\nkubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod8a1f   14   41.0     2.0G", "note": "The pod's cgroup holds 2.0 GB, which is its memory.max.", "confirm": "limit" }
+      },
+      "fixed": "With a 6 GiB limit the renderer peaks at 3.4 GiB on the biggest reports and stops restarting.",
+      "why": "The renderer needs more than 2 GiB for large reports, so the kernel's memory cgroup killed it each time it crossed memory.max, even though the node had 30 GB free. Inside a container free shows the host, which misled the team; dmesg names the cgroup OOM, and kubectl top shows the pod pinned at its limit.",
+      "lesson": "11-06-watching-containers"
+    },
+    {
+      "id": "11-cpu-weight",
+      "title": "Checkout slows down whenever the batch runs",
+      "host": "k8s-node-22",
+      "sev": 2,
+      "tier": 2,
+      "burn": 270,
+      "symptoms": ["Checkout p99 jumps from 80 ms to 900 ms whenever the nightly batch pods run", "Checkout has no CPU limit (requests: 100m), so it cannot be throttled", "The batch pods, 16 CPUs requested each, moved to this node pool on Monday", "Node CPU at 100% during the batch"],
+      "suspects": [
+        { "id": "weight", "name": "Checkout's CPU request too small", "fix": { "cmd": "kubectl set resources deployment/checkout --requests=cpu=8", "out": "deployment.apps/checkout resource requirements updated" } },
+        { "id": "disk", "name": "Batch saturating the shared disk", "fix": { "cmd": "systemctl set-property kubepods-burstable.slice IOWriteBandwidthMax=\"/dev/nvme0n1 200M\"", "out": "" } },
+        { "id": "net", "name": "Batch saturating the network", "fix": { "cmd": "tc qdisc replace dev eth0 root fq maxrate 2gbit", "out": "" } },
+        { "id": "swap", "name": "Memory pressure, swapping", "fix": { "cmd": "sysctl -w vm.swappiness=1", "out": "vm.swappiness = 1" } }
+      ],
+      "cause": "weight",
+      "clues": {
+        "uptime": { "out": " 23:30:05 up 8 days,  2:11,  0 users,  load average: 71.20, 68.40, 52.10", "note": "Load 71 on 64 CPUs: the node is CPU-saturated. That explains contention, not why checkout loses it." },
+        "mpstat": { "out": "CPU    %usr   %sys  %iowait  %steal   %idle\nall    94.1    5.2      0.1     0.0     0.6", "note": "All 64 CPUs are busy with almost no iowait: CPU is the contended resource, not the disk.", "rules": ["disk"] },
+        "top": { "out": "%Cpu(s): 94.1 us,  5.2 sy,  0.6 id,  0.1 wa\n  PID USER      %CPU COMMAND\n51220 1001    2410.0 spark-executor\n51544 1001    2380.0 spark-executor\n 8812 1000      92.0 checkout", "note": "Two batch executors use 48 CPUs; checkout gets under one CPU, yet it normally uses about six. A hint, not a cause yet." },
+        "iostat": { "out": "Device      tps      kB/s    await  aqu-sz  %util\nnvme0n1   310.0   21040.0     0.21    0.07    6.2", "note": "The disk is 6% busy with fast I/O. Rules out disk contention.", "rules": ["disk"] },
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0   41020.00  39880.00  88120.40  61022.10      2.82", "note": "The 25 Gbit/s link is 3% used. Rules out network contention.", "rules": ["net"] },
+        "free": { "out": "               total        used        free      shared  buff/cache   available\nMem:          257842      121004       88120         610       48718      134210\nSwap:              0           0           0", "note": "134 GB available and no swap. Rules out memory pressure.", "rules": ["swap"] },
+        "kubectl": { "out": "NAME                         CPU(cores)   MEMORY(bytes)\nspark-exec-1                 24102m       48210Mi\nspark-exec-2                 23880m       47920Mi\ncheckout-7c9d5b6f8-k2p4x     921m         1204Mi", "note": "Under contention CPU is shared by weight, set from requests: 100m against 16 CPUs each leaves checkout 0.9 of 64 CPUs.", "confirm": "weight" },
+        "runqlat": { "out": "     msecs               : count     distribution\n         0 -> 1          : 1210     |*****                                   |\n         2 -> 3          : 2840     |************                            |\n         4 -> 7          : 6120     |**************************              |\n         8 -> 15         : 9402     |****************************************|\n        16 -> 31         : 3110     |*************                           |", "note": "Checkout's threads (runqlat -p) wait 8 to 31 ms in the run queue for each slice: runnable, but losing the CPU to heavier-weighted cgroups.", "confirm": "weight" }
+      },
+      "fixed": "With an 8-CPU request, checkout's cgroup weight rises 80 times; under contention it now gets the CPU it needs and p99 stays at 85 ms during the batch.",
+      "why": "Without a limit checkout was never throttled, but when CPUs are contended the kernel splits them by cgroup weight, which Kubernetes derives from requests. A 100m request against two 16-CPU batch pods left checkout under one CPU. runqlat shows its threads queuing, and kubectl top shows how little it gets.",
+      "lesson": "11-05-container-limits"
+    },
+    {
+      "id": "11-pps-allowance",
+      "title": "Calls through the egress proxy time out at random",
+      "host": "egress-proxy-1",
+      "sev": 2,
+      "tier": 3,
+      "burn": 330,
+      "symptoms": ["Since the new metrics agent rolled out, calls through the egress proxy time out at random", "The proxy relays DNS, StatsD metrics and API calls for 300 hosts", "The network graph shows 450 Mbit/s on a 10 Gbit/s instance", "CloudWatch shows no interface errors"],
+      "suspects": [
+        { "id": "pps", "name": "Instance packets-per-second allowance exceeded", "fix": { "cmd": "kubectl -n monitoring set env daemonset/metrics-agent FLUSH_INTERVAL=10s BATCH_SIZE=500", "out": "daemonset.apps/metrics-agent env updated" } },
+        { "id": "bw", "name": "Bandwidth limit reached", "fix": { "cmd": "tc qdisc replace dev eth0 root fq_codel", "out": "" } },
+        { "id": "cpu", "name": "Softirq CPU saturation", "fix": { "cmd": "ethtool -L eth0 combined 8", "out": "" } },
+        { "id": "conntrack", "name": "Connection tracking table full", "fix": { "cmd": "sysctl -w net.netfilter.nf_conntrack_max=1048576", "out": "net.netfilter.nf_conntrack_max = 1048576" } }
+      ],
+      "cause": "pps",
+      "clues": {
+        "sar dev": { "out": "IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   %ifutil\neth0  298120.00 297840.00  28410.20  28390.60      2.33", "note": "Only 2.3% of the link's bytes, but nearly 600,000 packets a second in both directions: tiny packets. Rules out bandwidth.", "rules": ["bw"] },
+        "mpstat": { "out": "CPU    %usr   %sys   %soft   %idle\nall     4.1    6.2    18.4    71.3\n  0     3.9    6.0    19.1    71.0\n  3     4.2    6.4    17.8    71.6", "note": "Softirq work is spread evenly and every CPU is 71% idle. Rules out CPU saturation.", "rules": ["cpu"] },
+        "dmesg": { "out": "[Mon Dec 21 09:12:04 2026] ena 0000:00:05.0: Elastic Network Adapter (ENA) found at mem febf8000, mac addr 0e:41:7a:2c:9b:11\n[Mon Dec 21 09:12:09 2026] IPv6: ADDRCONF(NETDEV_CHANGE): eth0: link becomes ready", "note": "Nothing since boot, and no 'nf_conntrack: table full'. Rules out the conntrack table.", "rules": ["conntrack"] },
+        "sar tcp": { "out": "active/s passive/s    iseg/s    oseg/s\n  210.00   1880.00  41220.00  43880.00\n\natmptf/s  estres/s retrans/s isegerr/s   orsts/s\n    0.00      3.00    412.00      0.00     21.00", "note": "412 retransmits a second: packets are lost somewhere, but this does not say where." },
+        "ip": { "out": "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001 qdisc mq state UP\n    RX:  bytes       packets  errors dropped  missed   mcast\n    912004418112 8812004410      0       0       0       0\n    TX:  bytes       packets  errors dropped carrier collsns\n    908112004332 8790112201      0       0       0       0", "note": "No drops or errors on the guest's interface: the packets are lost before they reach the guest. Rules nothing out by itself." },
+        "nstat": { "out": "#kernel\nTcpRetransSegs                  4120               0.0\nTcpExtTCPTimeouts               812                0.0\nUdpInDatagrams                  1612004            0.0", "note": "Timer retransmits and a flood of small UDP datagrams; loss is real, but the counters do not name the drop point." },
+        "ethtool": { "out": "NIC statistics:\n     bw_in_allowance_exceeded: 0\n     bw_out_allowance_exceeded: 0\n     pps_allowance_exceeded: 4821130\n     conntrack_allowance_exceeded: 0\n     linklocal_allowance_exceeded: 0", "note": "pps_allowance_exceeded is in the millions and climbing: the instance is over its packets-per-second limit, and the hypervisor drops the excess.", "rules": ["bw"], "confirm": "pps" }
+      },
+      "fixed": "Batched metrics cut the proxy's packet rate by 70%; pps_allowance_exceeded stops climbing and the timeouts end.",
+      "why": "Cloud instances have a packets-per-second allowance as well as a bandwidth one. The new agent sent one tiny UDP packet per metric, pushing the proxy past its pps limit at 2% of its bandwidth, and the hypervisor dropped the excess before the guest saw it. Only the driver's ethtool -S counters show this limit.",
+      "lesson": "11-03-vm-controls-and-tools"
+    }
+  ]
+}

@@ -1,0 +1,969 @@
+{
+  "section": 7,
+  "title": "System config",
+  "story": "Accounts, scheduled jobs and logs all set up by someone who is no longer here.",
+  "levels": [
+    {
+      "id": "7.1",
+      "title": "No password at all",
+      "tagline": "An account anyone can open",
+      "story": "An audit says one account on linuz-01 lets anyone log in with no password at all.\nFind it and close it. Do not delete accounts: scripts run as them.",
+      "lessons": [
+        "07-03-user-accounts",
+        "07-10-pam"
+      ],
+      "hints": [
+        {
+          "lesson": "07-03-user-accounts",
+          "text": "Password hashes live in root-only `/etc/shadow`; `!` before a hash means locked, and an empty password field means no password."
+        },
+        {
+          "lesson": "07-03-user-accounts",
+          "text": "Use `useradd`, `usermod -aG` and `passwd` instead of editing files; if you must, use `vipw`."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find the account with no password",
+          "check": {
+            "any": [
+              {
+                "saw": "deploy::"
+              },
+              {
+                "saw": "deploy NP"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Close it, keep the account",
+          "check": {
+            "all": [
+              {
+                "user_exists": "deploy"
+              },
+              {
+                "any": [
+                  {
+                    "file_matches": [
+                      "/etc/shadow",
+                      "^deploy:!"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/shadow",
+                      "^deploy:\\$y\\$"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "sudo cat /etc/shadow",
+        "sudo passwd -l deploy"
+      ],
+      "panel": [
+        "users",
+        "files"
+      ],
+      "watch": [
+        "/etc/shadow"
+      ],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": [
+            "ana",
+            "sudo"
+          ]
+        },
+        {
+          "name": "olga",
+          "uid": 1001,
+          "groups": [
+            "olga"
+          ]
+        },
+        {
+          "name": "deploy",
+          "uid": 1002,
+          "groups": [
+            "deploy"
+          ]
+        },
+        {
+          "name": "monitor",
+          "uid": 998,
+          "groups": [
+            "monitor"
+          ],
+          "shell": "/usr/sbin/nologin"
+        }
+      ],
+      "groups": [
+        "shadow"
+      ],
+      "fs": {
+        "/etc/shadow": {
+          "content": "root:*:20712:0:99999:7:::\nana:$y$j9T$Q2mV8c1xZ0nP4rT7uW3yA.$4Hk2LmN9pQ7rS1tU5vW8xY0zA3bC6dE9fG2hJ5kL8m1:20799:0:99999:7:::\nolga:$y$j9T$7aB3cD5eF7gH9iJ1kL3mN.$Zx8Cv6Bn4Mq2Wr0Ty8Ui6Op4As2Df0Gh8Jk6Lz4Xc2:20716:0:99999:7:::\nmonitor:!:20712::::::\ndeploy::20774:0:99999:7:::\n",
+          "mode": "640",
+          "owner": "root",
+          "group": "shadow"
+        },
+        "/var/spool/cron/crontabs/deploy": {
+          "content": "*/5 * * * * /home/deploy/bin/pull-release >> /home/deploy/pull.log 2>&1\n",
+          "mode": "600",
+          "owner": "deploy",
+          "group": "crontab"
+        },
+        "/home/deploy/": {
+          "dir": true,
+          "owner": "deploy",
+          "mode": "750"
+        },
+        "/home/olga/": {
+          "dir": true,
+          "owner": "olga",
+          "mode": "750"
+        }
+      },
+      "commands": [
+        {
+          "match": "^(sudo )?passwd (-l|--lock) deploy$",
+          "sudo": true,
+          "denied": "passwd: You may not view or modify password information for deploy.",
+          "out": "passwd: password changed.",
+          "effects": [
+            {
+              "write": [
+                "/etc/shadow",
+                "root:*:20712:0:99999:7:::\nana:$y$j9T$Q2mV8c1xZ0nP4rT7uW3yA.$4Hk2LmN9pQ7rS1tU5vW8xY0zA3bC6dE9fG2hJ5kL8m1:20799:0:99999:7:::\nolga:$y$j9T$7aB3cD5eF7gH9iJ1kL3mN.$Zx8Cv6Bn4Mq2Wr0Ty8Ui6Op4As2Df0Gh8Jk6Lz4Xc2:20716:0:99999:7:::\nmonitor:!:20712::::::\ndeploy:!:20774:0:99999:7:::\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?usermod (-L|--lock) deploy$",
+          "sudo": true,
+          "denied": "usermod: Permission denied.\nusermod: cannot lock /etc/passwd; try again later.",
+          "out": "",
+          "effects": [
+            {
+              "write": [
+                "/etc/shadow",
+                "root:*:20712:0:99999:7:::\nana:$y$j9T$Q2mV8c1xZ0nP4rT7uW3yA.$4Hk2LmN9pQ7rS1tU5vW8xY0zA3bC6dE9fG2hJ5kL8m1:20799:0:99999:7:::\nolga:$y$j9T$7aB3cD5eF7gH9iJ1kL3mN.$Zx8Cv6Bn4Mq2Wr0Ty8Ui6Op4As2Df0Gh8Jk6Lz4Xc2:20716:0:99999:7:::\nmonitor:!:20712::::::\ndeploy:!:20774:0:99999:7:::\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?passwd deploy$",
+          "sudo": true,
+          "denied": "passwd: You may not view or modify password information for deploy.",
+          "out": "New password: \nRetype new password: \npasswd: password updated successfully",
+          "effects": [
+            {
+              "write": [
+                "/etc/shadow",
+                "root:*:20712:0:99999:7:::\nana:$y$j9T$Q2mV8c1xZ0nP4rT7uW3yA.$4Hk2LmN9pQ7rS1tU5vW8xY0zA3bC6dE9fG2hJ5kL8m1:20799:0:99999:7:::\nolga:$y$j9T$7aB3cD5eF7gH9iJ1kL3mN.$Zx8Cv6Bn4Mq2Wr0Ty8Ui6Op4As2Df0Gh8Jk6Lz4Xc2:20716:0:99999:7:::\nmonitor:!:20712::::::\ndeploy:$y$j9T$nE8wQ4rT6yU8iO0pA2sD4f.$Kj3Hg5Fd7Sa9Lk1Mn3Bv5Cx7Zq9Wr1Et3Yu5Io7Pa9:20810:0:99999:7:::\n"
+              ]
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?passwd (-S|--status) deploy$",
+          "sudo": true,
+          "denied": "passwd: You may not view or modify password information for deploy.",
+          "when": {
+            "file_matches": [
+              "/etc/shadow",
+              "^deploy:!"
+            ]
+          },
+          "out": "deploy L 2026-11-16 0 99999 7 -1"
+        },
+        {
+          "match": "^(sudo )?passwd (-S -a|-a -S|-Sa|-aS|--status --all|--all --status)$",
+          "sudo": true,
+          "denied": "passwd: Permission denied.",
+          "when": {
+            "file_matches": [
+              "/etc/shadow",
+              "^deploy:!"
+            ]
+          },
+          "out": "root L 2026-09-17 0 99999 7 -1\nana P 2026-12-12 0 99999 7 -1\nolga P 2026-09-21 0 99999 7 -1\nmonitor L 2026-09-17 -1 -1 -1 -1\ndeploy L 2026-11-16 0 99999 7 -1"
+        },
+        {
+          "match": "^(sudo )?getent shadow deploy$",
+          "sudo": true,
+          "denied": "",
+          "when": {
+            "file_matches": [
+              "/etc/shadow",
+              "^deploy:!"
+            ]
+          },
+          "out": "deploy:!:20774:0:99999:7:::"
+        },
+        {
+          "match": "^(sudo )?passwd (-S|--status) deploy$",
+          "sudo": true,
+          "denied": "passwd: You may not view or modify password information for deploy.",
+          "when": {
+            "file_matches": [
+              "/etc/shadow",
+              "^deploy:\\$y\\$"
+            ]
+          },
+          "out": "deploy P 2026-12-23 0 99999 7 -1"
+        },
+        {
+          "match": "^(sudo )?passwd (-S -a|-a -S|-Sa|-aS|--status --all|--all --status)$",
+          "sudo": true,
+          "denied": "passwd: Permission denied.",
+          "when": {
+            "file_matches": [
+              "/etc/shadow",
+              "^deploy:\\$y\\$"
+            ]
+          },
+          "out": "root L 2026-09-17 0 99999 7 -1\nana P 2026-12-12 0 99999 7 -1\nolga P 2026-09-21 0 99999 7 -1\nmonitor L 2026-09-17 -1 -1 -1 -1\ndeploy P 2026-12-23 0 99999 7 -1"
+        },
+        {
+          "match": "^(sudo )?getent shadow deploy$",
+          "sudo": true,
+          "denied": "",
+          "when": {
+            "file_matches": [
+              "/etc/shadow",
+              "^deploy:\\$y\\$"
+            ]
+          },
+          "out": "deploy:$y$j9T$nE8wQ4rT6yU8iO0pA2sD4f.$Kj3Hg5Fd7Sa9Lk1Mn3Bv5Cx7Zq9Wr1Et3Yu5Io7Pa9:20810:0:99999:7:::"
+        },
+        {
+          "match": "^(sudo )?passwd (-S|--status) deploy$",
+          "sudo": true,
+          "denied": "passwd: You may not view or modify password information for deploy.",
+          "out": "deploy NP 2026-11-16 0 99999 7 -1"
+        },
+        {
+          "match": "^(sudo )?passwd (-S -a|-a -S|-Sa|-aS|--status --all|--all --status)$",
+          "sudo": true,
+          "denied": "passwd: Permission denied.",
+          "out": "root L 2026-09-17 0 99999 7 -1\nana P 2026-12-12 0 99999 7 -1\nolga P 2026-09-21 0 99999 7 -1\nmonitor L 2026-09-17 -1 -1 -1 -1\ndeploy NP 2026-11-16 0 99999 7 -1"
+        },
+        {
+          "match": "^(sudo )?getent shadow deploy$",
+          "sudo": true,
+          "denied": "",
+          "out": "deploy::20774:0:99999:7:::"
+        }
+      ],
+      "help": "getent",
+      "win": "Nobody gets in without a password now.",
+      "why": "An empty second field in /etc/shadow means no password is needed. passwd -l puts a ! there, which no password can match, and the account keeps running its jobs."
+    },
+    {
+      "id": "7.2",
+      "title": "The report that never runs",
+      "tagline": "A cron file cron ignores",
+      "story": "The nightly sales report has not arrived for a week.\nIt should run at 02:30 every night as the reports user. Find out why it does not, and fix it.",
+      "lessons": [
+        "07-06-recurring-jobs",
+        "07-01-logs"
+      ],
+      "hints": [
+        {
+          "lesson": "07-01-logs",
+          "text": "Combine filters: `-u` for a unit, `-b` for this boot, `-p 3` for errors and worse, `-S -4h` for recent, `-f` to follow."
+        },
+        {
+          "lesson": "07-06-recurring-jobs",
+          "text": "`/etc/crontab` and `/etc/cron.d/` have an extra user field before the command."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what cron says about the job",
+          "check": {
+            "saw": "bad username"
+          }
+        },
+        {
+          "text": "Fix the line: 02:30 daily, as reports",
+          "check": {
+            "all": [
+              {
+                "file_matches": [
+                  "/etc/cron.d/nightly-report",
+                  "^30\\s+2\\s+\\*\\s+\\*\\s+\\*\\s+reports\\s+/usr/local/bin/nightly-report"
+                ]
+              },
+              {
+                "not": {
+                  "file_matches": [
+                    "/etc/cron.d/nightly-report",
+                    "^[0-9*/,-]+\\s+[0-9*/,-]+\\s+\\S+\\s+\\S+\\s+\\S+\\s+/"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "journalctl -u cron -p 3",
+        "cat /etc/cron.d/nightly-report",
+        "sudo sed -i 's|\\* /usr|* reports /usr|' /etc/cron.d/nightly-report"
+      ],
+      "panel": [
+        "units",
+        "files"
+      ],
+      "watch": [
+        "/etc/cron.d/nightly-report"
+      ],
+      "users": [
+        {
+          "name": "ana",
+          "uid": 1000,
+          "groups": [
+            "ana",
+            "sudo"
+          ]
+        },
+        {
+          "name": "reports",
+          "uid": 997,
+          "groups": [
+            "reports"
+          ],
+          "shell": "/usr/sbin/nologin"
+        }
+      ],
+      "units": [
+        {
+          "name": "cron",
+          "desc": "Regular background program processing daemon",
+          "exec": "/usr/sbin/cron -f $EXTRA_OPTS"
+        },
+        {
+          "name": "ssh",
+          "desc": "OpenBSD Secure Shell server",
+          "exec": "/usr/sbin/sshd -D",
+          "listen": "0.0.0.0:22"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 612,
+          "user": "root",
+          "cmd": "/usr/sbin/cron -f",
+          "unit": "cron",
+          "mem": 0.1
+        },
+        {
+          "pid": 521,
+          "user": "root",
+          "cmd": "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "unit": "ssh",
+          "mem": 0.2
+        }
+      ],
+      "fs": {
+        "/home/ana/notes.txt": "Dec 15: moved the nightly report out of my own crontab into /etc/cron.d, so it runs as the reports user and not as me. - previous admin\n",
+        "/etc/cron.d/nightly-report": "# Nightly sales report\nMAILTO=\"\"\n30 2 * * * /usr/local/bin/nightly-report > /var/log/nightly-report/report.log 2>&1\n",
+        "/etc/cron.d/e2scrub_all": "30 3 * * 0 root test -e /run/systemd/system || SERVICE_MODE=1 /usr/lib/x86_64-linux-gnu/e2fsprogs/e2scrub_all_cron\n10 3 * * * root test -e /run/systemd/system || SERVICE_MODE=1 /sbin/e2scrub_all -A -r\n",
+        "/etc/crontab": "# /etc/crontab: system-wide crontab\n# Unlike any other crontab you don't have to run the `crontab'\n# command to install the new version when you edit this file\n# and files in /etc/cron.d. These files also have username fields,\n# that none of the other crontabs do.\n\nSHELL=/bin/sh\n\n# Example of job definition:\n# .---------------- minute (0 - 59)\n# |  .------------- hour (0 - 23)\n# |  |  .---------- day of month (1 - 31)\n# |  |  |  .------- month (1 - 12) OR jan,feb,mar,apr ...\n# |  |  |  |  .---- day of week (0 - 6) (Sunday=0 or 7) OR sun,mon,tue,wed,thu,fri,sat\n# |  |  |  |  |\n# *  *  *  *  * user-name command to be executed\n17 *\t* * *\troot\tcd / && run-parts --report /etc/cron.hourly\n25 6\t* * *\troot\ttest -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.daily; }\n47 6\t* * 7\troot\ttest -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.weekly; }\n52 6\t1 * *\troot\ttest -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.monthly; }\n#\n",
+        "/usr/local/bin/nightly-report": {
+          "content": "#!/bin/sh\n# builds yesterday's sales report and mails it to sales@\n",
+          "mode": "755"
+        },
+        "/var/log/nightly-report/": {
+          "dir": true,
+          "owner": "reports"
+        },
+        "/var/log/nightly-report/report.log": {
+          "content": "2026-12-15 02:30:04 report for 2026-12-14 mailed to sales@office\n",
+          "owner": "reports"
+        }
+      },
+      "journal": [
+        {
+          "unit": "cron",
+          "msg": "(CRON) INFO (pidfile fd = 3)",
+          "time": "21:14:05",
+          "pid": 612
+        },
+        {
+          "unit": "cron",
+          "msg": "Error: bad username; while reading /etc/cron.d/nightly-report",
+          "prio": 3,
+          "time": "21:14:05",
+          "pid": 612
+        },
+        {
+          "unit": "cron",
+          "msg": "(*system*nightly-report) ERROR (Syntax error, this crontab file will be ignored)",
+          "prio": 3,
+          "time": "21:14:05",
+          "pid": 612
+        },
+        {
+          "unit": "cron",
+          "msg": "(CRON) INFO (Running @reboot jobs)",
+          "time": "21:14:05",
+          "pid": 612
+        },
+        {
+          "unit": "CRON",
+          "msg": "pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)",
+          "time": "00:17:01",
+          "pid": 4402
+        },
+        {
+          "unit": "CRON",
+          "msg": "(root) CMD (cd / && run-parts --report /etc/cron.hourly)",
+          "time": "00:17:01",
+          "pid": 4403
+        }
+      ],
+      "win": "Cron accepts the file; the report goes out at 02:30.",
+      "why": "Files in /etc/cron.d have a user field between the schedule and the command. Without it cron read the command as a user name, rejected the whole file and logged why."
+    },
+    {
+      "id": "7.3",
+      "title": "Keep everything forever",
+      "tagline": "A log that ate the disk",
+      "story": "The root filesystem is 97% full and still growing, though nothing big was added.\nFree the space without deleting files by hand, and make sure it cannot fill up again.",
+      "lessons": [
+        "07-01-logs",
+        "07-02-etc"
+      ],
+      "hints": [
+        {
+          "lesson": "07-01-logs",
+          "text": "Text logs need `logrotate`; the journal trims itself, and `journalctl --vacuum-size=500M` frees space on demand."
+        },
+        {
+          "lesson": "07-02-etc",
+          "text": "A drop-in directory (`something.d`) lets you add your own small file beside the package's main file."
+        }
+      ],
+      "goals": [
+        {
+          "text": "Find what fills the disk",
+          "check": {
+            "saw": "28.9G"
+          }
+        },
+        {
+          "text": "Free the space now",
+          "check": {
+            "any": [
+              {
+                "flag": "vacuumed"
+              },
+              {
+                "flag": "freed"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Cap the journal for good, journald running",
+          "check": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "file_absent": "/etc/systemd/journald.conf.d/90-audit.conf"
+                  },
+                  {
+                    "all": [
+                      {
+                        "file_exists": "/etc/systemd/journald.conf.d/90-audit.conf"
+                      },
+                      {
+                        "not": {
+                          "file_matches": [
+                            "/etc/systemd/journald.conf.d/90-audit.conf",
+                            "^\\s*SystemMaxUse="
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/journald.conf.d/90-audit.conf",
+                      "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/journald.conf.d/99-size.conf",
+                      "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/journald.conf.d/99-limit.conf",
+                      "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/journald.conf.d/99-journal.conf",
+                      "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/journald.conf.d/size.conf",
+                      "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                    ]
+                  },
+                  {
+                    "file_matches": [
+                      "/etc/systemd/journald.conf.d/limit.conf",
+                      "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                    ]
+                  }
+                ]
+              },
+              {
+                "flag": "cap-live"
+              },
+              {
+                "unit_active": "systemd-journald"
+              }
+            ]
+          }
+        }
+      ],
+      "par": [
+        "journalctl --disk-usage",
+        "grep -r SystemMaxUse /etc/systemd",
+        "sudo sed -i 's/SystemMaxUse=40G/SystemMaxUse=500M/' /etc/systemd/journald.conf.d/90-audit.conf",
+        "sudo systemctl restart systemd-journald"
+      ],
+      "panel": [
+        "disks",
+        "units",
+        "files"
+      ],
+      "watch": [
+        "/etc/systemd/journald.conf.d/90-audit.conf"
+      ],
+      "disks": [
+        {
+          "name": "sda",
+          "size": "40G",
+          "parts": [
+            {
+              "name": "sda1",
+              "size": "39G",
+              "used": "38G",
+              "fstype": "ext4",
+              "uuid": "2b6c1f0e-8a4d-4c71-9a43-7f0f5e3c2d11"
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "name": "systemd-journald",
+          "desc": "Journal Service",
+          "exec": "/usr/lib/systemd/systemd-journald",
+          "proc": {
+            "cmd": "/usr/lib/systemd/systemd-journald",
+            "user": "root",
+            "mem": 1.9
+          }
+        },
+        {
+          "name": "nginx",
+          "desc": "A high performance web server and a reverse proxy server",
+          "exec": "/usr/sbin/nginx",
+          "listen": "0.0.0.0:80"
+        },
+        {
+          "name": "ssh",
+          "desc": "OpenBSD Secure Shell server",
+          "exec": "/usr/sbin/sshd -D",
+          "listen": "0.0.0.0:22"
+        }
+      ],
+      "procs": [
+        {
+          "pid": 312,
+          "user": "root",
+          "cmd": "/usr/lib/systemd/systemd-journald",
+          "unit": "systemd-journald",
+          "cpu": 0.4,
+          "mem": 1.9
+        },
+        {
+          "pid": 640,
+          "user": "www-data",
+          "cmd": "nginx: worker process",
+          "unit": "nginx",
+          "cpu": 0.6,
+          "mem": 0.9
+        }
+      ],
+      "fs": {
+        "/home/ana/notes.txt": "Auditors want every log line kept, so the journal keeps everything now. - previous admin\n",
+        "/etc/systemd/journald.conf": "#  This file is part of systemd.\n#\n# Entries in this file show the compile time defaults. Local configuration\n# should be created by either modifying this file (or a copy of it placed in\n# /etc/ if the original file is shipped in /usr/), or by creating \"drop-ins\" in\n# the /etc/systemd/journald.conf.d/ directory. The latter is generally\n# recommended. Defaults can be restored by simply deleting the main\n# configuration file and all drop-ins located in /etc/.\n#\n# See journald.conf(5) for details.\n\n[Journal]\n#Storage=auto\n#Compress=yes\n#Seal=yes\n#SplitMode=uid\n#SyncIntervalSec=5m\n#RateLimitIntervalSec=30s\n#RateLimitBurst=10000\n#SystemMaxUse=\n#SystemKeepFree=\n#SystemMaxFileSize=\n#SystemMaxFiles=100\n#RuntimeMaxUse=\n#RuntimeKeepFree=\n#MaxRetentionSec=0\n#MaxFileSec=1month\n#ForwardToSyslog=no\n",
+        "/etc/systemd/journald.conf.d/90-audit.conf": "# Keep every log line for the audit. - previous admin\n[Journal]\nSystemMaxUse=40G\nSystemKeepFree=0\n",
+        "/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b/system.journal": {
+          "content": "",
+          "size": 33554432,
+          "owner": "root",
+          "group": "systemd-journal",
+          "mode": "640"
+        },
+        "/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b/user-1000.journal": {
+          "content": "",
+          "size": 8388608,
+          "owner": "root",
+          "group": "systemd-journal",
+          "mode": "640"
+        },
+        "/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b/system@a4b2c1d0e9f84a7b9c3d2e1f0a9b8c7d-0000000000000001-00062a1b3c4d5e6f.journal": {
+          "content": "",
+          "size": 31000000000,
+          "owner": "root",
+          "group": "systemd-journal",
+          "mode": "640"
+        }
+      },
+      "journal": [
+        {
+          "unit": "systemd-journald",
+          "msg": "Journal started",
+          "time": "21:14:01",
+          "pid": 312
+        },
+        {
+          "unit": "systemd-journald",
+          "msg": "System Journal (/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b) is 28.9G, max 40.0G, 11.1G free.",
+          "time": "21:14:01",
+          "pid": 312
+        },
+        {
+          "unit": "nginx",
+          "msg": "2026/12/23 00:40:59 [warn] 640#640: *1192 an upstream response is buffered to a temporary file /var/lib/nginx/proxy/7/41/0000000417",
+          "prio": 4,
+          "time": "00:40:59",
+          "pid": 640
+        }
+      ],
+      "commands": [
+        {
+          "match": "^(sudo )?journalctl --disk-usage$",
+          "when": {
+            "any": [
+              {
+                "flag": "vacuumed"
+              },
+              {
+                "flag": "freed"
+              }
+            ]
+          },
+          "out": "Archived and active journals take up 488.0M in the file system."
+        },
+        {
+          "match": "^(sudo )?journalctl --disk-usage$",
+          "out": "Archived and active journals take up 28.9G in the file system."
+        },
+        {
+          "match": "^(sudo )?journalctl (--vacuum-size=([1-9][0-9]{0,5}M|([1-9]|1[0-9]|2[0-8])G)|--vacuum-time=\\S+|--vacuum-files=[0-9]+)$",
+          "sudo": true,
+          "denied": "Failed to open directory /var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b: Permission denied",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "flag": "vacuumed"
+                },
+                {
+                  "flag": "freed"
+                }
+              ]
+            }
+          },
+          "out": "Deleted archived journal /var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b/system@a4b2c1d0e9f84a7b9c3d2e1f0a9b8c7d-0000000000000001-00062a1b3c4d5e6f.journal (28.8G).\nVacuuming done, freed 28.8G of archived journals from /var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b.",
+          "effects": [
+            {
+              "rm": "/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b/system@a4b2c1d0e9f84a7b9c3d2e1f0a9b8c7d-0000000000000001-00062a1b3c4d5e6f.journal"
+            },
+            {
+              "part": [
+                "sda1",
+                {
+                  "used": "9.6G"
+                }
+              ]
+            },
+            {
+              "set": "vacuumed"
+            }
+          ]
+        },
+        {
+          "match": "^(sudo )?journalctl --vacuum-(size|time|files)=\\S+$",
+          "sudo": true,
+          "denied": "Failed to open directory /var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b: Permission denied",
+          "out": "Vacuuming done, freed 0B of archived journals from /var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b."
+        },
+        {
+          "match": "^sudo systemctl (restart|try-restart|reload-or-restart) systemd-journald(\\.service)?$",
+          "when": {
+            "any": [
+              {
+                "file_absent": "/etc/systemd/journald.conf.d/90-audit.conf"
+              },
+              {
+                "all": [
+                  {
+                    "file_exists": "/etc/systemd/journald.conf.d/90-audit.conf"
+                  },
+                  {
+                    "not": {
+                      "file_matches": [
+                        "/etc/systemd/journald.conf.d/90-audit.conf",
+                        "^\\s*SystemMaxUse="
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "systemd-journald",
+                "inactive"
+              ]
+            },
+            {
+              "unit": [
+                "systemd-journald",
+                "active"
+              ]
+            },
+            {
+              "rm": "/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b/system@a4b2c1d0e9f84a7b9c3d2e1f0a9b8c7d-0000000000000001-00062a1b3c4d5e6f.journal"
+            },
+            {
+              "part": [
+                "sda1",
+                {
+                  "used": "9.6G"
+                }
+              ]
+            },
+            {
+              "set": "freed"
+            },
+            {
+              "set": "cap-live"
+            },
+            {
+              "journal": {
+                "unit": "systemd-journald",
+                "msg": "System Journal (/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b) is 41.5M, max 3.9G, 3.8G free.",
+                "time": "00:41:07",
+                "pid": 5000
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl (restart|try-restart|reload-or-restart) systemd-journald(\\.service)?$",
+          "when": {
+            "any": [
+              {
+                "file_absent": "/etc/systemd/journald.conf.d/90-audit.conf"
+              },
+              {
+                "all": [
+                  {
+                    "file_exists": "/etc/systemd/journald.conf.d/90-audit.conf"
+                  },
+                  {
+                    "not": {
+                      "file_matches": [
+                        "/etc/systemd/journald.conf.d/90-audit.conf",
+                        "^\\s*SystemMaxUse="
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "file_matches": [
+                  "/etc/systemd/journald.conf.d/90-audit.conf",
+                  "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/etc/systemd/journald.conf.d/99-size.conf",
+                  "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/etc/systemd/journald.conf.d/99-limit.conf",
+                  "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/etc/systemd/journald.conf.d/99-journal.conf",
+                  "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/etc/systemd/journald.conf.d/size.conf",
+                  "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                ]
+              },
+              {
+                "file_matches": [
+                  "/etc/systemd/journald.conf.d/limit.conf",
+                  "^SystemMaxUse=([1-9][0-9]{0,3}M|[1-4]G)\\s*$"
+                ]
+              }
+            ]
+          },
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "systemd-journald",
+                "inactive"
+              ]
+            },
+            {
+              "unit": [
+                "systemd-journald",
+                "active"
+              ]
+            },
+            {
+              "rm": "/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b/system@a4b2c1d0e9f84a7b9c3d2e1f0a9b8c7d-0000000000000001-00062a1b3c4d5e6f.journal"
+            },
+            {
+              "part": [
+                "sda1",
+                {
+                  "used": "9.6G"
+                }
+              ]
+            },
+            {
+              "set": "freed"
+            },
+            {
+              "set": "cap-live"
+            },
+            {
+              "journal": {
+                "unit": "systemd-journald",
+                "msg": "System Journal (/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b) is 41.5M, max 500.0M, 458.5M free.",
+                "time": "00:41:07",
+                "pid": 5000
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl (restart|try-restart|reload-or-restart) systemd-journald(\\.service)?$",
+          "when": {
+            "any": [
+              {
+                "flag": "vacuumed"
+              },
+              {
+                "flag": "freed"
+              }
+            ]
+          },
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "systemd-journald",
+                "inactive"
+              ]
+            },
+            {
+              "unit": [
+                "systemd-journald",
+                "active"
+              ]
+            },
+            {
+              "unset": "cap-live"
+            },
+            {
+              "journal": {
+                "unit": "systemd-journald",
+                "msg": "System Journal (/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b) is 41.5M, max 40.0G, 29.4G free.",
+                "time": "00:41:07",
+                "pid": 5000
+              }
+            }
+          ]
+        },
+        {
+          "match": "^sudo systemctl (restart|try-restart|reload-or-restart) systemd-journald(\\.service)?$",
+          "out": "",
+          "effects": [
+            {
+              "unit": [
+                "systemd-journald",
+                "inactive"
+              ]
+            },
+            {
+              "unit": [
+                "systemd-journald",
+                "active"
+              ]
+            },
+            {
+              "unset": "cap-live"
+            },
+            {
+              "journal": {
+                "unit": "systemd-journald",
+                "msg": "System Journal (/var/log/journal/3f9a1c2e7b5d4e8f9a0b1c2d3e4f5a6b) is 28.9G, max 40.0G, 1.0G free.",
+                "time": "00:41:07",
+                "pid": 5000
+              }
+            }
+          ]
+        }
+      ],
+      "win": "Disk back to 25%, and the journal stays under its cap.",
+      "why": "A drop-in in journald.conf.d overrides the main file, so that is where the 40G came from. journald applies its limits when it starts, so a restart with a sane cap both trims the old files and keeps them trimmed."
+    }
+  ]
+}

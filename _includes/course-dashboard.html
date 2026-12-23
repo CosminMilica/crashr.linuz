@@ -27,6 +27,17 @@
     <p class="summary-note">Your progress is saved in this browser only.</p>
   </section>
 
+  {% if include.game_url %}
+  <a class="card game-card" href="{{ include.game_url | relative_url }}">
+    <span class="game-card-tag">Game</span>
+    <span class="game-card-body">
+      <strong>{{ include.game_title | escape }}</strong>
+      <span>{{ include.game_text | escape }}</span>
+    </span>
+    <span class="game-card-go">Play</span>
+  </a>
+  {% endif %}
+
   {% for level in course_levels %}
   {% assign items = modules | where: "level", level.id %}
   {% if level.part %}<h2 class="part-head">{{ level.part | escape }}</h2>{% endif %}

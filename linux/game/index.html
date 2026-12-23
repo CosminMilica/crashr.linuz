@@ -1,0 +1,17 @@
+---
+layout: default
+title: Cold Boot · Linux Tutorial
+---
+<link rel="stylesheet" href="{{ '/assets/games/games.css' | relative_url }}?v={{ site.time | date: '%s' }}" />
+<div class="game-wrap">
+  <a class="back" href="{{ '/linux/' | relative_url }}">← Linux Tutorial</a>
+  <div id="cb" class="game" data-levels="{{ '/assets/games/coldboot/levels/' | relative_url }}" data-spells="{{ '/assets/games/coldboot/spells.json' | relative_url }}?v={{ site.time | date: '%s' }}">
+    <noscript><p>Cold Boot needs JavaScript.</p></noscript>
+  </div>
+</div>
+<script>
+window.CB_SECTIONS = {{ site.levels | jsonify }};
+window.CB_LESSONS = { {% for m in site.modules %}{% assign stem = m.path | split: '/' | last | remove: '.md' %}{{ stem | jsonify }}: [{{ m.title | jsonify }}, {{ m.url | relative_url | jsonify }}]{% unless forloop.last %},{% endunless %}{% endfor %} };
+</script>
+<script src="{{ '/assets/games/coldboot/engine.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script src="{{ '/assets/games/coldboot/ui.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
